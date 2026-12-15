@@ -243,6 +243,7 @@ namespace PlanetResort.Game
         {
             if (Saves.Game.PlanetUnlocked(def.id)) return true;
             if (!Store.Owns(def.pack) || Saves.Game.bestLevel < def.unlock || Session == null) return false;
+            if (Session.Sandbox) return false; // sandbox money is unlimited and must not buy career unlocks
             if (!Session.Sim.Economy.CanAfford(def.cost)) return false;
             Session.Sim.Economy.Spend(def.cost, Ledger.Misc);
             Saves.Game.UnlockPlanet(def.id);

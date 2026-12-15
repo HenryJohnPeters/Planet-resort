@@ -484,6 +484,7 @@ namespace PlanetResort.Game
             Task<string> save = Postcards.Save(shot);
             while (!save.IsCompleted) yield return null;
             string path = save.Status == TaskStatus.RanToCompletion ? save.Result : null;
+            if (string.IsNullOrEmpty(path)) path = Postcards.SaveBlocking(shot);
             busy = false;
             if (string.IsNullOrEmpty(path))
             {

@@ -199,6 +199,19 @@ namespace PlanetResort.Game
             return rt;
         }
 
+        /// <summary>The background image of a VCard/HCard (to tint the current choice, say).</summary>
+        public static Image CardBody(RectTransform card)
+        {
+            Transform t = card.Find("Bg");
+            return t != null ? t.GetComponent<Image>() : null;
+        }
+
+        /// <summary>A row that centres fixed-size things inside a stretching stack (which would otherwise stretch them).</summary>
+        public static RectTransform CentreRow(Transform parent, float spacing = UITheme.PadSmall)
+        {
+            return UI.HStack(parent, "Centre", spacing, 0f, TextAnchor.MiddleCenter);
+        }
+
         public static Text Ico(Transform parent, string icon, int size, Color? color = null)
         {
             Text t = UI.Icon(parent, icon, size, color);
@@ -549,7 +562,7 @@ namespace PlanetResort.Game
             var c = new HudCostButton { Button = UI.Button(parent, label, icon, style, onClick, height) };
             Transform row = c.Button.transform.Find("Row");
             c.coin = HudKit.Coin(row, 36f).gameObject;
-            c.amount = UI.Line(row, "", height >= 96f ? UITheme.Body : UITheme.Small, UITheme.White, true, TextAnchor.MiddleCenter);
+            c.amount = UI.Line(row, "", height >= 96f ? UITheme.Body : UITheme.Small, c.Button.LabelText != null ? c.Button.LabelText.color : UITheme.White, true, TextAnchor.MiddleCenter);
             c.SetCost(0);
             return c;
         }
@@ -722,11 +735,11 @@ namespace PlanetResort.Game
     {
         protected RectTransform Panel { get; private set; }
         protected bool Landscape { get; private set; }
-        protected Vector2 Canvas { get; private set; }
+        protected Vector2 Area { get; private set; }
         bool dirty, built;
 
         /// <summary>Largest height a portrait sheet may take.</summary>
-        protected float MaxPortraitHeight => Mathf.Floor(Canvas.y * 0.45f);
+        protected float MaxPortraitHeight => Mathf.Floor(Area.y * 0.45f);
         protected virtual float LandscapeWidth => 760f;
 
         protected override void Build() { Rebuild(); }
@@ -749,7 +762,7 @@ namespace PlanetResort.Game
             dirty = false; built = true;
             HudKit.Wipe(Content);
             Landscape = HudKit.IsLandscape;
-            Canvas = HudKit.CanvasSize();
+            Area = HudKit.CanvasSize();
             Panel = HudKit.Surface(Content, "Panel", UITheme.Cream);
             Compose();
         }
@@ -765,8 +778,8 @@ namespace PlanetResort.Game
             else
             {
                 bool left = App.Settings != null && App.Settings.LeftHanded;
-                float w = Mathf.Min(LandscapeWidth, Canvas.x * 0.46f);
-                float h = Mathf.Min(height, Canvas.y - 140f);
+                float w = Mathf.Min(LandscapeWidth, Area.x * 0.46f);
+                float h = Mathf.Min(height, Area.y - 140f);
                 float ax = left ? 0f : 1f;
                 Panel.anchorMin = new Vector2(ax, 0f); Panel.anchorMax = new Vector2(ax, 0f); Panel.pivot = new Vector2(ax, 0f);
                 Panel.sizeDelta = new Vector2(w, h);
@@ -778,7 +791,7 @@ namespace PlanetResort.Game
         public virtual float Covered => IsOpen && Panel != null && !Landscape ? Panel.sizeDelta.y + 12f : 0f;
 
         /// <summary>Tallest a sheet may be in the current orientation.</summary>
-        protected float MaxHeight => Landscape ? Canvas.y - 140f : MaxPortraitHeight;
+        protected float MaxHeight => Landscape ? Area.y - 140f : MaxPortraitHeight;
 
         protected abstract void Compose();
         protected abstract void Refresh();
@@ -790,7 +803,7 @@ namespace PlanetResort.Game
         public override ScreenKind Kind => ScreenKind.Modal;
         protected RectTransform Safe { get; private set; }
         protected bool Landscape { get; private set; }
-        protected Vector2 Canvas { get; private set; }
+        protected Vector2 Area { get; private set; }
 
         protected override void Build() { }
 
@@ -801,14 +814,14 @@ namespace PlanetResort.Game
         {
             HudKit.Wipe(Content);
             Landscape = HudKit.IsLandscape;
-            Canvas = HudKit.CanvasSize();
+            Area = HudKit.CanvasSize();
             Safe = HudKit.SafeRect(Content);
             Compose();
         }
 
         public void Relayout() { if (IsOpen) Recompose(); }
 
-        protected float CardWidth(float preferred) => Mathf.Min(preferred, Canvas.x - 48f);
+        protected float CardWidth(float preferred) => Mathf.Min(preferred, Area.x - 48f);
 
         protected abstract void Compose();
     }

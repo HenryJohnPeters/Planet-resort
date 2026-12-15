@@ -181,13 +181,17 @@ namespace PlanetResort.Game
 
         // ------------------------------------------------------------------ per frame
 
+        public int Drawn { get; private set; }
+
         public void Tick(LivingFrame f, Markers markers)
         {
+            birds.ResetStats(); crabs.ResetStats(); hoppers.ResetStats(); dolphins.ResetStats();
             DrawBirds(f);
             DrawCritters(f);
             DrawLeaps(f);
             DrawEscapees(f, markers);
             birds.Flush(); crabs.Flush(); hoppers.Flush(); dolphins.Flush();
+            Drawn = birds.Drawn + crabs.Drawn + hoppers.Drawn + dolphins.Drawn;
         }
 
         void DrawBirds(LivingFrame f)

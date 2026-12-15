@@ -67,21 +67,29 @@ namespace PlanetResort.Core
         readonly Stack<int> free = new Stack<int>();
         Rng rng;
         int nextId = 1, frame;
-        float spendAccum, spendTime, abstractOut, abstractOwed, abstractPayTimer;
+        float spendAccum, spendTime, abstractOut, abstractOwed, abstractPayTimer, abstractVisits;
+        int servedAccum;
+        /// <summary>Facility visits per simulated guest per second; the statistical pool earns experience at the same rate.</summary>
+        public float VisitRate = 0.015f;
         readonly float[] spendByLedger = new float[Ledger.IncomeCount], ledgerShare = new float[Ledger.IncomeCount];
         /// <summary>Average spend per simulated guest per second, used to bill the statistical pool.</summary>
         public float SpendRate = 0.25f;
 
         /// <summary>Holiday money a guest lands with, before package and species wealth multipliers.</summary>
-        public const float CashMin = 160f, CashMax = 320f;
+        public const float CashMin = 200f, CashMax = 380f;
         /// <summary>Chance per idle decision that a guest with no pressing need treats themselves to something fun anyway.</summary>
-        public const float ImpulseChance = 0.12f;
+        public const float ImpulseChance = 0.06f;
         /// <summary>Mood a guest settles at is a blend of their average and worst need, plus this.</summary>
         public const float BaseMood = 3f;
+        /// <summary>A guest goes looking for a facility once (100 - need) x liking passes this.</summary>
+        public const float Urgency = 34f;
+        /// <summary>How strongly the price of a visit, as a share of the money a guest has left, counts against choosing it.</summary>
+        public const float Thrift = 6f;
 
-        // Need lost per second (food, fun, rest, relax, shop): roughly a meal and a half, two attractions, one
-        // unwind and a browse round the shops per day, leaving time to stroll about and look at the scenery.
-        static readonly float[] Decay = { 0.19f, 0.25f, 0.16f, 0.14f, 0.09f };
+        // Need lost per second (food, fun, rest, relax, shop). With the urgency threshold above an average guest
+        // eats a little over twice a day, enjoys about three attractions, unwinds once or twice and shops once,
+        // which leaves time to stroll about and look at the scenery.
+        static readonly float[] Decay = { 0.163f, 0.177f, 0.16f, 0.106f, 0.064f };
         static readonly string[] MissingThought = { "no_food", "no_fun", "no_bed", "no_relax", "no_shop" };
         static readonly string[] GreatThought = { "great_food", "great_fun", "slept_well", "great_relax", "great_shop" };
         readonly int[] thMissing = new int[Need.Count], thGreat = new int[Need.Count];
@@ -333,20 +341,24 @@ namespace PlanetResort.Core
                 if (Count > 20)
                 {
                     SpendRate = Mathf.Lerp(SpendRate, spendAccum / spendTime / Count, 0.35f);
+                    VisitRate = Mathf.Lerp(VisitRate, servedAccum / spendTime / Count, 0.35f);
                     // Remember where the simulated crowd's money went so the pool's spending lands in the same books.
                     if (spendAccum > 0f)
                         for (int k = 0; k < ledgerShare.Length; k++) ledgerShare[k] = Mathf.Lerp(ledgerShare[k], spendByLedger[k] / spendAccum, 0.35f);
                 }
-                spendAccum = 0f; spendTime = 0f;
+                spendAccum = 0f; spendTime = 0f; servedAccum = 0;
                 Array.Clear(spendByLedger, 0, spendByLedger.Length);
             }
-            if (AbstractGuests <= 0) { abstractOwed = 0f; return; }
+            if (AbstractGuests <= 0) { abstractOwed = 0f; abstractVisits = 0f; return; }
             // Paid once a second, split across the ledger like the simulated guests' spending.
             abstractOwed += AbstractGuests * SpendRate * dt;
+            abstractVisits += AbstractGuests * VisitRate * dt;
             abstractPayTimer += dt;
             if (abstractPayTimer >= 1f)
             {
                 abstractPayTimer = 0f;
+                int visits = (int)abstractVisits;
+                if (visits > 0) { abstractVisits -= visits; sim.OnPoolServed(visits); }
                 float shares = 0f;
                 for (int k = 0; k < ledgerShare.Length; k++) shares += ledgerShare[k];
                 if (shares < 1e-3f) sim.Economy.Earn(abstractOwed, Ledger.Other);
@@ -408,7 +420,7 @@ namespace PlanetResort.Core
                 Stay[i] -= GameClock.DayLength * 0.25f;
             }
 
-            int bestNeed = -1; float bestUrgency = 34f;
+            int bestNeed = -1; float bestUrgency = Urgency;
             for (int k = 0; k < Need.Count; k++)
             {
                 if (k == Need.Rest) continue;
@@ -449,7 +461,8 @@ namespace PlanetResort.Core
                 Placed p = stays[s];
                 if (p.booked >= p.Capacity) continue;
                 if (p.Price > Cash[i]) { tooDear = true; continue; }
-                float score = Quality(p, i, false) * 10f - SphereMath.Angle(Pos[i], p.dir) * world.Radius * 0.15f - (p.priceTier - 1) * 2f;
+                float score = Quality(p, i, false) * 10f - SphereMath.Angle(Pos[i], p.dir) * world.Radius * 0.15f - (p.priceTier - 1) * 2f
+                    - p.Price / Mathf.Max(1f, Cash[i]) * Thrift;
                 if (score > bestScore) { bestScore = score; best = p; }
             }
             if (best != null) { best.booked++; Home[i] = best.uid; }
@@ -477,7 +490,9 @@ namespace PlanetResort.Core
                 float q = Quality(p, i, isNight);
                 float dist = SphereMath.Angle(Pos[i], p.dir) * R;
                 float crowd = p.def.capacity > 0 ? (float)p.occupants / p.Capacity : 0f;
-                float score = q * 10f - dist * 0.22f - crowd * 2.5f - (p.Full ? 5f + p.queue * 1.5f : 0f) - (p.priceTier - 1) * 3f / Mathf.Max(0.4f, wealth) + rng.Range(0f, 2.5f);
+                // Thrift: a treat costing half of what is left in the wallet has to be a lot better than a cheap one.
+                float score = q * 10f - dist * 0.22f - crowd * 2.5f - (p.Full ? 5f + p.queue * 1.5f : 0f) - (p.priceTier - 1) * 3f / Mathf.Max(0.4f, wealth)
+                    - p.Price / Mathf.Max(1f, Cash[i]) * Thrift + rng.Range(0f, 2.5f);
                 if (score > bestScore) { bestScore = score; best = p; }
             }
             return best;
@@ -725,6 +740,7 @@ namespace PlanetResort.Core
             p.cleanliness = Mathf.Max(0f, p.cleanliness - 0.012f);
             if (p.occupants > 0) p.occupants--;
             sim.OnGuestServed(p);
+            servedAccum++;
 
             Pos[i] = p.entranceDir; Node[i] = p.entranceNode >= 0 ? p.entranceNode : grid.Nearest(Pos[i], Node[i]);
             State[i] = TState.Idle; Anim[i] = TAnim.Idle; Timer[i] = rng.Range(0.3f, 1.6f);
@@ -748,8 +764,9 @@ namespace PlanetResort.Core
             // Scenery is its own reward.
             float scenic = world.Appeal.Sample01(Pos[i]);
             int o = i * Need.Count;
-            Needs[o + Need.Fun] = Mathf.Min(100f, Needs[o + Need.Fun] + (0.25f + scenic * 1.2f) * dt);
-            Needs[o + Need.Relax] = Mathf.Min(100f, Needs[o + Need.Relax] + (0.15f + scenic * 0.9f) * dt);
+            // A bare resort slows the slide a little; only genuinely pretty surroundings outpace it.
+            Needs[o + Need.Fun] = Mathf.Min(100f, Needs[o + Need.Fun] + (0.08f + scenic * 0.5f) * dt);
+            Needs[o + Need.Relax] = Mathf.Min(100f, Needs[o + Need.Relax] + (0.05f + scenic * 0.35f) * dt);
             if (scenic > 0.45f && rng.Chance(0.02f * dt * 10f)) Think(i, thScenery);
             if (sim.Weather.Intensity > 0.3f && rng.Chance(0.01f * dt * 10f) && sim.Weather.RainAt(Pos[i]) > 0.4f) Think(i, thRain);
 

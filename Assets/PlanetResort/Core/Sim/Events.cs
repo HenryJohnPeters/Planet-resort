@@ -409,7 +409,7 @@ namespace PlanetResort.Core
                 });
             }
             if (t.PricePressure > 5f)
-                Active.Add(new Alert { id = "prices", title = "Grumbles about prices", body = "Guests keep walking away from the till. Consider cheaper pricing.", icon = "sell", manage = "prices", severity = 0 });
+                Active.Add(new Alert { id = "prices", title = "Grumbles about prices", body = "Guests keep running out of money. Lower some prices, or sell a holiday package that brings bigger spenders.", icon = "sell", manage = "prices", severity = 0 });
             float clean = 0f; int n = 0;
             foreach (Placed p in w.Items) if (!p.def.IsDeco && p.def.capacity > 0) { clean += p.cleanliness; n++; }
             if (n > 0 && clean / n < 0.4f)

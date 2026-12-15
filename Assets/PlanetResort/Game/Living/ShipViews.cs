@@ -89,10 +89,13 @@ namespace PlanetResort.Game
 
         Vector3 PadPoint(Ship s) => s.padDir * (frame.Radius + s.padHeight + PadDeck);
 
+        /// <summary>Ship sounds are positional, but a port on the far side of the planet should be silent, not just quiet.</summary>
+        bool Audible(Ship s) => frame.Planet != null && frame.Visible(s.padDir, 0.6f);
+
         void OnArriving(Ship s)
         {
             Ensure(s);
-            Audio.PlayAt(Sfx.ShipArrive, PadPoint(s));
+            if (Audible(s)) Audio.PlayAt(Sfx.ShipArrive, PadPoint(s));
         }
 
         void OnLanded(Ship s)
@@ -100,7 +103,7 @@ namespace PlanetResort.Game
             View v = Ensure(s);
             v.landedAt = frame.LifeTime;
             Vector3 pad = PadPoint(s);
-            Audio.PlayAt(Sfx.ShipLand, pad);
+            if (Audible(s)) Audio.PlayAt(Sfx.ShipLand, pad);
             if (Effects.Instance != null && frame.Planet != null && frame.Visible(s.padDir))
                 Effects.Instance.Dust(pad, s.padDir, 0.9f + (s.def != null ? s.def.scale : 1f) * 0.6f);
         }
@@ -109,7 +112,7 @@ namespace PlanetResort.Game
         {
             Ensure(s);
             Vector3 pad = PadPoint(s);
-            Audio.PlayAt(Sfx.ShipDepart, pad);
+            if (Audible(s)) Audio.PlayAt(Sfx.ShipDepart, pad);
             if (Effects.Instance != null && frame.Planet != null && frame.Visible(s.padDir)) Effects.Instance.Dust(pad, s.padDir, 0.7f);
         }
 

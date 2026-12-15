@@ -403,7 +403,7 @@ namespace PlanetResort.Game
                 bool current = sim.Package == p;
                 bool unlocked = sim.Progress.Unlocked(p.unlock, sim.Sandbox);
                 RectTransform card = Card("Package " + p.id);
-                if (current) HudKit.Backdrop(card, UITheme.WithAlpha(UITheme.Teal, 0.16f)).raycastTarget = false;
+                if (current) HudKit.CardBody(card).color = Color.Lerp(UITheme.Paper, UITheme.Teal, 0.18f);
                 CardHead(card, p.icon, unlocked ? UITheme.Coral : UITheme.Disabled, p.name, out RectTransform right);
                 if (current) Tag(right, "On sale", UITheme.Teal);
                 if (!string.IsNullOrEmpty(p.desc)) HudKit.Para(card, p.desc, UITheme.Tiny);
@@ -508,7 +508,7 @@ namespace PlanetResort.Game
                 int policy = i;
                 bool current = staff.Policy == i;
                 RectTransform card = Card("Policy " + i);
-                if (current) HudKit.Backdrop(card, UITheme.WithAlpha(UITheme.Teal, 0.16f)).raycastTarget = false;
+                if (current) HudKit.CardBody(card).color = Color.Lerp(UITheme.Paper, UITheme.Teal, 0.18f);
                 CardHead(card, icons[i], current ? UITheme.Teal : UITheme.InkSoft, StaffManager.PolicyNames[i], out RectTransform right);
                 if (current) Tag(right, "Current", UITheme.Teal);
                 HudKit.Para(card, StaffManager.PolicyDesc[i], UITheme.Tiny);

@@ -27,6 +27,8 @@ namespace PlanetResort.Game
         public float CrowdDensityNearFocus => crowd != null ? crowd.DensityNearFocus : 0f;
         public int VisibleStaff => staff != null ? staff.Drawn : 0;
         public int NightGlows => glow != null ? glow.Drawn : 0;
+        public int WildlifeDrawn => wildlife != null ? wildlife.Drawn : 0;
+        public int CloudsDrawn => weather != null ? weather.CloudsDrawn : 0;
 
         /// <summary>Burst job (true) or the identical main-thread loop (false) for the crowd build.</summary>
         public bool UseJobs
@@ -159,6 +161,7 @@ namespace PlanetResort.Game
             crowd.Flush();
             markers.Tick(frame);
             frame.Glow.Flush();
+            frame.Glow.ResetStats();
 
             FeedAudio(building);
         }

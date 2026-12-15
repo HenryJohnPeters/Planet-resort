@@ -497,7 +497,7 @@ namespace PlanetResort.Tests
                 AssertPrintable(p.name, w + " name", 26); AssertPrintable(p.desc, w + " desc", 140);
                 Assert.IsTrue(IsIcon(p.icon), w + ": icon '" + p.icon + "' is not in the icon font");
                 Assert.IsTrue(p.fare >= 0 && p.fare <= 1000, w + " fare"); Assert.IsTrue(p.stay >= 0.5f && p.stay <= 4f, w + " stay");
-                Assert.IsTrue(p.wealth >= 0.5f && p.wealth <= 2f, w + " wealth"); Assert.IsTrue(p.demand >= 0.4f && p.demand <= 2f, w + " demand");
+                Assert.IsTrue(p.wealth >= 0.5f && p.wealth <= 3.5f, w + " wealth"); Assert.IsTrue(p.demand >= 0.4f && p.demand <= 2f, w + " demand");
                 Assert.IsTrue(p.needs != null && p.needs.Length == Need.Count, w + " needs five decay multipliers");
                 foreach (float n in p.needs) Assert.IsTrue(n >= 0.4f && n <= 2f, w + " need multiplier " + n);
                 Assert.AreEqual(p.species == null, p.weights == null, w + ": species and weights go together");

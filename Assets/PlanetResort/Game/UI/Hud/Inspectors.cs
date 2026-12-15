@@ -283,7 +283,7 @@ namespace PlanetResort.Game
     {
         int index = -1, id;
         readonly TouristInfo info = new TouristInfo();
-        Text name, sub, traitDesc, moodWord, activity, wallet, spent, stay, bond;
+        Text nameText, sub, traitDesc, moodWord, activity, wallet, spent, stay, bond;
         Image faceDisc;
         Text faceIcon;
         UIBar mood;
@@ -318,9 +318,9 @@ namespace PlanetResort.Game
             RectTransform titles = UI.VStack(head, "Titles", 0f, 0f, TextAnchor.MiddleLeft);
             LayoutElement tl = titles.Size(-1f, -1f, 1f);
             tl.minWidth = 0f; tl.preferredWidth = 0f;
-            name = UI.Label(titles, "", UITheme.H3, UITheme.Ink, true);
-            name.BestFit(24);
-            name.Size(-1f, 54f);
+            nameText = UI.Label(titles, "", UITheme.H3, UITheme.Ink, true);
+            nameText.BestFit(24);
+            nameText.Size(-1f, 54f);
             RectTransform subRow = UI.HStack(titles, "Sub", 10f, 0f, TextAnchor.MiddleLeft);
             subRow.Size(-1f, 40f);
             Image badge = UI.Badge(subRow, "VIP", UITheme.Grape);
@@ -445,12 +445,12 @@ namespace PlanetResort.Game
         public void Tick()
         {
             Hud hud = H;
-            if (index < 0 || hud == null || hud.Session == null || name == null) return;
+            if (index < 0 || hud == null || hud.Session == null || nameText == null) return;
             TouristSim t = hud.Session.Sim.Tourists;
             if (!t.Alive(index, id)) return; // the controller deselects and this sheet closes itself
             t.Describe(index, info);
 
-            HudKit.SetText(name, info.name);
+            HudKit.SetText(nameText, info.name);
             HudKit.SetText(sub, string.IsNullOrEmpty(info.trait) ? info.species : info.species + "  ·  " + info.trait);
             HudKit.SetText(traitDesc, info.traitDesc ?? "");
             if (vip.activeSelf != info.vip) vip.SetActive(info.vip);

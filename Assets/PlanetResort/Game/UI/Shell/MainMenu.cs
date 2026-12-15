@@ -18,7 +18,7 @@ namespace PlanetResort.Game
         CanvasGroup group;
         RectTransform bottom;
         BrandLogo logo;
-        Text planetName, status, version, sandboxCaption;
+        Text planetName, status, version;
         RectTransform sandboxTag;
         UIButton play, sandboxButton;
         RectTransform shimmer;
@@ -80,7 +80,7 @@ namespace PlanetResort.Game
             // Everything else.
             RectTransform tiles = UI.HStack(bottom, "Tiles", 0f, 0f, TextAnchor.UpperCenter);
             Tile(tiles, "public", "Planets", ShellUI.OpenPlanets, out _);
-            sandboxButton = Tile(tiles, "all_inclusive", "Sandbox", OnSandbox, out sandboxCaption);
+            sandboxButton = Tile(tiles, "all_inclusive", "Sandbox", OnSandbox, out _);
             Tile(tiles, "collections", "Postcards", () => ShellUI.OpenGallery(), out _);
             Tile(tiles, "storefront", "Shop", ShellUI.OpenShop, out _);
             Tile(tiles, "settings", "Settings", ShellUI.OpenSettings, out _);
@@ -158,7 +158,6 @@ namespace PlanetResort.Game
             GameSession session = App.Session;
             bool sandboxOpen = App.Saves != null && App.Saves.Game.sandboxUnlocked;
             sandboxButton.SetIcon(sandboxOpen ? "all_inclusive" : "lock");
-            sandboxCaption.text = "Sandbox";
             if (session == null || session.Sim == null)
             {
                 planetName.text = "Planet Resort";

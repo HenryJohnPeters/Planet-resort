@@ -213,7 +213,7 @@ namespace PlanetResort.Game
             if (!open) return;
 
             RectTransform card = HudKit.VCard(column, "Alert body", UITheme.Paper, 20f, 12f, 28f, true);
-            card.Size(Mathf.Min(470f, hud.Canvas.x - 2f * HudKit.Margin), -1f);
+            card.Size(Mathf.Min(470f, hud.Area.x - 2f * HudKit.Margin), -1f);
             HudKit.Para(card, a.body, UITheme.Small, UITheme.Ink);
             Placed target = a.focusUid != 0 ? sim.World.Get(a.focusUid) : null;
             if (target != null)

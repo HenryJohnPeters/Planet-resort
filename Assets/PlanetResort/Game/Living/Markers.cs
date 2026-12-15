@@ -131,6 +131,7 @@ namespace PlanetResort.Game
                 hearts.Add(Facing(f, pos, Mathf.Sin(p.age * 3.5f) * 0.5f * f.Motion, size), Love);
             }
             stars.Flush(); hearts.Flush(); arrows.Flush(); bangs.Flush();
+            stars.ResetStats(); hearts.ResetStats(); arrows.ResetStats(); bangs.ResetStats();
             starsThisFrame = 0;
         }
     }

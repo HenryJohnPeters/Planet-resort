@@ -32,7 +32,7 @@ namespace PlanetResort.Game
         const float LineSeconds = 1.9f;
 
         UIRoot root;
-        bool splash, visible;
+        bool splash, visible, chimed;
         CanvasGroup group;
         BrandLogo logo;
         Text line;
@@ -87,7 +87,6 @@ namespace PlanetResort.Game
         void Start()
         {
             if (!splash) return;
-            Audio.Play(Sfx.Splash);
             logo.PlayIntro(0.15f);
         }
 
@@ -144,6 +143,12 @@ namespace PlanetResort.Game
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            // The sound bank is synthesised in the background at startup; play the jingle once, as soon as it exists.
+            if (splash && visible && !chimed && Audio.Ready)
+            {
+                chimed = true;
+                Audio.Play(Sfx.Fanfare);
+            }
             bar.Value = App.LoadProgress;
             lineTimer += dt;
             if (lineTimer >= LineSeconds) NextLine();

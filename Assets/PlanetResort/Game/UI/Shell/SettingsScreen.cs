@@ -250,7 +250,9 @@ namespace PlanetResort.Game
                 {
                     App.Saves.Game.tutorialDone = false;
                     App.Saves.SaveNow();
-                    ShellToast.Show("The tutorial is ready when you next press Play.", "school", 3.5f);
+                    ShellToast.Show(App.State == AppState.Playing
+                        ? "Done. The tutorial starts the next time you come back from the main menu."
+                        : "Done. The tutorial starts when you next press Play.", "school", 3.5f);
                     RefreshLive();
                 }, false, "Not now", "school");
         }

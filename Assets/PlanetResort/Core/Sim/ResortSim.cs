@@ -213,6 +213,14 @@ namespace PlanetResort.Core
             if (reward > 0) Economy.Earn(reward, Ledger.Other);
         }
 
+        /// <summary>Visits made by guests in the statistical pool earn experience like anyone else's, so progress
+        /// does not depend on how many guests a device can afford to simulate individually.</summary>
+        internal void OnPoolServed(int visits)
+        {
+            int reward = Progress.AddXp(visits);
+            if (reward > 0) Economy.Earn(reward, Ledger.Other);
+        }
+
         internal void OnGuestDeparted(Review r, float spent)
         {
             Progress.LifetimeGuests++;

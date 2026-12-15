@@ -23,7 +23,7 @@ namespace PlanetResort.Game
         public GameSession Session { get; private set; }
         public bool Landscape { get; private set; }
         public bool LeftHanded { get; private set; }
-        public Vector2 Canvas { get; private set; }
+        public Vector2 Area { get; private set; }
         /// <summary>True while the player is actually playing a loaded planet (the only time the HUD shows).</summary>
         public bool Playing => Session != null && App.State == AppState.Playing;
 
@@ -130,7 +130,7 @@ namespace PlanetResort.Game
         {
             Landscape = HudKit.IsLandscape;
             LeftHanded = App.Settings != null && App.Settings.LeftHanded;
-            Canvas = HudKit.CanvasSize();
+            Area = HudKit.CanvasSize();
             targets.Clear();
             if (chrome != null) HudKit.Kill(chrome);
 
@@ -169,7 +169,7 @@ namespace PlanetResort.Game
                 Objective.BuildView(row2, Landscape ? 660f : -1f);
             }
 
-            float column = Landscape ? Mathf.Min(780f, Canvas.x * 0.42f) : -1f;
+            float column = Landscape ? Mathf.Min(780f, Area.x * 0.42f) : -1f;
             RectTransform coachRow = UI.HStack(top, "Coach", 0f, 0f, near);
             Tutorial.BuildView(coachRow, column, Root.ToastLayer);
 
@@ -191,7 +191,7 @@ namespace PlanetResort.Game
             else
             {
                 float ax = LeftHanded ? 0f : 1f;
-                bottomStack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(LeftHanded ? 12f : -12f, 12f), new Vector2(Mathf.Min(840f, Canvas.x * 0.48f), 100f));
+                bottomStack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(LeftHanded ? 12f : -12f, 12f), new Vector2(Mathf.Min(840f, Area.x * 0.48f), 100f));
             }
             bottomStack.Fit(false, true);
             Bottom.BuildFloat(bottomStack);

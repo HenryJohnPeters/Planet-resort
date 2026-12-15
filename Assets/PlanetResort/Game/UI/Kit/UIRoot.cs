@@ -33,6 +33,7 @@ namespace PlanetResort.Game
         public event Action LayoutChanged;
 
         Rect lastSafe; int lastW, lastH;
+        RectTransform safeTop;
         int modalDepth;
         readonly List<UIScreen> open = new List<UIScreen>();
 
@@ -63,9 +64,11 @@ namespace PlanetResort.Game
             Safe = UI.Rect("Safe", Full).Stretch();
             HudLayer = UI.Rect("HUD", Safe).Stretch();
             PanelLayer = UI.Rect("Panels", Safe).Stretch();
-            ModalLayer = UI.Rect("Modals", Full).Stretch();
-            ToastLayer = UI.Rect("Toasts", Safe).Stretch();
+            // Draw order, back to front: world labels, HUD, sheets, full-screen screens, modals, toasts.
             OverlayLayer = UI.Rect("Overlay", Full).Stretch();
+            ModalLayer = UI.Rect("Modals", Full).Stretch();
+            safeTop = UI.Rect("Safe (top)", Full).Stretch();
+            ToastLayer = UI.Rect("Toasts", safeTop).Stretch();
             ApplyLayout();
 
             if (App.Settings != null) App.Settings.Changed += ApplyTextScale;
@@ -98,6 +101,8 @@ namespace PlanetResort.Game
             Safe.anchorMin = new Vector2(s.xMin / Mathf.Max(1, lastW), s.yMin / Mathf.Max(1, lastH));
             Safe.anchorMax = new Vector2(s.xMax / Mathf.Max(1, lastW), s.yMax / Mathf.Max(1, lastH));
             Safe.offsetMin = Vector2.zero; Safe.offsetMax = Vector2.zero;
+            safeTop.anchorMin = Safe.anchorMin; safeTop.anchorMax = Safe.anchorMax;
+            safeTop.offsetMin = Vector2.zero; safeTop.offsetMax = Vector2.zero;
             LayoutChanged?.Invoke();
         }
 

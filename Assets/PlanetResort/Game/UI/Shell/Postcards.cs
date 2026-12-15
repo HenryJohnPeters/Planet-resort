@@ -106,6 +106,28 @@ namespace PlanetResort.Game
             });
         }
 
+        /// <summary>
+        /// Plain main-thread save, used only if the threaded path fails (for example on a device whose encoder
+        /// refuses the raw pixel layout). Returns the file path, or null.
+        /// </summary>
+        public static string SaveBlocking(Texture2D image)
+        {
+            try
+            {
+                string path = NewPath();
+                Directory.CreateDirectory(Folder);
+                byte[] png = image.EncodeToPNG();
+                if (png == null || png.Length == 0) return null;
+                File.WriteAllBytes(path, png);
+                return path;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Postcard save failed: " + e.Message);
+                return null;
+            }
+        }
+
         /// <summary>Call on the main thread once a Save task has produced a file.</summary>
         public static void NotifySaved() { Changed?.Invoke(); }
 

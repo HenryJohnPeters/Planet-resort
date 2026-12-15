@@ -214,31 +214,37 @@ namespace PlanetResort.Tests
             Assert.Greater(ports.Count, 0, "no landing pad available at level " + Level);
             for (int i = 0; i < pads; i++) Assert.NotNull(Place(newest ? ports[ports.Count - 1] : ports[0]), "could not place a landing pad");
 
-            // Seats-in-use needed per guest for each need, from how often it comes up and how long a visit takes.
-            float[] share = { 0.14f, 0.2f, 0f, 0.16f, 0.06f };
-            int[] order = { Need.Rest, Need.Food, Need.Relax, Need.Shop, Need.Fun };
-            foreach (int k in order)
+            // Seats needed per guest for each need, from how often it comes up and how long a visit takes.
+            // Fun is split into daytime attractions and nightlife so a resort is not all bars.
+            const int Kinds = Need.Count + 1, Nightlife = Need.Count;
+            float[] share = { 0.14f, 0.14f, 1f, 0.16f, 0.06f, 0.07f };
+            var options = new List<BuildingDef>[Kinds];
+            var target = new float[Kinds]; var have = new float[Kinds]; var placed = new int[Kinds];
+            for (int k = 0; k < Kinds; k++)
             {
-                if (k == skipNeed) continue;
-                List<BuildingDef> options = AvailableForNeed(k);
-                if (options.Count == 0) continue;
+                int need = k == Nightlife ? Need.Fun : k;
+                options[k] = new List<BuildingDef>();
+                if (need == skipNeed) continue;
+                foreach (BuildingDef d in AvailableForNeed(need)) if (need != Need.Fun || d.night == (k == Nightlife)) options[k].Add(d);
                 // A sensible player builds what the guests on the current package can pay for: a third of the
                 // holiday money on a room, a tenth on any one treat. (The cheapest option is always allowed.)
-                float cap = budget * (k == Need.Rest ? 0.3f : 0.1f);
-                for (int i = options.Count - 1; i > 0; i--) if (options[i].price > cap) options.RemoveAt(i);
-                // Daytime attractions before nightlife, so a small resort is not all bars.
-                if (k == Need.Fun) options.Sort((a, b) => a.night != b.night ? (a.night ? 1 : -1) : a.cost.CompareTo(b.cost));
-                float target = k == Need.Rest ? beds : Mathf.Max(1f, beds * share[k] * capacityScale);
-                float have = 0f;
-                for (int i = 0; have < target && i < 4000; i++)
-                {
-                    // Cycle through what is on offer, biased toward one end of the price list.
-                    int span = Mathf.Min(options.Count, 3);
-                    BuildingDef def = newest ? options[options.Count - 1 - (i % span)] : options[i % span];
-                    Placed p = Place(def);
-                    if (p == null) break;
-                    have += p.Capacity;
-                }
+                float cap = budget * (need == Need.Rest ? 0.3f : 0.1f);
+                for (int i = options[k].Count - 1; i > 0; i--) if (options[k][i].price > cap) options[k].RemoveAt(i);
+                if (options[k].Count > 0) target[k] = k == Need.Rest ? beds : Mathf.Max(1f, beds * share[k] * capacityScale);
+            }
+            // Interleave: always build whatever is furthest behind, so beds, food and fun end up mixed together
+            // the way a player grows a resort, instead of a dormitory suburb miles from the nearest burger.
+            for (int guard = 0; guard < 6000; guard++)
+            {
+                int k = -1; float lowest = 1f;
+                for (int c = 0; c < Kinds; c++)
+                    if (target[c] > 0f && have[c] / target[c] < lowest) { lowest = have[c] / target[c]; k = c; }
+                if (k < 0) break;
+                int span = Mathf.Min(options[k].Count, 3);
+                BuildingDef def = newest ? options[k][options[k].Count - 1 - (placed[k] % span)] : options[k][placed[k] % span];
+                Placed p = Place(def);
+                if (p == null) { target[k] = 0f; continue; }
+                have[k] += p.Capacity; placed[k]++;
             }
             Decorate(decorations);
             ConnectToPort(paths);

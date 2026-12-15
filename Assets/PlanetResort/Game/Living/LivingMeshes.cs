@@ -336,6 +336,8 @@ namespace PlanetResort.Game
             {
                 int a = m.T[t], b = m.T[t + 1], c = m.T[t + 2];
                 if (buried[a] && buried[b] && buried[c]) continue;
+                // The sphere primitive's pole triangles have no area; no point shipping them 80 times over.
+                if (Vector3.Cross(m.V[b] - m.V[a], m.V[c] - m.V[a]).sqrMagnitude < 1e-10f) continue;
                 keep.Add(a); keep.Add(b); keep.Add(c);
             }
             m.T.Clear(); m.T.AddRange(keep);

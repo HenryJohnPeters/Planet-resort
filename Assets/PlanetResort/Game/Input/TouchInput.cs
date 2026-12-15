@@ -127,7 +127,10 @@ namespace PlanetResort.Game
                     {
                         captor = null;
                         for (int i = 0; i < handlers.Count; i++)
-                            if (handlers[i].isActiveAndEnabled && handlers[i].OnDragBegin(startPos)) { captor = handlers[i]; break; }
+                        {
+                            GestureHandler h = handlers[i]; // a handler may unregister itself inside the callback
+                            if (h.isActiveAndEnabled && h.OnDragBegin(startPos)) { captor = h; break; }
+                        }
                         phase = Phase.Dragging;
                         if (captor != null) captor.OnDrag(p0, p0 - startPos);
                     }
@@ -135,7 +138,10 @@ namespace PlanetResort.Game
                     {
                         longPressFired = true;
                         for (int i = 0; i < handlers.Count; i++)
-                            if (handlers[i].isActiveAndEnabled && handlers[i].OnLongPress(p0)) break;
+                        {
+                            GestureHandler h = handlers[i];
+                            if (h.isActiveAndEnabled && h.OnLongPress(p0)) break;
+                        }
                     }
                     break;
 
@@ -195,13 +201,20 @@ namespace PlanetResort.Game
         void DispatchTwo(float pinch, float twist, Vector2 pan, Vector2 centre)
         {
             for (int i = 0; i < handlers.Count; i++)
-                if (handlers[i].isActiveAndEnabled && handlers[i].OnTwoFinger(pinch, twist, pan, centre)) break;
+            {
+                GestureHandler h = handlers[i];
+                if (h.isActiveAndEnabled && h.OnTwoFinger(pinch, twist, pan, centre)) break;
+            }
         }
 
         void EndTwo()
         {
             twoActive = false;
-            for (int i = 0; i < handlers.Count; i++) if (handlers[i].isActiveAndEnabled) handlers[i].OnTwoFingerEnd();
+            for (int i = 0; i < handlers.Count; i++)
+            {
+                GestureHandler h = handlers[i];
+                if (h.isActiveAndEnabled) h.OnTwoFingerEnd();
+            }
         }
 
         void HandleMouseExtras(Vector2 pos)

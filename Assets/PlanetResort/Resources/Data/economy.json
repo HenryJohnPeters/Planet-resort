@@ -3,41 +3,41 @@
     {
       "id": "classic", "name": "Classic Getaway", "icon": "beach_access", "unlock": 1,
       "desc": "A bit of everything for a bit of everyone. Sun, sea, and a buffet of uncertain origin.",
-      "fare": 30, "stay": 1.5, "wealth": 1.0, "demand": 1.0,
+      "fare": 20, "stay": 1.5, "wealth": 1.0, "demand": 1.0,
       "needs": [1.0, 1.0, 1.0, 1.0, 1.0]
     },
     {
       "id": "backpack", "name": "Budget Backpackers", "icon": "backpack", "unlock": 3,
       "desc": "They arrive in bulk, sleep anywhere and spend almost nothing. But there are SO many of them.",
-      "fare": 14, "stay": 1.0, "wealth": 0.6, "demand": 1.5,
+      "fare": 10, "stay": 1.0, "wealth": 0.6, "demand": 1.5,
       "species": ["gloop", "zorb", "lofti", "mogul"], "weights": [2.0, 1.6, 0.4, 0.1],
       "needs": [1.1, 1.1, 0.8, 0.7, 0.6]
     },
     {
       "id": "family", "name": "Family Fun Fortnight", "icon": "family_restroom", "unlock": 5,
       "desc": "Long stays, short attention spans. Needs feeding and entertaining roughly every nine minutes.",
-      "fare": 42, "stay": 2.25, "wealth": 1.0, "demand": 1.1,
+      "fare": 32, "stay": 2.25, "wealth": 1.6, "demand": 1.1,
       "species": ["human", "nimbi", "mogul"], "weights": [2.2, 1.6, 0.4],
       "needs": [1.25, 1.35, 1.0, 0.8, 1.1]
     },
     {
       "id": "party", "name": "Party Planet", "icon": "celebration", "unlock": 8,
       "desc": "Sleep is for the journey home. Bring nightlife, bring rides, bring earplugs for everybody else.",
-      "fare": 36, "stay": 1.25, "wealth": 1.15, "demand": 1.25,
+      "fare": 30, "stay": 1.25, "wealth": 1.3, "demand": 1.25,
       "species": ["zorb", "nimbi", "human", "lofti"], "weights": [3.0, 2.0, 1.2, 0.3],
       "needs": [1.0, 1.6, 0.65, 0.7, 0.9]
     },
     {
       "id": "wellness", "name": "Wellness Retreat", "icon": "spa", "unlock": 11,
       "desc": "Calm, wealthy guests who want pools, spas and silence. They will pay extra for the silence.",
-      "fare": 70, "stay": 2.5, "wealth": 1.5, "demand": 0.8,
+      "fare": 60, "stay": 2.5, "wealth": 2.4, "demand": 0.8,
       "species": ["lofti", "gloop", "mogul", "zorb"], "weights": [2.5, 1.5, 1.5, 0.3],
       "needs": [0.85, 0.6, 1.1, 1.7, 0.9]
     },
     {
       "id": "luxury", "name": "Luxury Escape", "icon": "diamond", "unlock": 14,
       "desc": "Fewer guests, fatter wallets, higher standards. They expect the best, and they tip in gemstones.",
-      "fare": 120, "stay": 2.0, "wealth": 2.0, "demand": 0.6,
+      "fare": 110, "stay": 2.0, "wealth": 3.0, "demand": 0.6,
       "species": ["mogul", "lofti", "servo", "gloop", "zorb"], "weights": [4.0, 2.2, 1.5, 0.3, 0.3],
       "needs": [1.1, 0.9, 1.0, 1.3, 1.5]
     }
@@ -72,25 +72,25 @@
   ],
 
   "levels": [
-    { "xp": 60,    "reward": 400,   "title": "Promising Sandbar" },
-    { "xp": 160,   "reward": 600,   "title": "Hidden Gem (Very Hidden)" },
-    { "xp": 320,   "reward": 800,   "title": "Mildly Recommended" },
-    { "xp": 560,   "reward": 1000,  "title": "Proper Little Resort" },
-    { "xp": 900,   "reward": 1500,  "title": "Brochure Material" },
-    { "xp": 1400,  "reward": 2000,  "title": "Postcard Famous" },
-    { "xp": 2100,  "reward": 2500,  "title": "Regional Treasure" },
-    { "xp": 3100,  "reward": 3500,  "title": "Comet-Stop Favourite" },
-    { "xp": 4500,  "reward": 4500,  "title": "Sector Sensation" },
-    { "xp": 6400,  "reward": 6000,  "title": "Five-Moon Destination" },
-    { "xp": 9000,  "reward": 8000,  "title": "Quadrant Darling" },
-    { "xp": 12500, "reward": 10000, "title": "Honeymoon Capital" },
-    { "xp": 17000, "reward": 13000, "title": "Jewel of the Spiral Arm" },
-    { "xp": 23000, "reward": 16000, "title": "Interstellar Hotspot" },
-    { "xp": 31000, "reward": 20000, "title": "Galactic Must-See" },
-    { "xp": 41000, "reward": 25000, "title": "Bucket-List Planet" },
-    { "xp": 54000, "reward": 30000, "title": "Paradise, Legally Speaking" },
-    { "xp": 70000, "reward": 40000, "title": "Wonder of the Known Universe" },
-    { "xp": 90000, "reward": 50000, "title": "Best Planet Ever (Self-Certified)" }
+    { "xp": 50, "reward": 400, "title": "Promising Sandbar" },
+    { "xp": 130, "reward": 600, "title": "Hidden Gem (Very Hidden)" },
+    { "xp": 270, "reward": 800, "title": "Mildly Recommended" },
+    { "xp": 480, "reward": 1200, "title": "Proper Little Resort" },
+    { "xp": 820, "reward": 1600, "title": "Brochure Material" },
+    { "xp": 1400, "reward": 2000, "title": "Postcard Famous" },
+    { "xp": 2350, "reward": 2500, "title": "Regional Treasure" },
+    { "xp": 3800, "reward": 3200, "title": "Comet-Stop Favourite" },
+    { "xp": 5900, "reward": 4000, "title": "Sector Sensation" },
+    { "xp": 8800, "reward": 5000, "title": "Five-Moon Destination" },
+    { "xp": 12800, "reward": 6000, "title": "Quadrant Darling" },
+    { "xp": 18300, "reward": 7500, "title": "Honeymoon Capital" },
+    { "xp": 25800, "reward": 9000, "title": "Jewel of the Spiral Arm" },
+    { "xp": 36000, "reward": 11000, "title": "Interstellar Hotspot" },
+    { "xp": 49500, "reward": 13000, "title": "Galactic Must-See" },
+    { "xp": 67000, "reward": 15000, "title": "Bucket-List Planet" },
+    { "xp": 89000, "reward": 18000, "title": "Paradise, Legally Speaking" },
+    { "xp": 116000, "reward": 21000, "title": "Wonder of the Known Universe" },
+    { "xp": 148000, "reward": 25000, "title": "Best Planet Ever (Self-Certified)" }
   ],
 
   "objectives": [

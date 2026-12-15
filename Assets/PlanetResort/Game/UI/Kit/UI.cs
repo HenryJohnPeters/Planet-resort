@@ -121,7 +121,12 @@ namespace PlanetResort.Game
 
         public static void Clear(Transform t)
         {
-            for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+            for (int i = t.childCount - 1; i >= 0; i--)
+            {
+                GameObject go = t.GetChild(i).gameObject;
+                go.SetActive(false); // Destroy is deferred to end of frame; hide now so layouts do not count it
+                UnityEngine.Object.Destroy(go);
+            }
         }
 
         // ------------------------------------------------------------------ visuals
@@ -300,15 +305,13 @@ namespace PlanetResort.Game
         public static Image Badge(Transform parent, string text, Color background, Color? textColor = null, int size = UITheme.Tiny)
         {
             Image bg = Image(parent, "Badge", UISprites.Rounded(16), background);
-            RectTransform row = HStack(bg.transform, "Row", 6f, 0f, TextAnchor.MiddleCenter);
-            row.Stretch(14f, 4f, 14f, 4f);
-            Line(row, text, size, textColor ?? UITheme.White, true, TextAnchor.MiddleCenter);
             var hl = bg.gameObject.AddComponent<HorizontalLayoutGroup>();
             hl.padding = new RectOffset(16, 16, 6, 6); hl.childAlignment = TextAnchor.MiddleCenter;
             hl.childControlWidth = true; hl.childControlHeight = true; hl.childForceExpandWidth = false; hl.childForceExpandHeight = false;
-            UnityEngine.Object.Destroy(row.gameObject);
             Line(bg.transform, text, size, textColor ?? UITheme.White, true, TextAnchor.MiddleCenter);
-            bg.Fit(true, true);
+            // Inside a layout group the parent sizes the badge from its preferred size; only a free-standing
+            // badge needs to size itself.
+            if (parent.GetComponent<LayoutGroup>() == null) bg.Fit(true, true);
             return bg;
         }
 
@@ -548,7 +551,8 @@ namespace PlanetResort.Game
         {
             UIRoot host = UIRoot.Instance;
             if (host == null || !host.isActiveAndEnabled) { step?.Invoke(1f); done?.Invoke(); return null; }
-            return host.StartCoroutine(Routine(Instant ? 0f : duration, step, done, ease, Instant ? 0f : delay));
+            // Reduce Motion removes the animation, not the wait: timed hides must still be timed.
+            return host.StartCoroutine(Routine(Instant ? 0f : duration, step, done, ease, delay));
         }
 
         static IEnumerator Routine(float duration, Action<float> step, Action done, Ease ease, float delay)

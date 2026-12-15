@@ -93,7 +93,7 @@ namespace PlanetResort.Game
             LoadSeen();
             float height = Landscape ? MaxHeight : Mathf.Min(MaxPortraitHeight, 830f);
             Place(height);
-            float panelH = Mathf.Min(height, MaxHeight), panelW = Landscape ? Mathf.Min(LandscapeWidth, Canvas.x * 0.46f) : Canvas.x - 24f;
+            float panelH = Mathf.Min(height, MaxHeight), panelW = Landscape ? Mathf.Min(LandscapeWidth, Area.x * 0.46f) : Area.x - 24f;
 
             RectTransform body = UI.VStack(Panel, "Body", 4f, 0f);
             body.Stretch(12f, 8f, 12f, 12f);
@@ -175,7 +175,7 @@ namespace PlanetResort.Game
         {
             int index = categories.IndexOf(cat);
             if (index < 0 || categories.Count < 2 || tabScroll == null) return;
-            Canvas.ForceUpdateCanvases();
+            UnityEngine.Canvas.ForceUpdateCanvases();
             float overflow = tabScroll.content.rect.width - tabScroll.viewport.rect.width;
             if (overflow <= 0f) return;
             RectTransform chip = tabs[cat].Rt;
@@ -280,7 +280,7 @@ namespace PlanetResort.Game
 
             // Details: a quiet "i" in the corner, or simply hold the card.
             RectTransform info = UI.Rect("Info", card);
-            info.Pin(new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(UITheme.Touch * 0.8f, UITheme.Touch * 0.8f));
+            info.Pin(new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(UITheme.Touch, UITheme.Touch));
             Image idisc = UI.Image(info, "Disc", UISprites.Circle, UITheme.WithAlpha(UITheme.Paper, 0.92f));
             idisc.rectTransform.Pin(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-14f, -14f), new Vector2(46f, 46f));
             Text iicon = UI.Icon(idisc.transform, "info", 40, UITheme.InkSoft);
@@ -327,8 +327,6 @@ namespace PlanetResort.Game
             def = d;
             Show();
         }
-
-        protected override void OnHide() { }
 
         protected override void Compose()
         {

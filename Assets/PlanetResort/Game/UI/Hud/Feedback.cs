@@ -432,10 +432,7 @@ namespace PlanetResort.Game
             if (session == null) return;
             int amount = session.OfflineEarnings;
             RectTransform card = HudKit.ModalCard(Safe, "Welcome back", CardWidth(860f));
-            Image disc = HudKit.IconDisc(card, "beach_access", 132f, UITheme.Teal);
-            // A stack would stretch the disc: hold it at its own size.
-            LayoutElement dl = disc.GetComponent<LayoutElement>();
-            dl.flexibleWidth = 0f;
+            HudKit.IconDisc(HudKit.CentreRow(card), "beach_access", 132f, UITheme.Teal);
             UI.Label(card, "Welcome back!", UITheme.H2, UITheme.Ink, true, TextAnchor.MiddleCenter);
             string away = HudKit.Duration(Math.Min(session.SecondsAway, 2 * 3600));
             string lead = session.SecondsAway > 2 * 3600 + 60
