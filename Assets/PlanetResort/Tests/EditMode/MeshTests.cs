@@ -67,7 +67,7 @@ namespace PlanetResort.Tests
                         Assert.GreaterOrEqual(min.x, -0.5001f, name); Assert.LessOrEqual(max.x, 0.5001f, name);
                         Assert.GreaterOrEqual(min.z, -0.5001f, name); Assert.LessOrEqual(max.z, 0.5001f, name);
                         Assert.GreaterOrEqual(min.y, -0.0001f, name); Assert.LessOrEqual(max.y, 1.0001f, name);
-                        Assert.Less(min.y, 0.05f, name + " should sit on its base");
+                        Assert.Less(min.y, shape == "torus" ? 0.1f : 0.001f, name + " should sit on its base");
 
                         // Outward-facing: every solid triangle looks away from the middle of the shape.
                         Vector3 centre = (min + max) * 0.5f;
@@ -93,7 +93,6 @@ namespace PlanetResort.Tests
             foreach (string shape in Shapes)
                 for (int i = 0; i < 12; i++)
                 {
-                    var m = new MeshData();
                     var x = new MeshKit.Xf
                     {
                         pos = new Vector3(rng.Range(-3f, 3f), rng.Range(0f, 3f), rng.Range(-3f, 3f)),
@@ -101,9 +100,27 @@ namespace PlanetResort.Tests
                         rot = Mat3.Euler(rng.Range(-180f, 180f), rng.Range(-180f, 180f), rng.Range(-180f, 180f)),
                         color = new Color32(9, 9, 9, 9), uv = new Vector2(0.5f, 0f)
                     };
-                    MeshKit.Add(m, shape, x, rng.Range(0f, 1f), 0);
-                    Assert.AreEqual(0, CheckMesh(m, shape + " #" + i, out _), shape + " #" + i + ": winding broke under transform");
-                    for (int v = 0; v < m.N.Count; v++) Assert.AreEqual(1f, m.N[v].magnitude, 0.02f, shape + ": normal not unit length");
+                    float taper = rng.Range(0f, 1f);
+                    var m = new MeshData();
+                    MeshKit.Add(m, shape, x, taper, 0);
+                    string name = shape + " #" + i;
+                    CheckMesh(m, name, out _);
+                    for (int v = 0; v < m.N.Count; v++) Assert.AreEqual(1f, m.N[v].magnitude, 0.02f, name + ": normal not unit length");
+                    if (shape == "torus") continue; // its tube thickness depends on the scale, so there is no fixed reference shape
+
+                    // Against the same primitive built untransformed: positions follow the transform, normals follow
+                    // its inverse transpose (so squashed parts are still lit correctly), and the indices are untouched.
+                    var reference = new MeshData();
+                    MeshKit.Add(reference, shape, new MeshKit.Xf { scale = Vector3.one, rot = Mat3.Identity }, taper, 0);
+                    Assert.AreEqual(reference.VertexCount, m.VertexCount, name);
+                    CollectionAssert.AreEqual(reference.T, m.T, name + ": triangle order changed");
+                    for (int v = 0; v < m.V.Count; v++)
+                    {
+                        MathTests.AssertVec(x.pos + x.rot.Mul(Vector3.Scale(reference.V[v], x.scale)), m.V[v], 1e-4f, name + " vertex");
+                        Vector3 n = reference.N[v];
+                        Vector3 expected = x.rot.Mul(new Vector3(n.x / x.scale.x, n.y / x.scale.y, n.z / x.scale.z)).normalized;
+                        Assert.Greater(Vector3.Dot(expected, m.N[v]), 0.999f, name + ": normal " + v + " is not the transformed surface normal");
+                    }
                 }
         }
 

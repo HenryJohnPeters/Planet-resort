@@ -64,33 +64,29 @@ namespace PlanetResort.Tests
 
         public static TestResort Resort(int level = 1, int agentCapacity = 1024) => new TestResort(level, agentCapacity, Data);
 
-        static readonly Dictionary<int, Vector3> plateaus = new Dictionary<int, Vector3>();
-
         /// <summary>
-        /// A stretch of gentle dry land with at least 'units' of room in every direction, so geometry tests are
-        /// not at the mercy of a nearby cliff or coastline. Deterministic for a given planet seed.
+        /// Grades a disc of ground to one height (blending out over three units), so geometry tests get a known
+        /// flat site whatever the coastline is doing. Returns the centre for convenience.
         /// </summary>
-        public static Vector3 Plateau(World w, float units = 9f)
+        public static Vector3 Level(World w, Vector3 centre, float radius, float height)
         {
-            int key = w.Terrain.Def.seed * 1000 + Mathf.RoundToInt(units * 10f);
-            if (plateaus.TryGetValue(key, out Vector3 hit)) return hit;
             PlanetTerrain t = w.Terrain;
             var near = new List<int>();
-            Vector3 best = w.Terrain.FindStartSite(); float bestScore = float.NegativeInfinity;
-            for (int v = 0; v < t.Height.Length; v += 7)
+            const float blend = 3f;
+            t.Grid.Within(centre, (radius + blend) / t.Radius, near);
+            foreach (int v in near)
             {
-                float h = t.Height[v];
-                if (h < 0.3f || h > 1.4f || Mathf.Abs(t.Grid.Verts[v].y) > 0.7f) continue;
-                t.Grid.Within(t.Grid.Verts[v], units / t.Radius, near);
-                float min = float.MaxValue, max = float.MinValue;
-                foreach (int n in near) { min = Mathf.Min(min, t.Height[n]); max = Mathf.Max(max, t.Height[n]); }
-                if (min < 0.2f) continue;
-                float score = -(max - min);
-                if (score > bestScore) { bestScore = score; best = t.Grid.Verts[v]; }
+                float d = SphereMath.Angle(t.Grid.Verts[v], centre) * t.Radius;
+                float k = d <= radius ? 1f : 1f - Mathf.SmoothStep(0f, 1f, (d - radius) / blend);
+                t.Height[v] = Mathf.Lerp(t.Height[v], height, k);
             }
-            plateaus[key] = best;
-            return best;
+            t.Refresh(near);
+            w.Nav.SyncTerrain();
+            return centre;
         }
+
+        /// <summary>A flat building site 14 units in radius at the planet's start location.</summary>
+        public static Vector3 Site(World w) => Level(w, w.Terrain.FindStartSite(), 14f, 0.5f);
 
         /// <summary>A direction over open sea of the wanted depth near 'around' (negative heights), or the zero vector.</summary>
         public static Vector3 FindWater(World w, Vector3 around, float minDepth, float maxDepth, float searchUnits = 60f)

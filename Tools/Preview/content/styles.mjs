@@ -14,6 +14,13 @@ const variants = [
   { id: 'lemon', name: 'Lemon Fizz', primary: '#FFFBE0', secondary: '#5DB7DE', roof: '#FFD23F', accent: '#FF8A5B' },
   { id: 'moonbase', name: 'Moonbase Chic', primary: '#ECEFF4', secondary: '#8FA3BF', roof: '#5E6C84', accent: '#FF6B6B' },
   { id: 'midnight', name: 'Midnight Luxe', primary: '#454A6B', secondary: '#E8C36A', roof: '#2A2D45', accent: '#7DF9FF' },
+  // Cosmetic packs (see Game/App/Monetisation.cs). Extras only: everything above is free.
+  { id: 'synthwave', name: 'Synthwave Sunset', primary: '#3B2A5E', secondary: '#FF6AD5', roof: '#231942', accent: '#FFD166', pack: 'neon_nights' },
+  { id: 'arcade', name: 'Arcade Glow', primary: '#1F2540', secondary: '#39E5C8', roof: '#F9357A', accent: '#F9F871', pack: 'neon_nights' },
+  { id: 'laser', name: 'Laser Lemon', primary: '#2C2F3F', secondary: '#B8FF4F', roof: '#6A4CFF', accent: '#FF5DA2', pack: 'neon_nights' },
+  { id: 'amethyst', name: 'Amethyst Frost', primary: '#F3EEFF', secondary: '#B79CF2', roof: '#7A5CC9', accent: '#9BF6FF', pack: 'crystal_coast' },
+  { id: 'aurora', name: 'Aurora Ice', primary: '#EEFBFF', secondary: '#7DE3D0', roof: '#5AA9E6', accent: '#F7AEF8', pack: 'crystal_coast' },
+  { id: 'rosequartz', name: 'Rose Quartz', primary: '#FFF4F7', secondary: '#F4A6C0', roof: '#D98BB0', accent: '#C3B3FF', pack: 'crystal_coast' },
 ];
 
 // Ornament positions are normalised by ModelBuilder: x,z in [-1,1] of the half-footprint and y in BUILDING
@@ -42,6 +49,15 @@ const themes = [
     ornaments: flat(mirror(cone(FX, 0, FZ, 0.34, 0.24, 0.34, 'wood', { n: 3 }), cyl(FX, 0, FZ, 0.19, 0.5, 0.19, 'trim', { n: 6, taper: 0.3 }),
       cone(FX, 0, FZ, 0.17, 0.8, 0.17, 'wood', { n: 6 })),
       grp(1, [0, 1.1, 0], { anim: 'spin', sp: 60 }, sphere(0.4, 1.1, 0, 0.18, 0.18, 0.18, 'metal', { n: 6 }), cyl(0.4, 1.1, 0, 0.02, 0.3, 0.02, 'light', { n: 4, e: 1, r: [0, 0, -40] }))) },
+  // Pack-exclusive themes: purely cosmetic (no district totem), usable as soon as the pack is owned.
+  { id: 'synth', name: 'Synthwave Strip', desc: 'Hot pink grids and chrome palms. It is always 1986 somewhere.', unlock: 1, pack: 'neon_nights',
+    trim: '#2B1E4F', wood: '#5A2A82', stone: '#241A44', metal: '#C9B6FF', glass: '#FF7AE0', light: '#39E5C8',
+    ornaments: flat(mirror(cone(FX, 0, FZ, 0.3, 0.9, 0.3, 'light', { n: 4, e: 1 }), cyl(FX, 0, FZ, 0.36, 0.08, 0.36, 'trim', { n: 6 })),
+      grp(1, [0, 1.08, 0], { anim: 'spin', sp: 30 }, pyr(0, 1.08, 0, 0.5, 0.4, 0.5, 'glass', { e: 1 }), torus(0, 1.08, 0, 0.8, 0.05, 0.8, 'light', { n: 10, e: 1 }))) },
+  { id: 'aurora', name: 'Aurora Glass', desc: 'Frosted panes that shimmer green and violet. Window cleaners charge triple.', unlock: 1, pack: 'crystal_coast',
+    trim: '#F4FBFF', wood: '#BFE3EC', stone: '#DCEFF5', metal: '#CFE0F2', glass: '#8EF0C8', light: '#C9A7FF',
+    ornaments: flat(mirror(cyl(FX, 0, FZ, 0.14, 0.76, 0.14, 'glass', { n: 6, taper: 0.6, e: 0.9 }), sphere(FX, 0, FZ, 0.3, 0.2, 0.3, 'trim', { n: 6 })),
+      grp(1, [0, 1.08, 0], { anim: 'bob', sp: 0.25, amp: 0.06 }, sphere(0, 1.08, 0, 0.3, 0.3, 0.3, 'glass', { n: 6, e: 1 }), torus(0, 1.08, 0, 0.56, 0.05, 0.56, 'light', { n: 10, e: 1, r: [20, 0, 0] }))) },
 ];
 
 const paths = [

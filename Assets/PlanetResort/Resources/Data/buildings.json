@@ -378,7 +378,7 @@
       ]
     },
     {
-      "id": "bean_cafe", "name": "Bean There Café", "cat": "food", "icon": "local_cafe",
+      "id": "bean_cafe", "name": "Bean There Cafe", "cat": "food", "icon": "local_cafe",
       "desc": "Artisan coffee served with a small biscuit and a large opinion.", "cost": 2400, "upkeep": 60, "unlock": 5, "w": 2.4, "d": 2, "capacity": 10,
       "visit": 14, "price": 14, "need": "food", "satisfy": 55, "activity": "eat", "staff": 1, "appeal": 0.5,
       "parts": [
@@ -1321,7 +1321,7 @@
       ]
     },
     {
-      "id": "tourist_statue", "name": "Monument to the Unknown Tourist", "cat": "landmark", "icon": "emoji_events",
+      "id": "tourist_statue", "name": "The Unknown Tourist", "cat": "landmark", "icon": "emoji_events",
       "desc": "He came, he saw, he asked where the toilets were. A hero to us all.", "cost": 9000, "upkeep": 200, "unlock": 8, "w": 3.2, "d": 3.4,
       "capacity": 30, "visit": 12, "price": 8, "need": "fun", "satisfy": 70, "activity": "watch", "show": true, "outdoor": true, "staff": 1, "appeal": 6,
       "parts": [

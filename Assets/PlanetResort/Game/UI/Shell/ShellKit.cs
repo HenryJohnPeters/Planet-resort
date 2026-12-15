@@ -24,6 +24,7 @@ namespace PlanetResort.Game
             Root = root;
             Under = UI.Rect("Shell", root.Full).Stretch();
             Under.SetSiblingIndex(root.ModalLayer.GetSiblingIndex());
+            Under.gameObject.AddComponent<ShellGestures>();
             RectTransform top = UI.Rect("Shell Top", root.Full).Stretch();
             top.SetAsLastSibling();
             ModalHost = UI.Rect("Modals", top).Stretch();
@@ -170,19 +171,39 @@ namespace PlanetResort.Game
     }
 
     /// <summary>
-    /// Sits above the build and camera gesture handlers while a cinematic overlay is up. Taps and long
-    /// presses are swallowed (so nothing gets selected or picked up behind the overlay) and reported;
-    /// drags and pinches are reported and then left to the camera.
+    /// Sits above the build and camera gesture handlers while a cinematic overlay (showcase, postcard mode)
+    /// has claimed it. Taps and long presses are swallowed, so nothing gets selected or picked up behind the
+    /// overlay, and reported; drags and pinches are reported and then left to the camera.
+    /// One permanent instance: it never registers or unregisters mid-gesture, which the input router's
+    /// handler loop would not survive.
     /// </summary>
     public sealed class ShellGestures : GestureHandler
     {
-        public Action Tapped, Moved;
+        public static ShellGestures Instance { get; private set; }
+
+        object owner;
+        Action tapped, moved;
+
         public override int Priority => 100;
 
-        public override bool OnTap(Vector2 pos) { Tapped?.Invoke(); return true; }
-        public override bool OnLongPress(Vector2 pos) { Tapped?.Invoke(); return true; }
-        public override bool OnDragBegin(Vector2 startPos) { Moved?.Invoke(); return false; }
-        public override bool OnTwoFinger(float pinch, float twistDegrees, Vector2 pan, Vector2 centre) { Moved?.Invoke(); return false; }
+        protected override void OnEnable() { base.OnEnable(); Instance = this; }
+
+        public static void Claim(object owner, Action tapped, Action moved)
+        {
+            if (Instance == null) return;
+            Instance.owner = owner; Instance.tapped = tapped; Instance.moved = moved;
+        }
+
+        public static void Release(object owner)
+        {
+            if (Instance == null || !ReferenceEquals(Instance.owner, owner)) return;
+            Instance.owner = null; Instance.tapped = null; Instance.moved = null;
+        }
+
+        public override bool OnTap(Vector2 pos) { if (owner == null) return false; tapped?.Invoke(); return true; }
+        public override bool OnLongPress(Vector2 pos) { if (owner == null) return false; tapped?.Invoke(); return true; }
+        public override bool OnDragBegin(Vector2 startPos) { if (owner != null) moved?.Invoke(); return false; }
+        public override bool OnTwoFinger(float pinch, float twistDegrees, Vector2 pan, Vector2 centre) { if (owner != null) moved?.Invoke(); return false; }
     }
 
     /// <summary>Small builders shared by the shell screens. Everything here is assembled from the UI kit.</summary>

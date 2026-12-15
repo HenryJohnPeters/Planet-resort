@@ -16,7 +16,8 @@ namespace PlanetResort.Tests
         public float Income => Economy.Sum(income);
         /// <summary>Running costs only: construction is an investment, not an operating expense.</summary>
         public float Running => expense[Ledger.Upkeep] + expense[Ledger.Wages] + expense[Ledger.Advertising] + expense[Ledger.Misc];
-        public float Net => Income - Running;
+        /// <summary>Operating profit: takings minus running costs, without one-off rewards and event windfalls.</summary>
+        public float Net => Income - income[Ledger.Other] - Running;
     }
 
     /// <summary>
@@ -205,8 +206,10 @@ namespace PlanetResort.Tests
         /// </summary>
         /// <param name="newest">Prefer the most advanced unlocked buildings instead of the cheapest.</param>
         /// <param name="skipNeed">Leave one need unserved (for "what if there is no food" scenarios), -1 for none.</param>
-        public TestResort Build(int beds, int pads = 1, int decorations = 6, bool newest = false, int skipNeed = -1, int paths = 8, float capacityScale = 1f)
+        public TestResort Build(int beds, int pads = 1, int decorations = 6, bool newest = false, int skipNeed = -1, int paths = 8, float capacityScale = 1f, int package = 0)
         {
+            if (package > 0 && package < Data.Packages.Length) Sim.PackageIndex = package;
+            float budget = TypicalCash(Sim.Package);
             List<BuildingDef> ports = Available("port");
             Assert.Greater(ports.Count, 0, "no landing pad available at level " + Level);
             for (int i = 0; i < pads; i++) Assert.NotNull(Place(newest ? ports[ports.Count - 1] : ports[0]), "could not place a landing pad");
@@ -219,6 +222,12 @@ namespace PlanetResort.Tests
                 if (k == skipNeed) continue;
                 List<BuildingDef> options = AvailableForNeed(k);
                 if (options.Count == 0) continue;
+                // A sensible player builds what the guests on the current package can pay for: a third of the
+                // holiday money on a room, a tenth on any one treat. (The cheapest option is always allowed.)
+                float cap = budget * (k == Need.Rest ? 0.3f : 0.1f);
+                for (int i = options.Count - 1; i > 0; i--) if (options[i].price > cap) options.RemoveAt(i);
+                // Daytime attractions before nightlife, so a small resort is not all bars.
+                if (k == Need.Fun) options.Sort((a, b) => a.night != b.night ? (a.night ? 1 : -1) : a.cost.CompareTo(b.cost));
                 float target = k == Need.Rest ? beds : Mathf.Max(1f, beds * share[k] * capacityScale);
                 float have = 0f;
                 for (int i = 0; have < target && i < 4000; i++)
@@ -234,6 +243,25 @@ namespace PlanetResort.Tests
             Decorate(decorations);
             ConnectToPort(paths);
             return this;
+        }
+
+        /// <summary>Average holiday money of a guest on a package, given the species currently unlocked.</summary>
+        public float TypicalCash(PackageDef pkg)
+        {
+            float total = 0f, wealth = 0f;
+            foreach (SpeciesDef sp in Data.Species)
+            {
+                if (sp.unlock > Level) continue;
+                float w = 1f;
+                if (pkg != null && pkg.species != null && pkg.weights != null)
+                {
+                    int k = Array.IndexOf(pkg.species, sp.id);
+                    if (k >= 0 && k < pkg.weights.Length) w = pkg.weights[k];
+                }
+                total += w; wealth += w * sp.wealth;
+            }
+            float species = total > 0f ? wealth / total : 1f;
+            return (TouristSim.CashMin + TouristSim.CashMax) * 0.5f * (pkg != null ? pkg.wealth : 1f) * species;
         }
 
         public int Beds { get { int b = 0; foreach (Placed s in World.Stays) b += s.Capacity; return b; } }

@@ -1,0 +1,401 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using PlanetResort.Core;
+
+namespace PlanetResort.Game
+{
+    /// <summary>
+    /// The build catalogue: category tabs across the top and a grid of cards with 3D portraits. Portrait
+    /// shows two rows that scroll sideways; landscape docks to the side and scrolls vertically.
+    /// Tap a card to start placing it; hold it (or tap the little "i") for the details.
+    /// </summary>
+    public sealed class BuildMenuSheet : HudSheet
+    {
+        static readonly string[] Order = { "port", "stay", "food", "pool", "spa", "shop", "night", "ride", "future", "landmark", "deco", "nature" };
+        const string SeenKey = "pr.hud.seen";
+
+        readonly List<string> categories = new List<string>();
+        readonly Dictionary<string, HudChip> tabs = new Dictionary<string, HudChip>();
+        readonly Dictionary<string, GameObject> tabDots = new Dictionary<string, GameObject>();
+        readonly List<BuildingDef> items = new List<BuildingDef>();
+        HashSet<string> seen;
+        string category, wanted;
+        RectTransform gridContent;
+        ScrollRect gridScroll, tabScroll;
+        float gridHeight, gridWidth;
+
+        static Hud H => Hud.I;
+        static ResortSim Sim => Hud.I != null && Hud.I.Session != null ? Hud.I.Session.Sim : null;
+
+        public string Category => category;
+
+        public void Open(string cat = null)
+        {
+            wanted = cat;
+            Show();
+        }
+
+        // ------------------------------------------------------------------ "new" tracking
+
+        void LoadSeen()
+        {
+            if (seen != null) return;
+            seen = new HashSet<string>();
+            if (PlayerPrefs.HasKey(SeenKey))
+            {
+                foreach (string id in PlayerPrefs.GetString(SeenKey, "").Split(',')) if (id.Length > 0) seen.Add(id);
+            }
+            else if (App.Data != null)
+            {
+                // First run: the starting catalogue is not news.
+                foreach (BuildingDef d in App.Data.Buildings) if (d.unlock <= 1) seen.Add(d.id);
+                SaveSeen();
+            }
+        }
+
+        void SaveSeen()
+        {
+            PlayerPrefs.SetString(SeenKey, string.Join(",", seen));
+            PlayerPrefs.Save();
+        }
+
+        bool IsNew(ResortSim sim, BuildingDef d) => !d.wild && !sim.Sandbox && sim.IsUnlocked(d) && !seen.Contains(d.id);
+
+        /// <summary>True when something has been unlocked that the player has not looked at yet.</summary>
+        public bool AnyNew(ResortSim sim)
+        {
+            if (sim == null || sim.Sandbox) return false;
+            LoadSeen();
+            foreach (BuildingDef d in sim.Data.Buildings) if (IsNew(sim, d)) return true;
+            return false;
+        }
+
+        bool AnyNewIn(ResortSim sim, string cat)
+        {
+            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == cat && IsNew(sim, d)) return true;
+            return false;
+        }
+
+        void MarkSeen(ResortSim sim, string cat)
+        {
+            if (sim.Sandbox) return;
+            bool changed = false;
+            foreach (BuildingDef d in sim.Data.Buildings)
+                if (d.cat == cat && !d.wild && sim.IsUnlocked(d) && seen.Add(d.id)) changed = true;
+            if (changed) SaveSeen();
+        }
+
+        // ------------------------------------------------------------------ layout
+
+        protected override void Compose()
+        {
+            LoadSeen();
+            float height = Landscape ? MaxHeight : Mathf.Min(MaxPortraitHeight, 830f);
+            Place(height);
+            float panelH = Mathf.Min(height, MaxHeight), panelW = Landscape ? Mathf.Min(LandscapeWidth, Canvas.x * 0.46f) : Canvas.x - 24f;
+
+            RectTransform body = UI.VStack(Panel, "Body", 4f, 0f);
+            body.Stretch(12f, 8f, 12f, 12f);
+
+            RectTransform head = UI.HStack(body, "Head", 4f, 0f, TextAnchor.MiddleLeft);
+            head.Size(-1f, UITheme.Touch);
+            tabScroll = UI.Scroll(head, "Tabs", false, out RectTransform tabContent, 6f, 0f);
+            LayoutElement tl = tabScroll.Size(-1f, UITheme.Touch, 1f);
+            tl.minWidth = 0f; tl.preferredWidth = 0f;
+            UI.IconButton(head, "close", Hide, ButtonStyle.Ghost).ClickSound = null;
+
+            gridScroll = UI.Scroll(body, "Grid", Landscape, out gridContent, 12f, 10f);
+            LayoutElement gl = gridScroll.Size(-1f, -1f, -1f, 1f);
+            gl.minHeight = 0f;
+            gridHeight = panelH - 20f - UITheme.Touch - 4f;
+            gridWidth = panelW - 24f;
+
+            categories.Clear(); tabs.Clear(); tabDots.Clear();
+            GameData data = App.Data;
+            if (data == null) return;
+            foreach (string c in Order) if (HasItems(data, c)) categories.Add(c);
+            foreach (BuildingDef d in data.Buildings) if (!d.wild && !string.IsNullOrEmpty(d.cat) && !categories.Contains(d.cat)) categories.Add(d.cat);
+            foreach (string c in categories)
+            {
+                string cat = c;
+                HudChip chip = HudChip.Create(tabContent, UITheme.CategoryName(cat), UITheme.CategoryIcon(cat), () => Select(cat, true), false, UITheme.CategoryColor(cat));
+                chip.Button.ClickSound = Sfx.Tab;
+                Image dot = UI.Image(chip.Rt, "New", UISprites.Circle, UITheme.Coral);
+                HudKit.Ignore(dot);
+                dot.rectTransform.Pin(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-14f, -18f), new Vector2(24f, 24f));
+                dot.gameObject.SetActive(false);
+                tabs[cat] = chip; tabDots[cat] = dot.gameObject;
+                if (H != null) H.SetTarget("tab." + cat, chip.Rt);
+            }
+        }
+
+        static bool HasItems(GameData data, string cat)
+        {
+            foreach (BuildingDef d in data.Buildings) if (d.cat == cat && !d.wild) return true;
+            return false;
+        }
+
+        protected override void Refresh()
+        {
+            ResortSim sim = Sim;
+            if (sim == null || categories.Count == 0) return;
+            string pick = wanted != null && categories.Contains(wanted) ? wanted : category;
+            wanted = null;
+            if (pick == null || !categories.Contains(pick))
+            {
+                pick = null;
+                foreach (string c in categories) if (AnyNewIn(sim, c)) { pick = c; break; }
+                if (pick == null) pick = categories[0];
+            }
+            Select(pick, false);
+        }
+
+        protected override void OnHide()
+        {
+            // Whatever was on show has now been seen.
+            ResortSim sim = Sim;
+            if (sim != null && category != null && seen != null) MarkSeen(sim, category);
+        }
+
+        void Select(string cat, bool byHand)
+        {
+            ResortSim sim = Sim;
+            if (sim == null || gridContent == null) return;
+            if (byHand && category != null && category != cat) MarkSeen(sim, category);
+            category = cat;
+            foreach (var kv in tabs) kv.Value.Selected = kv.Key == cat;
+            foreach (var kv in tabDots) kv.Value.SetActive(kv.Key != cat && AnyNewIn(sim, kv.Key));
+            BuildGrid(sim);
+            if (!byHand) RevealTab(cat);
+        }
+
+        /// <summary>Scrolls the tab strip so the chosen category is on screen when the menu was opened at it.</summary>
+        void RevealTab(string cat)
+        {
+            int index = categories.IndexOf(cat);
+            if (index < 0 || categories.Count < 2 || tabScroll == null) return;
+            Canvas.ForceUpdateCanvases();
+            float overflow = tabScroll.content.rect.width - tabScroll.viewport.rect.width;
+            if (overflow <= 0f) return;
+            RectTransform chip = tabs[cat].Rt;
+            float centre = chip.anchoredPosition.x + chip.rect.width * (0.5f - chip.pivot.x);
+            tabScroll.horizontalNormalizedPosition = Mathf.Clamp01((centre - tabScroll.viewport.rect.width * 0.5f) / overflow);
+        }
+
+        // ------------------------------------------------------------------ cards
+
+        void BuildGrid(ResortSim sim)
+        {
+            HudKit.Wipe(gridContent);
+            gridContent.anchoredPosition = Vector2.zero;
+            gridScroll.StopMovement();
+
+            items.Clear();
+            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == category && !d.wild) items.Add(d);
+            items.Sort((a, b) => a.unlock != b.unlock ? a.unlock.CompareTo(b.unlock) : a.cost.CompareTo(b.cost));
+
+            if (!Landscape)
+            {
+                const float w = 252f;
+                float h = Mathf.Clamp((gridHeight - 20f - 12f) * 0.5f, 200f, 340f);
+                RectTransform column = null;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (i % 2 == 0)
+                    {
+                        column = UI.VStack(gridContent, "Column", 12f, 0f, TextAnchor.UpperCenter);
+                        column.Size(w, -1f);
+                    }
+                    Card(column, sim, items[i], w, h);
+                }
+            }
+            else
+            {
+                int perRow = gridWidth >= 700f ? 3 : 2;
+                float w = Mathf.Floor((gridWidth - 20f - 12f * (perRow - 1)) / perRow), h = 300f;
+                RectTransform row = null;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (i % perRow == 0) row = UI.HStack(gridContent, "Row", 12f, 0f, TextAnchor.UpperLeft);
+                    Card(row, sim, items[i], w, h);
+                }
+            }
+        }
+
+        void Card(Transform parent, ResortSim sim, BuildingDef def, float w, float h)
+        {
+            bool unlocked = sim.IsUnlocked(def);
+            Color tint = UITheme.CategoryColor(def.cat);
+            Vector2 top = new Vector2(0.5f, 1f), bottom = new Vector2(0.5f, 0f), mid = new Vector2(0.5f, 0.5f);
+
+            RectTransform card = UI.Rect("Card " + def.id, parent);
+            card.Size(w, h);
+            Image bg = card.gameObject.AddComponent<Image>();
+            bg.sprite = UISprites.Rounded(UITheme.RadiusSmall); bg.type = Image.Type.Sliced; bg.color = UITheme.Paper; bg.raycastTarget = true;
+
+            float thumb = Mathf.Clamp(h - 124f, 84f, 190f);
+            Image tile = UI.Image(card, "Tile", UISprites.Rounded(16f), UITheme.WithAlpha(tint, 0.2f));
+            tile.rectTransform.Pin(top, top, new Vector2(0f, -10f), new Vector2(w - 20f, thumb));
+            Text placeholder = UI.Icon(tile.transform, UITheme.CategoryIcon(def.cat), Mathf.RoundToInt(thumb * 0.5f), UITheme.WithAlpha(tint, 0.85f));
+            placeholder.rectTransform.Pin(mid, mid, Vector2.zero, new Vector2(thumb, thumb));
+            RectTransform rawRt = UI.Rect("Portrait", tile.transform);
+            rawRt.Pin(mid, mid, Vector2.zero, new Vector2(thumb, thumb));
+            RawImage raw = rawRt.gameObject.AddComponent<RawImage>();
+            raw.raycastTarget = false;
+            if (H != null) H.Thumbs.Request(def, raw, placeholder.gameObject);
+
+            Text name = UI.Label(card, def.name, UITheme.Small, UITheme.Ink, true, TextAnchor.MiddleCenter);
+            name.BestFit(18);
+            name.rectTransform.Pin(bottom, bottom, new Vector2(0f, 50f), new Vector2(w - 16f, 60f));
+
+            RectTransform cost = UI.HStack(card, "Cost", 6f, 0f, TextAnchor.MiddleCenter);
+            cost.Pin(bottom, bottom, new Vector2(0f, 10f), new Vector2(w - 16f, 38f));
+            if (sim.Sandbox) UI.Line(cost, "Free", UITheme.Tiny, UITheme.TealDark, true);
+            else
+            {
+                HudKit.Coin(cost, 28f);
+                UI.Line(cost, Economy.Format(def.cost), UITheme.Tiny, sim.Economy.CanAfford(def.cost) ? UITheme.Ink : UITheme.CoralDark, true);
+            }
+
+            if (!unlocked)
+            {
+                Image veil = UI.Image(card, "Locked", UISprites.Rounded(UITheme.RadiusSmall), UITheme.WithAlpha(UITheme.Cream, 0.7f));
+                veil.rectTransform.Stretch();
+                RectTransform tag = HudKit.HCard(card, "Level", UITheme.Ink, 0f, 6f, 24f);
+                HudKit.SetPadding(tag, 14, 18, 8, 8);
+                HudKit.Ico(tag, "lock", 30, UITheme.White);
+                UI.Line(tag, "Level " + def.unlock, UITheme.Tiny, UITheme.White, true);
+                tag.Fit(true, true);
+                tag.anchorMin = tag.anchorMax = top; tag.pivot = mid;
+                tag.anchoredPosition = new Vector2(0f, -10f - thumb * 0.5f);
+            }
+            else if (IsNew(sim, def))
+            {
+                Image badge = UI.Badge(card, "NEW", UITheme.Coral);
+                RectTransform brt = badge.rectTransform;
+                brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f);
+                brt.anchoredPosition = new Vector2(8f, -8f);
+            }
+
+            // Details: a quiet "i" in the corner, or simply hold the card.
+            RectTransform info = UI.Rect("Info", card);
+            info.Pin(new Vector2(1f, 1f), new Vector2(1f, 1f), Vector2.zero, new Vector2(UITheme.Touch * 0.8f, UITheme.Touch * 0.8f));
+            Image idisc = UI.Image(info, "Disc", UISprites.Circle, UITheme.WithAlpha(UITheme.Paper, 0.92f));
+            idisc.rectTransform.Pin(new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-14f, -14f), new Vector2(46f, 46f));
+            Text iicon = UI.Icon(idisc.transform, "info", 40, UITheme.InkSoft);
+            iicon.rectTransform.Stretch();
+            HudKit.Clickable(info, () => OpenDetails(def));
+
+            HudLongPress hold = card.gameObject.AddComponent<HudLongPress>();
+            hold.OnLongPress = () => OpenDetails(def);
+            UIButton click = HudKit.Clickable(card, null);
+            click.OnClick = () => { if (!hold.Consume()) Pick(def); };
+
+            if (H != null) H.SetTarget("card." + def.id, card);
+        }
+
+        void OpenDetails(BuildingDef def)
+        {
+            if (H != null) H.Details.Open(def);
+        }
+
+        /// <summary>Starts placing an item (also used by the details card).</summary>
+        public void Pick(BuildingDef def)
+        {
+            ResortSim sim = Sim;
+            if (sim == null || H == null || H.Session == null) return;
+            if (!sim.IsUnlocked(def))
+            {
+                Audio.Play(Sfx.Deny, 0.6f);
+                Haptics.Warning();
+                HudUI.Toast(def.name + " unlocks at level " + def.unlock, "lock");
+                return;
+            }
+            H.Session.Build.BeginPlace(def);
+            if (IsOpen) Hide();
+        }
+    }
+
+    /// <summary>Everything about one catalogue item, and a button to build it.</summary>
+    public sealed class BuildDetailsCard : HudModal
+    {
+        BuildingDef def;
+
+        public void Open(BuildingDef d)
+        {
+            def = d;
+            Show();
+        }
+
+        protected override void OnHide() { }
+
+        protected override void Compose()
+        {
+            Hud hud = Hud.I;
+            ResortSim sim = hud != null && hud.Session != null ? hud.Session.Sim : null;
+            if (def == null || sim == null) return;
+            Color tint = UITheme.CategoryColor(def.cat);
+            Vector2 mid = new Vector2(0.5f, 0.5f);
+
+            RectTransform card = HudKit.ModalCard(Safe, "Details", CardWidth(Landscape ? 1000f : 960f), UITheme.Pad, UITheme.PadSmall);
+            RectTransform head = UI.HStack(card, "Head", 20f, 0f, TextAnchor.MiddleLeft);
+            Image tile = UI.Image(head, "Tile", UISprites.Rounded(24f), UITheme.WithAlpha(tint, 0.22f));
+            tile.Size(200f, 200f);
+            Text placeholder = UI.Icon(tile.transform, UITheme.CategoryIcon(def.cat), 96, UITheme.WithAlpha(tint, 0.85f));
+            placeholder.rectTransform.Pin(mid, mid, Vector2.zero, new Vector2(180f, 180f));
+            RectTransform rawRt = UI.Rect("Portrait", tile.transform);
+            rawRt.Stretch(6f, 6f, 6f, 6f);
+            RawImage raw = rawRt.gameObject.AddComponent<RawImage>();
+            raw.raycastTarget = false;
+            hud.Thumbs.Request(def, raw, placeholder.gameObject);
+
+            RectTransform col = UI.VStack(head, "Titles", 8f, 0f, TextAnchor.MiddleLeft, false);
+            LayoutElement cl = col.Size(-1f, -1f, 1f);
+            cl.minWidth = 0f; cl.preferredWidth = 0f;
+            Text name = UI.Label(col, def.name, UITheme.H3, UITheme.Ink, true);
+            name.BestFit(26);
+            name.Size(Mathf.Max(200f, CardWidth(Landscape ? 1000f : 960f) - 2f * UITheme.Pad - 220f), 96f);
+            RectTransform chip = HudKit.HCard(col, "Category", tint, 0f, 8f, 26f);
+            HudKit.SetPadding(chip, 16, 20, 8, 8);
+            HudKit.Ico(chip, UITheme.CategoryIcon(def.cat), 32, UITheme.Ink);
+            UI.Line(chip, UITheme.CategoryName(def.cat), UITheme.Tiny, UITheme.Ink, true);
+
+            if (!string.IsNullOrEmpty(def.desc)) HudKit.Para(card, def.desc, UITheme.Small, UITheme.Ink);
+
+            RectTransform stats = HudKit.VCard(card, "Stats", UITheme.Paper, 20f, 2f);
+            HudKit.StatRow(stats, "payments", "Cost", sim.Sandbox ? "Free" : Economy.Format(def.cost));
+            if (def.upkeep > 0) HudKit.StatRow(stats, "receipt_long", "Running costs", Economy.Format(def.upkeep) + " a day");
+            if (def.capacity > 0) HudKit.StatRow(stats, "groups", def.IsPort ? "Ship size it can take" : "Room for", def.capacity + " guests");
+            if (def.price > 0) HudKit.StatRow(stats, "sell", "Price", Economy.Format(def.price) + (def.IsStay ? " a night" : " a visit"));
+            if (def.needIndex >= 0) HudKit.StatRow(stats, HudKit.NeedIcon(def.needIndex), "Good for", Need.Labels[def.needIndex]);
+            if (def.staff > 0) HudKit.StatRow(stats, "engineering", "Staff", def.staff.ToString());
+            if (def.appeal != 0f) HudKit.StatRow(stats, "local_florist", "Scenery", (def.appeal > 0f ? "+" : "") + def.appeal.ToString("0.#"));
+            HudKit.StatRow(stats, "square_foot", "Footprint", def.IsCircle ? def.w.ToString("0.#") + " across" : def.w.ToString("0.#") + " × " + def.d.ToString("0.#"));
+
+            string notes = "";
+            if (def.water) notes = Join(notes, "Floats on water");
+            if (def.night) notes = Join(notes, "Comes alive after dark");
+            if (def.outdoor) notes = Join(notes, "Open-air, so quieter in the rain");
+            if (def.district > 0f) notes = Join(notes, "Boosts matching-theme buildings nearby");
+            if (notes.Length > 0) HudKit.Para(card, notes, UITheme.Tiny, UITheme.InkSoft);
+
+            RectTransform row = UI.HStack(card, "Buttons", 12f, 0f, TextAnchor.MiddleCenter);
+            row.Size(-1f, UITheme.Touch);
+            UIButton close = UI.Button(row, "Close", null, ButtonStyle.Ghost, Hide);
+            close.Size(220f, -1f);
+            bool unlocked = sim.IsUnlocked(def);
+            BuildingDef d = def;
+            UIButton build = UI.Button(row, unlocked ? "Build this" : "Unlocks at level " + def.unlock, unlocked ? "construction" : "lock", ButtonStyle.Primary, () =>
+            {
+                Hide();
+                if (Hud.I != null) Hud.I.BuildMenu.Pick(d);
+            });
+            build.Size(-1f, -1f, 1f);
+            build.Interactable = unlocked;
+            if (hud.LeftHanded) close.transform.SetAsLastSibling();
+        }
+
+        static string Join(string a, string b) => a.Length == 0 ? b : a + "  ·  " + b;
+    }
+}

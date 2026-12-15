@@ -163,6 +163,31 @@
       ]
     },
     {
+      "id": "wild_autumn_tree", "name": "Amberleaf", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.35,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.42, 0.12], "c": "#6B4A3A", "n": 5 },
+        { "s": "sphere", "p": [0, 0.3, 0], "sc": [0.62, 0.56, 0.62], "c": "#E0762B", "n": 7, "sway": 0.4 },
+        { "s": "sphere", "p": [0.1, 0.56, 0.05], "sc": [0.4, 0.38, 0.4], "c": "#F2A93B", "n": 6, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "wild_maple", "name": "Crimson Maple", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.4,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.13, 0.5, 0.13], "c": "#5A3B32", "n": 5, "taper": 0.3 },
+        { "s": "sphere", "p": [0, 0.4, 0], "sc": [0.8, 0.44, 0.8], "c": "#B8336A", "n": 7, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.06, 0.64, 0.04], "sc": [0.5, 0.34, 0.5], "c": "#E0527A", "n": 6, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "wild_golden_grass", "name": "Golden Grass", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.15,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.1, 0.36, 0.03], "c": "#D9A83A", "taper": 0.85, "r": [28, 0, 0], "sway": 0.7 },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.1, 0.36, 0.03], "c": "#E9C04A", "taper": 0.85, "r": [28, 120, 0], "sway": 0.7 },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.1, 0.36, 0.03], "c": "#D9A83A", "taper": 0.85, "r": [28, 240, 0], "sway": 0.7 },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.09, 0.42, 0.03], "c": "#F2D36B", "taper": 0.85, "sway": 0.7 }
+      ]
+    },
+    {
       "id": "wild_cactus", "name": "Cactus", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.25,
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [0.18, 0.6, 0.18], "c": "#5FAE6B", "n": 6, "taper": 0.2 },

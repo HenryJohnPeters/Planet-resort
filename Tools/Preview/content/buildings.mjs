@@ -258,7 +258,7 @@ B('noodle_bar', 'Wok This Way', 'food', 'ramen_dining', 'Slurping is not merely 
   lvl(3, mirror(sphere(0.5, 0.36, 0.72, 0.16, 0.2, 0.16, 'red', { n: 6, e: 0.9 }))),
 );
 
-B('bean_cafe', 'Bean There Café', 'food', 'local_cafe', 'Artisan coffee served with a small biscuit and a large opinion.',
+B('bean_cafe', 'Bean There Cafe', 'food', 'local_cafe', 'Artisan coffee served with a small biscuit and a large opinion.',
   { cost: 2400, upkeep: 60, unlock: 5, w: 2.4, d: 2.0, capacity: 10, visit: 14, price: 14, need: 'food', satisfy: 55, activity: 'eat', staff: 1, appeal: 0.5 },
   box(-0.3, 0, -0.2, 1.6, 0.8, 1.3, 'primary'),
   box(-0.3, 0.8, -0.2, 1.74, 0.1, 1.44, 'roof'),
@@ -810,7 +810,7 @@ B('antigrav_rink', 'Anti-Grav Rink', 'future', 'ice_skating', 'Ice skating witho
 // =============================================================================================== LANDMARKS
 {
   const GOLD = '#EDBE4F', GOLD2 = '#D49F33';
-  B('tourist_statue', 'Monument to the Unknown Tourist', 'landmark', 'emoji_events', 'He came, he saw, he asked where the toilets were. A hero to us all.',
+  B('tourist_statue', 'The Unknown Tourist', 'landmark', 'emoji_events', 'He came, he saw, he asked where the toilets were. A hero to us all.',
     { cost: 9000, upkeep: 200, unlock: 8, w: 3.2, d: 3.4, capacity: 30, visit: 12, price: 8, need: 'fun', satisfy: 70, activity: 'watch', show: true, outdoor: true, staff: 1, appeal: 6 },
     box(0, 0, 0, 3.1, 0.07, 3.3, 'stone'),
     cyl(0, 0.07, 0.3, 1.7, 0.012, 1.7, 'trim', { n: 14 }), cyl(0, 0.08, 0.3, 1.3, 0.012, 1.3, 'accent', { n: 14 }),

@@ -51,7 +51,7 @@
       ]
     },
     {
-      "id": "sky_whale", "name": "Sky Whale", "desc": "A luxury airship shaped like a whale, because the designer’s daughter was six and very persuasive.",
+      "id": "sky_whale", "name": "Sky Whale", "desc": "A luxury airship shaped like a whale, because the designer's daughter was six and very persuasive.",
       "unlock": 9, "seats": 32, "scale": 1,
       "parts": [
         { "s": "box", "p": [0.36, 0, 0.3], "sc": [0.1, 0.06, 1.5], "c": "dark" },

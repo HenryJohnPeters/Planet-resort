@@ -76,6 +76,38 @@
         { "biome": "rock", "items": ["wild_crystal", "wild_boulder", "wild_rock"], "density": 0.14 },
         { "biome": "exotic", "items": ["wild_glowshroom", "wild_bulb", "wild_crystal", "wild_night_tree", "wild_tentacle"], "density": 0.26 }
       ]
+    },
+    {
+      "id": "mossmoor", "name": "Mossmoor", "desc": "Warm mist, giant mushrooms and a suspicious amount of squelching. The spa crowd adore it.",
+      "pack": "frontier", "unlock": 4, "cost": 20000, "seed": 91, "radius": 40, "sea": 0, "continentFreq": 1.45, "mountain": 1.8, "roughness": 1.1,
+      "snowLat": 1, "dryness": 0.24, "exoticAmount": 0.42, "startMoney": 18000, "rainChance": 0.5, "deep": "#235652", "shallow": "#86BFA0", "beach": "#CFC494",
+      "meadow": "#86C45C", "forest": "#3F9150", "dry": "#B9B56C", "rock": "#7F8C7A", "snow": "#EAF2E2", "exotic": "#B86AD0", "water": "#72DDB6",
+      "waterDeep": "#2C7A6E", "foam": "#F2FFF6", "atmosphere": "#BFF0C8", "skyDay": "#A6DDB6", "skyNight": "#0A1A14", "sun": "#F4FFD8", "cloud": "#F2FFF2",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_fern", "wild_pebbles", "wild_mushroom", "wild_palm_short"], "density": 0.08 },
+        { "biome": "meadow", "items": ["wild_mushroom", "wild_fern", "wild_broadleaf", "wild_bush", "wild_flowers"], "density": 0.16 },
+        { "biome": "forest", "items": ["wild_broadleaf", "wild_tree", "wild_fern", "wild_glowshroom"], "density": 0.36 },
+        { "biome": "dry", "items": ["wild_bush", "wild_rock", "wild_fern"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_mushroom"], "density": 0.14 },
+        { "biome": "exotic", "items": ["wild_glowshroom", "wild_glowshroom", "wild_tentacle", "wild_mushroom", "wild_bulb"], "density": 0.24 }
+      ]
+    },
+    {
+      "id": "aurum", "name": "Aurum Vale", "desc": "A world stuck in permanent autumn. Golden fields, crimson woods and leaf-blower contracts for life.",
+      "pack": "frontier", "unlock": 9, "cost": 55000, "seed": 113, "radius": 40, "sea": 0.02, "continentFreq": 1.1, "mountain": 3.4, "roughness": 1,
+      "snowLat": 0.82, "dryness": 0.36, "exoticAmount": 0.36, "startMoney": 28000, "rainChance": 0.2, "deep": "#28557A", "shallow": "#DCCB9A",
+      "beach": "#F2E2B8", "meadow": "#E6B840", "forest": "#D8662E", "dry": "#CDAE70", "rock": "#8C7B75", "snow": "#FFF8EE", "exotic": "#B0506A",
+      "water": "#55BDE0", "waterDeep": "#22648F", "foam": "#FFFFFF", "atmosphere": "#FFD9A8", "skyDay": "#F6C68F", "skyNight": "#140C1E", "sun": "#FFE7B8",
+      "cloud": "#FFF3E0",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_pebbles", "wild_shell", "wild_golden_grass"], "density": 0.06 },
+        { "biome": "meadow", "items": ["wild_golden_grass", "wild_golden_grass", "wild_autumn_tree", "wild_flowers", "wild_rock"], "density": 0.18 },
+        { "biome": "forest", "items": ["wild_autumn_tree", "wild_autumn_tree", "wild_maple", "wild_pine"], "density": 0.4 },
+        { "biome": "dry", "items": ["wild_golden_grass", "wild_tumbleweed", "wild_dead_tree", "wild_rock"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_pebbles"], "density": 0.12 },
+        { "biome": "snow", "items": ["wild_pine_snowy", "wild_snow_rock"], "density": 0.08 },
+        { "biome": "exotic", "items": ["wild_maple", "wild_maple", "wild_autumn_tree", "wild_golden_grass"], "density": 0.34 }
+      ]
     }
   ]
 }

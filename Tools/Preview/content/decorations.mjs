@@ -34,7 +34,7 @@ D('ufo_lamp', 'Hover Lamp', 'deco', 'flare', 'A tiny flying saucer on a stick. T
     cone(0, 0.66, 0, 0.3, 0.3, 0.3, 'glow', { n: 6, e: 0.9, r: [180, 0, 0] })));
 
 // ------------------------------------------------------------------------------------------- furniture
-D('bench', 'Park Bench', 'deco', 'chair', 'For sitting, resting and loudly reviewing other people’s ice creams.',
+D('bench', 'Park Bench', 'deco', 'chair', "For sitting, resting and loudly reviewing other people's ice creams.",
   { cost: 35, unlock: 1, w: 0.8, d: 0.4, appeal: 0.6, k: 0.8 },
   mirror(box(0.3, 0, 0, 0.06, 0.16, 0.3, 'dark')),
   box(0, 0.16, 0.03, 0.74, 0.05, 0.28, TRUNK2), box(0, 0.2, -0.13, 0.74, 0.24, 0.05, TRUNK2, { r: [-10, 0, 0] }));
@@ -50,7 +50,7 @@ D('parasol_set', 'Parasol & Loungers', 'deco', 'beach_access', 'A patch of shade
   cyl(0, 0, 0, 0.05, 0.7, 0.05, 'wood', { n: 5 }), cone(0, 0.6, 0, 0.92, 0.24, 0.92, 'roof', { n: 8 }), sphere(0, 0.82, 0, 0.07, 0.07, 0.07, 'accent', { n: 5 }),
   mirror(box(0.3, 0, 0.06, 0.24, 0.1, 0.6, 'trim'), box(0.3, 0.1, -0.18, 0.24, 0.16, 0.05, 'trim', { r: [-25, 0, 0] }), box(0.3, 0.1, 0.1, 0.2, 0.02, 0.4, 'accent')));
 
-D('hammock', 'Hammock', 'deco', 'airline_seat_flat', 'Easy to get into. Getting out is tomorrow’s problem.',
+D('hammock', 'Hammock', 'deco', 'airline_seat_flat', "Easy to get into. Getting out is tomorrow's problem.",
   { cost: 80, unlock: 3, w: 1.1, d: 0.4, appeal: 1 },
   mirror(cyl(0.48, 0, 0, 0.06, 0.5, 0.06, TRUNK, { n: 5, r: [0, 0, 8] })),
   grp(1, [0, 0.45, 0], { anim: 'swing', ax: [1, 0, 0], sp: 0.3, amp: 6 },

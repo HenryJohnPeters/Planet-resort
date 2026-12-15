@@ -294,6 +294,15 @@ static class Program
         }
     }
 
+    /// <summary>UI text must be plain ASCII (the bundled font) and fit its label.</summary>
+    static void Text(string owner, string what, string text, int max)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        if (text.Trim() != text) Bad($"{owner}: {what} has stray whitespace");
+        foreach (char c in text) if (c < 32 || c >= 127) { Bad($"{owner}: {what} contains non-ASCII '{c}' (U+{(int)c:X4})"); break; }
+        if (text.Length > max) Bad($"{owner}: {what} is {text.Length} characters (max {max}): {text}");
+    }
+
     static bool IsHex(string s) => s != null && s.Length == 7 && s[0] == '#' && s.Skip(1).All(Uri.IsHexDigit);
     static void Hex(string owner, string field, string v, bool required = true)
     {
@@ -313,6 +322,8 @@ static class Program
         {
             string o = b.id;
             if (!Cats.Contains(b.cat ?? "")) Bad($"{o}: unknown cat '{b.cat}'");
+            if (!b.wild) { Text(o, "name", b.name, 28); Text(o, "desc", b.desc, 160); }
+            if (b.IsDeco && !b.wild && (b.capacity != 0 || b.staff != 0 || !string.IsNullOrEmpty(b.need))) Bad($"{o}: decorations take no guests, staff or need");
             if (string.IsNullOrEmpty(b.name)) Bad($"{o}: missing name");
             if (!b.wild)
             {
@@ -388,12 +399,14 @@ static class Program
 
         foreach (VariantDef v in data.Variants)
         {
+            Text("variant " + v.id, "name", v.name, 28);
             Hex("variant " + v.id, "primary", v.primary); Hex("variant " + v.id, "secondary", v.secondary);
             Hex("variant " + v.id, "roof", v.roof); Hex("variant " + v.id, "accent", v.accent);
         }
         foreach (ThemeDef t in data.Themes)
         {
             string o = "theme " + t.id;
+            Text(o, "name", t.name, 28); Text(o, "desc", t.desc, 160);
             Hex(o, "trim", t.trim, false); Hex(o, "wood", t.wood, false); Hex(o, "stone", t.stone, false);
             Hex(o, "metal", t.metal, false); Hex(o, "glass", t.glass, false); Hex(o, "light", t.light, false);
             CheckParts(o, t.ornaments);
@@ -408,10 +421,11 @@ static class Program
                     else if (p.p[1] == 0f && p.p[0] * p.p[0] + p.p[2] * p.p[2] > 1.02f) Bad($"{o}: ground ornament {i} is outside a circular footprint (x²+z² > 1)");
                 }
         }
-        foreach (PathStyleDef p in data.Paths) { Hex("path " + p.id, "color", p.color); Hex("path " + p.id, "edge", p.edge); }
+        foreach (PathStyleDef p in data.Paths) { Text("path " + p.id, "name", p.name, 28); Hex("path " + p.id, "color", p.color); Hex("path " + p.id, "edge", p.edge); }
         foreach (ShipDef s in data.Ships)
         {
             CheckParts("ship " + s.id, s.parts);
+            Text("ship " + s.id, "name", s.name, 28); Text("ship " + s.id, "desc", s.desc, 160);
             if (s.parts == null || s.parts.Length == 0) { Bad($"ship {s.id}: no parts"); continue; }
             var fake = new BuildingDef { id = s.id, cat = "deco", tint = false, parts = s.parts };
             MeshData m = Merge(ModelBuilder.Build(fake, null, null, 3));
@@ -423,6 +437,7 @@ static class Program
         foreach (PlanetDef p in data.Planets)
         {
             string o = "planet " + p.id;
+            Text(o, "name", p.name, 28); Text(o, "desc", p.desc, 200);
             foreach (var kv in new (string, string)[] { ("deep", p.deep), ("shallow", p.shallow), ("beach", p.beach), ("meadow", p.meadow), ("forest", p.forest), ("dry", p.dry), ("rock", p.rock), ("snow", p.snow), ("exotic", p.exotic),
                 ("water", p.water), ("waterDeep", p.waterDeep), ("foam", p.foam), ("atmosphere", p.atmosphere), ("skyDay", p.skyDay), ("skyNight", p.skyNight), ("sun", p.sun), ("cloud", p.cloud) })
                 Hex(o, kv.Item1, kv.Item2);

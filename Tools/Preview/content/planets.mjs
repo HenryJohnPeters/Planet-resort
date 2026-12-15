@@ -65,6 +65,32 @@ const planets = [
       V('rock', 0.14, 'wild_crystal', 'wild_boulder', 'wild_rock'),
       V('exotic', 0.26, 'wild_glowshroom', 'wild_bulb', 'wild_crystal', 'wild_night_tree', 'wild_tentacle'),
     ] },
+  // ---- "Frontier Worlds" expansion (pack 'frontier'): extra planets on top of the five above.
+  { id: 'mossmoor', name: 'Mossmoor', desc: 'Warm mist, giant mushrooms and a suspicious amount of squelching. The spa crowd adore it.', pack: 'frontier',
+    unlock: 4, cost: 20000, seed: 91, radius: 40, sea: 0.0, continentFreq: 1.45, mountain: 1.8, roughness: 1.1, snowLat: 1, dryness: 0.24, exoticAmount: 0.42, startMoney: 18000, rainChance: 0.5,
+    deep: '#235652', shallow: '#86BFA0', beach: '#CFC494', meadow: '#86C45C', forest: '#3F9150', dry: '#B9B56C', rock: '#7F8C7A', snow: '#EAF2E2', exotic: '#B86AD0',
+    water: '#72DDB6', waterDeep: '#2C7A6E', foam: '#F2FFF6', atmosphere: '#BFF0C8', skyDay: '#A6DDB6', skyNight: '#0A1A14', sun: '#F4FFD8', cloud: '#F2FFF2',
+    vegetation: [
+      V('beach', 0.08, 'wild_fern', 'wild_pebbles', 'wild_mushroom', 'wild_palm_short'),
+      V('meadow', 0.16, 'wild_mushroom', 'wild_fern', 'wild_broadleaf', 'wild_bush', 'wild_flowers'),
+      V('forest', 0.36, 'wild_broadleaf', 'wild_tree', 'wild_fern', 'wild_glowshroom'),
+      V('dry', 0.1, 'wild_bush', 'wild_rock', 'wild_fern'),
+      V('rock', 0.14, 'wild_boulder', 'wild_rock', 'wild_mushroom'),
+      V('exotic', 0.24, 'wild_glowshroom', 'wild_glowshroom', 'wild_tentacle', 'wild_mushroom', 'wild_bulb'),
+    ] },
+  { id: 'aurum', name: 'Aurum Vale', desc: 'A world stuck in permanent autumn. Golden fields, crimson woods and leaf-blower contracts for life.', pack: 'frontier',
+    unlock: 9, cost: 55000, seed: 113, radius: 40, sea: 0.02, continentFreq: 1.1, mountain: 3.4, roughness: 1, snowLat: 0.82, dryness: 0.36, exoticAmount: 0.36, startMoney: 28000, rainChance: 0.2,
+    deep: '#28557A', shallow: '#DCCB9A', beach: '#F2E2B8', meadow: '#E6B840', forest: '#D8662E', dry: '#CDAE70', rock: '#8C7B75', snow: '#FFF8EE', exotic: '#B0506A',
+    water: '#55BDE0', waterDeep: '#22648F', foam: '#FFFFFF', atmosphere: '#FFD9A8', skyDay: '#F6C68F', skyNight: '#140C1E', sun: '#FFE7B8', cloud: '#FFF3E0',
+    vegetation: [
+      V('beach', 0.06, 'wild_pebbles', 'wild_shell', 'wild_golden_grass'),
+      V('meadow', 0.18, 'wild_golden_grass', 'wild_golden_grass', 'wild_autumn_tree', 'wild_flowers', 'wild_rock'),
+      V('forest', 0.4, 'wild_autumn_tree', 'wild_autumn_tree', 'wild_maple', 'wild_pine'),
+      V('dry', 0.1, 'wild_golden_grass', 'wild_tumbleweed', 'wild_dead_tree', 'wild_rock'),
+      V('rock', 0.12, 'wild_boulder', 'wild_rock', 'wild_pebbles'),
+      V('snow', 0.08, 'wild_pine_snowy', 'wild_snow_rock'),
+      V('exotic', 0.34, 'wild_maple', 'wild_maple', 'wild_autumn_tree', 'wild_golden_grass'),
+    ] },
 ];
 
 export default { planets };

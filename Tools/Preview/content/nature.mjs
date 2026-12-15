@@ -71,6 +71,18 @@ W('wild_snow_bush', 'Frostberry', 0.2,
   sphere(0, -0.05, 0, 0.4, 0.3, 0.4, '#6FA8A0', { n: 6, sway: 0.3 }), sphere(0.02, 0.1, 0, 0.3, 0.16, 0.3, '#F4FAFF', { n: 5 }),
   sphere(0.14, 0.08, 0.1, 0.09, 0.09, 0.09, 'red', { n: 4 }), sphere(-0.12, 0.06, 0.12, 0.09, 0.09, 0.09, 'red', { n: 4 }));
 
+W('wild_autumn_tree', 'Amberleaf', 0.35,
+  cyl(0, 0, 0, 0.12, 0.42, 0.12, '#6B4A3A', { n: 5 }),
+  sphere(0, 0.3, 0, 0.62, 0.56, 0.62, '#E0762B', { n: 7, sway: 0.4 }),
+  sphere(0.1, 0.56, 0.05, 0.4, 0.38, 0.4, '#F2A93B', { n: 6, sway: 0.6 }));
+W('wild_maple', 'Crimson Maple', 0.4,
+  cyl(0, 0, 0, 0.13, 0.5, 0.13, '#5A3B32', { n: 5, taper: 0.3 }),
+  sphere(0, 0.4, 0, 0.8, 0.44, 0.8, '#B8336A', { n: 7, sway: 0.4 }),
+  sphere(-0.06, 0.64, 0.04, 0.5, 0.34, 0.5, '#E0527A', { n: 6, sway: 0.6 }));
+W('wild_golden_grass', 'Golden Grass', 0.15,
+  [0, 120, 240].map((a, i) => box(0, 0.0, 0, 0.1, 0.36, 0.03, i % 2 ? '#E9C04A' : '#D9A83A', { taper: 0.85, r: [28, a, 0], sway: 0.7 })),
+  box(0, 0, 0, 0.09, 0.42, 0.03, '#F2D36B', { taper: 0.85, sway: 0.7 }));
+
 // ---- dry + volcanic
 W('wild_cactus', 'Cactus', 0.25,
   cyl(0, 0, 0, 0.18, 0.6, 0.18, '#5FAE6B', { n: 6, taper: 0.2 }),

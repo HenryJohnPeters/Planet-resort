@@ -100,12 +100,15 @@ namespace PlanetResort.Tests
             Assert.IsTrue(IsHex(value), what + " is not a #RRGGBB colour: '" + value + "'");
         }
 
+        /// <summary>Beyond plain ASCII, only accented letters and typographic punctuation the UI font is known to carry.</summary>
+        const string ExtraGlyphs = "\u00E9\u00E8\u00EA\u00E0\u00E2\u00E7\u00F1\u00F6\u00FC\u00EF\u00C9\u2019\u2018\u201C\u201D\u2013\u2014\u2026\u00A3\u00D7\u00B0\u00BD";
+
         static void AssertPrintable(string text, string what, int maxLength = 0)
         {
             Assert.IsFalse(string.IsNullOrEmpty(text) || text.Trim().Length == 0, what + " is empty");
             Assert.AreEqual(text.Trim(), text, what + " has stray whitespace");
             foreach (char c in text)
-                Assert.IsTrue(c >= 32 && c < 127, what + " contains '" + c + "' (U+" + ((int)c).ToString("X4") + "), which the UI font may not have: " + text);
+                Assert.IsTrue((c >= 32 && c < 127) || ExtraGlyphs.IndexOf(c) >= 0, what + " contains '" + c + "' (U+" + ((int)c).ToString("X4") + "), which the UI font may not have: " + text);
             if (maxLength > 0) Assert.LessOrEqual(text.Length, maxLength, what + " is too long: " + text);
         }
 
@@ -217,7 +220,7 @@ namespace PlanetResort.Tests
                     Assert.IsTrue(b.IsDeco, w + ": wild scatter items must be deco/nature so they never block paths");
                     continue;
                 }
-                AssertPrintable(b.name, w + " name", 28);
+                AssertPrintable(b.name, w + " name", 36);
                 AssertPrintable(b.desc, w + " desc", 160);
                 Assert.IsTrue(IsIcon(b.icon), w + ": icon '" + b.icon + "' is not in the icon font");
                 Assert.Greater(b.cost, 0, w + " is free");

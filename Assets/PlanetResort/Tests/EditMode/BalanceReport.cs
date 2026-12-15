@@ -31,8 +31,7 @@ namespace PlanetResort.Tests
         {
             using (var r = new TestResort(level, 4096))
             {
-                r.Build(beds, pads, decorations, newest, skipNeed);
-                if (package > 0) r.Sim.SetPackage(package);
+                r.Build(beds, pads, decorations, newest, skipNeed, 8, 1f, package);
                 r.Sim.SetStaffPolicy(staffPolicy);
                 if (priceTier != 1) foreach (Placed p in r.World.Items) r.Sim.SetPrice(p, priceTier);
                 var row = new Row { name = name, level = level, beds = r.Beds, invested = r.Invested, staff = r.Sim.Staff.Employed };
@@ -90,11 +89,13 @@ namespace PlanetResort.Tests
                 Measure("starter/cheap", 2, 18, 1, 6, false, 2f, 3, -1, 0, 0, 0),
                 Measure("starter/premium", 2, 18, 1, 30, false, 2f, 3, -1, 0, 2, 2),
                 Measure("mid", Mathf.Min(8, top), 150, 2, 40, true, 2.5f, 3),
+                Measure("mid/family", Mathf.Min(8, top), 150, 2, 40, true, 2.5f, 3, -1, 2),
                 Measure("late", Mathf.Min(16, top), 700, 6, 120, true, 3f, 3),
+                Measure("late/luxury", Mathf.Min(16, top), 700, 6, 120, true, 3f, 3, -1, 5),
             };
             Console.WriteLine(Format(rows));
 
-            Row starter = rows[0], hungry = rows[1], mid = rows[4], late = rows[5];
+            Row starter = rows[0], hungry = rows[1], mid = rows[4], late = rows[6];
             Assert.Greater(starter.avg.guests, 8, "a starter resort should attract guests");
             Assert.Greater(starter.avg.Net, 0f, "a competent starter resort must not lose money");
             Assert.Less(starter.avg.Net, starter.invested * 0.5f, "a starter resort should not repay itself in two days");

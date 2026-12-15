@@ -10,41 +10,38 @@ namespace PlanetResort.Tests
     public class ZzDiag
     {
         [Test]
-        public void StuckWalkers()
+        public void Land()
         {
-            using (var r = new TestResort(8))
+            foreach (PlanetDef def in TestData.Data.Planets)
             {
-                r.Build(150, 2, 40, true);
-                r.RunDays(2.5f);
-                TouristSim t = r.Tourists;
-                var before = (Vector3[])t.Pos.Clone();
-                var ids = (int[])t.Id.Clone();
-                r.Run(20f);
-                int stuck = 0, moving = 0, printed = 0;
-                GeoGrid g = r.World.Terrain.Grid;
-                for (int i = 0; i < t.HighWater; i++)
+                var t = new PlanetTerrain(def);
+                GeoGrid g = t.Grid;
+                float per = 4f * Mathf.PI * t.Radius * t.Radius / g.VertexCount;
+                foreach (float limit in new[] { 0.02f, PlanetTerrain.DeepWater })
                 {
-                    if (t.State[i] != TState.Walk && t.State[i] != TState.Leave) continue;
-                    if (t.Id[i] != ids[i]) continue;
-                    float d = SphereMath.Angle(before[i], t.Pos[i]) * r.World.Radius;
-                    if (d < 0.05f)
+                    var comp = new int[g.VertexCount]; var sizes = new List<int> { 0 };
+                    for (int v = 0; v < g.VertexCount; v++)
                     {
-                        stuck++;
-                        if (printed++ < 8)
+                        if (comp[v] != 0 || t.Height[v] < limit) continue;
+                        int id = sizes.Count; sizes.Add(0);
+                        var stack = new Stack<int>(); stack.Push(v); comp[v] = id;
+                        while (stack.Count > 0)
                         {
-                            Placed dest = r.World.Get(t.Dest[i]);
-                            FlowField f = r.Sim.Flow.Get(dest.entranceNode);
-                            int node = t.Node[i];
-                            int near = g.Nearest(t.Pos[i]);
-                            string s = $"guest {i} state {t.State[i]} node {node} nearest {near} nearBlocked {!r.World.Nav.Walkable(near)} nodeBlocked {!r.World.Nav.Walkable(node)} field {(f == null ? "null" : f.Reachable(node) ? "reach" : "unreach")} distToGoal {SphereMath.Angle(t.Pos[i], dest.entranceDir) * r.World.Radius:F2} distNode {SphereMath.Angle(t.Pos[i], g.Verts[node]) * r.World.Radius:F2}";
-                            if (f != null && f.Reachable(node)) { byte slot = f.next[node]; s += " slot " + slot; if (slot < 6) { int n1 = g.Nb[node * 6 + slot]; byte s2 = f.next[n1]; s += " n1 " + n1 + " s2 " + s2; if (s2 < 6) { int tv = g.Nb[n1 * 6 + s2]; s += " tv " + tv + " dist tv " + (SphereMath.Angle(t.Pos[i], g.Verts[tv]) * r.World.Radius).ToString("F2"); } } }
-                            Console.WriteLine(s);
+                            int u = stack.Pop(); sizes[id]++;
+                            for (int i = 0; i < 6; i++) { int nb = g.Nb[u * 6 + i]; if (nb < 0) break; if (comp[nb] == 0 && t.Height[nb] >= limit) { comp[nb] = id; stack.Push(nb); } }
                         }
                     }
-                    else moving++;
+                    int start = comp[g.Nearest(t.FindStartSite())];
+                    var sorted = new List<int>(sizes); sorted.Sort(); sorted.Reverse();
+                    int total = 0; foreach (int s in sizes) total += s;
+                    Console.WriteLine($"{def.id} limit {limit}: {sizes.Count - 1} regions, total {total * per:F0} u2 ({100f * total / g.VertexCount:F0}%), largest {sorted[0] * per:F0} {sorted[1] * per:F0} {sorted[2] * per:F0}, start region {sizes[start] * per:F0} u2");
                 }
-                Console.WriteLine($"stuck {stuck} moving {moving} fields {r.Sim.Flow.Count} pending {r.Sim.Flow.PendingCount} items {r.World.Items.Count}");
-                Console.WriteLine(r.Describe());
+                // how far inland can you get
+                var dist = new int[g.VertexCount]; var q = new Queue<int>();
+                for (int v = 0; v < g.VertexCount; v++) { if (t.Height[v] < PlanetTerrain.DeepWater) { dist[v] = 0; q.Enqueue(v); } else dist[v] = -1; }
+                int far = 0;
+                while (q.Count > 0) { int u = q.Dequeue(); for (int i = 0; i < 6; i++) { int nb = g.Nb[u * 6 + i]; if (nb < 0) break; if (dist[nb] < 0) { dist[nb] = dist[u] + 1; far = Mathf.Max(far, dist[nb]); q.Enqueue(nb); } } }
+                Console.WriteLine($"  furthest from deep water: {far * g.EdgeAngle * t.Radius:F1} units; start site: {dist[g.Nearest(t.FindStartSite())] * g.EdgeAngle * t.Radius:F1}");
             }
         }
     }

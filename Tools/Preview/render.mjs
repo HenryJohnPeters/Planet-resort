@@ -116,11 +116,11 @@ if (want('models') || want('ships')) await paged('sheet_ships', 'Ships', keysOf(
 if (want('levels')) await paged('levels', 'Upgrade levels', keysOf('levels'), { cols: opt.cols || 6, rows: 4, cell: opt.cell || 280 });
 if (want('variants')) for (const g of groups.filter(g => g.startsWith('variants:'))) {
   console.log(g);
-  await paged('variants_' + g.split(':')[1], `Colour variants — ${g.split(':')[1]}`, keysOf(g), { cols: 4, rows: 3, cell: opt.cell || 400 });
+  await paged('variants_' + g.split(':')[1], `Colour variants — ${g.split(':')[1]}`, keysOf(g), { cols: opt.cols || 6, rows: 4, cell: opt.cell || 300 });
 }
 if (want('themes')) for (const g of groups.filter(g => g.startsWith('themes:'))) {
   console.log(g);
-  await paged('themes_' + g.split(':')[1], `Themes — ${g.split(':')[1]}`, keysOf(g), { cols: 5, rows: 1, cell: opt.cell || 400 });
+  await paged('themes_' + g.split(':')[1], `Themes — ${g.split(':')[1]}`, keysOf(g), { cols: opt.cols || 4, rows: 3, cell: opt.cell || 400 });
 }
 
 if (want('planets')) {

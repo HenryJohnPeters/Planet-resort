@@ -244,7 +244,7 @@ namespace PlanetResort.Core
             "Enough hands to keep everything ticking over.",
             "Staff everywhere. Spotless, cheerful and pricey."
         };
-        public const float WagePerStaffDay = 22f;
+        public const float WagePerStaffDay = 160f;
 
         /// <summary>0 lean, 1 balanced, 2 generous.</summary>
         public int Policy = 1;

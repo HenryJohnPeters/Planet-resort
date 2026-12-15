@@ -27,7 +27,7 @@ const ships = [
     box(0, 0.98, -0.7, 0.06, 0.4, 0.6, 'red', { taper: 0.5 }),
     cyl(0.3, 0.98, 0.6, 0.03, 0.3, 0.03, 'metal', { n: 4 }), sphere(0.3, 1.26, 0.6, 0.1, 0.1, 0.1, 'red', { n: 5, e: 1, anim: 'pulse', sp: 1.5, amp: 0.3 }),
   ) },
-  { id: 'sky_whale', name: 'Sky Whale', desc: 'A luxury airship shaped like a whale, because the designer’s daughter was six and very persuasive.', unlock: 9, seats: 32, scale: 1, parts: flat(
+  { id: 'sky_whale', name: 'Sky Whale', desc: "A luxury airship shaped like a whale, because the designer's daughter was six and very persuasive.", unlock: 9, seats: 32, scale: 1, parts: flat(
     // gondola (lands on its skids)
     mirror(box(0.36, 0, 0.3, 0.1, 0.06, 1.5, 'dark')),
     box(0, 0.06, 0.3, 0.9, 0.4, 1.4, 'white'), box(0, 0.2, 0.3, 0.93, 0.16, 1.2, 'glass', { e: 0.9 }), box(0, 0.2, 1.01, 0.6, 0.16, 0.03, 'glass', { e: 0.9 }),

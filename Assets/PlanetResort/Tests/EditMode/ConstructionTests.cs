@@ -21,7 +21,7 @@ namespace PlanetResort.Tests
         {
             r = TestContent.Resort();
             sim = r.Sim; w = sim.World; data = sim.Data; R = w.Radius;
-            site = TestContent.Plateau(w, 12f);
+            site = TestContent.Site(w);
             pad = data.Building("t_pad"); hut = data.Building("t_hut"); cafe = data.Building("t_cafe"); pool = data.Building("t_pool");
             shop = data.Building("t_shop"); ride = data.Building("t_ride"); pier = data.Building("t_pier");
             lamp = data.Building("t_lamp"); flower = data.Building("t_flower"); tree = data.Building("t_tree");
@@ -154,7 +154,8 @@ namespace PlanetResort.Tests
             Assert.IsFalse(Solve(ride, At(2.05f, 2.05f)).valid, "2.9 away on the diagonal");
 
             // Circle against a rectangle's corner: the gap to the corner decides, not the bounding boxes.
-            Assert.IsTrue(Solve(cafe, At(1.5f + 1.5f + 0.1f + 0.0f, 0f)).valid, "rect beside circle");
+            // (Circles are tested as a circumscribed decagon, so allow for its corners: never under-reports.)
+            Assert.IsTrue(Solve(cafe, At(3.2f, 0f)).valid, "rect beside circle");
             Assert.IsFalse(Solve(cafe, At(2.8f, 0f)).valid, "rect into circle");
             // Corner of a 2x2 hut at (1.9, 1.9): its nearest corner (0.9, 0.9) is 1.27 from the pool centre -> inside (radius 1.5).
             Assert.IsFalse(Solve(hut, At(1.9f, 1.9f)).valid, "corner inside the circle");
@@ -190,9 +191,9 @@ namespace PlanetResort.Tests
         public void WaterRulesAreTheOnlyTerrainRules()
         {
             Vector3 deep = TestContent.FindWater(w, site, 1.2f, 3f);
-            Vector3 shallow = TestContent.FindWater(w, site, 0.12f, 0.5f);
             Assert.AreNotEqual(Vector3.zero, deep, "test planet should have deep sea");
-            Assert.AreNotEqual(Vector3.zero, shallow, "test planet should have shallows");
+            // A knee-deep lagoon, dug well away from the building site.
+            Vector3 shallow = TestContent.Level(w, At(24f, 0f), 4f, -0.3f);
 
             PlacementResult res = Solve(cafe, deep);
             Assert.IsFalse(res.valid); Assert.AreEqual(PlaceIssue.DeepWater, res.issue);
@@ -261,7 +262,7 @@ namespace PlanetResort.Tests
                     {
                         World world = fresh.World;
                         fresh.Sim.Economy.Money = 100000;
-                        Vector3 origin = TestContent.Plateau(world);
+                        Vector3 origin = TestContent.Site(world);
                         PlacementResult first = Placement.Solve(world, cafe, origin, baseYaw, SnapOptions.Free);
                         var cmd = new PlaceCommand { def = cafe, dir = first.dir, yaw = first.yaw, height = first.height, cost = cafe.cost };
                         Assert.IsTrue(fresh.Sim.Execute(cmd));
@@ -467,9 +468,9 @@ namespace PlanetResort.Tests
             // A spot with wild vegetation to clear, found before anything is built.
             int wild = -1;
             var around = new List<int>();
-            w.Terrain.Grid.Within(site, 14f / R, around);
-            foreach (int v in around) if (w.Vegetation.Visible(v) && SphereMath.Angle(w.Terrain.Grid.Verts[v], site) * R > 9f) { wild = v; break; }
-            Assert.GreaterOrEqual(wild, 0, "test planet should have vegetation near the plateau");
+            w.Terrain.Grid.Within(site, 60f / R, around);
+            foreach (int v in around) if (w.Vegetation.Visible(v) && SphereMath.Angle(w.Terrain.Grid.Verts[v], site) * R > 13f) { wild = v; break; }
+            Assert.GreaterOrEqual(wild, 0, "test planet should have vegetation somewhere near the site");
 
             var states = new List<Snapshot> { Capture() };
             var labels = new List<string>();
@@ -548,7 +549,7 @@ namespace PlanetResort.Tests
             // A fresh action after an undo discards the redo branch.
             sim.History.Undo();
             Assert.IsTrue(sim.History.CanRedo);
-            Do(new PlaceCommand { def = lamp, dir = At(-8f, 8f), height = 0.5f, cost = lamp.cost }, "place lamp");
+            Assert.IsTrue(sim.Execute(new PlaceCommand { def = lamp, dir = At(-8f, 8f), height = 0.5f, cost = lamp.cost }));
             Assert.IsFalse(sim.History.CanRedo);
             Assert.AreEqual("Build " + lamp.name, sim.History.UndoLabel);
         }
@@ -782,7 +783,8 @@ namespace PlanetResort.Tests
             Assert.IsTrue(sim.Execute(cmd));
             PathEdge e1 = w.Paths.Get(cmd.id);
             Assert.AreEqual(1, added);
-            Assert.AreEqual(16f, e1.length, 0.05f); Assert.AreEqual(e1.length, w.Paths.TotalLength, 1e-4f);
+            Assert.AreEqual(PathNetwork.Length(raw, R), e1.length, 0.05f); Assert.AreEqual(e1.length, w.Paths.TotalLength, 1e-4f);
+            Assert.AreEqual(2f * Mathf.Atan2(8f, R) * R, e1.length, 0.05f, "sixteen units across the tangent plane, a touch less along the ground");
             Assert.AreEqual(1.4f, e1.width, 1e-5f, "width comes from the style");
             Assert.Greater(w.Nav.Version, version, "flow fields must be told the costs changed");
             Assert.Greater(w.Vegetation.Version, vegVersion);

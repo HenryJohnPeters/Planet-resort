@@ -74,8 +74,14 @@ namespace PlanetResort.Core
 
         /// <summary>Holiday money a guest lands with, before package and species wealth multipliers.</summary>
         public const float CashMin = 160f, CashMax = 320f;
+        /// <summary>Chance per idle decision that a guest with no pressing need treats themselves to something fun anyway.</summary>
+        public const float ImpulseChance = 0.12f;
+        /// <summary>Mood a guest settles at is a blend of their average and worst need, plus this.</summary>
+        public const float BaseMood = 3f;
 
-        static readonly float[] Decay = { 0.30f, 0.40f, 0.16f, 0.22f, 0.14f };
+        // Need lost per second (food, fun, rest, relax, shop): roughly a meal and a half, two attractions, one
+        // unwind and a browse round the shops per day, leaving time to stroll about and look at the scenery.
+        static readonly float[] Decay = { 0.19f, 0.25f, 0.16f, 0.14f, 0.09f };
         static readonly string[] MissingThought = { "no_food", "no_fun", "no_bed", "no_relax", "no_shop" };
         static readonly string[] GreatThought = { "great_food", "great_fun", "slept_well", "great_relax", "great_shop" };
         readonly int[] thMissing = new int[Need.Count], thGreat = new int[Need.Count];
@@ -271,7 +277,7 @@ namespace PlanetResort.Core
                     Needs[o + k] = v; avg += v; if (v < min) min = v;
                 }
                 avg /= Need.Count;
-                float target = avg * 0.55f + min * 0.45f + 12f;
+                float target = avg * 0.55f + min * 0.45f + BaseMood;
                 Happy[i] = Mathf.Clamp(Happy[i] + (target - Happy[i]) * 0.012f * step, 0f, 100f);
                 Stay[i] -= step;
 
@@ -390,9 +396,13 @@ namespace PlanetResort.Core
             if (energy < 22f || (isNight && energy < 55f))
             {
                 Placed home = world.Get(Home[i]);
-                if (home == null) home = BookRoom(i);
+                bool tooDear = false;
+                if (home == null) home = BookRoom(i, out tooDear);
                 if (home != null) { GoTo(i, home); return; }
-                Miss(i, Need.Rest);
+                // Free rooms this guest cannot afford are a pricing problem, not a shortage of beds: say so, or the
+                // player is told to build accommodation while their luxury hotel stands half empty.
+                if (tooDear) { Think(i, thPricey); PricePressure += 1f; }
+                else Miss(i, Need.Rest);
                 Needs[o + Need.Rest] = Mathf.Max(Needs[o + Need.Rest], 30f); // a rough night on a bench
                 Happy[i] -= 6f;
                 Stay[i] -= GameClock.DayLength * 0.25f;
@@ -408,7 +418,7 @@ namespace PlanetResort.Core
             if (bestNeed < 0)
             {
                 // Content: sightsee, or occasionally treat themselves anyway.
-                if (rng.Chance(0.25f)) bestNeed = Need.Fun; else { StartWander(i); return; }
+                if (rng.Chance(ImpulseChance)) bestNeed = Need.Fun; else { StartWander(i); return; }
             }
 
             Placed choice = Choose(i, bestNeed, isNight, out bool sawAny, out bool allTooDear);
@@ -429,14 +439,16 @@ namespace PlanetResort.Core
             Think(i, thMissing[need]);
         }
 
-        Placed BookRoom(int i)
+        Placed BookRoom(int i, out bool tooDear)
         {
             Placed best = null; float bestScore = float.NegativeInfinity;
+            tooDear = false;
             List<Placed> stays = world.Stays;
             for (int s = 0; s < stays.Count; s++)
             {
                 Placed p = stays[s];
-                if (p.booked >= p.Capacity || p.Price > Cash[i]) continue;
+                if (p.booked >= p.Capacity) continue;
+                if (p.Price > Cash[i]) { tooDear = true; continue; }
                 float score = Quality(p, i, false) * 10f - SphereMath.Angle(Pos[i], p.dir) * world.Radius * 0.15f - (p.priceTier - 1) * 2f;
                 if (score > bestScore) { bestScore = score; best = p; }
             }
