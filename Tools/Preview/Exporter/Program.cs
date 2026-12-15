@@ -397,6 +397,16 @@ static class Program
             Hex(o, "trim", t.trim, false); Hex(o, "wood", t.wood, false); Hex(o, "stone", t.stone, false);
             Hex(o, "metal", t.metal, false); Hex(o, "glass", t.glass, false); Hex(o, "light", t.light, false);
             CheckParts(o, t.ornaments);
+            // Ornament y is in building heights: only "on the ground" (0) or "above the roof" (>= 1) work on every building.
+            if (t.ornaments != null)
+                for (int i = 0; i < t.ornaments.Length; i++)
+                {
+                    PartDef p = t.ornaments[i];
+                    if (p?.p == null || p.p.Length < 3) continue;
+                    if (p.p[1] != 0f && p.p[1] < 1f) Bad($"{o}: ornament {i} has y={p.p[1]} — y is scaled by the building height, use 0 (ground) or >= 1 (above the roof)");
+                    if (Mathf.Abs(p.p[0]) > 1f || Mathf.Abs(p.p[2]) > 1f) Bad($"{o}: ornament {i} lies outside the normalised footprint");
+                    else if (p.p[1] == 0f && p.p[0] * p.p[0] + p.p[2] * p.p[2] > 1.02f) Bad($"{o}: ground ornament {i} is outside a circular footprint (x²+z² > 1)");
+                }
         }
         foreach (PathStyleDef p in data.Paths) { Hex("path " + p.id, "color", p.color); Hex("path " + p.id, "edge", p.edge); }
         foreach (ShipDef s in data.Ships)
