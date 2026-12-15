@@ -1,0 +1,12 @@
+{
+  "variants": [
+    { "id": "coral", "name": "Coral Reef", "primary": "#FFF7E8", "secondary": "#5EC4C9", "roof": "#FF7F66", "accent": "#FFC94A" },
+    { "id": "lagoon", "name": "Lagoon", "primary": "#F2FBFF", "secondary": "#FF9F6B", "roof": "#2EC4B6", "accent": "#FFE066" }
+  ],
+  "themes": [
+    { "id": "classic", "name": "Classic Resort", "desc": "Whitewash, warm wood and good intentions.", "unlock": 1 }
+  ],
+  "paths": [
+    { "id": "sand", "name": "Sandy Path", "color": "#EBD9A8", "edge": "#D9C48C", "width": 0.8, "unlock": 1, "cost": 4 }
+  ]
+}

@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PlanetResort.Core
+{
+    /// <summary>A reversible construction action. Cost is charged on Do and refunded in full on Undo.</summary>
+    public abstract class BuildCommand
+    {
+        public int cost;
+        public abstract string Label { get; }
+        public abstract void Do(World w);
+        public abstract void Undo(World w);
+        /// <summary>Where the camera should look if this command is undone or redone off-screen.</summary>
+        public Vector3 focus;
+    }
+
+    public sealed class PlaceCommand : BuildCommand
+    {
+        public BuildingDef def; public Vector3 dir; public float yaw; public int variant, theme, level = 1; public float height;
+        public int uid;
+        readonly List<RemovedItem> displaced = new List<RemovedItem>();
+        SculptDelta sculpt;
+        public Placed Result { get; private set; }
+        public override string Label => "Build " + def.name;
+
+        public override void Do(World w)
+        {
+            focus = dir;
+            // Clear decorations in the way (remembered for undo).
+            displaced.Clear();
+            var r = new PlacementResult { dir = dir, yaw = yaw };
+            Placement.Validate(w, def, r, 0);
+            foreach (Placed d in r.displaced) displaced.Add(RemovedItem.Capture(d));
+            foreach (RemovedItem d in displaced) w.Remove(d.uid);
+            sculpt = Landscaping.FlattenFor(w, def, dir, yaw, height);
+            Result = w.Add(def, dir, yaw, variant, theme, level, uid, def.water ? 0f : height);
+            uid = Result.uid;
+        }
+
+        public override void Undo(World w)
+        {
+            w.Remove(uid);
+            if (sculpt != null && !sculpt.IsEmpty) { sculpt.Apply(w.Terrain, true); w.Paths.MarkDirtyNear(dir, def.BoundRadius + 2f); }
+            foreach (RemovedItem d in displaced) d.Restore(w);
+        }
+    }
+
+    public struct RemovedItem
+    {
+        public int uid; public BuildingDef def; public Vector3 dir; public float yaw, height; public int variant, theme, level, priceTier;
+
+        public static RemovedItem Capture(Placed p) => new RemovedItem
+        {
+            uid = p.uid, def = p.def, dir = p.dir, yaw = p.yaw, height = p.baseHeight, variant = p.variant, theme = p.theme, level = p.level, priceTier = p.priceTier
+        };
+
+        public Placed Restore(World w)
+        {
+            Placed p = w.Add(def, dir, yaw, variant, theme, level, uid, height);
+            p.priceTier = priceTier;
+            return p;
+        }
+    }
+
+    public sealed class RemoveCommand : BuildCommand
+    {
+        RemovedItem item;
+        public RemoveCommand(Placed p) { item = RemovedItem.Capture(p); cost = -p.SellValue; focus = p.dir; }
+        public override string Label => "Demolish " + item.def.name;
+        public override void Do(World w) => w.Remove(item.uid);
+        public override void Undo(World w) => item.Restore(w);
+    }
+
+    public sealed class MoveCommand : BuildCommand
+    {
+        public int uid; public Vector3 fromDir, toDir; public float fromYaw, toYaw, fromHeight, toHeight;
+        readonly List<RemovedItem> displaced = new List<RemovedItem>();
+        SculptDelta sculpt;
+        string name = "building";
+        public override string Label => "Move " + name;
+
+        public override void Do(World w)
+        {
+            Placed p = w.Get(uid);
+            if (p == null) return;
+            name = p.def.name; focus = toDir;
+            displaced.Clear();
+            var r = new PlacementResult { dir = toDir, yaw = toYaw };
+            Placement.Validate(w, p.def, r, uid);
+            foreach (Placed d in r.displaced) displaced.Add(RemovedItem.Capture(d));
+            foreach (RemovedItem d in displaced) w.Remove(d.uid);
+            sculpt = Landscaping.FlattenFor(w, p.def, toDir, toYaw, toHeight);
+            w.Move(p, toDir, toYaw, p.def.water ? 0f : toHeight);
+        }
+
+        public override void Undo(World w)
+        {
+            Placed p = w.Get(uid);
+            if (p == null) return;
+            w.Move(p, fromDir, fromYaw, fromHeight);
+            if (sculpt != null && !sculpt.IsEmpty) { sculpt.Apply(w.Terrain, true); w.Paths.MarkDirtyNear(toDir, p.def.BoundRadius + 2f); }
+            foreach (RemovedItem d in displaced) d.Restore(w);
+        }
+    }
+
+    public sealed class RestyleCommand : BuildCommand
+    {
+        public int uid, fromVariant, toVariant, fromTheme, toTheme;
+        public override string Label => "Restyle";
+        public override void Do(World w) => Set(w, toVariant, toTheme);
+        public override void Undo(World w) => Set(w, fromVariant, fromTheme);
+        void Set(World w, int variant, int theme)
+        {
+            Placed p = w.Get(uid);
+            if (p == null) return;
+            focus = p.dir; p.variant = variant; p.theme = theme;
+            w.NotifyChanged(p);
+        }
+    }
+
+    public sealed class UpgradeCommand : BuildCommand
+    {
+        public int uid;
+        public override string Label => "Upgrade";
+        public override void Do(World w) => Set(w, +1);
+        public override void Undo(World w) => Set(w, -1);
+        void Set(World w, int delta)
+        {
+            Placed p = w.Get(uid);
+            if (p == null) return;
+            focus = p.dir; p.level = Mathf.Clamp(p.level + delta, 1, Placed.MaxLevel);
+            w.NotifyChanged(p);
+        }
+    }
+
+    public sealed class PathAddCommand : BuildCommand
+    {
+        public int style; public List<Vector3> pts; public int id;
+        public override string Label => "Lay path";
+        public override void Do(World w) { id = w.Paths.Add(style, pts, id).id; if (pts.Count > 0) focus = pts[pts.Count / 2]; }
+        public override void Undo(World w) => w.Paths.Remove(id);
+    }
+
+    public sealed class PathRemoveCommand : BuildCommand
+    {
+        readonly int style, id; readonly List<Vector3> pts;
+        public PathRemoveCommand(PathEdge e) { style = e.style; id = e.id; pts = e.pts; if (pts.Count > 0) focus = pts[pts.Count / 2]; }
+        public override string Label => "Remove path";
+        public override void Do(World w) => w.Paths.Remove(id);
+        public override void Undo(World w) => w.Paths.Add(style, pts, id);
+    }
+
+    public sealed class SculptCommand : BuildCommand
+    {
+        readonly SculptDelta delta; bool applied = true; // the stroke is applied live while the finger moves
+        public SculptCommand(SculptDelta delta, Vector3 focus) { this.delta = delta; this.focus = focus; }
+        public override string Label => "Landscaping";
+        public override void Do(World w) { if (!applied) { delta.Apply(w.Terrain, false); w.Paths.MarkDirtyNear(focus, 8f); } applied = true; }
+        public override void Undo(World w) { delta.Apply(w.Terrain, true); w.Paths.MarkDirtyNear(focus, 8f); applied = false; }
+    }
+
+    public sealed class ClearWildCommand : BuildCommand
+    {
+        readonly List<int> verts;
+        public ClearWildCommand(List<int> verts, Vector3 focus) { this.verts = verts; this.focus = focus; }
+        public override string Label => "Clear vegetation";
+        public override void Do(World w) => w.Vegetation.SetCleared(verts, true);
+        public override void Undo(World w) => w.Vegetation.SetCleared(verts, false);
+    }
+
+    /// <summary>Undo/redo stack. Money moves through the supplied callback so the economy stays the single source of truth.</summary>
+    public sealed class BuildHistory
+    {
+        public const int Limit = 60;
+        readonly List<BuildCommand> undo = new List<BuildCommand>();
+        readonly List<BuildCommand> redo = new List<BuildCommand>();
+        readonly World world;
+        readonly Action<int, string> spend; // positive = charge, negative = refund
+
+        public event Action Changed;
+        public event Action<BuildCommand, bool> Applied; // (command, wasUndo)
+
+        public BuildHistory(World world, Action<int, string> spend) { this.world = world; this.spend = spend; }
+
+        public bool CanUndo => undo.Count > 0;
+        public bool CanRedo => redo.Count > 0;
+        public string UndoLabel => CanUndo ? undo[undo.Count - 1].Label : "";
+        public string RedoLabel => CanRedo ? redo[redo.Count - 1].Label : "";
+
+        public void Execute(BuildCommand c)
+        {
+            c.Do(world);
+            if (c.cost != 0) spend?.Invoke(c.cost, c.Label);
+            undo.Add(c);
+            if (undo.Count > Limit) undo.RemoveAt(0);
+            redo.Clear();
+            Applied?.Invoke(c, false);
+            Changed?.Invoke();
+        }
+
+        public BuildCommand Undo()
+        {
+            if (!CanUndo) return null;
+            BuildCommand c = undo[undo.Count - 1];
+            undo.RemoveAt(undo.Count - 1);
+            c.Undo(world);
+            if (c.cost != 0) spend?.Invoke(-c.cost, "Undo: " + c.Label);
+            redo.Add(c);
+            Applied?.Invoke(c, true);
+            Changed?.Invoke();
+            return c;
+        }
+
+        public BuildCommand Redo()
+        {
+            if (!CanRedo) return null;
+            BuildCommand c = redo[redo.Count - 1];
+            redo.RemoveAt(redo.Count - 1);
+            c.Do(world);
+            if (c.cost != 0) spend?.Invoke(c.cost, c.Label);
+            undo.Add(c);
+            Applied?.Invoke(c, false);
+            Changed?.Invoke();
+            return c;
+        }
+
+        public void Clear() { undo.Clear(); redo.Clear(); Changed?.Invoke(); }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "species": [
+    { "id": "human", "name": "Human", "plural": "Humans", "desc": "Sunburn enthusiasts.", "body": "human", "colors": ["#F2C8A0", "#C98E62", "#8A5A3C", "#F7D9B8"], "likes": [1, 1, 1, 1, 1], "wealth": 1, "unlock": 1,
+      "firstNames": ["Pat", "Sam", "Alex", "Robin", "Jo", "Casey"], "lastNames": ["Smith", "Okafor", "Tanaka", "Garcia", "Novak"] }
+  ],
+  "traits": [
+    { "id": "easy", "name": "Easy-going", "desc": "Happy with a deckchair and a view.", "likes": [1, 1, 1, 1, 1], "patience": 1.3, "spend": 1, "social": 1 }
+  ],
+  "thoughts": [
+    { "id": "arrive", "lines": ["Holiday time!"], "mood": 2 },
+    { "id": "no_food", "lines": ["Is there anywhere to eat on this planet?"], "mood": -5 },
+    { "id": "no_fun", "lines": ["There is nothing to do here."], "mood": -4 },
+    { "id": "no_bed", "lines": ["I slept on a rock. A ROCK."], "mood": -8 },
+    { "id": "no_relax", "lines": ["I need to unwind and there is nowhere to do it."], "mood": -3 },
+    { "id": "no_shop", "lines": ["I want to buy tat and there is no tat."], "mood": -2 }
+  ],
+  "reviews": [
+    { "tag": "generic", "minStars": 1, "maxStars": 5, "lines": ["It was a planet. I was on it."] }
+  ]
+}

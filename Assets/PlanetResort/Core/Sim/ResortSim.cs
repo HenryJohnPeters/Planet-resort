@@ -1,0 +1,444 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PlanetResort.Core
+{
+    public sealed class ActiveAd { public AdDef def; public float left; }
+
+    /// <summary>
+    /// One running planet: world, economy, guests, ships, weather, events and the commentary on top.
+    /// Completely independent of rendering, so the same class runs headless in tests.
+    /// </summary>
+    public sealed class ResortSim
+    {
+        public readonly GameData Data;
+        public readonly PlanetDef Planet;
+        public readonly PlanetTerrain Terrain;
+        public readonly World World;
+        public readonly BuildHistory History;
+        public readonly GameClock Clock = new GameClock();
+        public readonly Economy Economy = new Economy();
+        public readonly Progression Progress;
+        public readonly StaffManager Staff = new StaffManager();
+        public readonly Weather Weather;
+        public readonly FlowFieldCache Flow;
+        public readonly TouristSim Tourists;
+        public readonly ShipSim Ships;
+        public readonly EventDirector Events;
+        public readonly RadioDJ Radio;
+        public readonly AlertCenter Alerts = new AlertCenter();
+        public readonly List<ActiveAd> Ads = new List<ActiveAd>();
+        public readonly HashSet<string> Seen = new HashSet<string>();
+
+        public int PackageIndex;
+        public PackageDef Package => Data.Packages.Length == 0 ? null : Data.Packages[Mathf.Clamp(PackageIndex, 0, Data.Packages.Length - 1)];
+        public bool Sandbox => Economy.Sandbox;
+        public float AdBoost { get; private set; }
+        /// <summary>Roughly where the resort is: the first port, else the generated start site.</summary>
+        public Vector3 ResortCentre { get; private set; }
+        public Vector3 StartSite { get; }
+
+        public event Action<int> LevelUp;
+        public event Action<ObjectiveDef> ObjectiveDone;
+        public event Action DayEnded;
+        public event Action<string> Toast;
+
+        Rng rng;
+        float slowTimer, buildingTimer;
+        int lastDay, lastMilestone;
+        bool wasNight;
+        static readonly int[] Milestones = { 10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000, 3000, 5000 };
+
+        public ResortSim(GameData data, PlanetDef planet, PlanetSave save = null, bool sandbox = false, int agentCapacity = 4096)
+        {
+            Data = data; Planet = planet;
+            uint seed = (uint)planet.seed * 7919u + 13u;
+            rng = new Rng(seed);
+            Terrain = new PlanetTerrain(planet);
+            World = new World(data, Terrain);
+            Progress = new Progression(data);
+            Weather = new Weather(planet, seed + 1);
+            Flow = new FlowFieldCache(Terrain.Grid, World.Nav);
+            Economy.Sandbox = sandbox || (save != null && save.sandbox);
+            Economy.Money = planet.startMoney;
+            History = new BuildHistory(World, (amount, label) => Economy.Spend(amount, Ledger.Construction));
+            Tourists = new TouristSim(this, agentCapacity, seed + 2);
+            Ships = new ShipSim(this, seed + 3);
+            Events = new EventDirector(this, seed + 4);
+            Radio = new RadioDJ(this, seed + 5);
+            StartSite = Terrain.FindStartSite();
+            ResortCentre = StartSite;
+
+            Progress.LevelUp += OnLevelUp;
+            Progress.ObjectiveDone += o => ObjectiveDone?.Invoke(o);
+            Ships.VipLanded += Events.NotifyVipLanded;
+            Ships.Landed += s => { if (rng.Chance(0.25f)) Radio.Say("ship.arrive", s.def.name, s.toUnload.ToString(), 120f); };
+            Weather.RainChanged += rain => Radio.Say(rain ? "weather.rain" : "weather.clear", null, null, 30f);
+            Tourists.Bonded += (a, b, bond) => { if (bond == TBond.Love) Radio.Say("bond.love", Tourists.NameOf(a), Tourists.NameOf(b), 180f); else if (bond == TBond.Rival) Radio.Say("bond.rival", Tourists.NameOf(a), Tourists.NameOf(b), 240f); };
+            Progress.Reviewed += r => { if (r.stars >= 5) Radio.Say("review.good", r.author, r.text, 150f); else if (r.stars <= 2) Radio.Say("review.bad", r.author, r.text, 150f); };
+            World.Added += OnBuilt;
+            World.Removed += p => { Staff.Recount(World); UpdateCentre(); };
+            World.Paths.Added += e => { if (Seen.Add("path")) Radio.Say("build.path"); };
+
+            if (save != null) Restore(save);
+            Staff.Recount(World);
+            lastDay = Clock.Day;
+            wasNight = Clock.IsNight(ResortCentre);
+        }
+
+        // ------------------------------------------------------------------ ticking
+
+        /// <summary>Advances the simulation by real seconds, honouring the game speed.</summary>
+        public void Tick(float realDt)
+        {
+            if (Clock.Speed <= 0) return;
+            float remaining = Mathf.Min(realDt, 0.5f) * Clock.Speed;
+            while (remaining > 1e-5f)
+            {
+                float dt = Mathf.Min(remaining, 0.25f);
+                remaining -= dt;
+                Step(dt);
+            }
+        }
+
+        /// <summary>One fixed-size simulation step (also used directly by tests).</summary>
+        public void Step(float dt)
+        {
+            Clock.Time += dt;
+            World.Nav.SyncTerrain();
+            Weather.Tick(dt, ResortCentre);
+            Ships.Tick(dt);
+            Tourists.Tick(dt);
+            Events.Tick(dt);
+            Radio.Tick(dt);
+            Alerts.Tick(this, dt);
+            Economy.Tick(dt);
+
+            // Continuous running costs.
+            float perDay = dt / GameClock.DayLength;
+            float upkeep = 0f;
+            for (int i = 0; i < World.Items.Count; i++) upkeep += World.Items[i].def.upkeep;
+            if (upkeep > 0f) Economy.Spend(upkeep * perDay, Ledger.Upkeep);
+            if (Staff.Employed > 0) Economy.Spend(Staff.WagesPerDay * perDay, Ledger.Wages);
+
+            AdBoost = 0f;
+            for (int i = Ads.Count - 1; i >= 0; i--)
+            {
+                Ads[i].left -= dt;
+                if (Ads[i].left <= 0f) { Toast?.Invoke(Ads[i].def.name + " campaign has finished"); Ads.RemoveAt(i); }
+                else AdBoost += Ads[i].def.boost;
+            }
+
+            buildingTimer += dt;
+            if (buildingTimer >= 1f) { TickBuildings(buildingTimer); buildingTimer = 0f; }
+            slowTimer += dt;
+            if (slowTimer >= 1.5f) { slowTimer = 0f; SlowTick(); }
+
+            if (Clock.Day != lastDay)
+            {
+                lastDay = Clock.Day;
+                Economy.EndDay();
+                foreach (Placed p in World.Items) { p.incomeToday = 0f; p.visitsToday = 0; }
+                DayEnded?.Invoke();
+            }
+        }
+
+        void TickBuildings(float dt)
+        {
+            float clean = 0.02f * Staff.ServiceQuality * Staff.ServiceQuality * dt;
+            for (int i = 0; i < World.Items.Count; i++)
+            {
+                Placed p = World.Items[i];
+                if (p.def.IsDeco) continue;
+                p.cleanliness = Mathf.Min(1f, p.cleanliness + clean);
+                if (p.buzz > 0f) p.buzz -= dt;
+                p.localAppeal = World.Appeal.Sample01(p.dir);
+            }
+        }
+
+        void SlowTick()
+        {
+            CheckObjectives();
+            int pop = Tourists.Population;
+            if (lastMilestone < Milestones.Length && pop >= Milestones[lastMilestone])
+            {
+                while (lastMilestone < Milestones.Length && pop >= Milestones[lastMilestone]) lastMilestone++;
+                Radio.Say("guests.milestone", Milestones[lastMilestone - 1].ToString(), null, 10f);
+            }
+            bool night = Clock.IsNight(ResortCentre);
+            if (night != wasNight) { wasNight = night; Radio.Say(night ? "dusk" : "dawn", null, null, 120f); }
+            for (int k = 0; k < Need.Count; k++) if (Tourists.Missing[k] > 4f) Radio.Say("missing." + Need.Names[k], null, null, 200f);
+            if (Tourists.QueuePressure > 6f) Radio.Say("queue.long", null, null, 200f);
+            if (Economy.Money < 0) Radio.Say("money.low", null, null, 240f);
+        }
+
+        // ------------------------------------------------------------------ hooks from sub-systems
+
+        void OnBuilt(Placed p)
+        {
+            Staff.Recount(World);
+            UpdateCentre();
+            if (restoring) return;
+            BuildingDef d = p.def;
+            if (Seen.Add("first." + d.id) && !d.IsDeco)
+            {
+                int reward = Progress.AddXp(15);
+                if (reward > 0) Economy.Earn(reward, Ledger.Other);
+            }
+            if (Seen.Add("cat." + d.cat)) { if (!Radio.Say("first." + d.cat, d.name)) Radio.Say("build." + d.cat, d.name); }
+            else if (rng.Chance(d.IsDeco ? 0.08f : 0.35f)) Radio.Say("build." + d.cat, d.name, null, 90f);
+            if (World.DecoCount == 25 && Seen.Add("deco25")) Radio.Say("deco.lots");
+        }
+
+        void UpdateCentre()
+        {
+            ResortCentre = World.Ports.Count > 0 ? World.Ports[0].dir : (World.Items.Count > 0 ? World.Items[0].dir : StartSite);
+        }
+
+        void OnLevelUp(int level)
+        {
+            Radio.Say("level.up", level.ToString(), Progress.LevelTitle, 5f);
+            LevelUp?.Invoke(level);
+        }
+
+        internal void OnGuestServed(Placed p)
+        {
+            int reward = Progress.AddXp(1);
+            if (reward > 0) Economy.Earn(reward, Ledger.Other);
+        }
+
+        internal void OnGuestDeparted(Review r, float spent)
+        {
+            Progress.LifetimeGuests++;
+            Progress.AddReview(r);
+            int reward = Progress.AddXp(r.stars * 2);
+            if (reward > 0) Economy.Earn(reward, Ledger.Other);
+        }
+
+        // ------------------------------------------------------------------ player actions
+
+        public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox);
+
+        /// <summary>Runs a build command if the player can pay for it. Returns false (and leaves the world untouched) otherwise.</summary>
+        public bool Execute(BuildCommand cmd)
+        {
+            if (cmd.cost > 0 && !Economy.CanAfford(cmd.cost)) return false;
+            History.Execute(cmd);
+            return true;
+        }
+
+        public bool SetPrice(Placed p, int tier)
+        {
+            if (p == null) return false;
+            p.priceTier = Mathf.Clamp(tier, 0, 2);
+            World.NotifyChanged(p);
+            return true;
+        }
+
+        public bool Upgrade(Placed p)
+        {
+            if (p == null || p.level >= Placed.MaxLevel) return false;
+            return Execute(new UpgradeCommand { uid = p.uid, cost = p.UpgradeCost });
+        }
+
+        public bool StartAd(AdDef ad)
+        {
+            if (ad == null || !Progress.Unlocked(ad.unlock, Sandbox) || !Economy.CanAfford(ad.cost)) return false;
+            foreach (ActiveAd a in Ads) if (a.def == ad) return false;
+            Economy.Spend(ad.cost, Ledger.Advertising);
+            Ads.Add(new ActiveAd { def = ad, left = ad.days * GameClock.DayLength });
+            Radio.Say("ad.start", ad.name, null, 5f);
+            return true;
+        }
+
+        public bool SetPackage(int index)
+        {
+            if (index < 0 || index >= Data.Packages.Length || !Progress.Unlocked(Data.Packages[index].unlock, Sandbox)) return false;
+            PackageIndex = index;
+            Radio.Say("package.change", Data.Packages[index].name, null, 30f);
+            return true;
+        }
+
+        public void SetStaffPolicy(int policy)
+        {
+            Staff.Policy = Mathf.Clamp(policy, 0, 2);
+            Staff.Recount(World);
+        }
+
+        /// <summary>Picks a species index weighted by the active package and what the player has unlocked.</summary>
+        public int PickSpecies(ref Rng r)
+        {
+            SpeciesDef[] sp = Data.Species;
+            if (sp.Length == 0) return 0;
+            PackageDef pkg = Package;
+            float total = 0f; int pick = 0;
+            for (int i = 0; i < sp.Length; i++)
+            {
+                if (!Progress.Unlocked(sp[i].unlock, Sandbox)) continue;
+                float w = 1f;
+                if (pkg != null && pkg.species != null && pkg.weights != null)
+                {
+                    int k = Array.IndexOf(pkg.species, sp[i].id);
+                    if (k >= 0 && k < pkg.weights.Length) w = pkg.weights[k];
+                }
+                if (w <= 0f) continue;
+                total += w;
+                if (r.Value * total < w) pick = i;
+            }
+            return pick;
+        }
+
+        // ------------------------------------------------------------------ objectives
+
+        public float ObjectiveProgress(ObjectiveDef o, out int current)
+        {
+            current = 0;
+            if (o == null) return 0f;
+            switch (o.kind)
+            {
+                case "build": current = World.CountOfId(o.target); break;
+                case "buildCat": current = World.CountOf(o.target); break;
+                case "guests": current = Tourists.Population; break;
+                case "money": current = (int)Math.Min(int.MaxValue, Math.Max(0, Economy.Money)); break;
+                case "rating": current = Mathf.RoundToInt(Progress.Rating * 10f); break;
+                case "happiness": current = Tourists.Population >= 5 ? Mathf.RoundToInt(Tourists.AvgHappy) : 0; break;
+                case "paths": current = Mathf.RoundToInt(World.Paths.TotalLength); break;
+                case "deco": current = World.DecoCount; break;
+                case "level": current = Progress.Level; break;
+                case "income": current = Mathf.RoundToInt(Mathf.Max(Economy.Sum(Economy.IncomeToday), Economy.Sum(Economy.IncomeYesterday))); break;
+                case "served": current = Progress.LifetimeGuests; break;
+            }
+            return Mathf.Clamp01(current / (float)Mathf.Max(1, o.amount));
+        }
+
+        void CheckObjectives()
+        {
+            for (int guard = 0; guard < 3; guard++)
+            {
+                ObjectiveDef o = Progress.CurrentObjective;
+                if (o == null || ObjectiveProgress(o, out _) < 1f) return;
+                Progress.CompleteObjective();
+                if (o.reward > 0) Economy.Earn(o.reward, Ledger.Other);
+                int bonus = Progress.AddXp(o.xp);
+                if (bonus > 0) Economy.Earn(bonus, Ledger.Other);
+                Radio.Say("objective.done", o.title, null, 5f);
+            }
+        }
+
+        // ------------------------------------------------------------------ offline progress
+
+        /// <summary>
+        /// A modest welcome-back bonus for time spent away (capped, no timers to wait on). Returns the amount paid.
+        /// </summary>
+        public int ApplyOffline(double secondsAway)
+        {
+            if (Sandbox || secondsAway < 60 || Economy.NetRate <= 0f) return 0;
+            double capped = Math.Min(secondsAway, 2 * 3600);
+            int amount = (int)(capped * Economy.NetRate * 0.3);
+            if (amount <= 0) return 0;
+            Economy.Earn(amount, Ledger.Other);
+            return amount;
+        }
+
+        // ------------------------------------------------------------------ persistence
+
+        bool restoring;
+
+        public PlanetSave ToSave()
+        {
+            var s = new PlanetSave
+            {
+                planetId = Planet.id, sandbox = Sandbox, money = Economy.Money, time = Clock.Time,
+                level = Progress.Level, xp = Progress.Xp, objective = Progress.ObjectiveIndex,
+                rating = Progress.Rating, ratingCount = Progress.RatingCount,
+                lifetimeGuests = Progress.LifetimeGuests, lifetimeIncome = Economy.LifetimeIncome,
+                package = Package != null ? Package.id : null, staffPolicy = Staff.Policy,
+                guests = Tourists.Population, netRate = Economy.NetRate
+            };
+            var items = new List<ItemSave>(World.Items.Count);
+            foreach (Placed p in World.Items)
+                items.Add(new ItemSave { uid = p.uid, id = p.def.id, x = p.dir.x, y = p.dir.y, z = p.dir.z, yaw = p.yaw, h = p.baseHeight, variant = p.variant, theme = p.theme, level = p.level, price = p.priceTier });
+            s.items = items.ToArray();
+            var paths = new List<PathSave>(World.Paths.Edges.Count);
+            foreach (PathEdge e in World.Paths.Edges)
+            {
+                var pts = new float[e.pts.Count * 3];
+                for (int i = 0; i < e.pts.Count; i++) { pts[i * 3] = e.pts[i].x; pts[i * 3 + 1] = e.pts[i].y; pts[i * 3 + 2] = e.pts[i].z; }
+                paths.Add(new PathSave { id = e.id, style = e.style, pts = pts });
+            }
+            s.paths = paths.ToArray();
+            var sv = new List<int>(); var sh = new List<float>(); var pv = new List<int>(); var pb = new List<int>();
+            Terrain.GetSculpt(sv, sh, pv, pb);
+            s.sculptV = sv.ToArray(); s.sculptH = sh.ToArray(); s.paintV = pv.ToArray(); s.paintB = pb.ToArray();
+            s.cleared = World.Vegetation.ClearedList();
+            s.reviews = Progress.Reviews.ToArray();
+            var ads = new List<AdSave>();
+            foreach (ActiveAd a in Ads) ads.Add(new AdSave { id = a.def.id, left = a.left });
+            s.ads = ads.ToArray();
+            s.seen = new List<string>(Seen).ToArray();
+            return s;
+        }
+
+        void Restore(PlanetSave s)
+        {
+            restoring = true;
+            try
+            {
+                Economy.Money = s.money; Economy.LifetimeIncome = s.lifetimeIncome; Economy.NetRate = s.netRate;
+                Clock.Time = s.time;
+                Progress.Level = Mathf.Max(1, s.level); Progress.Xp = s.xp; Progress.ObjectiveIndex = s.objective;
+                Progress.LifetimeGuests = s.lifetimeGuests;
+                Progress.RestoreRating(s.rating, s.ratingCount);
+                if (s.reviews != null) foreach (Review r in s.reviews) if (r != null) Progress.Reviews.Add(r);
+                Staff.Policy = Mathf.Clamp(s.staffPolicy, 0, 2);
+                for (int i = 0; i < Data.Packages.Length; i++) if (Data.Packages[i].id == s.package) PackageIndex = i;
+                if (s.seen != null) foreach (string k in s.seen) Seen.Add(k);
+
+                Terrain.ApplySculpt(s.sculptV, s.sculptH, s.paintV, s.paintB);
+                World.Nav.RecomputeAll();
+                if (s.cleared != null) World.Vegetation.SetCleared(s.cleared, true);
+
+                if (s.items != null)
+                {
+                    foreach (ItemSave it in s.items)
+                    {
+                        BuildingDef def = Data.Building(it.id);
+                        if (def == null) continue; // content removed in an update: skip rather than fail the load
+                        Placed p = World.Add(def, new Vector3(it.x, it.y, it.z), it.yaw,
+                            Mathf.Clamp(it.variant, 0, Mathf.Max(0, Data.Variants.Length - 1)), Mathf.Clamp(it.theme, 0, Mathf.Max(0, Data.Themes.Length - 1)), it.level, it.uid, it.h);
+                        p.priceTier = Mathf.Clamp(it.price, 0, 2);
+                    }
+                }
+                if (s.paths != null)
+                {
+                    foreach (PathSave ps in s.paths)
+                    {
+                        if (ps.pts == null || ps.pts.Length < 3) continue;
+                        var pts = new List<Vector3>(ps.pts.Length / 3);
+                        for (int i = 0; i + 2 < ps.pts.Length; i += 3) pts.Add(new Vector3(ps.pts[i], ps.pts[i + 1], ps.pts[i + 2]).normalized);
+                        World.Paths.Add(ps.style, pts, ps.id);
+                    }
+                }
+                if (s.ads != null)
+                    foreach (AdSave a in s.ads)
+                    {
+                        AdDef def = Data.Find(Data.Ads, d => d.id == a.id);
+                        if (def != null && a.left > 0f) Ads.Add(new ActiveAd { def = def, left = a.left });
+                    }
+                UpdateCentre();
+                while (lastMilestone < Milestones.Length && s.guests >= Milestones[lastMilestone]) lastMilestone++;
+                Rng pickRng = rng;
+                Tourists.Repopulate(Mathf.Min(s.guests, Tourists.SimCap), () => PickSpecies(ref pickRng));
+                Tourists.AbstractGuests += Mathf.Max(0, s.guests - Tourists.Count);
+                rng = pickRng;
+            }
+            finally { restoring = false; }
+        }
+
+        public void Dispose()
+        {
+            Flow.StopWorker();
+        }
+    }
+}

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs the engine-independent core and its EditMode tests on plain .NET, without the Unity Editor. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414;CS0067</NoWarn>
+    <DefineConstants>$(DefineConstants);PLANETRESORT_OFFENGINE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/PlanetResort/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../Assets/PlanetResort/Tests/EditMode/**/*.cs" LinkBase="Tests" />
+    <Compile Include="../UnityShim/*.cs" LinkBase="Shim" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.5.0" />
+  </ItemGroup>
+</Project>

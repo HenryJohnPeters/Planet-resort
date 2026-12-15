@@ -1,0 +1,27 @@
+{
+  "buildings": [
+    {
+      "id": "wild_palm", "name": "Wild Palm", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.11, 0.75, 0.11], "c": "#B98A5A", "n": 5, "taper": 0.3, "r": [0, 0, 6] },
+        { "s": "sphere", "p": [-0.08, 0.68, 0], "sc": [0.72, 0.2, 0.72], "c": "leaf", "n": 7, "sway": 0.6 },
+        { "s": "sphere", "p": [-0.08, 0.78, 0], "sc": [0.4, 0.18, 0.4], "c": "leafdark", "n": 6, "sway": 0.8 }
+      ]
+    },
+    {
+      "id": "wild_tree", "name": "Puffball Tree", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.4, 0.12], "c": "#8A5A3C", "n": 5 },
+        { "s": "sphere", "p": [0, 0.3, 0], "sc": [0.6, 0.55, 0.6], "c": "leafdark", "n": 7, "sway": 0.4 },
+        { "s": "sphere", "p": [0.1, 0.55, 0.05], "sc": [0.4, 0.38, 0.4], "c": "leaf", "n": 6, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "wild_rock", "name": "Rock", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.5, 0.36, 0.42], "c": "#9C9690", "n": 5 },
+        { "s": "sphere", "p": [0.2, -0.05, 0.1], "sc": [0.26, 0.2, 0.24], "c": "#8A847E", "n": 5 }
+      ]
+    }
+  ]
+}

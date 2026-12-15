@@ -1,0 +1,9 @@
+{
+  "name": "PlanetResort.Core",
+  "rootNamespace": "PlanetResort.Core",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

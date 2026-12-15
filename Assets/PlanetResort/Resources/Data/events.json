@@ -1,0 +1,13 @@
+{
+  "events": [
+    { "id": "complaint_sand", "title": "A Formal Complaint", "icon": "complaint", "kind": "choice", "unlock": 1, "weight": 1, "minGuests": 5, "duration": 45,
+      "text": "A guest has filed a complaint that the beach is 'too sandy'.",
+      "choices": [
+        { "label": "Apologise for the sand", "result": "They accept your apology on behalf of the sand.", "rep": 1 },
+        { "label": "Ignore it", "result": "The complaint is filed under 'S' for 'Seriously?'.", "rep": 0 }
+      ] }
+  ],
+  "radio": [
+    { "on": "idle", "lines": ["You're listening to Radio {planet}. Current population: {guests}."] }
+  ]
+}

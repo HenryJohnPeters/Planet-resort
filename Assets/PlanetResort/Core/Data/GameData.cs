@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PlanetResort.Core
+{
+    public static class Need
+    {
+        public const int Food = 0, Fun = 1, Rest = 2, Relax = 3, Shop = 4, Count = 5;
+        public static readonly string[] Names = { "food", "fun", "rest", "relax", "shop" };
+        public static readonly string[] Labels = { "Food", "Fun", "Rest", "Relaxation", "Shopping" };
+        public static int Index(string name) => Array.IndexOf(Names, name);
+    }
+
+    public static class Palette
+    {
+        public static Color32 Hex(string hex, Color32 fallback)
+        {
+            if (string.IsNullOrEmpty(hex)) return fallback;
+            int i = hex[0] == '#' ? 1 : 0;
+            if (hex.Length - i < 6) return fallback;
+            try
+            {
+                byte r = Convert.ToByte(hex.Substring(i, 2), 16);
+                byte g = Convert.ToByte(hex.Substring(i + 2, 2), 16);
+                byte b = Convert.ToByte(hex.Substring(i + 4, 2), 16);
+                return new Color32(r, g, b, 255);
+            }
+            catch (FormatException) { return fallback; }
+        }
+
+        public static Color32 Hex(string hex) => Hex(hex, new Color32(255, 0, 255, 255));
+
+        public static Color32 Lerp(Color32 a, Color32 b, float t)
+        {
+            t = Mathf.Clamp01(t);
+            return new Color32((byte)(a.r + (b.r - a.r) * t), (byte)(a.g + (b.g - a.g) * t), (byte)(a.b + (b.b - a.b) * t), (byte)(a.a + (b.a - a.a) * t));
+        }
+
+        public static Color32 Scale(Color32 c, float k)
+        {
+            return new Color32((byte)Mathf.Clamp(c.r * k, 0, 255), (byte)Mathf.Clamp(c.g * k, 0, 255), (byte)Mathf.Clamp(c.b * k, 0, 255), c.a);
+        }
+    }
+
+    /// <summary>All static content, parsed once from JSON. The only place that knows the file layout.</summary>
+    public sealed class GameData
+    {
+        public BuildingDef[] Buildings;
+        public VariantDef[] Variants;
+        public ThemeDef[] Themes;
+        public PathStyleDef[] Paths;
+        public PlanetDef[] Planets;
+        public SpeciesDef[] Species;
+        public TraitDef[] Traits;
+        public ThoughtDef[] Thoughts;
+        public ReviewTemplate[] Reviews;
+        public PackageDef[] Packages;
+        public AdDef[] Ads;
+        public ShipDef[] Ships;
+        public LevelDef[] Levels;
+        public ObjectiveDef[] Objectives;
+        public EventDef[] Events;
+        public RadioLine[] Radio;
+
+        readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
+        readonly Dictionary<string, int> thoughtById = new Dictionary<string, int>();
+        readonly Dictionary<string, RadioLine> radioByKey = new Dictionary<string, RadioLine>();
+
+        /// <summary>Names of the JSON documents under Resources/Data.</summary>
+        public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature" };
+        public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events";
+
+        /// <param name="read">Returns the JSON text for a document name, or null if missing.</param>
+        public static GameData Load(Func<string, string> read)
+        {
+            var d = new GameData();
+            var all = new List<BuildingDef>();
+            foreach (string f in BuildingFiles)
+            {
+                string json = read(f);
+                if (string.IsNullOrEmpty(json)) continue;
+                var file = JsonUtility.FromJson<BuildingFile>(json);
+                if (file != null && file.buildings != null) all.AddRange(file.buildings);
+            }
+            d.Buildings = all.ToArray();
+
+            var styles = Parse<StyleFile>(read(StylesFile)) ?? new StyleFile();
+            d.Variants = styles.variants ?? new VariantDef[0];
+            d.Themes = styles.themes ?? new ThemeDef[0];
+            d.Paths = styles.paths ?? new PathStyleDef[0];
+
+            d.Planets = (Parse<PlanetFile>(read(PlanetsFile)) ?? new PlanetFile()).planets ?? new PlanetDef[0];
+
+            var people = Parse<PeopleFile>(read(PeopleFile)) ?? new PeopleFile();
+            d.Species = people.species ?? new SpeciesDef[0];
+            d.Traits = people.traits ?? new TraitDef[0];
+            d.Thoughts = people.thoughts ?? new ThoughtDef[0];
+            d.Reviews = people.reviews ?? new ReviewTemplate[0];
+
+            var eco = Parse<EconomyFile>(read(EconomyFile)) ?? new EconomyFile();
+            d.Packages = eco.packages ?? new PackageDef[0];
+            d.Ads = eco.ads ?? new AdDef[0];
+            d.Ships = eco.ships ?? new ShipDef[0];
+            d.Levels = eco.levels ?? new LevelDef[0];
+            d.Objectives = eco.objectives ?? new ObjectiveDef[0];
+
+            var ev = Parse<EventFile>(read(EventsFile)) ?? new EventFile();
+            d.Events = ev.events ?? new EventDef[0];
+            d.Radio = ev.radio ?? new RadioLine[0];
+
+            d.Index();
+            return d;
+        }
+
+        static T Parse<T>(string json) where T : class => string.IsNullOrEmpty(json) ? null : JsonUtility.FromJson<T>(json);
+
+        void Index()
+        {
+            for (int i = 0; i < Buildings.Length; i++)
+            {
+                BuildingDef b = Buildings[i];
+                b.index = i;
+                b.needIndex = Need.Index(b.need);
+                if (b.w <= 0f) b.w = 2f;
+                if (b.d <= 0f) b.d = b.w;
+                if (b.unlock < 1) b.unlock = 1;
+                if (b.parts == null) b.parts = new PartDef[0];
+                buildingById[b.id] = b;
+            }
+            for (int i = 0; i < Thoughts.Length; i++) thoughtById[Thoughts[i].id] = i;
+            foreach (RadioLine r in Radio) if (r != null && r.on != null) radioByKey[r.on] = r;
+        }
+
+        public BuildingDef Building(string id) => id != null && buildingById.TryGetValue(id, out BuildingDef b) ? b : null;
+        public int ThoughtIndex(string id) => thoughtById.TryGetValue(id, out int i) ? i : -1;
+        public RadioLine RadioFor(string key) => radioByKey.TryGetValue(key, out RadioLine r) ? r : null;
+        public PlanetDef Planet(string id) { foreach (PlanetDef p in Planets) if (p.id == id) return p; return Planets.Length > 0 ? Planets[0] : null; }
+        public T Find<T>(T[] list, Func<T, bool> match) where T : class { foreach (T t in list) if (match(t)) return t; return null; }
+        public int ThemeIndex(string id) { for (int i = 0; i < Themes.Length; i++) if (Themes[i].id == id) return i; return 0; }
+
+        /// <summary>XP needed to reach a level (1-based). Extends past the authored table so progression never stalls.</summary>
+        public int XpForLevel(int level)
+        {
+            if (level <= 1) return 0;
+            int i = level - 2;
+            if (i < Levels.Length) return Levels[i].xp;
+            int last = Levels.Length > 0 ? Levels[Levels.Length - 1].xp : 1000;
+            return last + (i - Levels.Length + 1) * Mathf.Max(2000, last / 4);
+        }
+
+        public int MaxAuthoredLevel => Levels.Length + 1;
+    }
+}

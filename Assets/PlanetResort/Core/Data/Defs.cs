@@ -1,0 +1,318 @@
+using System;
+
+namespace PlanetResort.Core
+{
+    // All game content is plain serialisable data loaded from JSON in Resources/Data. Field names are short
+    // where the JSON is hand-authored in bulk (model parts). Missing JSON fields keep their defaults, and code
+    // treats zero/null as "use default" so the data stays terse.
+
+    /// <summary>One primitive of a procedural model.</summary>
+    [Serializable]
+    public class PartDef
+    {
+        /// <summary>box | cyl | cone | sphere | dome | torus | roof | disc</summary>
+        public string s = "box";
+        /// <summary>Centre of the part's base, local units (x right, y up, z forward).</summary>
+        public float[] p;
+        /// <summary>Size: full width, height, depth.</summary>
+        public float[] sc;
+        /// <summary>Euler rotation in degrees.</summary>
+        public float[] r;
+        /// <summary>Colour slot (primary, secondary, roof, accent, trim, glass, wood, stone, metal, white, dark, water, leaf, sand, light, glow) or #RRGGBB.</summary>
+        public string c = "primary";
+        /// <summary>0..1 how strongly this part lights up at night.</summary>
+        public float e;
+        /// <summary>0 = straight sides, 1 = tapers to a point (box becomes pyramid, cyl becomes cone).</summary>
+        public float taper;
+        /// <summary>Radial segments for round shapes; 0 picks a sensible low-poly default.</summary>
+        public int n;
+        /// <summary>spin | bob | pulse | sway | swing — animated parts are split into their own draw group.</summary>
+        public string anim;
+        public float[] ax;
+        /// <summary>Degrees/second for spin, cycles/second otherwise.</summary>
+        public float sp;
+        /// <summary>Animation amplitude (units or degrees).</summary>
+        public float amp;
+        /// <summary>Only present from this upgrade level onward (0/1 = always).</summary>
+        public int lvl;
+        /// <summary>Vegetation wind sway weight 0..1.</summary>
+        public float sway;
+        /// <summary>Animation group: parts sharing a non-zero g move together, driven by the first part that names an anim.</summary>
+        public int g;
+        /// <summary>Pivot for the animation; defaults to the part's own base centre.</summary>
+        public float[] pv;
+    }
+
+    [Serializable]
+    public class BuildingDef
+    {
+        public string id, name, desc;
+        /// <summary>port | stay | food | pool | spa | shop | night | ride | future | deco | nature | landmark</summary>
+        public string cat;
+        public string icon;
+        public int cost;
+        /// <summary>Running cost per in-game day.</summary>
+        public int upkeep;
+        /// <summary>Resort level required.</summary>
+        public int unlock = 1;
+        /// <summary>rect | circle</summary>
+        public string shape = "rect";
+        /// <summary>Footprint width (x) and depth (z); a circle uses w as its diameter.</summary>
+        public float w = 2f, d = 2f;
+        public int capacity;
+        /// <summary>Seconds a guest spends here per visit.</summary>
+        public float visit = 20f;
+        /// <summary>Base price per visit (per night for accommodation).</summary>
+        public int price;
+        /// <summary>food | fun | rest | relax | shop — the need this building restores.</summary>
+        public string need;
+        public float satisfy = 60f;
+        /// <summary>eat | swim | dance | sleep | ride | shop | relax | watch</summary>
+        public string activity;
+        /// <summary>Guests remain visible (on the dance floor, in the pool) instead of disappearing indoors.</summary>
+        public bool show;
+        /// <summary>Scenic value added to the surrounding area.</summary>
+        public float appeal;
+        public int staff;
+        /// <summary>Floats on the sea instead of standing on land.</summary>
+        public bool water;
+        /// <summary>Comes alive after dark; guests prefer it at night.</summary>
+        public bool night;
+        /// <summary>Open-air: less attractive in the rain.</summary>
+        public bool outdoor;
+        /// <summary>Accepts colour schemes and themes.</summary>
+        public bool tint = true;
+        /// <summary>Natural scatter item, not shown in the build menu.</summary>
+        public bool wild;
+        /// <summary>District totem: radius (units) in which matching-theme buildings gain appeal.</summary>
+        public float district;
+        public string districtTheme;
+        public PartDef[] parts;
+
+        [NonSerialized] public int index;
+        [NonSerialized] public int needIndex = -1;
+        [NonSerialized] public float modelHeight;
+
+        public bool IsCircle => shape == "circle";
+        public bool IsDeco => cat == "deco" || cat == "nature";
+        public bool IsPort => cat == "port";
+        public bool IsStay => cat == "stay";
+        public float HalfW => w * 0.5f;
+        public float HalfD => IsCircle ? w * 0.5f : d * 0.5f;
+        public float BoundRadius => IsCircle ? w * 0.5f : (float)Math.Sqrt(w * w + d * d) * 0.5f;
+    }
+
+    /// <summary>A colour scheme a player can apply to any tintable building.</summary>
+    [Serializable]
+    public class VariantDef
+    {
+        public string id, name;
+        public string primary, secondary, roof, accent;
+    }
+
+    /// <summary>An architectural theme: re-skins shared material slots and adds ornaments scaled to the footprint.</summary>
+    [Serializable]
+    public class ThemeDef
+    {
+        public string id, name, desc;
+        public int unlock = 1;
+        public string trim, wood, stone, metal, glass, light;
+        /// <summary>Ornament parts. p is in normalised footprint space: x,z in [-1,1], y in building heights.</summary>
+        public PartDef[] ornaments;
+    }
+
+    [Serializable]
+    public class SpeciesDef
+    {
+        public string id, name, plural, desc;
+        /// <summary>Body tints picked per individual.</summary>
+        public string[] colors;
+        /// <summary>human | blob | tall | floaty | bot — selects the crowd mesh.</summary>
+        public string body = "human";
+        public float scale = 1f;
+        public float speed = 1f;
+        /// <summary>Preference multipliers for food, fun, rest, relax, shop.</summary>
+        public float[] likes;
+        public float wealth = 1f;
+        public int unlock = 1;
+        public string[] firstNames;
+        public string[] lastNames;
+        public string loves, hates; // building categories
+    }
+
+    [Serializable]
+    public class TraitDef
+    {
+        public string id, name, desc;
+        public float[] likes;
+        public float patience = 1f, spend = 1f, social = 1f, cheer;
+    }
+
+    [Serializable]
+    public class PackageDef
+    {
+        public string id, name, desc, icon;
+        public int unlock = 1;
+        /// <summary>Paid by each guest on arrival.</summary>
+        public int fare;
+        /// <summary>In-game days a guest stays.</summary>
+        public float stay = 1.5f;
+        public float wealth = 1f;
+        public float demand = 1f;
+        /// <summary>Weights per species id; unlisted species use weight 1.</summary>
+        public string[] species;
+        public float[] weights;
+        public float[] needs; // multipliers on need decay: food, fun, rest, relax, shop
+    }
+
+    [Serializable]
+    public class AdDef
+    {
+        public string id, name, desc, icon;
+        public int unlock = 1;
+        public int cost;
+        /// <summary>In-game days the campaign runs.</summary>
+        public float days = 1f;
+        public float boost = 0.25f;
+    }
+
+    [Serializable]
+    public class ShipDef
+    {
+        public string id, name, desc;
+        public int unlock = 1;
+        public int seats = 8;
+        public float scale = 1f;
+        public PartDef[] parts;
+    }
+
+    [Serializable]
+    public class EventChoice
+    {
+        public string label, result;
+        public int money;
+        public float rep, happy;
+        /// <summary>Chance the choice backfires and applies the alt outcome instead.</summary>
+        public float risk;
+        public string altResult;
+        public int altMoney;
+        public float altRep, altHappy;
+    }
+
+    [Serializable]
+    public class EventDef
+    {
+        public string id, title, text, icon;
+        /// <summary>choice | celebrity | wedding | escape | meteor | weather | inspector</summary>
+        public string kind = "choice";
+        public int unlock = 1;
+        public float weight = 1f;
+        /// <summary>Building category that must exist for the event to fire (optional).</summary>
+        public string needsCat;
+        public int minGuests;
+        public float duration = 60f;
+        public EventChoice[] choices;
+        public string radio;
+    }
+
+    [Serializable]
+    public class ObjectiveDef
+    {
+        public string id, title, desc;
+        /// <summary>build | buildCat | guests | money | rating | happiness | paths | deco | level | income</summary>
+        public string kind;
+        public string target;
+        public int amount = 1;
+        public int reward;
+        public int xp;
+    }
+
+    [Serializable]
+    public class LevelDef
+    {
+        public int xp;
+        public int reward;
+        public string title;
+    }
+
+    [Serializable]
+    public class RadioLine
+    {
+        /// <summary>Trigger key, e.g. build.food, guests.milestone, weather.rain, idle.</summary>
+        public string on;
+        public string[] lines;
+    }
+
+    [Serializable]
+    public class ReviewTemplate
+    {
+        /// <summary>Experience tag this review talks about (see Experience enum names) or "generic".</summary>
+        public string tag;
+        public int minStars = 1, maxStars = 5;
+        public string[] lines;
+    }
+
+    [Serializable]
+    public class ThoughtDef
+    {
+        public string id;
+        public string[] lines;
+        public float mood;
+    }
+
+    [Serializable]
+    public class PathStyleDef
+    {
+        public string id, name;
+        public string color, edge;
+        public float width = 0.8f;
+        public int unlock = 1;
+        public int cost = 4; // per unit length
+        public float speed = 1f;
+    }
+
+    [Serializable]
+    public class VegRule
+    {
+        /// <summary>Biome name.</summary>
+        public string biome;
+        /// <summary>Building ids (wild items) that may grow here.</summary>
+        public string[] items;
+        /// <summary>Chance per grid vertex.</summary>
+        public float density = 0.1f;
+    }
+
+    [Serializable]
+    public class PlanetDef
+    {
+        public string id, name, desc;
+        public int unlock = 1;
+        public int cost;
+        public int seed = 1;
+        public float radius = 40f;
+        /// <summary>Higher = more ocean. Roughly the continental noise value that becomes shoreline.</summary>
+        public float sea = 0.05f;
+        public float continentFreq = 1.1f;
+        public float mountain = 3.2f;
+        public float roughness = 1f;
+        /// <summary>Latitude (0..1) beyond which snow appears; 1 disables ice caps.</summary>
+        public float snowLat = 0.82f;
+        public float dryness = 0.3f;
+        public int startMoney = 12000;
+        // Palette: hex colours.
+        public string deep, shallow, beach, meadow, forest, dry, rock, snow, exotic;
+        public string water, waterDeep, foam, atmosphere, skyDay, skyNight, sun, cloud;
+        public float exoticAmount;
+        public VegRule[] vegetation;
+        public string[] wildlife;
+        public float rainChance = 0.25f;
+    }
+
+    // Root containers (JsonUtility needs an object at the top level).
+    [Serializable] public class BuildingFile { public BuildingDef[] buildings; }
+    [Serializable] public class StyleFile { public VariantDef[] variants; public ThemeDef[] themes; public PathStyleDef[] paths; }
+    [Serializable] public class PlanetFile { public PlanetDef[] planets; }
+    [Serializable] public class PeopleFile { public SpeciesDef[] species; public TraitDef[] traits; public ThoughtDef[] thoughts; public ReviewTemplate[] reviews; }
+    [Serializable] public class EconomyFile { public PackageDef[] packages; public AdDef[] ads; public ShipDef[] ships; public LevelDef[] levels; public ObjectiveDef[] objectives; }
+    [Serializable] public class EventFile { public EventDef[] events; public RadioLine[] radio; }
+}

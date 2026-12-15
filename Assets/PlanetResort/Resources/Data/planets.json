@@ -1,0 +1,17 @@
+{
+  "planets": [
+    {
+      "id": "paradiso", "name": "Paradiso Prime", "desc": "Warm seas, soft sand and absolutely no infrastructure. Perfect.",
+      "unlock": 1, "cost": 0, "seed": 7, "radius": 40, "sea": 0.04, "continentFreq": 1.15, "mountain": 3.0, "roughness": 1, "snowLat": 0.86, "dryness": 0.28, "startMoney": 12000,
+      "deep": "#2B6C9E", "shallow": "#DCCB96", "beach": "#F6E4AE", "meadow": "#8FD06A", "forest": "#5FB36A", "dry": "#DDBF7C", "rock": "#A09892", "snow": "#F6F9FF", "exotic": "#E48BC8",
+      "water": "#3FC1E0", "waterDeep": "#1F6FB5", "foam": "#FFFFFF", "atmosphere": "#8FD3FF", "skyDay": "#6EC3F4", "skyNight": "#0B1030", "sun": "#FFF2CC", "cloud": "#FFFFFF",
+      "exoticAmount": 0.0, "rainChance": 0.25,
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_palm"], "density": 0.07 },
+        { "biome": "meadow", "items": ["wild_tree", "wild_palm", "wild_rock"], "density": 0.1 },
+        { "biome": "forest", "items": ["wild_tree"], "density": 0.3 },
+        { "biome": "rock", "items": ["wild_rock"], "density": 0.12 }
+      ]
+    }
+  ]
+}
