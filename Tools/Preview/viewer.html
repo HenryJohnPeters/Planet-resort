@@ -18,14 +18,14 @@ import * as THREE from '/node_modules/three/build/three.module.js';
 const srgb = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 const LUT = new Float32Array(256); for (let i = 0; i < 256; i++) LUT[i] = srgb(i);
 
-function geometry(m) {
+function geometry(m, opt = {}) {
   const n = m.p.length / 3;
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), emi = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     pos[i * 3] = m.p[i * 3]; pos[i * 3 + 1] = m.p[i * 3 + 1]; pos[i * 3 + 2] = -m.p[i * 3 + 2];
     nor[i * 3] = m.n[i * 3]; nor[i * 3 + 1] = m.n[i * 3 + 1]; nor[i * 3 + 2] = -m.n[i * 3 + 2];
     col[i * 3] = LUT[m.c[i * 4]]; col[i * 3 + 1] = LUT[m.c[i * 4 + 1]]; col[i * 3 + 2] = LUT[m.c[i * 4 + 2]];
-    emi[i] = m.c[i * 4 + 3] / 255;
+    emi[i] = opt.noEmissive ? 0 : m.c[i * 4 + 3] / 255;
   }
   const idx = new Uint32Array(m.i.length);
   for (let i = 0; i < m.i.length; i += 3) { idx[i] = m.i[i]; idx[i + 1] = m.i[i + 2]; idx[i + 2] = m.i[i + 1]; }
@@ -43,7 +43,7 @@ function geometry(m) {
 function modelMaterial(night, emisIsAlpha = false) {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
   mat.onBeforeCompile = sh => {
-    sh.uniforms.uGlow = { value: night ? 2.4 : 0.12 };
+    sh.uniforms.uGlow = { value: night ? 1.25 : 0.1 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float emis;\nvarying float vEmis;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEmis = emis;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEmis;\nuniform float uGlow;')
@@ -53,9 +53,9 @@ function modelMaterial(night, emisIsAlpha = false) {
 }
 
 function lights(scene, night, dir = new THREE.Vector3(-0.55, 1.0, 0.45), shadowSize = 0) {
-  const sun = new THREE.DirectionalLight(night ? 0x8fa6ff : 0xfff1d6, night ? 0.35 : 2.5);
+  const sun = new THREE.DirectionalLight(night ? 0x9db4ff : 0xfff1d6, night ? 0.6 : 2.5);
   sun.position.copy(dir.clone().normalize().multiplyScalar(60));
-  const hemi = new THREE.HemisphereLight(night ? 0x26305e : 0xcfe8ff, night ? 0x10121f : 0xb9a58a, night ? 0.55 : 1.55);
+  const hemi = new THREE.HemisphereLight(night ? 0x4a5aa8 : 0xcfe8ff, night ? 0x1c2038 : 0xb9a58a, night ? 0.95 : 1.55);
   scene.add(sun, hemi);
   if (shadowSize > 0) {
     sun.castShadow = true;
@@ -122,7 +122,7 @@ function buildModelScene(e, opt) {
   const bb = geo.boundingBox;
   const half = Math.max(e.w, e.d, bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5;
   const top = Math.max(bb.max.y, 0.2);
-  const groundR = half * 1.18 + 0.3;
+  const groundR = half * 1.3 + 0.3;
   const ground = new THREE.Mesh(new THREE.CircleGeometry(groundR, 48), new THREE.MeshLambertMaterial({ color: night ? 0x2a3152 : 0xc9d3c0 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = e.water ? -0.02 : 0; ground.receiveShadow = true;
   scene.add(ground);
@@ -226,7 +226,7 @@ function atmosphere(radius, color) {
 
 function buildPlanet(p, night) {
   const group = new THREE.Group();
-  const tgeo = geometry(p.terrain);
+  const tgeo = geometry(p.terrain, { noEmissive: true }); // terrain alpha is not an emissive mask
   const terrain = new THREE.Mesh(tgeo, modelMaterial(night)); terrain.receiveShadow = true; terrain.castShadow = true;
   group.add(terrain);
   const ogeo = geometry(p.ocean);

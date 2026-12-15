@@ -3,24 +3,296 @@
     {
       "id": "wild_palm", "name": "Wild Palm", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
       "parts": [
-        { "s": "cyl", "p": [0, 0, 0], "sc": [0.11, 0.75, 0.11], "c": "#B98A5A", "n": 5, "taper": 0.3, "r": [0, 0, 6] },
-        { "s": "sphere", "p": [-0.08, 0.68, 0], "sc": [0.72, 0.2, 0.72], "c": "leaf", "n": 7, "sway": 0.6 },
-        { "s": "sphere", "p": [-0.08, 0.78, 0], "sc": [0.4, 0.18, 0.4], "c": "leafdark", "n": 6, "sway": 0.8 }
+        { "s": "cyl", "p": [0.04, 0, 0], "sc": [0.11, 0.86, 0.11], "c": "#B98A5A", "n": 5, "taper": 0.3, "r": [0, 0, 6] },
+        { "s": "box", "p": [-0.05, 0.84, 0], "sc": [0.16, 0.46, 0.05], "c": "leaf", "taper": 0.75, "r": [112, 20, 0], "sway": 0.7 },
+        { "s": "box", "p": [-0.05, 0.84, 0], "sc": [0.16, 0.46, 0.05], "c": "leafdark", "taper": 0.75, "r": [112, 110, 0], "sway": 0.7 },
+        { "s": "box", "p": [-0.05, 0.84, 0], "sc": [0.16, 0.46, 0.05], "c": "leaf", "taper": 0.75, "r": [112, 200, 0], "sway": 0.7 },
+        { "s": "box", "p": [-0.05, 0.84, 0], "sc": [0.16, 0.46, 0.05], "c": "leafdark", "taper": 0.75, "r": [112, 290, 0], "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "wild_palm_short", "name": "Dwarf Palm", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.13, 0.4, 0.13], "c": "#B98A5A", "n": 5, "taper": 0.3 },
+        { "s": "box", "p": [0, 0.38, 0], "sc": [0.16, 0.4, 0.05], "c": "leaf", "taper": 0.75, "r": [104, 0, 0], "sway": 0.7 },
+        { "s": "box", "p": [0, 0.38, 0], "sc": [0.16, 0.4, 0.05], "c": "leafdark", "taper": 0.75, "r": [104, 120, 0], "sway": 0.7 },
+        { "s": "box", "p": [0, 0.38, 0], "sc": [0.16, 0.4, 0.05], "c": "leaf", "taper": 0.75, "r": [104, 240, 0], "sway": 0.7 },
+        { "s": "sphere", "p": [0, 0.3, 0], "sc": [0.2, 0.18, 0.2], "c": "leafdark", "n": 5, "sway": 0.5 }
       ]
     },
     {
       "id": "wild_tree", "name": "Puffball Tree", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
       "parts": [
-        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.4, 0.12], "c": "#8A5A3C", "n": 5 },
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.42, 0.12], "c": "#9A6B43", "n": 5 },
         { "s": "sphere", "p": [0, 0.3, 0], "sc": [0.6, 0.55, 0.6], "c": "leafdark", "n": 7, "sway": 0.4 },
-        { "s": "sphere", "p": [0.1, 0.55, 0.05], "sc": [0.4, 0.38, 0.4], "c": "leaf", "n": 6, "sway": 0.6 }
+        { "s": "sphere", "p": [0.1, 0.56, 0.05], "sc": [0.4, 0.38, 0.4], "c": "leaf", "n": 6, "sway": 0.6 }
       ]
     },
     {
-      "id": "wild_rock", "name": "Rock", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5,
+      "id": "wild_broadleaf", "name": "Umbrella Tree", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.14, 0.6, 0.14], "c": "#9A6B43", "n": 5, "taper": 0.3 },
+        { "s": "sphere", "p": [0, 0.5, 0], "sc": [0.9, 0.36, 0.9], "c": "#4FA35C", "n": 7, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.08, 0.7, 0.06], "sc": [0.56, 0.28, 0.56], "c": "#6FC46E", "n": 6, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "wild_bush", "name": "Bush", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.15,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.05, 0], "sc": [0.42, 0.32, 0.42], "c": "leafdark", "n": 6, "sway": 0.3 },
+        { "s": "sphere", "p": [0.1, 0.08, 0.05], "sc": [0.28, 0.24, 0.28], "c": "leaf", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "wild_fern", "name": "Fern", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.15,
+      "parts": [
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.13, 0.34, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 0, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.13, 0.34, 0.03], "c": "leaf", "taper": 0.8, "r": [62, 72, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.13, 0.34, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 144, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.13, 0.34, 0.03], "c": "leaf", "taper": 0.8, "r": [62, 216, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.13, 0.34, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 288, 0], "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "wild_flowers", "name": "Wildflowers", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.35,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.02, 0], "sc": [0.36, 0.1, 0.36], "c": "leaf", "n": 5 },
+        { "s": "sphere", "p": [0.1, 0.04, 0.06], "sc": [0.13, 0.11, 0.13], "c": "pink", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.1, 0.04, 0.05], "sc": [0.12, 0.1, 0.12], "c": "yellow", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [0, 0.05, -0.1], "sc": [0.13, 0.11, 0.13], "c": "white", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "wild_flowers_blue", "name": "Bluebells", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.35,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.02, 0], "sc": [0.34, 0.1, 0.34], "c": "leafdark", "n": 5 },
+        { "s": "sphere", "p": [0.09, 0.04, 0.05], "sc": [0.12, 0.12, 0.12], "c": "#7C9CF5", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.09, 0.04, 0.06], "sc": [0.12, 0.11, 0.12], "c": "#B79CF2", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [0.01, 0.05, -0.1], "sc": [0.12, 0.12, 0.12], "c": "#7C9CF5", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "wild_shell", "name": "Seashell", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.2,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.03, 0], "sc": [0.2, 0.12, 0.16], "c": "#FFD9C7", "n": 5 },
+        { "s": "cone", "p": [0.06, 0, 0], "sc": [0.1, 0.14, 0.1], "c": "#FFB8A8", "n": 5, "r": [0, 0, -70] }
+      ]
+    },
+    {
+      "id": "wild_starfish", "name": "Starfish", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.2,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.07, 0.16, 0.035], "c": "#FF8A66", "taper": 0.8, "r": [90, 0, 0] },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.07, 0.16, 0.035], "c": "#FF8A66", "taper": 0.8, "r": [90, 72, 0] },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.07, 0.16, 0.035], "c": "#FF8A66", "taper": 0.8, "r": [90, 144, 0] },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.07, 0.16, 0.035], "c": "#FF8A66", "taper": 0.8, "r": [90, 216, 0] },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.07, 0.16, 0.035], "c": "#FF8A66", "taper": 0.8, "r": [90, 288, 0] }
+      ]
+    },
+    {
+      "id": "wild_rock", "name": "Rock", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0,
       "parts": [
         { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.5, 0.36, 0.42], "c": "#9C9690", "n": 5 },
         { "s": "sphere", "p": [0.2, -0.05, 0.1], "sc": [0.26, 0.2, 0.24], "c": "#8A847E", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_boulder", "name": "Boulder", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.12, 0], "sc": [0.8, 0.66, 0.7], "c": "#8A847E", "n": 6, "r": [0, 30, 8] },
+        { "s": "sphere", "p": [0.28, -0.08, 0.2], "sc": [0.4, 0.34, 0.36], "c": "#9C9690", "n": 5 },
+        { "s": "sphere", "p": [-0.3, -0.06, 0.12], "sc": [0.3, 0.22, 0.3], "c": "#9C9690", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_pebbles", "name": "Pebbles", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.04, 0], "sc": [0.24, 0.14, 0.2], "c": "#9C9690", "n": 5 },
+        { "s": "sphere", "p": [0.2, -0.03, 0.08], "sc": [0.16, 0.1, 0.14], "c": "#8A847E", "n": 5 },
+        { "s": "sphere", "p": [-0.12, -0.03, 0.16], "sc": [0.14, 0.09, 0.14], "c": "#B5AEA6", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_pine", "name": "Pine", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.11, 0.26, 0.11], "c": "#9A6B43", "n": 5 },
+        { "s": "cone", "p": [0, 0.18, 0], "sc": [0.62, 0.46, 0.62], "c": "#3E8E6A", "n": 6, "sway": 0.3 },
+        { "s": "cone", "p": [0, 0.46, 0], "sc": [0.46, 0.42, 0.46], "c": "#49A078", "n": 6, "sway": 0.5 },
+        { "s": "cone", "p": [0, 0.72, 0], "sc": [0.3, 0.4, 0.3], "c": "#5BB58A", "n": 5, "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "wild_pine_snowy", "name": "Frosted Pine", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.11, 0.26, 0.11], "c": "#7A5B46", "n": 5 },
+        { "s": "cone", "p": [0, 0.18, 0], "sc": [0.62, 0.46, 0.62], "c": "#4F8F86", "n": 6, "sway": 0.3 },
+        { "s": "cone", "p": [0, 0.46, 0], "sc": [0.46, 0.42, 0.46], "c": "#7DB8AE", "n": 6, "sway": 0.5 },
+        { "s": "cone", "p": [0, 0.72, 0], "sc": [0.32, 0.4, 0.32], "c": "#F4FAFF", "n": 5, "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "wild_dead_tree", "name": "Bare Tree", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.1,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.1, 0.56, 0.1], "c": "#6B5B53", "n": 5, "taper": 0.4 },
+        { "s": "cyl", "p": [0, 0.34, 0], "sc": [0.05, 0.34, 0.05], "c": "#6B5B53", "n": 4, "taper": 0.6, "r": [0, 0, 42] },
+        { "s": "cyl", "p": [0, 0.26, 0], "sc": [0.05, 0.3, 0.05], "c": "#6B5B53", "n": 4, "taper": 0.6, "r": [0, 0, -50] },
+        { "s": "cyl", "p": [0, 0.4, 0], "sc": [0.04, 0.26, 0.04], "c": "#6B5B53", "n": 4, "taper": 0.6, "r": [44, 0, 0] }
+      ]
+    },
+    {
+      "id": "wild_ice_spike", "name": "Ice Spike", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "pyramid", "p": [0, -0.04, 0], "sc": [0.3, 0.9, 0.3], "c": "#BFE9FF", "e": 0.25, "r": [0, 15, 5] },
+        { "s": "pyramid", "p": [0.16, -0.04, 0.08], "sc": [0.2, 0.5, 0.2], "c": "#DFF6FF", "e": 0.25, "r": [0, 40, -16] },
+        { "s": "pyramid", "p": [-0.14, -0.04, -0.04], "sc": [0.18, 0.38, 0.18], "c": "#A6D8F5", "e": 0.25, "r": [8, 0, 18] }
+      ]
+    },
+    {
+      "id": "wild_snow_rock", "name": "Snowy Rock", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.52, 0.38, 0.44], "c": "#8E97A6", "n": 5 },
+        { "s": "sphere", "p": [0, 0.08, 0], "sc": [0.42, 0.2, 0.36], "c": "#F4FAFF", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_snow_bush", "name": "Frostberry", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.2,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.05, 0], "sc": [0.4, 0.3, 0.4], "c": "#6FA8A0", "n": 6, "sway": 0.3 },
+        { "s": "sphere", "p": [0.02, 0.1, 0], "sc": [0.3, 0.16, 0.3], "c": "#F4FAFF", "n": 5 },
+        { "s": "sphere", "p": [0.14, 0.08, 0.1], "sc": [0.09, 0.09, 0.09], "c": "red", "n": 4 },
+        { "s": "sphere", "p": [-0.12, 0.06, 0.12], "sc": [0.09, 0.09, 0.09], "c": "red", "n": 4 }
+      ]
+    },
+    {
+      "id": "wild_cactus", "name": "Cactus", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.25,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.18, 0.6, 0.18], "c": "#5FAE6B", "n": 6, "taper": 0.2 },
+        { "s": "cyl", "p": [0.07, 0.3, 0], "sc": [0.1, 0.2, 0.1], "c": "#6CBF78", "n": 5, "r": [0, 0, -90] },
+        { "s": "cyl", "p": [0.22, 0.28, 0], "sc": [0.1, 0.26, 0.1], "c": "#6CBF78", "n": 5, "taper": 0.3 },
+        { "s": "cyl", "p": [-0.07, 0.2, 0], "sc": [0.09, 0.16, 0.09], "c": "#6CBF78", "n": 5, "r": [0, 0, 90] },
+        { "s": "cyl", "p": [-0.19, 0.18, 0], "sc": [0.09, 0.2, 0.09], "c": "#6CBF78", "n": 5, "taper": 0.3 }
+      ]
+    },
+    {
+      "id": "wild_cactus_ball", "name": "Barrel Cactus", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.25,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.04, 0], "sc": [0.36, 0.34, 0.36], "c": "#6CBF78", "n": 7 },
+        { "s": "sphere", "p": [0, 0.26, 0], "sc": [0.12, 0.08, 0.12], "c": "pink", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_tumbleweed", "name": "Dry Scrub", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.05,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.02, 0], "sc": [0.36, 0.26, 0.36], "c": "#C9A86A", "n": 5, "sway": 0.5 },
+        { "s": "sphere", "p": [0.12, 0.02, 0.1], "sc": [0.22, 0.18, 0.22], "c": "#B8934F", "n": 5, "sway": 0.5 }
+      ]
+    },
+    {
+      "id": "wild_mesa_rock", "name": "Sandstone Stack", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0,
+      "parts": [
+        { "s": "cyl", "p": [0, -0.04, 0], "sc": [0.5, 0.3, 0.44], "c": "#C98A5A", "n": 6, "taper": 0.15 },
+        { "s": "cyl", "p": [0.03, 0.26, 0], "sc": [0.4, 0.22, 0.36], "c": "#DFA06A", "n": 6, "taper": 0.15 },
+        { "s": "cyl", "p": [-0.02, 0.48, 0.02], "sc": [0.3, 0.16, 0.26], "c": "#C98A5A", "n": 5, "taper": 0.2 }
+      ]
+    },
+    {
+      "id": "wild_lava_rock", "name": "Lava Rock", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.1,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.56, 0.42, 0.48], "c": "#3B3540", "n": 5 },
+        { "s": "sphere", "p": [0.2, -0.05, 0.12], "sc": [0.28, 0.22, 0.26], "c": "#4A424F", "n": 5 },
+        { "s": "box", "p": [-0.02, 0.1, 0.16], "sc": [0.3, 0.05, 0.05], "c": "#FF7A2E", "e": 1, "r": [0, 25, 20] },
+        { "s": "box", "p": [0.02, 0.26, 0], "sc": [0.05, 0.05, 0.26], "c": "#FFB03A", "e": 1, "r": [10, 20, 0] }
+      ]
+    },
+    {
+      "id": "wild_ember_bush", "name": "Emberthorn", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.06, 0.26, 0.06], "c": "#3B3540", "n": 4 },
+        { "s": "sphere", "p": [0, 0.14, 0], "sc": [0.36, 0.3, 0.36], "c": "#C8452E", "n": 6, "sway": 0.4 },
+        { "s": "sphere", "p": [0.08, 0.3, 0.04], "sc": [0.2, 0.18, 0.2], "c": "#FF9A3D", "n": 5, "sway": 0.5, "e": 0.4 }
+      ]
+    },
+    {
+      "id": "wild_mushroom", "name": "Toadstool", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.26, 0.12], "c": "#FFF3D6", "n": 5, "taper": 0.2 },
+        { "s": "dome", "p": [0, 0.22, 0], "sc": [0.44, 0.22, 0.44], "c": "red", "n": 7 },
+        { "s": "sphere", "p": [0.1, 0.34, 0.06], "sc": [0.09, 0.05, 0.09], "c": "white", "n": 4 },
+        { "s": "sphere", "p": [-0.1, 0.32, -0.04], "sc": [0.08, 0.05, 0.08], "c": "white", "n": 4 }
+      ]
+    },
+    {
+      "id": "wild_glowshroom", "name": "Glowcap", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.16, 0.6, 0.16], "c": "#E9DDF7", "n": 5, "taper": 0.35 },
+        { "s": "dome", "p": [0, 0.52, 0], "sc": [0.74, 0.3, 0.74], "c": "#9B6DDE", "n": 7, "e": 0.5 },
+        { "s": "cyl", "p": [0, 0.5, 0], "sc": [0.6, 0.03, 0.6], "c": "#7DF9FF", "n": 7, "e": 1 },
+        { "s": "cyl", "p": [0.22, 0, 0.1], "sc": [0.08, 0.26, 0.08], "c": "#E9DDF7", "n": 4 },
+        { "s": "dome", "p": [0.22, 0.22, 0.1], "sc": [0.3, 0.14, 0.3], "c": "#C59BFF", "n": 5, "e": 0.5 }
+      ]
+    },
+    {
+      "id": "wild_crystal", "name": "Crystal Outcrop", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.5,
+      "parts": [
+        { "s": "pyramid", "p": [0, -0.03, 0], "sc": [0.2, 0.62, 0.2], "c": "#B5A1FF", "e": 0.7, "r": [0, 20, 4] },
+        { "s": "pyramid", "p": [0.14, -0.03, 0.05], "sc": [0.16, 0.4, 0.16], "c": "#9BF6FF", "e": 0.7, "r": [0, 50, -18] },
+        { "s": "pyramid", "p": [-0.13, -0.03, -0.03], "sc": [0.14, 0.32, 0.14], "c": "#D4A5FF", "e": 0.7, "r": [6, 10, 20] },
+        { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.44, 0.2, 0.4], "c": "#8A847E", "n": 5 }
+      ]
+    },
+    {
+      "id": "wild_bulb", "name": "Lantern Bulb", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.07, 0.52, 0.07], "c": "#6C5B9E", "n": 4, "taper": 0.3, "r": [0, 0, 8] },
+        { "s": "sphere", "p": [-0.07, 0.46, 0], "sc": [0.3, 0.34, 0.3], "c": "#FF8FD0", "n": 6, "e": 0.8, "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.12, 0.26, 0.03], "c": "#58B8A6", "taper": 0.8, "r": [55, 40, 0], "sway": 0.5 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.12, 0.26, 0.03], "c": "#58B8A6", "taper": 0.8, "r": [55, 220, 0], "sway": 0.5 }
+      ]
+    },
+    {
+      "id": "wild_candy_tree", "name": "Candyfloss Tree", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.4,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.11, 0.5, 0.11], "c": "#F7EDE2", "n": 5, "taper": 0.2 },
+        { "s": "sphere", "p": [0, 0.38, 0], "sc": [0.62, 0.5, 0.62], "c": "#FF9EC8", "n": 7, "sway": 0.4 },
+        { "s": "sphere", "p": [0.12, 0.62, 0.04], "sc": [0.4, 0.36, 0.4], "c": "#FFC6DE", "n": 6, "sway": 0.6 },
+        { "s": "sphere", "p": [-0.16, 0.52, 0.12], "sc": [0.3, 0.26, 0.3], "c": "#B8F0E6", "n": 5, "sway": 0.5 }
+      ]
+    },
+    {
+      "id": "wild_swirl_tree", "name": "Lollistalk", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.4,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.07, 0.6, 0.07], "c": "#FFFFFF", "n": 4 },
+        { "s": "cyl", "p": [0, 0.76, -0.05], "sc": [0.5, 0.1, 0.5], "c": "#7BE0D2", "n": 8, "r": [90, 0, 0], "sway": 0.4 },
+        { "s": "cyl", "p": [0, 0.76, -0.06], "sc": [0.32, 0.12, 0.32], "c": "#FFE066", "n": 6, "r": [90, 0, 0], "sway": 0.4 },
+        { "s": "cyl", "p": [0, 0.76, -0.07], "sc": [0.14, 0.14, 0.14], "c": "#FF8FB8", "n": 5, "r": [90, 0, 0], "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "wild_tentacle", "name": "Wiggleweed", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.14, 0.34, 0.14], "c": "#58B8A6", "n": 5, "taper": 0.2, "r": [0, 0, 10] },
+        { "s": "cyl", "p": [-0.06, 0.32, 0], "sc": [0.11, 0.3, 0.11], "c": "#6CCDB9", "n": 5, "taper": 0.3, "r": [0, 0, -18], "sway": 0.5 },
+        { "s": "cyl", "p": [0.03, 0.6, 0], "sc": [0.08, 0.26, 0.08], "c": "#8CE0CF", "n": 5, "taper": 0.6, "r": [0, 0, 26], "sway": 0.8 },
+        { "s": "sphere", "p": [-0.08, 0.8, 0], "sc": [0.12, 0.12, 0.12], "c": "#FFE066", "n": 5, "e": 0.8, "sway": 0.8 }
+      ]
+    },
+    {
+      "id": "wild_glow_reed", "name": "Glow Reeds", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.4,
+      "parts": [
+        { "s": "cyl", "p": [-0.08, 0, 0], "sc": [0.05, 0.5, 0.05], "c": "#3E7F8C", "n": 4, "r": [0, 0, 6], "sway": 0.6 },
+        { "s": "cyl", "p": [0.06, 0, 0.05], "sc": [0.05, 0.64, 0.05], "c": "#3E7F8C", "n": 4, "r": [0, 0, -5], "sway": 0.6 },
+        { "s": "cyl", "p": [0.02, 0, -0.08], "sc": [0.05, 0.4, 0.05], "c": "#3E7F8C", "n": 4, "r": [0, 0, 2], "sway": 0.6 },
+        { "s": "sphere", "p": [-0.13, 0.48, 0], "sc": [0.1, 0.14, 0.1], "c": "#7DF9FF", "n": 4, "e": 1, "sway": 0.7 },
+        { "s": "sphere", "p": [0.11, 0.62, 0.05], "sc": [0.1, 0.14, 0.1], "c": "#9BFFD0", "n": 4, "e": 1, "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "wild_night_tree", "name": "Duskwood", "cat": "nature", "wild": true, "tint": false, "shape": "circle", "w": 0.5, "appeal": 0.4,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.13, 0.5, 0.13], "c": "#4A3F63", "n": 5, "taper": 0.3 },
+        { "s": "sphere", "p": [0, 0.36, 0], "sc": [0.7, 0.5, 0.7], "c": "#2F7F86", "n": 6, "sway": 0.4 },
+        { "s": "sphere", "p": [0.1, 0.6, 0.05], "sc": [0.44, 0.36, 0.44], "c": "#3FA39A", "n": 6, "sway": 0.6 },
+        { "s": "sphere", "p": [-0.2, 0.52, 0.2], "sc": [0.1, 0.1, 0.1], "c": "#9BFFD0", "n": 4, "e": 1 },
+        { "s": "sphere", "p": [0.22, 0.44, -0.16], "sc": [0.1, 0.1, 0.1], "c": "#7DF9FF", "n": 4, "e": 1 }
       ]
     }
   ]

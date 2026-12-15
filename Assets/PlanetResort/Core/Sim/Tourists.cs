@@ -72,6 +72,9 @@ namespace PlanetResort.Core
         /// <summary>Average spend per simulated guest per second, used to bill the statistical pool.</summary>
         public float SpendRate = 0.25f;
 
+        /// <summary>Holiday money a guest lands with, before package and species wealth multipliers.</summary>
+        public const float CashMin = 160f, CashMax = 320f;
+
         static readonly float[] Decay = { 0.30f, 0.40f, 0.16f, 0.22f, 0.14f };
         static readonly string[] MissingThought = { "no_food", "no_fun", "no_bed", "no_relax", "no_shop" };
         static readonly string[] GreatThought = { "great_food", "great_fun", "slept_well", "great_relax", "great_shop" };
@@ -135,7 +138,7 @@ namespace PlanetResort.Core
             Flags[i] = vip ? TFlag.Vip : (byte)0;
             Timer[i] = rng.Range(0.2f, 1.5f);
             float wealth = (pkg != null ? pkg.wealth : 1f) * (sp != null ? sp.wealth : 1f) * (vip ? 5f : 1f);
-            Cash[i] = rng.Range(160f, 320f) * wealth; Spent[i] = 0f;
+            Cash[i] = rng.Range(CashMin, CashMax) * wealth; Spent[i] = 0f;
             Stay[i] = (pkg != null ? pkg.stay : 1.5f) * GameClock.DayLength * rng.Range(0.8f, 1.2f);
             Happy[i] = 72f; Walked[i] = 0f; Experience[i] = 0u;
             int o = i * Need.Count;

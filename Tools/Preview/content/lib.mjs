@@ -32,8 +32,19 @@ export const lvl = (n, ...parts) => parts.flat(Infinity).map(p => ({ ...p, lvl: 
 /** Puts parts in one animation group rotating/bobbing about pv. */
 export const grp = (g, pv, anim, ...parts) => parts.flat(Infinity).map((p, i) => ({ ...p, g, pv: pv.map(r3), ...(i === 0 ? anim : {}) }));
 export const flat = (...parts) => parts.flat(Infinity);
-/** Mirrors parts across the YZ plane (x → -x), returning originals + copies. */
-export const mirror = (...parts) => parts.flat(Infinity).flatMap(p => [p, { ...p, p: [-p.p[0], p.p[1], p.p[2]], ...(p.r ? { r: [p.r[0], -p.r[1], -p.r[2]] } : {}) }]);
+/** Mirrors parts across the YZ plane (x → -x), returning originals + copies. Animated copies get their own group. */
+export const mirror = (...parts) => parts.flat(Infinity).flatMap(p => [p, {
+  ...p, p: [-p.p[0], p.p[1], p.p[2]],
+  ...(p.r ? { r: [p.r[0], -p.r[1], -p.r[2]] } : {}),
+  ...(p.pv ? { pv: [-p.pv[0], p.pv[1], p.pv[2]] } : {}),
+  ...(p.g ? { g: p.g + 50 } : {}),
+  ...(p.ax ? { ax: [p.ax[0], -p.ax[1], -p.ax[2]] } : {}),
+}]);
+
+/** Moves parts (and their pivots) by an offset. */
+export const shift = (dx, dy, dz, ...parts) => parts.flat(Infinity).map(p => ({ ...p, p: [r3(p.p[0] + dx), r3(p.p[1] + dy), r3(p.p[2] + dz)], ...(p.pv ? { pv: [r3(p.pv[0] + dx), r3(p.pv[1] + dy), r3(p.pv[2] + dz)] } : {}) }));
+/** Uniformly rescales parts about the origin (positions, sizes and pivots). */
+export const scaled = (k, ...parts) => parts.flat(Infinity).map(p => ({ ...p, p: p.p.map(v => r3(v * k)), sc: p.sc.map(v => r3(v * k)), ...(p.pv ? { pv: p.pv.map(v => r3(v * k)) } : {}), ...(p.anim === 'bob' && p.amp ? { amp: r3(p.amp * k) } : {}) }));
 
 // ---- shared motifs (kept tiny so buildings stay inside their part budgets) ----
 /** Lit window on the front (+Z) face. */

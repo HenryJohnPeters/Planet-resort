@@ -1,9 +1,14 @@
 // Planet Resort — placeable decorations (≤ 12 parts / 350 triangles each) and purchasable plants.
-import { box, cyl, cone, sphere, dome, torus, roof, pyr, ring, grp, flat, mirror } from './lib.mjs';
+import { box, cyl, cone, sphere, dome, torus, roof, pyr, ring, grp, flat, mirror, scaled } from './lib.mjs';
 
 const list = [];
+/** stats.k (optional) shrinks an item authored at "hero" size down to miniature scale. */
 function D(id, name, cat, icon, desc, stats, ...parts) {
-  list.push({ id, name, cat, icon, desc, tint: false, ...stats, parts: flat(parts) });
+  const { k = 1, ...rest } = stats;
+  const r2 = v => Math.round(v * 100) / 100;
+  if (rest.w) rest.w = r2(rest.w * k);
+  if (rest.d) rest.d = r2(rest.d * k);
+  list.push({ id, name, cat, icon, desc, tint: false, ...rest, parts: k === 1 ? flat(parts) : scaled(k, parts) });
 }
 const TRUNK = '#9A6B43', TRUNK2 = '#B98A5A', ROCK = '#9C9690', ROCK2 = '#8A847E', SOIL = '#8A5A3C';
 
@@ -30,12 +35,12 @@ D('ufo_lamp', 'Hover Lamp', 'deco', 'flare', 'A tiny flying saucer on a stick. T
 
 // ------------------------------------------------------------------------------------------- furniture
 D('bench', 'Park Bench', 'deco', 'chair', 'For sitting, resting and loudly reviewing other people’s ice creams.',
-  { cost: 35, unlock: 1, w: 0.8, d: 0.4, appeal: 0.6 },
+  { cost: 35, unlock: 1, w: 0.8, d: 0.4, appeal: 0.6, k: 0.8 },
   mirror(box(0.3, 0, 0, 0.06, 0.16, 0.3, 'dark')),
   box(0, 0.16, 0.03, 0.74, 0.05, 0.28, TRUNK2), box(0, 0.2, -0.13, 0.74, 0.24, 0.05, TRUNK2, { r: [-10, 0, 0] }));
 
 D('picnic_table', 'Picnic Table', 'deco', 'table_restaurant', 'Seats six, or one family and their sandwiches.',
-  { cost: 70, unlock: 3, w: 0.9, d: 0.9, appeal: 0.8 },
+  { cost: 70, unlock: 3, w: 0.9, d: 0.9, appeal: 0.8, k: 0.78 },
   box(0, 0.26, 0, 0.84, 0.05, 0.42, TRUNK2), mirror(box(0.3, 0, 0, 0.06, 0.26, 0.5, TRUNK)),
   box(0, 0.13, 0.36, 0.84, 0.04, 0.16, TRUNK2), box(0, 0.13, -0.36, 0.84, 0.04, 0.16, TRUNK2),
   box(-0.1, 0.31, 0, 0.3, 0.012, 0.3, 'red', { r: [0, 20, 0] }), cyl(0.2, 0.31, 0.05, 0.1, 0.08, 0.1, 'white', { n: 6 }));
@@ -48,23 +53,23 @@ D('parasol_set', 'Parasol & Loungers', 'deco', 'beach_access', 'A patch of shade
 D('hammock', 'Hammock', 'deco', 'airline_seat_flat', 'Easy to get into. Getting out is tomorrow’s problem.',
   { cost: 80, unlock: 3, w: 1.1, d: 0.4, appeal: 1 },
   mirror(cyl(0.48, 0, 0, 0.06, 0.5, 0.06, TRUNK, { n: 5, r: [0, 0, 8] })),
-  sphere(0, 0.14, 0, 0.84, 0.14, 0.3, 'white', { n: 8, anim: 'swing', ax: [1, 0, 0], sp: 0.3, amp: 6, pv: [0, 0.45, 0] }),
-  box(0, 0.2, 0, 0.6, 0.02, 0.24, 'red', { g: 1, pv: [0, 0.45, 0] }));
+  grp(1, [0, 0.45, 0], { anim: 'swing', ax: [1, 0, 0], sp: 0.3, amp: 6 },
+    sphere(0, 0.14, 0, 0.84, 0.14, 0.3, 'white', { n: 8 }), box(0, 0.2, 0, 0.6, 0.02, 0.24, 'red')));
 
 D('bin', 'Hungry Bin', 'deco', 'delete', 'Shaped like a frog so that people feed it. It works on children and most adults.',
-  { cost: 25, unlock: 1, shape: 'circle', w: 0.36, appeal: 0.3 },
+  { cost: 25, unlock: 1, shape: 'circle', w: 0.36, appeal: 0.3, k: 0.66 },
   cyl(0, 0, 0, 0.28, 0.26, 0.28, 'leaf', { n: 8 }), dome(0, 0.3, 0, 0.3, 0.14, 0.3, 'leaf', { n: 8 }),
   cyl(0, 0.25, 0, 0.3, 0.05, 0.3, 'black', { n: 8 }),
   mirror(sphere(0.08, 0.38, 0.06, 0.1, 0.1, 0.1, 'white', { n: 5 }), sphere(0.08, 0.41, 0.1, 0.05, 0.05, 0.05, 'black', { n: 4 })));
 
 D('signpost', 'Signpost', 'deco', 'signpost', 'Points to the beach, the bar and "more beach". Accuracy not guaranteed.',
-  { cost: 40, unlock: 2, shape: 'circle', w: 0.5, appeal: 0.6 },
+  { cost: 40, unlock: 2, shape: 'circle', w: 0.6, appeal: 0.6 },
   cyl(0, 0, 0, 0.06, 0.8, 0.06, TRUNK, { n: 5 }),
   box(0.1, 0.6, 0, 0.36, 0.1, 0.03, 'teal', { r: [0, 12, 0] }), box(-0.1, 0.46, 0, 0.36, 0.1, 0.03, 'pink', { r: [0, -20, 0] }),
   box(0.08, 0.32, 0, 0.34, 0.1, 0.03, 'yellow', { r: [0, 40, 0] }), sphere(0, 0.78, 0, 0.1, 0.1, 0.1, 'red', { n: 5 }));
 
 D('telescope', 'Coin Telescope', 'deco', 'travel_explore', 'One coin for two minutes of looking at a slightly closer bit of sea.',
-  { cost: 160, unlock: 7, shape: 'circle', w: 0.46, appeal: 1.5 },
+  { cost: 160, unlock: 7, shape: 'circle', w: 0.54, appeal: 1.5, k: 0.8 },
   cyl(0, 0, 0, 0.3, 0.05, 0.3, 'dark', { n: 8 }), cyl(0, 0.05, 0, 0.07, 0.38, 0.07, 'metal', { n: 6 }),
   grp(1, [0, 0.46, 0], { anim: 'swing', ax: [0, 1, 0], sp: 0.2, amp: 40 },
     cyl(0, 0.46, -0.16, 0.14, 0.36, 0.14, 'red', { n: 6, r: [72, 0, 0] }), cyl(0, 0.57, 0.18, 0.17, 0.05, 0.17, 'metal', { n: 6, r: [72, 0, 0] })),
@@ -72,7 +77,7 @@ D('telescope', 'Coin Telescope', 'deco', 'travel_explore', 'One coin for two min
 
 // ------------------------------------------------------------------------------------------- water + fire
 D('fire_pit', 'Fire Pit', 'deco', 'outdoor_grill', 'For toasting marshmallows and telling stories about the one that got away.',
-  { cost: 120, unlock: 4, shape: 'circle', w: 0.8, appeal: 2 },
+  { cost: 120, unlock: 4, shape: 'circle', w: 0.8, appeal: 2, k: 0.8 },
   ring(6, 0.28, (x, z, a, i) => sphere(x, -0.04, z, 0.2, 0.16, 0.18, i % 2 ? ROCK : ROCK2, { n: 5, r: [0, a, 0] })),
   box(0, 0.02, 0, 0.34, 0.06, 0.07, TRUNK, { r: [0, 30, 0] }), box(0, 0.02, 0, 0.34, 0.06, 0.07, TRUNK, { r: [0, -40, 0] }),
   cone(0, 0.06, 0, 0.26, 0.4, 0.26, 'orange', { n: 5, e: 1, anim: 'pulse', sp: 2.2, amp: 0.18 }),
@@ -87,25 +92,26 @@ D('fountain_small', 'Splash Fountain', 'deco', 'water_drop', 'Soothing to listen
 
 D('fountain_grand', 'Triple-Tier Fountain', 'deco', 'water', 'Three tiers of cascading water. The planning committee wanted four. Budget said two.',
   { cost: 900, unlock: 7, shape: 'circle', w: 1.8, appeal: 5 },
-  cyl(0, 0, 0, 1.76, 0.2, 1.76, 'stone', { n: 12 }), cyl(0, 0.15, 0, 1.54, 0.08, 1.54, 'water', { n: 12, e: 0.35 }),
+  cyl(0, 0, 0, 1.76, 0.2, 1.76, 'stone', { n: 10 }), cyl(0, 0.15, 0, 1.54, 0.08, 1.54, 'water', { n: 10, e: 0.35 }),
   cyl(0, 0.2, 0, 0.26, 0.4, 0.26, 'stone', { n: 6 }),
-  cyl(0, 0.66, 0, 0.96, 0.1, 0.96, 'stone', { n: 10, taper: 0.4, r: [180, 0, 0] }), cyl(0, 0.64, 0, 0.84, 0.04, 0.84, 'water', { n: 10, e: 0.35 }),
+  cyl(0, 0.66, 0, 0.96, 0.1, 0.96, 'stone', { n: 8, taper: 0.4, r: [180, 0, 0] }), cyl(0, 0.64, 0, 0.84, 0.04, 0.84, 'water', { n: 8, e: 0.35 }),
   cyl(0, 0.66, 0, 0.16, 0.3, 0.16, 'stone', { n: 6 }),
   cyl(0, 1.02, 0, 0.5, 0.08, 0.5, 'stone', { n: 8, taper: 0.4, r: [180, 0, 0] }), dome(0, 1.0, 0, 0.4, 0.1, 0.4, 'water', { n: 8, e: 0.4 }),
   cone(0, 1.04, 0, 0.12, 0.44, 0.12, '#DFF6FF', { n: 5, e: 0.5, anim: 'pulse', sp: 1.1, amp: 0.25 }),
   ring(3, 0.56, (x, z) => cone(x, 0.2, z, 0.08, 0.3, 0.08, '#DFF6FF', { n: 4, e: 0.5 }), 30));
 
 D('bird_bath', 'Bird Bath', 'deco', 'emoji_nature', 'A spa for birds. They do not tip.',
-  { cost: 90, unlock: 3, shape: 'circle', w: 0.5, appeal: 1.2 },
+  { cost: 90, unlock: 3, shape: 'circle', w: 0.5, appeal: 1.2, k: 0.78 },
   cyl(0, 0, 0, 0.26, 0.05, 0.26, 'stone', { n: 6 }), cyl(0, 0.05, 0, 0.1, 0.36, 0.1, 'stone', { n: 6 }),
   cyl(0, 0.5, 0, 0.46, 0.1, 0.46, 'stone', { n: 8, taper: 0.4, r: [180, 0, 0] }), cyl(0, 0.48, 0, 0.38, 0.03, 0.38, 'water', { n: 8, e: 0.3 }),
-  sphere(0.12, 0.5, 0.02, 0.13, 0.11, 0.1, 'blue', { n: 5, anim: 'bob', sp: 1.2, amp: 0.015 }), sphere(0.17, 0.58, 0.02, 0.07, 0.07, 0.07, 'blue', { n: 5, g: 1, pv: [0.12, 0.5, 0.02] }),
-  cone(0.2, 0.61, 0.02, 0.03, 0.06, 0.03, 'orange', { n: 4, r: [0, 0, -90], g: 1, pv: [0.12, 0.5, 0.02] }));
+  grp(1, [0.12, 0.5, 0.02], { anim: 'bob', sp: 1.2, amp: 0.015 },
+    sphere(0.12, 0.5, 0.02, 0.13, 0.11, 0.1, 'blue', { n: 5 }), sphere(0.17, 0.58, 0.02, 0.07, 0.07, 0.07, 'blue', { n: 5 }),
+    cone(0.2, 0.61, 0.02, 0.03, 0.06, 0.03, 'orange', { n: 4, r: [0, 0, -90] })));
 
 D('koi_pond', 'Koi Pond', 'deco', 'set_meal', 'The fish are purely ornamental. Please inform the chef.',
   { cost: 340, unlock: 5, shape: 'circle', w: 1.4, appeal: 3 },
   cyl(0, 0, 0, 1.36, 0.06, 1.2, 'stone', { n: 12 }), cyl(0, 0.03, 0, 1.16, 0.045, 1.0, 'water', { n: 12, e: 0.35 }),
-  sphere(-0.52, -0.03, -0.34, 0.3, 0.24, 0.26, ROCK, { n: 5 }), sphere(0.5, -0.03, 0.34, 0.24, 0.2, 0.24, ROCK2, { n: 5 }),
+  sphere(-0.46, -0.03, -0.3, 0.3, 0.24, 0.26, ROCK, { n: 5 }), sphere(0.46, -0.03, 0.3, 0.24, 0.2, 0.24, ROCK2, { n: 5 }),
   cyl(-0.2, 0.076, 0.24, 0.24, 0.012, 0.24, 'leaf', { n: 6 }), cyl(0.3, 0.076, -0.2, 0.18, 0.012, 0.18, 'leafdark', { n: 6 }),
   sphere(-0.2, 0.08, 0.24, 0.1, 0.09, 0.1, 'pink', { n: 5 }),
   grp(1, [0, 0.08, 0], { anim: 'spin', sp: 22 },
@@ -113,7 +119,7 @@ D('koi_pond', 'Koi Pond', 'deco', 'set_meal', 'The fish are purely ornamental. P
 
 // ------------------------------------------------------------------------------------------- statues
 D('statue_flamingo', 'Flamingo of Unusual Size', 'deco', 'cruelty_free', 'Nine feet of pink plastic dignity.',
-  { cost: 240, unlock: 4, shape: 'circle', w: 0.7, appeal: 2.5 },
+  { cost: 240, unlock: 4, shape: 'circle', w: 0.9, appeal: 2.5 },
   cyl(0, 0, 0, 0.5, 0.05, 0.5, 'stone', { n: 8 }),
   cyl(0.03, 0.05, 0, 0.035, 0.56, 0.035, 'pink', { n: 4 }), cyl(-0.05, 0.3, 0, 0.035, 0.3, 0.035, 'pink', { n: 4, r: [0, 0, -50] }),
   sphere(0, 0.56, 0, 0.3, 0.3, 0.44, 'pink', { n: 6 }), cone(0, 0.74, -0.22, 0.14, 0.2, 0.1, '#FF6FA0', { n: 4, r: [-60, 0, 0] }),
@@ -147,7 +153,7 @@ D('sculpture_modern', 'Untitled No. 7', 'deco', 'category', 'Modern art. Nobody 
   pyr(0.22, 0.1, 0.16, 0.24, 0.34, 0.24, 'teal'));
 
 D('snowman', 'Eternal Snowman', 'deco', 'ac_unit', 'Refrigerated from the inside. Do not ask about the electricity bill.',
-  { cost: 300, unlock: 9, shape: 'circle', w: 0.7, appeal: 2.5 },
+  { cost: 300, unlock: 9, shape: 'circle', w: 1.0, appeal: 2.5, k: 0.85 },
   sphere(0, -0.03, 0, 0.56, 0.5, 0.56, 'white', { n: 7 }), sphere(0, 0.38, 0, 0.42, 0.38, 0.42, 'white', { n: 7 }), sphere(0, 0.68, 0, 0.3, 0.28, 0.3, 'white', { n: 7 }),
   cone(0, 0.82, 0.12, 0.06, 0.16, 0.06, 'orange', { n: 4, r: [90, 0, 0] }),
   cyl(0, 0.93, 0, 0.3, 0.03, 0.3, 'black', { n: 6 }), cyl(0, 0.95, 0, 0.2, 0.16, 0.2, 'black', { n: 6 }),
@@ -155,7 +161,7 @@ D('snowman', 'Eternal Snowman', 'deco', 'ac_unit', 'Refrigerated from the inside
   cyl(0.18, 0.52, 0, 0.03, 0.34, 0.03, '#5B4636', { n: 4, r: [0, 0, -60] }), cyl(-0.18, 0.52, 0, 0.03, 0.34, 0.03, '#5B4636', { n: 4, r: [0, 0, 60] }));
 
 D('sandcastle', 'Sandcastle', 'deco', 'castle', 'Structurally unsound, emotionally essential.',
-  { cost: 50, unlock: 2, shape: 'circle', w: 0.7, appeal: 1.2 },
+  { cost: 50, unlock: 2, shape: 'circle', w: 0.7, appeal: 1.2, k: 0.72 },
   cyl(0, 0, 0, 0.64, 0.1, 0.64, 'sand', { n: 8, taper: 0.15 }), box(0, 0.1, 0, 0.3, 0.22, 0.3, '#E6CF95'),
   ring(4, 0.2, (x, z) => [cyl(x, 0.08, z, 0.16, 0.26, 0.16, 'sand', { n: 6 }), cone(x, 0.34, z, 0.18, 0.12, 0.18, '#E6CF95', { n: 6 })], 45),
   cyl(0, 0.32, 0, 0.015, 0.22, 0.015, 'dark', { n: 4 }), box(0.05, 0.47, 0, 0.1, 0.06, 0.01, 'red', { anim: 'sway', sp: 0.8, amp: 0.05 }));
@@ -174,8 +180,8 @@ D('tulip_row', 'Tulip Row', 'deco', 'filter_vintage', 'A regimented line of tuli
   [-0.36, -0.18, 0, 0.18, 0.36].map((x, i) => sphere(x, 0.14, (i % 2) * 0.05 - 0.025, 0.12, 0.17, 0.12, ['red', 'yellow', 'pink', 'white', 'orange'][i], { n: 5, sway: 0.4 })));
 
 D('planter', 'Stone Planter', 'deco', 'yard', 'A plant in a pot. Revolutionary.',
-  { cost: 40, unlock: 2, shape: 'circle', w: 0.5, appeal: 1 },
-  cyl(0, 0, 0, 0.44, 0.26, 0.44, 'stone', { n: 8, taper: 0.25, r: [180, 0, 0] }).valueOf() && cyl(0, 0.26, 0, 0.46, 0.26, 0.46, 'stone', { n: 8, taper: 0.28, r: [180, 0, 0] }),
+  { cost: 40, unlock: 2, shape: 'circle', w: 0.52, appeal: 1, k: 0.8 },
+  cyl(0, 0.26, 0, 0.46, 0.26, 0.46, 'stone', { n: 8, taper: 0.28, r: [180, 0, 0] }),
   cyl(0, 0.24, 0, 0.5, 0.05, 0.5, 'white', { n: 8 }),
   sphere(0, 0.22, 0, 0.42, 0.36, 0.42, 'leaf', { n: 6, sway: 0.3 }), sphere(0.1, 0.44, 0.05, 0.14, 0.12, 0.14, 'pink', { n: 5, sway: 0.4 }), sphere(-0.1, 0.42, -0.06, 0.12, 0.1, 0.12, 'white', { n: 5, sway: 0.4 }));
 
@@ -190,25 +196,26 @@ D('topiary_ball', 'Topiary Lollipops', 'nature', 'park', 'Three perfect spheres.
 
 D('topiary_dino', 'Topiary T-Rex', 'nature', 'pets', 'Clipped from a single hedge by a gardener with a vision and no supervision.',
   { cost: 480, unlock: 7, w: 1.3, d: 0.6, appeal: 4 },
-  mirror(cyl(0.12, 0, 0.0, 0.16, 0.34, 0.2, 'leafdark', { n: 5 })).map(p => ({ ...p, p: [0.05, 0, p.p[0] > 0 ? 0.14 : -0.14] })),
+  cyl(0.05, 0, 0.14, 0.16, 0.34, 0.2, 'leafdark', { n: 5 }), cyl(0.05, 0, -0.14, 0.16, 0.34, 0.2, 'leafdark', { n: 5 }),
   sphere(0, 0.26, 0, 0.7, 0.46, 0.44, 'leaf', { n: 7, r: [0, 0, 20] }),
-  cone(-0.22, 0.5, 0, 0.3, 0.56, 0.26, 'leaf', { n: 5, r: [0, 0, 105] }),
+  cone(-0.22, 0.5, 0, 0.3, 0.44, 0.26, 'leaf', { n: 5, r: [0, 0, 105] }),
   sphere(0.36, 0.66, 0, 0.44, 0.3, 0.3, 'leaf', { n: 6 }), box(0.5, 0.66, 0, 0.2, 0.04, 0.24, 'leafdark'),
-  mirror(sphere(0.4, 0.86, 0.11, 0.06, 0.06, 0.06, 'white', { n: 4 })).map(p => ({ ...p, p: [0.4, 0.86, p.p[0] > 0 ? 0.11 : -0.11] })),
+  sphere(0.4, 0.86, 0.11, 0.07, 0.07, 0.07, 'white', { n: 4 }), sphere(0.4, 0.86, -0.11, 0.07, 0.07, 0.07, 'white', { n: 4 }),
   box(0.3, 0.5, 0.2, 0.14, 0.05, 0.05, 'leafdark', { r: [0, 0, -30] }), box(0.3, 0.5, -0.2, 0.14, 0.05, 0.05, 'leafdark', { r: [0, 0, -30] }));
 
 D('flower_arch', 'Flower Arch', 'deco', 'local_florist', 'Walk through it and feel briefly like you are in a perfume advert.',
   { cost: 280, unlock: 5, w: 1.1, d: 0.4, appeal: 3 },
   mirror(cyl(0.44, 0, 0, 0.09, 0.7, 0.09, 'white', { n: 5 })),
-  torus(0, 0.7, -0.05, 0.98, 0.1, 0.98, 'leaf', { n: 10, r: [90, 0, 0] }),
+  torus(0, 0.7, -0.05, 0.98, 0.1, 0.98, 'leaf', { n: 8, r: [90, 0, 0] }),
   [[-0.44, 0.74, 'pink'], [-0.3, 1.04, 'white'], [0, 1.17, 'pink'], [0.3, 1.04, 'yellow'], [0.44, 0.74, 'pink']].map(([x, y, c]) => sphere(x, y - 0.07, 0.04, 0.16, 0.16, 0.16, c, { n: 5 })),
   mirror(sphere(0.44, -0.03, 0, 0.26, 0.22, 0.26, 'leafdark', { n: 5 })));
 
 // ------------------------------------------------------------------------------------------- signs + fun
 D('flag_pole', 'Resort Flag', 'deco', 'flag', 'Flutters proudly, even when there is no wind. Especially then. We have a fan.',
-  { cost: 60, unlock: 2, shape: 'circle', w: 0.4, appeal: 1, tint: true },
+  { cost: 60, unlock: 2, shape: 'circle', w: 0.7, appeal: 1, tint: true },
   cyl(0, 0, 0, 0.2, 0.06, 0.2, 'stone', { n: 6 }), cyl(0, 0.06, 0, 0.04, 1.3, 0.04, 'metal', { n: 5 }), sphere(0, 1.34, 0, 0.08, 0.08, 0.08, 'accent', { n: 5 }),
-  box(0.17, 1.04, 0, 0.3, 0.26, 0.02, 'roof', { anim: 'sway', sp: 0.7, amp: 0.06 }), box(0.17, 1.13, 0.012, 0.3, 0.08, 0.01, 'accent', { g: 1 }));
+  grp(1, [0.02, 1.04, 0], { anim: 'sway', sp: 0.7, amp: 0.06 },
+    box(0.17, 1.04, 0, 0.3, 0.26, 0.02, 'roof'), box(0.17, 1.13, 0, 0.3, 0.08, 0.03, 'accent')));
 
 D('welcome_arch', 'Welcome Arch', 'deco', 'festival', 'Says WELCOME on one side and COME BACK SOON on the other. Subtle.',
   { cost: 380, unlock: 6, w: 1.6, d: 0.4, appeal: 3, tint: true },
@@ -217,10 +224,10 @@ D('welcome_arch', 'Welcome Arch', 'deco', 'festival', 'Says WELCOME on one side 
   box(0, 1.32, 0, 0.5, 0.14, 0.1, 'secondary', { taper: 0.4 }));
 
 D('selfie_frame', 'Selfie Frame', 'deco', 'photo_camera', 'A big frame to stand in. Responsible for 40% of all photographs taken here.',
-  { cost: 200, unlock: 5, w: 1.2, d: 0.4, appeal: 2.5, tint: true },
+  { cost: 200, unlock: 5, w: 1.3, d: 0.4, appeal: 2.5, tint: true },
   mirror(box(0.5, 0, 0, 0.12, 1.0, 0.1, 'accent')), box(0, 0.9, 0, 1.12, 0.12, 0.1, 'accent'), box(0, 0.0, 0, 1.12, 0.1, 0.1, 'accent'),
   box(0, 1.02, 0, 0.6, 0.2, 0.06, 'secondary'), sphere(-0.16, 1.07, 0.03, 0.1, 0.1, 0.04, 'red', { n: 5, e: 0.5 }), sphere(0.02, 1.07, 0.03, 0.1, 0.1, 0.04, 'white', { n: 5 }), sphere(0.2, 1.07, 0.03, 0.1, 0.1, 0.04, 'white', { n: 5 }),
-  mirror(box(0.5, 0, 0.1, 0.24, 0.05, 0.3, 'stone')));
+  mirror(box(0.5, 0, 0, 0.24, 0.05, 0.36, 'stone')));
 
 D('balloon_arch', 'Balloon Arch', 'deco', 'celebration', 'Instant party. Slowly deflating reminder of party thereafter.',
   { cost: 230, unlock: 6, w: 1.5, d: 0.4, appeal: 2.8 },
@@ -228,7 +235,7 @@ D('balloon_arch', 'Balloon Arch', 'deco', 'celebration', 'Instant party. Slowly 
   mirror(box(0.62, 0, 0, 0.16, 0.1, 0.16, 'dark')));
 
 D('wind_spinner', 'Pinwheel', 'deco', 'toys', 'Spins in the breeze. Mesmerising for children, cats and the occasional accountant.',
-  { cost: 55, unlock: 4, shape: 'circle', w: 0.44, appeal: 1.2 },
+  { cost: 55, unlock: 4, shape: 'circle', w: 0.54, appeal: 1.2 },
   cyl(0, 0, 0, 0.04, 0.8, 0.04, 'white', { n: 4 }),
   grp(1, [0, 0.8, 0.05], { anim: 'spin', ax: [0, 0, 1], sp: 160 },
     [0, 90, 180, 270].map((a, i) => box(0.11 * Math.sin(a * Math.PI / 180) * 0, 0.8, 0.05, 0.14, 0.24, 0.02, ['pink', 'yellow', 'teal', 'purple'][i], { taper: 0.8, r: [0, 0, a] })),
@@ -244,7 +251,7 @@ D('clock_tower', 'Clock Tower', 'deco', 'schedule', 'Always right twice a day, w
   box(0, 0.2, 0.345, 0.24, 0.36, 0.03, 'accent'), box(0, 0.9, 0.31, 0.16, 0.26, 0.03, 'glass', { e: 0.85 }));
 
 D('neon_palm', 'Neon Palm', 'deco', 'wb_incandescent', 'All the charm of a palm tree with none of the coconuts-on-heads paperwork.',
-  { cost: 260, unlock: 6, shape: 'circle', w: 0.7, appeal: 2.5 },
+  { cost: 260, unlock: 6, shape: 'circle', w: 0.96, appeal: 2.5 },
   cyl(0, 0, 0, 0.3, 0.05, 0.3, 'dark', { n: 6 }), cyl(0, 0.05, 0, 0.07, 0.9, 0.07, 'pink', { n: 5, e: 1, r: [0, 0, 6] }),
   [-64, -32, 0, 32, 64].map(a => box(-0.095, 0.94, 0, 0.07, 0.4, 0.04, 'teal', { e: 1, taper: 0.6, r: [0, 0, a] })),
   sphere(-0.03, 0.9, 0.05, 0.1, 0.1, 0.1, 'yellow', { n: 5, e: 1 }));
@@ -253,8 +260,8 @@ D('neon_heart', 'Neon Heart', 'deco', 'auto_awesome', 'We love this planet. It s
   { cost: 320, unlock: 8, w: 0.9, d: 0.36, appeal: 3 },
   box(0, 0, 0, 0.8, 0.06, 0.3, 'dark'), mirror(cyl(0.3, 0.06, 0, 0.04, 0.3, 0.04, 'dark', { n: 4 })),
   box(0, 0.36, -0.03, 0.86, 0.9, 0.04, 'black'),
-  box(0, 0.46, 0, 0.36, 0.36, 0.05, 'pink', { e: 1, r: [0, 0, 45] }),
-  mirror(cyl(0.128, 0.846, 0.025, 0.36, 0.05, 0.36, 'pink', { n: 8, e: 1, r: [-90, 0, 0] })),
+  box(0.127, 0.46, 0, 0.36, 0.36, 0.05, 'pink', { e: 1, r: [0, 0, 45] }),
+  mirror(cyl(0.127, 0.714, 0.025, 0.36, 0.05, 0.36, 'pink', { n: 8, e: 1, r: [-90, 0, 0] })),
   pulseDot(0.3, 1.1), pulseDot(-0.32, 0.5));
 function pulseDot(x, y) { return sphere(x, y, 0, 0.07, 0.07, 0.05, 'white', { n: 4, e: 1 }); }
 
@@ -273,6 +280,33 @@ D('holo_tree', 'Hologram Tree', 'deco', 'hub', 'A tree made of light. Needs no w
     cone(0, 0.5, 0, 0.7, 0.4, 0.7, '#7DF9FF', { n: 6, e: 0.9 }), cone(0, 0.78, 0, 0.52, 0.36, 0.52, '#9BFFD0', { n: 6, e: 0.9 }), cone(0, 1.04, 0, 0.34, 0.32, 0.34, '#7DF9FF', { n: 6, e: 0.9 })),
   sphere(0, 1.36, 0, 0.12, 0.12, 0.12, 'yellow', { n: 5, e: 1, anim: 'pulse', sp: 1, amp: 0.3 }));
 
+D('pocket_moon', 'Pocket Moon', 'deco', 'nights_stay', 'A small moon of your very own. Tides not included, werewolves not our responsibility.',
+  { cost: 850, unlock: 15, shape: 'circle', w: 0.9, appeal: 5 },
+  cyl(0, 0, 0, 0.7, 0.1, 0.7, 'dark', { n: 8 }), cyl(0, 0.1, 0, 0.4, 0.04, 0.4, 'teal', { n: 8, e: 1 }),
+  grp(1, [0, 0.9, 0], { anim: 'spin', sp: 14 },
+    sphere(0, 0.56, 0, 0.7, 0.7, 0.7, '#E9E4D8', { n: 8, e: 0.5 }),
+    sphere(0.2, 0.92, 0.2, 0.2, 0.1, 0.2, '#C9C2B2', { n: 5, r: [30, 0, -35] }), sphere(-0.24, 0.8, 0.14, 0.16, 0.08, 0.16, '#C9C2B2', { n: 5, r: [20, 0, 50] }),
+    sphere(0.06, 0.66, -0.28, 0.2, 0.1, 0.2, '#C9C2B2', { n: 5, r: [-60, 0, 0] })),
+  torus(0, 0.86, 0, 0.86, 0.04, 0.86, '#7DF9FF', { n: 10, e: 1, r: [16, 0, 8], anim: 'spin', sp: -30, pv: [0, 0.88, 0] }));
+
+D('gravity_fountain', 'Anti-Gravity Fountain', 'deco', 'bubble_chart', 'The water goes up and simply stays there. Plumbers come from three systems away just to frown at it.',
+  { cost: 1400, unlock: 17, shape: 'circle', w: 1.4, appeal: 6 },
+  cyl(0, 0, 0, 1.36, 0.16, 1.36, 'stone', { n: 8 }), cyl(0, 0.12, 0, 1.16, 0.07, 1.16, 'water', { n: 8, e: 0.4 }),
+  cyl(0, 0.16, 0, 0.3, 0.14, 0.3, 'dark', { n: 6 }), cyl(0, 0.3, 0, 0.22, 0.03, 0.22, '#7DF9FF', { n: 6, e: 1 }),
+  sphere(0, 0.5, 0, 0.44, 0.4, 0.44, 'water', { n: 6, e: 0.5, anim: 'bob', sp: 0.4, amp: 0.05 }),
+  sphere(0.14, 0.96, 0.05, 0.3, 0.28, 0.3, 'water', { n: 6, e: 0.5, anim: 'bob', sp: 0.5, amp: 0.06 }),
+  sphere(-0.1, 1.3, -0.04, 0.2, 0.2, 0.2, 'water', { n: 6, e: 0.5, anim: 'bob', sp: 0.6, amp: 0.07 }),
+  sphere(0.04, 1.54, 0.02, 0.12, 0.12, 0.12, '#DFF6FF', { n: 5, e: 0.6, anim: 'bob', sp: 0.7, amp: 0.08 }),
+  torus(0, 0.14, 0, 1.3, 0.05, 1.3, '#7DF9FF', { n: 8, e: 1 }));
+
+D('golden_palm', 'Solid Gold Palm', 'deco', 'star', 'Tasteful? No. Expensive? Enormously. Guests cannot stop photographing it.',
+  { cost: 1500, unlock: 17, shape: 'circle', w: 1.0, appeal: 6 },
+  cyl(0, 0, 0, 0.6, 0.12, 0.6, 'white', { n: 8 }),
+  cyl(0.06, 0.12, 0, 0.13, 0.5, 0.13, '#D49F33', { n: 6, r: [0, 0, 8] }), cyl(0, 0.6, 0, 0.11, 0.5, 0.11, '#D49F33', { n: 6, taper: 0.2, r: [0, 0, -4] }),
+  [0, 72, 144, 216, 288].map(a => box(0.03, 1.06, 0, 0.16, 0.5, 0.05, a % 144 ? '#EDBE4F' : '#F6D777', { taper: 0.75, r: [112, a, 0], e: 0.3 })),
+  sphere(0.03, 1.02, 0, 0.22, 0.16, 0.22, '#D49F33', { n: 5 }),
+  sphere(0.08, 0.96, 0.05, 0.1, 0.1, 0.1, '#F6D777', { n: 5, e: 0.6 }));
+
 // ------------------------------------------------------------------------------------------- district totems
 D('totem_tiki', 'Tiki Totem', 'deco', 'temple_buddhist', 'Marks the heart of a Tiki district. Nearby tiki-themed buildings gain appeal. It also frowns at litterers.',
   { cost: 900, unlock: 4, shape: 'circle', w: 0.9, appeal: 3, district: 14, districtTheme: 'tiki' },
@@ -280,7 +314,7 @@ D('totem_tiki', 'Tiki Totem', 'deco', 'temple_buddhist', 'Marks the heart of a T
   cyl(0, 0.1, 0, 0.5, 0.5, 0.5, '#8B5A2B', { n: 7 }), cyl(0, 0.6, 0, 0.56, 0.5, 0.56, '#A66B35', { n: 7 }), cyl(0, 1.1, 0, 0.5, 0.44, 0.5, '#8B5A2B', { n: 7 }),
   mirror(box(0.12, 0.76, 0.26, 0.12, 0.1, 0.05, 'glow', { e: 1 }), box(0.11, 1.26, 0.23, 0.1, 0.08, 0.05, 'teal', { e: 1 })),
   box(0, 0.24, 0.24, 0.3, 0.14, 0.05, 'white'), box(0, 0.64, 0.275, 0.12, 0.1, 0.06, '#6B4226'),
-  mirror(box(0.36, 0.72, 0, 0.26, 0.12, 0.08, 'red', { r: [0, 0, 20] })),
+  box(0, 0.86, 0, 0.84, 0.1, 0.08, 'red'),
   cone(0, 1.54, 0, 0.3, 0.3, 0.3, 'orange', { n: 5, e: 1, anim: 'pulse', sp: 2, amp: 0.2 }));
 
 D('totem_neon', 'Neon Obelisk', 'deco', 'bolt', 'Marks the heart of a Neon district. Nearby neon-themed buildings gain appeal. Visible from orbit, apparently.',
@@ -312,7 +346,7 @@ D('totem_rocket', 'Rocket Monument', 'deco', 'rocket', 'Marks the heart of a Ret
 
 // ------------------------------------------------------------------------------------------- purchasable plants
 D('palm_tree', 'Palm Tree', 'nature', 'park', 'Instant holiday. Just add sunshine.',
-  { cost: 40, unlock: 1, shape: 'circle', w: 0.6, appeal: 1.2 },
+  { cost: 40, unlock: 1, shape: 'circle', w: 1.0, appeal: 1.2 },
   cyl(0.06, 0, 0, 0.13, 0.5, 0.13, TRUNK2, { n: 6, r: [0, 0, 8] }), cyl(0, 0.48, 0, 0.11, 0.5, 0.11, TRUNK2, { n: 6, taper: 0.2, r: [0, 0, -4] }),
   [0, 72, 144, 216, 288].map(a => box(0.03, 0.94, 0, 0.16, 0.5, 0.05, a % 144 ? 'leaf' : 'leafdark', { taper: 0.75, r: [112, a, 0], sway: 0.7 })),
   sphere(0.03, 0.9, 0, 0.22, 0.16, 0.22, 'leafdark', { n: 5, sway: 0.5 }),
@@ -343,7 +377,7 @@ D('cactus', 'Friendly Cactus', 'nature', 'eco', 'Looks huggable. Is not huggable
   sphere(0.04, 0.72, 0.02, 0.1, 0.08, 0.1, 'pink', { n: 5 }));
 
 D('alien_tree', 'Glowbulb Tree', 'nature', 'bubble_chart', 'Imported from somewhere with fewer safety regulations. Glows at night; purrs if stroked.',
-  { cost: 240, unlock: 11, shape: 'circle', w: 0.8, appeal: 3 },
+  { cost: 240, unlock: 11, shape: 'circle', w: 0.96, appeal: 3 },
   cyl(0, 0, 0, 0.16, 0.6, 0.16, '#6C5B9E', { n: 6, taper: 0.4, r: [0, 0, 6] }),
   cyl(-0.05, 0.52, 0, 0.07, 0.4, 0.07, '#6C5B9E', { n: 5, r: [0, 0, 40] }), cyl(-0.05, 0.52, 0, 0.07, 0.36, 0.07, '#6C5B9E', { n: 5, r: [0, 0, -46] }), cyl(-0.05, 0.52, 0, 0.07, 0.3, 0.07, '#6C5B9E', { n: 5, r: [44, 0, 0] }),
   sphere(-0.33, 0.74, 0, 0.3, 0.3, 0.3, '#FF8FD0', { n: 6, e: 0.8, sway: 0.5 }), sphere(0.22, 0.68, 0, 0.26, 0.26, 0.26, '#7DF9FF', { n: 6, e: 0.8, sway: 0.5 }),
@@ -354,12 +388,40 @@ D('shrub', 'Shrub', 'nature', 'grass', 'A bush with ambitions. It has none. It i
   sphere(0, -0.04, 0, 0.44, 0.34, 0.44, 'leafdark', { n: 6, sway: 0.3 }), sphere(0.1, 0.1, 0.06, 0.3, 0.26, 0.3, 'leaf', { n: 6, sway: 0.4 }), sphere(-0.12, 0.04, -0.06, 0.26, 0.24, 0.26, 'leaf', { n: 5, sway: 0.4 }));
 
 D('fern', 'Tropical Fern', 'nature', 'eco', 'Prehistoric, leafy and thoroughly unbothered.',
-  { cost: 20, unlock: 2, shape: 'circle', w: 0.6, appeal: 0.8 },
+  { cost: 20, unlock: 2, shape: 'circle', w: 0.7, appeal: 0.8 },
   [0, 60, 120, 180, 240, 300].map((a, i) => box(0, 0.02, 0, 0.14, 0.38, 0.03, i % 2 ? 'leaf' : 'leafdark', { taper: 0.8, r: [62, a, 0], sway: 0.6 })),
   box(0, 0, 0, 0.1, 0.3, 0.03, 'leaf', { taper: 0.8, sway: 0.6 }));
 
 D('boulder', 'Scenic Boulder', 'nature', 'landscape', 'A rock. Placed with enormous care to look as though nobody placed it.',
-  { cost: 20, unlock: 1, shape: 'circle', w: 0.7, appeal: 0.6 },
+  { cost: 20, unlock: 1, shape: 'circle', w: 0.76, appeal: 0.6 },
   sphere(0, -0.08, 0, 0.6, 0.46, 0.5, ROCK, { n: 6, r: [0, 20, 0] }), sphere(0.2, -0.06, 0.14, 0.32, 0.26, 0.3, ROCK2, { n: 5 }), sphere(-0.16, 0.2, -0.04, 0.2, 0.08, 0.2, 'leaf', { n: 5 }));
+
+// Unlock levels in one place so the progression curve is easy to read (2–3 new toys most levels).
+const UNLOCK = {
+  1: ['street_lamp', 'bench', 'bin', 'flower_bed', 'palm_tree', 'lollipop_tree', 'shrub', 'boulder'],
+  2: ['tiki_torch', 'parasol_set', 'signpost', 'sandcastle', 'planter', 'hedge', 'flag_pole', 'fern'],
+  3: ['picnic_table', 'hammock', 'fountain_small', 'bird_bath', 'tulip_row', 'topiary_ball'],
+  4: ['fire_pit', 'statue_flamingo', 'wind_spinner', 'pine_tree', 'totem_tiki'],
+  5: ['koi_pond', 'flower_arch', 'selfie_frame', 'cactus'],
+  6: ['statue_gnome', 'welcome_arch', 'balloon_arch', 'blossom_tree'],
+  7: ['telescope', 'fountain_grand', 'topiary_dino', 'totem_neon', 'neon_palm'],
+  8: ['sculpture_modern', 'neon_heart'],
+  9: ['clock_tower'],
+  10: ['crystal_cluster', 'totem_crystal'],
+  11: ['alien_tree'],
+  12: ['statue_duck'],
+  13: ['totem_rocket'],
+  14: ['ufo_lamp'],
+  15: ['snowman', 'pocket_moon'],
+  16: ['holo_tree'],
+  17: ['gravity_fountain', 'golden_palm'],
+};
+for (const [level, ids] of Object.entries(UNLOCK)) for (const id of ids) {
+  const d = list.find(x => x.id === id);
+  if (!d) throw new Error(`UNLOCK table names unknown decoration '${id}'`);
+  d.unlock = +level;
+}
+const unlisted = list.filter(d => !Object.values(UNLOCK).flat().includes(d.id)).map(d => d.id);
+if (unlisted.length) throw new Error('decorations missing from the UNLOCK table: ' + unlisted.join(', '));
 
 export default { buildings: list };

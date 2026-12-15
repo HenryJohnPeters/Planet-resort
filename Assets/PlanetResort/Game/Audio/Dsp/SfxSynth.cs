@@ -231,8 +231,8 @@ namespace PlanetResort.Game
                     int[] notes = { 72, 76, 79 };
                     for (int i = 0; i < 3; i++)
                     {
-                        Inst.Brass(b, b.At(0.1f * i), M(notes[i]), 0.085f, 0.8f, 0.5f, 0f);
-                        Inst.Bell(b, b.At(0.1f * i), M(notes[i] + 12), 0.15f, 0.22f, 2f, 1.2f);
+                        Inst.Brass(b, b.At(0.1f * i), M(notes[i]), 0.085f, 0.8f, 0.7f, 0f);
+                        Inst.Bell(b, b.At(0.1f * i), M(notes[i] + 12), 0.15f, 0.3f, 2f, 1.2f);
                     }
                     Inst.Brass(b, b.At(0.3f), M(84), 0.5f, 0.9f, 0.5f, 0f);
                     Inst.Brass(b, b.At(0.3f), M(79), 0.5f, 0.7f, 0.3f, 0f);
@@ -365,16 +365,16 @@ namespace PlanetResort.Game
                     float[] len = { 0.09f, 0.09f, 0.09f, 0.15f, 0.15f };
                     for (int i = 0; i < 5; i++)
                     {
-                        Inst.Brass(b, b.At(at[i]), M(n[i]), len[i], 0.85f, 0.5f, 0f);
-                        Inst.Brass(b, b.At(at[i]), M(n[i] - (i < 3 ? 5 : 4)), len[i], 0.7f, 0.28f, 0f);
-                        Inst.Bell(b, b.At(at[i]), M(n[i] + 12), 0.12f, 0.16f, 2f, 1.2f);
+                        Inst.Brass(b, b.At(at[i]), M(n[i]), len[i], 0.85f, 0.8f, 0f);
+                        Inst.Brass(b, b.At(at[i]), M(n[i] - (i < 3 ? 5 : 4)), len[i], 0.7f, 0.42f, 0f);
+                        Inst.Bell(b, b.At(at[i]), M(n[i] + 12), 0.12f, 0.22f, 2f, 1.2f);
                     }
                     Inst.Kick(b, 0, 0.7f, 0.5f, 110f, 60f, 0.09f);
                     int t = b.At(0.82f);
-                    Inst.Brass(b, t, M(84), 1.0f, 0.95f, 0.5f, 0f);
-                    Inst.Brass(b, t, M(79), 1.0f, 0.8f, 0.32f, 0f);
-                    Inst.Brass(b, t, M(76), 1.0f, 0.8f, 0.3f, 0f);
-                    Inst.Brass(b, t, M(60), 1.0f, 0.7f, 0.3f, 0f);
+                    Inst.Brass(b, t, M(84), 1.0f, 0.95f, 0.44f, 0f);
+                    Inst.Brass(b, t, M(79), 1.0f, 0.8f, 0.26f, 0f);
+                    Inst.Brass(b, t, M(76), 1.0f, 0.8f, 0.24f, 0f);
+                    Inst.Brass(b, t, M(60), 1.0f, 0.7f, 0.24f, 0f);
                     Inst.Bell(b, t, M(96), 0.5f, 0.3f, 2f, 1.2f);
                     Inst.Kick(b, t, 0.9f, 0.7f, 100f, 52f, 0.14f);
                     Inst.NoiseSweep(b, b.At(0.56f), 0.26f, NoiseColor.White, FilterKind.HighPass, 4000f, 7000f, 0.7f, 0.1f, 0.25f, 0.3f, 271);

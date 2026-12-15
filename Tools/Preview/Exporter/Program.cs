@@ -266,6 +266,18 @@ static class Program
     static void CheckParts(string owner, PartDef[] parts)
     {
         if (parts == null) return;
+        // Animation groups: every member must agree on the pivot and the group needs exactly one driver.
+        var groupPivot = new Dictionary<int, string>(); var groupAnim = new Dictionary<int, int>();
+        for (int i = 0; i < parts.Length; i++)
+        {
+            PartDef p = parts[i];
+            if (p == null || p.g == 0) continue;
+            string pv = p.pv != null ? string.Join(",", p.pv.Select(F)) : null;
+            if (!groupPivot.ContainsKey(p.g)) { groupPivot[p.g] = pv; groupAnim[p.g] = 0; if (pv == null) Warn($"{owner}: group {p.g} starts at part {i} without a pv (pivot falls back to that part's base)"); }
+            else if (pv != null && groupPivot[p.g] != null && pv != groupPivot[p.g]) Bad($"{owner}: part {i} is in group {p.g} but names a different pivot [{pv}] vs [{groupPivot[p.g]}]");
+            if (!string.IsNullOrEmpty(p.anim)) groupAnim[p.g]++;
+        }
+        foreach (var kv in groupAnim) if (kv.Value == 0) Bad($"{owner}: animation group {kv.Key} has no part with an anim");
         for (int i = 0; i < parts.Length; i++)
         {
             PartDef p = parts[i];

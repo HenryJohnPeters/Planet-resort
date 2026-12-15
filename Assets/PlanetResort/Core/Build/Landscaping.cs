@@ -50,7 +50,8 @@ namespace PlanetResort.Core
         /// Levels the ground beneath a footprint to 'target' and blends the surroundings into it, so a new
         /// building always sits flush: no floating corners, no terrain poking through floors.
         /// </summary>
-        public static SculptDelta FlattenFor(World w, BuildingDef def, Vector3 dir, float yaw, float target, SculptDelta delta = null)
+        /// <param name="moving">The building being relocated, if any: its old footprint does not count as someone else's floor.</param>
+        public static SculptDelta FlattenFor(World w, BuildingDef def, Vector3 dir, float yaw, float target, SculptDelta delta = null, Placed moving = null)
         {
             delta = delta ?? new SculptDelta();
             if (def.water || def.IsDeco) return delta;
@@ -67,17 +68,25 @@ namespace PlanetResort.Core
                 float outside = def.IsCircle
                     ? l.magnitude - def.HalfW
                     : Mathf.Max(Mathf.Abs(l.x) - def.HalfW, Mathf.Abs(l.y) - def.HalfD);
+                // Ground under someone else's floor is left alone unless it is under the new footprint itself.
+                // (Measured before the margin below is applied, or a flush neighbour would lose a strip of its floor.)
+                if (outside > 0f && w.Nav.BlockCount[v] > (moving != null && Covers(moving, t.Grid.Verts[v], R) ? 1 : 0)) continue;
                 outside -= edge;
                 if (outside >= skirt) continue;
                 float h = t.Height[v];
                 float k = outside <= 0f ? 1f : 1f - Mathf.SmoothStep(0f, 1f, outside / skirt);
-                // Never dig below another building's floor or raise the seabed far from shore needlessly.
-                if (w.Nav.BlockCount[v] > 0 && outside > 0f) continue;
                 float nh = Mathf.Lerp(h, target, k);
                 if (Mathf.Abs(nh - h) > 0.002f) delta.Record(t, v, nh, t.Paint[v]);
             }
             if (!delta.IsEmpty) { t.Refresh(delta.verts); w.Paths.MarkDirtyNear(dir, def.BoundRadius + skirt); }
             return delta;
+        }
+
+        /// <summary>Same footprint test the navigation grid uses to block vertices.</summary>
+        static bool Covers(Placed p, Vector3 vertex, float radius)
+        {
+            Vector2 l = SphereMath.ToLocal(p.dir, p.yaw, vertex, radius);
+            return p.def.IsCircle ? l.magnitude <= p.def.HalfW : Mathf.Abs(l.x) <= p.def.HalfW && Mathf.Abs(l.y) <= p.def.HalfD;
         }
 
         /// <summary>One dab of a landscaping brush. Call repeatedly while the finger moves, sharing one delta per stroke.</summary>

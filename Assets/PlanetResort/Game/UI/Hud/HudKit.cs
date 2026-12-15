@@ -1,0 +1,815 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+using PlanetResort.Core;
+
+namespace PlanetResort.Game
+{
+    /// <summary>
+    /// HUD-specific helpers layered on the UI kit: translucent pills, chips, cards, the coin, number
+    /// formatting and a few tiny behaviours. Nothing here introduces a new visual language; it only
+    /// composes kit pieces into the shapes the in-game HUD repeats everywhere.
+    /// </summary>
+    public static class HudKit
+    {
+        /// <summary>Translucent navy used for everything that floats directly over the planet.</summary>
+        public static readonly Color Glass = UITheme.WithAlpha(UITheme.Night, 0.76f);
+        public static readonly Color GlassStrong = UITheme.WithAlpha(UITheme.Night, 0.9f);
+        public static readonly Color WhiteSoft = new Color(1f, 1f, 1f, 0.72f);
+        public static readonly Color WhiteFaint = new Color(1f, 1f, 1f, 0.16f);
+        static readonly Color ShadowColor = new Color(0.05f, 0.07f, 0.16f, 0.5f);
+        static readonly Vector2 Centre = new Vector2(0.5f, 0.5f);
+
+        /// <summary>Visible bodies are inset by this much inside their Touch-tall hit areas.</summary>
+        public const float HitPad = 10f;
+        public const float Margin = 16f;
+
+        // ------------------------------------------------------------------ canvas metrics
+
+        public static bool IsLandscape => Screen.width > Screen.height;
+
+        /// <summary>
+        /// Size of the safe area in canvas units, worked out from the screen directly so it is correct even
+        /// in the frame where the canvas scaler has not caught up with a rotation yet.
+        /// </summary>
+        public static Vector2 CanvasSize()
+        {
+            float sw = Mathf.Max(1, Screen.width), sh = Mathf.Max(1, Screen.height);
+            Rect s = Screen.safeArea;
+            if (s.width <= 0f || s.height <= 0f) s = new Rect(0f, 0f, sw, sh);
+            float scale = IsLandscape ? sh / 1080f : sw / 1080f;
+            return new Vector2(s.width / scale, s.height / scale);
+        }
+
+        /// <summary>A rect inside a full-screen layer that matches the device safe area (modals live outside it).</summary>
+        public static RectTransform SafeRect(Transform parent)
+        {
+            RectTransform rt = UI.Rect("Safe", parent);
+            float sw = Mathf.Max(1, Screen.width), sh = Mathf.Max(1, Screen.height);
+            Rect s = Screen.safeArea;
+            if (s.width <= 0f || s.height <= 0f) s = new Rect(0f, 0f, sw, sh);
+            rt.anchorMin = new Vector2(s.xMin / sw, s.yMin / sh);
+            rt.anchorMax = new Vector2(s.xMax / sw, s.yMax / sh);
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        /// <summary>Removes all children now (they are hidden immediately so layout groups ignore them this frame).</summary>
+        public static void Wipe(Transform t)
+        {
+            for (int i = t.childCount - 1; i >= 0; i--)
+            {
+                GameObject c = t.GetChild(i).gameObject;
+                c.SetActive(false);
+                UnityEngine.Object.Destroy(c);
+            }
+        }
+
+        public static void Kill(Component c)
+        {
+            if (c == null) return;
+            c.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(c.gameObject);
+        }
+
+        public static void Kill(GameObject go)
+        {
+            if (go == null) return;
+            go.SetActive(false);
+            UnityEngine.Object.Destroy(go);
+        }
+
+        // ------------------------------------------------------------------ touch
+
+        /// <summary>Makes a container catch touches without drawing anything.</summary>
+        public static Image Hit(Component c)
+        {
+            Image img = c.GetComponent<Image>();
+            if (img == null)
+            {
+                img = c.gameObject.AddComponent<Image>();
+                img.color = new Color(0f, 0f, 0f, 0f);
+                img.canvasRenderer.cullTransparentMesh = true;
+            }
+            img.raycastTarget = true;
+            return img;
+        }
+
+        /// <summary>Gives any rect the kit button's springy press, sound and haptic tick.</summary>
+        public static UIButton Clickable(Component c, Action onClick, Sfx? sound = Sfx.Tap)
+        {
+            Hit(c);
+            UIButton b = c.GetComponent<UIButton>();
+            if (b == null) b = c.gameObject.AddComponent<UIButton>();
+            b.OnClick = onClick; b.ClickSound = sound;
+            return b;
+        }
+
+        public static LayoutElement Ignore(Component c)
+        {
+            LayoutElement le = c.GetComponent<LayoutElement>();
+            if (le == null) le = c.gameObject.AddComponent<LayoutElement>();
+            le.ignoreLayout = true;
+            return le;
+        }
+
+        public static void SetPadding(Component group, int left, int right, int top, int bottom)
+        {
+            var g = group.GetComponent<HorizontalOrVerticalLayoutGroup>();
+            if (g != null) g.padding = new RectOffset(left, right, top, bottom);
+        }
+
+        // ------------------------------------------------------------------ shapes
+
+        /// <summary>
+        /// Dark translucent capsule holding a row of content. The row is Touch tall (the hit area); the
+        /// visible body is slimmer so the top of the screen stays light.
+        /// </summary>
+        public static RectTransform Pill(Transform parent, string name, Action onClick = null, float spacing = 10f, int padX = 22, Color? color = null)
+        {
+            RectTransform rt = UI.HStack(parent, name, spacing, 0f, TextAnchor.MiddleCenter);
+            SetPadding(rt, padX, padX, 0, 0);
+            rt.Size(-1f, UITheme.Touch);
+            Image bg = UI.Image(rt, "Bg", UISprites.Rounded(UITheme.Radius), color ?? Glass, onClick == null);
+            Ignore(bg);
+            bg.rectTransform.Stretch(0f, HitPad, 0f, HitPad);
+            if (onClick != null) Clickable(rt, onClick);
+            return rt;
+        }
+
+        public static Image PillBody(RectTransform pill) => pill.GetChild(0).GetComponent<Image>();
+
+        /// <summary>Plain positioned surface with an optional soft shadow. Add content as children.</summary>
+        public static RectTransform Surface(Transform parent, string name, Color color, bool shadow = true, float radius = UITheme.Radius)
+        {
+            RectTransform rt = UI.Rect(name, parent);
+            if (shadow)
+            {
+                Image sh = UI.Image(rt, "Shadow", UISprites.Shadow, ShadowColor);
+                sh.rectTransform.Stretch(-18f, -10f, -18f, -30f);
+            }
+            Image bg = UI.Image(rt, "Bg", UISprites.Rounded(radius), color, true);
+            bg.rectTransform.Stretch();
+            return rt;
+        }
+
+        /// <summary>Vertical stack that draws its own rounded background and grows with its content.</summary>
+        public static RectTransform VCard(Transform parent, string name, Color color, float padding = UITheme.Pad, float spacing = UITheme.PadSmall, float radius = UITheme.RadiusSmall, bool shadow = false)
+        {
+            RectTransform rt = UI.VStack(parent, name, spacing, padding, TextAnchor.UpperLeft);
+            Backdrop(rt, color, radius, shadow);
+            return rt;
+        }
+
+        public static RectTransform HCard(Transform parent, string name, Color color, float padding = UITheme.PadSmall, float spacing = UITheme.PadSmall, float radius = UITheme.RadiusSmall, bool shadow = false)
+        {
+            RectTransform rt = UI.HStack(parent, name, spacing, padding, TextAnchor.MiddleLeft);
+            Backdrop(rt, color, radius, shadow);
+            return rt;
+        }
+
+        /// <summary>Adds a background (and shadow) behind a layout container without taking part in its layout.</summary>
+        public static Image Backdrop(RectTransform rt, Color color, float radius = UITheme.RadiusSmall, bool shadow = false)
+        {
+            if (shadow)
+            {
+                Image sh = UI.Image(rt, "Shadow", UISprites.Shadow, ShadowColor);
+                Ignore(sh);
+                sh.rectTransform.Stretch(-18f, -10f, -18f, -30f);
+                sh.transform.SetAsFirstSibling();
+            }
+            Image bg = UI.Image(rt, "Bg", UISprites.Rounded(radius), color, true);
+            Ignore(bg);
+            bg.rectTransform.Stretch();
+            bg.transform.SetSiblingIndex(shadow ? 1 : 0);
+            return bg;
+        }
+
+        /// <summary>Centred card for modals: fixed width, height follows the content.</summary>
+        public static RectTransform ModalCard(Transform parent, string name, float width, float padding = UITheme.PadLarge, float spacing = UITheme.Gap)
+        {
+            RectTransform rt = UI.VStack(parent, name, spacing, padding, TextAnchor.UpperCenter);
+            Backdrop(rt, UITheme.Cream, UITheme.Radius, true);
+            rt.anchorMin = rt.anchorMax = Centre; rt.pivot = Centre;
+            rt.sizeDelta = new Vector2(width, 200f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.Fit(false, true);
+            return rt;
+        }
+
+        public static Text Ico(Transform parent, string icon, int size, Color? color = null)
+        {
+            Text t = UI.Icon(parent, icon, size, color);
+            t.Size(size, size);
+            return t;
+        }
+
+        /// <summary>Icon on a coloured disc.</summary>
+        public static Image IconDisc(Transform parent, string icon, float size, Color disc, Color? iconColor = null)
+        {
+            Image img = UI.Image(parent, "Disc", UISprites.Circle, disc);
+            img.rectTransform.sizeDelta = new Vector2(size, size);
+            img.Size(size, size);
+            Text t = UI.Icon(img.transform, icon, Mathf.RoundToInt(size * 0.56f), iconColor ?? UITheme.White);
+            t.rectTransform.Stretch();
+            return img;
+        }
+
+        public static Text DiscIcon(Image disc) => disc.transform.GetChild(0).GetComponent<Text>();
+
+        /// <summary>The resort's coin: used wherever a number means money.</summary>
+        public static RectTransform Coin(Transform parent, float size = 40f)
+        {
+            RectTransform rt = UI.Rect("Coin", parent);
+            rt.sizeDelta = new Vector2(size, size);
+            rt.Size(size, size);
+            Image rim = UI.Image(rt, "Rim", UISprites.Circle, UITheme.SunDark);
+            rim.rectTransform.Stretch();
+            Image face = UI.Image(rt, "Face", UISprites.Circle, UITheme.Sun);
+            float inset = size * 0.13f;
+            face.rectTransform.Stretch(inset, inset, inset, inset);
+            Image shine = UI.Image(rt, "Shine", UISprites.Circle, new Color(1f, 1f, 1f, 0.6f));
+            shine.rectTransform.Pin(new Vector2(0.36f, 0.66f), Centre, Vector2.zero, new Vector2(size * 0.22f, size * 0.22f));
+            return rt;
+        }
+
+        /// <summary>Coin followed by an amount, as one tight row.</summary>
+        public static Text Money(Transform parent, double amount, int size = UITheme.Small, Color? color = null, bool bold = true)
+        {
+            RectTransform row = UI.HStack(parent, "Money", 8f, 0f, TextAnchor.MiddleLeft);
+            Coin(row, Mathf.Round(size * 1.05f));
+            return UI.Line(row, Economy.Format(amount), size, color, bold);
+        }
+
+        public static Text Header(Transform parent, string text)
+        {
+            Text t = UI.Line(parent, text.ToUpperInvariant(), UITheme.Tiny, UITheme.InkSoft, true);
+            t.Size(-1f, 40f);
+            return t;
+        }
+
+        /// <summary>"Label ........ value" row for stat lists. Returns the value text.</summary>
+        public static Text StatRow(Transform parent, string icon, string label, string value)
+        {
+            RectTransform row = UI.HStack(parent, "Stat " + label, 12f, 0f, TextAnchor.MiddleLeft);
+            row.Size(-1f, 52f);
+            if (icon != null) Ico(row, icon, 36, UITheme.InkSoft);
+            Text l = UI.Line(row, label, UITheme.Small, UITheme.InkSoft);
+            l.Size(-1f, -1f, 1f);
+            return UI.Line(row, value, UITheme.Small, UITheme.Ink, true, TextAnchor.MiddleRight);
+        }
+
+        /// <summary>"Label [====    ]" meter row. Returns the bar.</summary>
+        public static UIBar MeterRow(Transform parent, string icon, string label, Color fill, float labelWidth = 250f)
+        {
+            RectTransform row = UI.HStack(parent, "Meter " + label, 12f, 0f, TextAnchor.MiddleLeft);
+            row.Size(-1f, 52f);
+            if (icon != null) Ico(row, icon, 36, UITheme.InkSoft);
+            Text l = UI.Line(row, label, UITheme.Small, UITheme.InkSoft);
+            l.Size(labelWidth, -1f);
+            UIBar bar = UI.Bar(row, fill, 20f);
+            bar.Size(-1f, 20f, 1f);
+            return bar;
+        }
+
+        // ------------------------------------------------------------------ text behaviour
+
+        /// <summary>Shrinks text to fit a fixed box instead of spilling out of it.</summary>
+        public static Text BestFit(this Text t, int minSize = 18)
+        {
+            t.resizeTextForBestFit = true;
+            t.resizeTextMaxSize = t.fontSize;
+            t.resizeTextMinSize = Mathf.Min(minSize, t.fontSize);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            return t;
+        }
+
+        /// <summary>A title that takes the leftover width of a row and shrinks rather than overflowing.</summary>
+        public static Text Title(Transform parent, string text, int size, float height, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft)
+        {
+            Text t = UI.Label(parent, text, size, color, true, align);
+            t.BestFit(Mathf.RoundToInt(size * 0.6f));
+            LayoutElement le = t.Size(-1f, height, 1f);
+            le.minWidth = 0f; le.preferredWidth = 0f;
+            return t;
+        }
+
+        /// <summary>Wrapped body text that fills the width its layout parent gives it.</summary>
+        public static Text Para(Transform parent, string text, int size = UITheme.Small, Color? color = null, TextAnchor align = TextAnchor.UpperLeft)
+        {
+            Text t = UI.Label(parent, text, size, color ?? UITheme.InkSoft, false, align);
+            t.lineSpacing = 1.05f;
+            return t;
+        }
+
+        /// <summary>Lets a kit button's caption wrap and shrink (event choices can be long).</summary>
+        public static UIButton WrapLabel(UIButton b)
+        {
+            if (b.LabelText == null) return b;
+            b.LabelText.BestFit(22);
+            LayoutElement le = b.LabelText.Size(-1f, -1f, 1f);
+            le.minWidth = 0f;
+            return b;
+        }
+
+        /// <summary>
+        /// Kit buttons have no intrinsic width (their caption lives in a stretched child), so in a horizontal
+        /// row they need one. This sizes a button to hug its caption, with a sensible minimum.
+        /// </summary>
+        public static UIButton Hug(this UIButton b, float min = 0f, float extra = 0f)
+        {
+            float w = 56f + extra;
+            if (b.IconText != null) w += b.IconText.fontSize + 12f;
+            if (b.LabelText != null) w += b.LabelText.preferredWidth;
+            b.Size(Mathf.Max(min, Mathf.Ceil(w)), -1f);
+            return b;
+        }
+
+        public static void SetText(Text t, string value)
+        {
+            if (t != null && !ReferenceEquals(t.text, value) && t.text != value) t.text = value;
+        }
+
+        // ------------------------------------------------------------------ formatting
+
+        static readonly string[] smallInts = BuildInts(256);
+        static string[] BuildInts(int n) { var a = new string[n]; for (int i = 0; i < n; i++) a[i] = i.ToString(); return a; }
+
+        /// <summary>Integer to string without garbage for the small values the HUD shows constantly.</summary>
+        public static string Int(int v) => v >= 0 && v < smallInts.Length ? smallInts[v] : v.ToString();
+
+        /// <summary>Real-world time span: "45s", "12m", "2h 14m", "3 days".</summary>
+        public static string Duration(double seconds)
+        {
+            if (seconds < 60) return Mathf.Max(1, (int)seconds) + "s";
+            if (seconds < 3600) return (int)(seconds / 60) + "m";
+            if (seconds < 86400) { int h = (int)(seconds / 3600), m = (int)(seconds % 3600 / 60); return m > 0 ? h + "h " + m + "m" : h + "h"; }
+            int d = (int)(seconds / 86400);
+            return d == 1 ? "1 day" : d + " days";
+        }
+
+        /// <summary>In-game time span from simulation seconds: "5 hrs", "1 day 6 hrs".</summary>
+        public static string GameSpan(float simSeconds)
+        {
+            float hours = Mathf.Max(0f, simSeconds) / GameClock.DayLength * 24f;
+            int d = (int)(hours / 24f), h = Mathf.RoundToInt(hours - d * 24f);
+            if (h == 24) { d++; h = 0; }
+            if (d == 0) return h <= 0 ? "under an hour" : h == 1 ? "1 hr" : h + " hrs";
+            string days = d == 1 ? "1 day" : d + " days";
+            return h == 0 ? days : days + " " + h + (h == 1 ? " hr" : " hrs");
+        }
+
+        public static string Days(float days)
+        {
+            if (Mathf.Abs(days - Mathf.Round(days)) < 0.05f) { int n = Mathf.RoundToInt(days); return n == 1 ? "1 day" : n + " days"; }
+            return days.ToString("0.#") + " days";
+        }
+
+        public static string Signed(double amount) => (amount >= 0 ? "+" : "-") + Economy.Format(Math.Abs(amount));
+
+        public static string MoodIcon(float happy)
+        {
+            return happy >= 78f ? "sentiment_very_satisfied" : happy >= 58f ? "sentiment_satisfied" : happy >= 42f ? "sentiment_neutral"
+                : happy >= 25f ? "sentiment_dissatisfied" : "sentiment_very_dissatisfied";
+        }
+
+        public static int MoodBand(float happy) => happy >= 78f ? 4 : happy >= 58f ? 3 : happy >= 42f ? 2 : happy >= 25f ? 1 : 0;
+
+        public static Color MoodColor(float happy)
+        {
+            return happy >= 58f ? UITheme.Success : happy >= 42f ? UITheme.Sun : happy >= 25f ? UITheme.Coral : UITheme.Danger;
+        }
+
+        public static string MoodWord(float happy)
+        {
+            return happy >= 78f ? "Delighted" : happy >= 58f ? "Happy" : happy >= 42f ? "So-so" : happy >= 25f ? "Grumpy" : "Miserable";
+        }
+
+        public static Color Meter(float v01) => v01 >= 0.55f ? UITheme.Teal : v01 >= 0.3f ? UITheme.Sun : UITheme.Coral;
+
+        public static Color ParseHex(string hex, Color fallback)
+        {
+            Color32 f = fallback;
+            return Palette.Hex(hex, f);
+        }
+
+        public static string NeedIcon(int need) => need >= 0 && need < UITheme.NeedIcons.Length ? UITheme.NeedIcons[need] : "help_outline";
+
+        /// <summary>Row of five stars for a 0..5 rating (halves supported).</summary>
+        public static RectTransform Stars(Transform parent, float rating, int size = 36)
+        {
+            RectTransform row = UI.HStack(parent, "Stars", 0f, 0f, TextAnchor.MiddleLeft);
+            for (int i = 0; i < 5; i++)
+            {
+                float f = rating - i;
+                string icon = f >= 0.75f ? "star" : f >= 0.25f ? "star_half" : "star_border";
+                Ico(row, icon, size, f >= 0.25f ? UITheme.SunDark : UITheme.Disabled);
+            }
+            return row;
+        }
+    }
+
+    // ---------------------------------------------------------------------- small widgets
+
+    /// <summary>Selectable capsule: category tabs, themes, path styles, price tiers.</summary>
+    public sealed class HudChip
+    {
+        public RectTransform Rt;
+        public Image Body;
+        public Text Icon, Label;
+        public UIButton Button;
+        Color accent, idle, idleFg;
+        bool selected, locked;
+
+        /// <param name="onDark">True on the glass toolbars, false on cream sheets.</param>
+        public static HudChip Create(Transform parent, string label, string icon, Action onClick, bool onDark = false, Color? accent = null, int textSize = UITheme.Small)
+        {
+            var c = new HudChip
+            {
+                idle = onDark ? HudKit.WhiteFaint : UITheme.Sand,
+                idleFg = onDark ? UITheme.White : UITheme.Ink,
+                accent = accent ?? (onDark ? UITheme.Cream : UITheme.Ink)
+            };
+            c.Rt = UI.HStack(parent, "Chip " + label, 10f, 0f, TextAnchor.MiddleCenter);
+            HudKit.SetPadding(c.Rt, 26, 26, 0, 0);
+            c.Rt.Size(-1f, UITheme.Touch);
+            c.Body = UI.Image(c.Rt, "Bg", UISprites.Rounded(UITheme.Radius), c.idle);
+            HudKit.Ignore(c.Body);
+            c.Body.rectTransform.Stretch(0f, HudKit.HitPad, 0f, HudKit.HitPad);
+            if (!string.IsNullOrEmpty(icon)) c.Icon = HudKit.Ico(c.Rt, icon, 40, c.idleFg);
+            if (!string.IsNullOrEmpty(label)) c.Label = UI.Line(c.Rt, label, textSize, c.idleFg, true, TextAnchor.MiddleCenter);
+            c.Button = HudKit.Clickable(c.Rt, onClick);
+            c.Paint();
+            return c;
+        }
+
+        public bool Selected { get => selected; set { if (selected == value) return; selected = value; Paint(); } }
+
+        /// <summary>Shows a padlock in place of the icon and dims the chip; it stays tappable so it can explain itself.</summary>
+        public void SetLocked(bool on)
+        {
+            locked = on;
+            if (on)
+            {
+                if (Icon == null) { Icon = HudKit.Ico(Rt, "lock", 34, idleFg); Icon.transform.SetSiblingIndex(1); }
+                else Icon.SetIcon("lock");
+            }
+            Paint();
+        }
+
+        public void SetLabel(string text) { if (Label != null) Label.text = text; }
+
+        void Paint()
+        {
+            bool on = selected && !locked;
+            Body.color = on ? accent : idle;
+            // Pick ink or white for contrast with the accent.
+            float lum = accent.r * 0.299f + accent.g * 0.587f + accent.b * 0.114f;
+            Color fg = on ? (lum < 0.62f ? UITheme.White : UITheme.Ink) : idleFg;
+            if (locked) fg.a = 0.55f;
+            if (Label != null) Label.color = fg;
+            if (Icon != null) Icon.color = fg;
+        }
+    }
+
+    /// <summary>Icon-over-caption button for the bottom bar, tool palettes and sheet action rows.</summary>
+    public sealed class HudToolButton
+    {
+        public RectTransform Rt;
+        public Text Icon, Label;
+        public UIButton Button;
+        Image body, dot;
+        Color fg, idle;
+        bool selected;
+
+        public static HudToolButton Create(Transform parent, string icon, string label, Action onClick, bool onDark, float height = 112f)
+        {
+            var t = new HudToolButton
+            {
+                fg = onDark ? UITheme.White : UITheme.Ink,
+                idle = onDark ? new Color(1f, 1f, 1f, 0f) : UITheme.Sand
+            };
+            t.Rt = UI.VStack(parent, "Tool " + label, 0f, 0f, TextAnchor.MiddleCenter, false);
+            LayoutElement le = t.Rt.Size(-1f, height, 1f);
+            le.minWidth = UITheme.Touch; le.preferredWidth = UITheme.Touch;
+            t.body = UI.Image(t.Rt, "Bg", UISprites.Rounded(28f), t.idle);
+            HudKit.Ignore(t.body);
+            t.body.rectTransform.Stretch(2f, 4f, 2f, 4f);
+            t.Icon = HudKit.Ico(t.Rt, icon, 50, t.fg);
+            t.Label = UI.Line(t.Rt, label, UITheme.Tiny, t.fg, true, TextAnchor.MiddleCenter);
+            t.Label.Size(-1f, 34f);
+            t.Button = HudKit.Clickable(t.Rt, onClick);
+            return t;
+        }
+
+        public bool Selected
+        {
+            get => selected;
+            set
+            {
+                if (selected == value) return;
+                selected = value;
+                body.color = value ? UITheme.Coral : idle;
+                Icon.color = Label.color = value ? UITheme.White : fg;
+            }
+        }
+
+        /// <summary>Recolours the idle state (e.g. a red-tinted Demolish).</summary>
+        public void Tint(Color foreground)
+        {
+            fg = foreground;
+            if (!selected) Icon.color = Label.color = fg;
+        }
+
+        public void SetBadge(bool on)
+        {
+            if (on && dot == null)
+            {
+                dot = UI.Image(Rt, "Dot", UISprites.Circle, UITheme.Coral);
+                HudKit.Ignore(dot);
+                dot.rectTransform.Pin(new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(30f, -22f), new Vector2(24f, 24f));
+            }
+            if (dot != null) dot.gameObject.SetActive(on);
+        }
+    }
+
+    /// <summary>Coin + amount appended to a kit button ("Build  (o) 1,500").</summary>
+    public sealed class HudCostButton
+    {
+        public UIButton Button;
+        Text amount;
+        GameObject coin;
+        int shown = int.MinValue;
+
+        public static HudCostButton Create(Transform parent, string label, string icon, ButtonStyle style, Action onClick, float height = UITheme.Touch)
+        {
+            var c = new HudCostButton { Button = UI.Button(parent, label, icon, style, onClick, height) };
+            Transform row = c.Button.transform.Find("Row");
+            c.coin = HudKit.Coin(row, 36f).gameObject;
+            c.amount = UI.Line(row, "", height >= 96f ? UITheme.Body : UITheme.Small, UITheme.White, true, TextAnchor.MiddleCenter);
+            c.SetCost(0);
+            return c;
+        }
+
+        /// <summary>Zero or less hides the coin entirely.</summary>
+        public void SetCost(int cost)
+        {
+            if (cost == shown) return;
+            shown = cost;
+            bool on = cost > 0;
+            coin.SetActive(on); amount.gameObject.SetActive(on);
+            if (on) amount.text = Economy.Format(cost);
+        }
+
+        public void SetLabel(string text) => Button.SetLabel(text);
+
+        public bool Interactable
+        {
+            get => Button.Interactable;
+            set
+            {
+                if (Button.Interactable != value) Button.Interactable = value;
+                if (Button.LabelText != null) amount.color = Button.LabelText.color;
+            }
+        }
+    }
+
+    /// <summary>
+    /// A number that counts toward its target. Text is only rebuilt when the visible figure actually
+    /// changes, and small steady drifts (money trickling in) snap instead of animating every frame.
+    /// </summary>
+    public sealed class HudNumber
+    {
+        public Text Label;
+        public bool AsMoney;
+        public string Suffix;
+        double shown, target;
+        long key = long.MinValue;
+        bool primed;
+
+        public HudNumber(Text label, bool money = false, string suffix = null) { Label = label; AsMoney = money; Suffix = suffix; }
+
+        public bool Animating => primed && shown != target;
+
+        public void Set(double value, bool instant = false)
+        {
+            target = value;
+            double diff = Math.Abs(value - shown);
+            if (!primed || instant || diff < Math.Max(2.0, Math.Abs(shown) * 0.004) || (App.Settings != null && App.Settings.ReduceMotion))
+            {
+                primed = true; shown = value; Paint();
+            }
+        }
+
+        public void Frame(float dt)
+        {
+            if (!primed || shown == target) return;
+            shown += (target - shown) * (1.0 - Math.Exp(-dt * 9.0));
+            if (Math.Abs(target - shown) < Math.Max(0.6, Math.Abs(target) * 0.002)) shown = target;
+            Paint();
+        }
+
+        void Paint()
+        {
+            long k = AsMoney ? MoneyKey(shown) : (long)Math.Round(shown);
+            if (k == key || Label == null) return;
+            key = k;
+            string s = AsMoney ? Economy.Format(shown) : HudKit.Int((int)Math.Round(shown));
+            Label.text = Suffix != null ? s + Suffix : s;
+        }
+
+        // Mirrors the tiers of Economy.Format so equal keys always mean equal text.
+        static long MoneyKey(double v)
+        {
+            double a = Math.Abs(v);
+            long k = a >= 1e9 ? 3000000000L + (long)Math.Round(a / 1e7)
+                : a >= 1e6 ? 2000000000L + (long)Math.Round(a / 1e4)
+                : a >= 1e4 ? 1000000000L + (long)Math.Round(a / 100.0)
+                : (long)Math.Floor(a);
+            return v < 0 ? -k - 1 : k;
+        }
+    }
+
+    /// <summary>Fires once when a finger rests on a control. Scrolling cancels it, and the click that follows can be swallowed.</summary>
+    public sealed class HudLongPress : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        public Action OnLongPress;
+        public float HoldTime = 0.45f;
+        PointerEventData press;
+        float timer;
+        bool fired;
+
+        /// <summary>True (once) if the press that just ended was a long press: use it to skip the normal click.</summary>
+        public bool Consume() { bool f = fired; fired = false; return f; }
+
+        public void OnPointerDown(PointerEventData e) { press = e; timer = 0f; fired = false; enabled = true; }
+        public void OnPointerUp(PointerEventData e) { press = null; }
+        public void OnPointerExit(PointerEventData e) { press = null; }
+
+        void OnDisable() { press = null; }
+
+        void Update()
+        {
+            if (press == null) { enabled = false; return; }
+            if (press.dragging || (press.position - press.pressPosition).sqrMagnitude > 24f * 24f) { press = null; return; }
+            timer += Time.unscaledDeltaTime;
+            if (timer < HoldTime) return;
+            press = null; fired = true;
+            Haptics.Medium();
+            OnLongPress?.Invoke();
+        }
+    }
+
+    /// <summary>Gentle breathing scale to draw the eye. Stays still when Reduce Motion is on.</summary>
+    public sealed class HudPulse : MonoBehaviour
+    {
+        public float Amount = 0.08f, Speed = 4.2f;
+        float phase;
+
+        void OnEnable() { phase = 0f; }
+        void OnDisable() { transform.localScale = Vector3.one; }
+
+        void Update()
+        {
+            if (App.Settings != null && App.Settings.ReduceMotion) { transform.localScale = Vector3.one; return; }
+            phase += Time.unscaledDeltaTime * Speed;
+            float s = 1f + Mathf.Sin(phase) * Amount;
+            transform.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
+    /// <summary>Common shape of a HUD component: bound to one session at a time, refreshed a few times a second.</summary>
+    public abstract class HudPart
+    {
+        protected Hud hud;
+        protected GameSession session;
+        protected ResortSim sim;
+
+        public bool Bound => session != null;
+
+        public void Attach(Hud owner) { hud = owner; }
+
+        public void Bind(GameSession s)
+        {
+            if (session != null) Unbind();
+            session = s; sim = s.Sim;
+            OnBind();
+        }
+
+        public void Unbind()
+        {
+            if (session == null) return;
+            OnUnbind();
+            session = null; sim = null;
+        }
+
+        protected virtual void OnBind() { }
+        protected virtual void OnUnbind() { }
+        /// <summary>About five times a second while playing.</summary>
+        public virtual void Tick() { }
+        /// <summary>Every frame while a session is bound.</summary>
+        public virtual void Frame(float dt) { }
+    }
+
+    /// <summary>
+    /// Base for the HUD's sheets: a panel docked to the bottom in portrait (never taller than ~45% of the
+    /// screen) and to the dominant-hand side in landscape. Rebuilds itself when the layout changes.
+    /// </summary>
+    public abstract class HudSheet : UIScreen
+    {
+        protected RectTransform Panel { get; private set; }
+        protected bool Landscape { get; private set; }
+        protected Vector2 Canvas { get; private set; }
+        bool dirty, built;
+
+        /// <summary>Largest height a portrait sheet may take.</summary>
+        protected float MaxPortraitHeight => Mathf.Floor(Canvas.y * 0.45f);
+        protected virtual float LandscapeWidth => 760f;
+
+        protected override void Build() { Rebuild(); }
+
+        /// <summary>Called by the HUD when orientation, safe area, handedness or text size changed.</summary>
+        public void Relayout()
+        {
+            if (!built) return;
+            if (IsOpen) { Rebuild(); Refresh(); } else dirty = true;
+        }
+
+        protected override void OnShow()
+        {
+            if (dirty) Rebuild();
+            Refresh();
+        }
+
+        void Rebuild()
+        {
+            dirty = false; built = true;
+            HudKit.Wipe(Content);
+            Landscape = HudKit.IsLandscape;
+            Canvas = HudKit.CanvasSize();
+            Panel = HudKit.Surface(Content, "Panel", UITheme.Cream);
+            Compose();
+        }
+
+        /// <summary>Positions the panel for the current orientation. Portrait uses 'height' (clamped); landscape fills the side.</summary>
+        protected void Place(float height)
+        {
+            if (Panel == null) return;
+            if (!Landscape)
+            {
+                Panel.Dock(0f, Mathf.Min(height, MaxPortraitHeight), 12f, 12f);
+            }
+            else
+            {
+                bool left = App.Settings != null && App.Settings.LeftHanded;
+                float w = Mathf.Min(LandscapeWidth, Canvas.x * 0.46f);
+                float h = Mathf.Min(height, Canvas.y - 140f);
+                float ax = left ? 0f : 1f;
+                Panel.anchorMin = new Vector2(ax, 0f); Panel.anchorMax = new Vector2(ax, 0f); Panel.pivot = new Vector2(ax, 0f);
+                Panel.sizeDelta = new Vector2(w, h);
+                Panel.anchoredPosition = new Vector2(left ? 12f : -12f, 12f);
+            }
+        }
+
+        /// <summary>Height currently covered at the bottom of the screen (portrait only), so toasts can sit above it.</summary>
+        public virtual float Covered => IsOpen && Panel != null && !Landscape ? Panel.sizeDelta.y + 12f : 0f;
+
+        /// <summary>Tallest a sheet may be in the current orientation.</summary>
+        protected float MaxHeight => Landscape ? Canvas.y - 140f : MaxPortraitHeight;
+
+        protected abstract void Compose();
+        protected abstract void Refresh();
+    }
+
+    /// <summary>Base for the HUD's modal cards: content sits inside the device safe area and is rebuilt on every show.</summary>
+    public abstract class HudModal : UIScreen
+    {
+        public override ScreenKind Kind => ScreenKind.Modal;
+        protected RectTransform Safe { get; private set; }
+        protected bool Landscape { get; private set; }
+        protected Vector2 Canvas { get; private set; }
+
+        protected override void Build() { }
+
+        protected override void OnShow() { Recompose(); }
+
+        /// <summary>Throws the card away and builds it again from current data.</summary>
+        public void Recompose()
+        {
+            HudKit.Wipe(Content);
+            Landscape = HudKit.IsLandscape;
+            Canvas = HudKit.CanvasSize();
+            Safe = HudKit.SafeRect(Content);
+            Compose();
+        }
+
+        public void Relayout() { if (IsOpen) Recompose(); }
+
+        protected float CardWidth(float preferred) => Mathf.Min(preferred, Canvas.x - 48f);
+
+        protected abstract void Compose();
+    }
+}

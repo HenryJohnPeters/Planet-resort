@@ -90,7 +90,7 @@ namespace PlanetResort.Core
             Placement.Validate(w, p.def, r, uid);
             foreach (Placed d in r.displaced) displaced.Add(RemovedItem.Capture(d));
             foreach (RemovedItem d in displaced) w.Remove(d.uid);
-            sculpt = Landscaping.FlattenFor(w, p.def, toDir, toYaw, toHeight);
+            sculpt = Landscaping.FlattenFor(w, p.def, toDir, toYaw, toHeight, null, p);
             w.Move(p, toDir, toYaw, p.def.water ? 0f : toHeight);
         }
 

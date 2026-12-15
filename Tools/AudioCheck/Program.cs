@@ -22,6 +22,7 @@ static class Program
         outDir = Path.Combine(FindRepoRoot(), "Tools", "AudioCheck", "out");
         Directory.CreateDirectory(outDir);
         bool quick = args.Contains("--quick");
+        if (args.Contains("--dump")) { DumpMelodies(); return 0; }
 
         // Touch every static table once so timings below are not dominated by JIT / table construction.
         Dsp.Sin(0.1f); SfxSynth.Render(Sfx.Tap);
@@ -41,6 +42,23 @@ static class Program
         Console.WriteLine();
         Console.WriteLine(failures == 0 ? $"ALL CHECKS PASSED ({warnings} warnings). WAVs in {outDir}" : $"{failures} CHECK(S) FAILED, {warnings} warnings");
         return failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Prints every generated melody as note names per bar (for reading the tunes without hearing them).</summary>
+    static void DumpMelodies()
+    {
+        string[] names = { "C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B" };
+        foreach (TrackDef d in MusicSynth.Tracks)
+        {
+            MusicSynth.Timeline(d, out int[] tl, out Chord[] chords);
+            List<MelodyNote> mel = MusicSynth.ComposeMelody(d, tl, chords);
+            Console.WriteLine($"-- {d.name} ({d.Bpm:F0} bpm, key {names[d.key]})");
+            for (int bar = 0; bar < d.Bars; bar++)
+            {
+                var notes = mel.Where(m => m.step / 16 == bar).Select(m => $"{m.step % 16,2}:{names[m.midi % 12]}{m.midi / 12 - 1}/{m.len}{(m.strong ? "*" : "")}");
+                Console.WriteLine($"  {bar + 1,2} {d.bars[bar],-10} {string.Join("  ", notes)}");
+            }
+        }
     }
 
     static string FindRepoRoot()

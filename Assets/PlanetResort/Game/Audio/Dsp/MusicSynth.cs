@@ -15,6 +15,7 @@ namespace PlanetResort.Game
 
     public sealed class TrackDef
     {
+        public string id;           // stable key (also the Resources name of an authored replacement)
         public string name;
         public uint seed;
         public MusicStyle style;
@@ -69,37 +70,37 @@ namespace PlanetResort.Game
         {
             new TrackDef
             {
-                name = "Welcome to Planet Resort", seed = 11, style = MusicStyle.Bossa, lead = LeadVoice.Marimba, menu = true,
+                id = "Menu", name = "Welcome to Planet Resort", seed = 11, style = MusicStyle.Bossa, lead = LeadVoice.Marimba, menu = true,
                 sp16 = 4800, key = 5, form = Form16, leadCenter = 74,
                 bars = new[] { "Fmaj7", "Dm7", "Gm7", "C7", "Fmaj7", "Dm7", "Gm7", "C7", "Bbmaj7", "Am7", "Gm7", "C7", "Bbmaj7", "Am7 Dm7", "Gm7 C7", "F6/9" },
             },
             new TrackDef
             {
-                name = "Sun Lounger Bossa", seed = 23, style = MusicStyle.Bossa, lead = LeadVoice.Vibes,
+                id = "Day1", name = "Sun Lounger Bossa", seed = 23, style = MusicStyle.Bossa, lead = LeadVoice.Vibes,
                 sp16 = 5200, key = 2, form = Form16, leadCenter = 74,
                 bars = new[] { "Dmaj7", "Dmaj7", "E9", "E9", "Em7", "A7", "Dmaj7", "Em7 A7", "Gmaj7", "Gmaj7", "F#m7", "Bm7", "Em7", "A7", "D6/9", "Em7 A7" },
             },
             new TrackDef
             {
-                name = "Poolside Lo-fi", seed = 37, style = MusicStyle.LoFi, lead = LeadVoice.EPiano,
+                id = "Day2", name = "Poolside Lo-fi", seed = 37, style = MusicStyle.LoFi, lead = LeadVoice.EPiano,
                 sp16 = 6000, swing = 0.16f, key = 10, form = Form16, leadCenter = 74, toneHz = 8000f, reverbTime = 1.5f, reverbWet = 0.25f, echoWet = 0.14f,
                 bars = new[] { "Ebmaj9", "Dm7", "Cm9", "F7", "Ebmaj9", "Dm7 Gm7", "Cm9 F7", "Bbmaj7", "Ebmaj9", "Dm7", "Cm9", "F7", "Ebmaj9", "Dm7 Gm7", "Cm9 F7", "Bbmaj7" },
             },
             new TrackDef
             {
-                name = "Coconut Stroll", seed = 51, style = MusicStyle.Exotica, lead = LeadVoice.Marimba,
+                id = "Day3", name = "Coconut Stroll", seed = 51, style = MusicStyle.Exotica, lead = LeadVoice.Marimba,
                 sp16 = 4400, key = 7, form = Form20, leadCenter = 76,
                 bars = new[] { "G6/9", "G6/9", "Am7", "D7", "G6/9", "Em7", "Am7", "D7", "Cmaj7", "Cm6", "Bm7", "E7", "Am7", "D7", "G6/9", "D7", "Cmaj7", "Bm7", "Am7 D7", "G6/9" },
             },
             new TrackDef
             {
-                name = "Lagoon After Dark", seed = 67, style = MusicStyle.Night, lead = LeadVoice.Vibes,
+                id = "Night1", name = "Lagoon After Dark", seed = 67, style = MusicStyle.Night, lead = LeadVoice.Vibes,
                 sp16 = 8000, key = 3, form = Form12, leadCenter = 75, toneHz = 8500f, reverbTime = 2.8f, reverbWet = 0.4f, echoWet = 0.2f, rms = 0.12f,
                 bars = new[] { "Ebmaj9", "Abmaj7", "Ebmaj9", "Abmaj7", "Cm9", "Abmaj7", "Fm9", "Bb7sus", "Ebmaj9", "Abmaj7", "Fm9", "Bb7sus" },
             },
             new TrackDef
             {
-                name = "Moon Pool", seed = 83, style = MusicStyle.Night, lead = LeadVoice.Vibes,
+                id = "Night2", name = "Moon Pool", seed = 83, style = MusicStyle.Night, lead = LeadVoice.Vibes,
                 sp16 = 7500, key = 9, form = Form12, leadCenter = 76, toneHz = 8500f, reverbTime = 3.0f, reverbWet = 0.42f, echoWet = 0.22f, rms = 0.12f,
                 bars = new[] { "Amaj9", "F#m9", "Dmaj9", "Dmaj9", "Amaj9", "F#m9", "Bm9", "E7sus", "Dmaj9", "Amaj9", "Bm9", "E7sus" },
             },
@@ -213,7 +214,7 @@ namespace PlanetResort.Game
             }
         }
 
-        static readonly int[] Up = { 1, 1, 2, 0, -1 }, Down = { -1, -1, -2, 0, 1 }, Fall = { -1, -1, 0, -2, 1 };
+        static readonly int[] Up = { 1, 1, 2, 1, -1 }, Down = { -1, -1, -2, 1, -1 }, Fall = { -1, -1, -2, -1, 1 };
         static readonly int[] AnchorOffset = { 0, 2, 0, 5 };
 
         static void BuildPool(in Chord c, int key, bool strong, int lo, int hi, List<int> pool)
@@ -253,12 +254,12 @@ namespace PlanetResort.Game
 
             var notes = new List<MelodyNote>();
             var pool = new List<int>();
-            int lo = d.leadCenter - 8, hi = d.leadCenter + 10;
+            int lo = d.leadCenter - 9, hi = d.leadCenter + 10;
             for (int slot = 0; slot < d.form.Length; slot++)
             {
                 int m = d.form[slot];
                 int[] r = Rhythms[tmpl[m]];
-                int cnt = r.Length / 2, cur = d.leadCenter + AnchorOffset[m];
+                int cnt = r.Length / 2, cur = d.leadCenter + AnchorOffset[m], prev = -1;
                 for (int j = 0; j < cnt; j++)
                 {
                     int step = slot * 32 + r[2 * j], len = r[2 * j + 1];
@@ -268,7 +269,16 @@ namespace PlanetResort.Game
                     bool strong = r[2 * j] % 8 == 0 || len >= 4 || last;
                     BuildPool(c, d.key, strong, lo, hi, pool);
                     int idx = Nearest(pool, cur);
-                    if (j > 0) idx = Math.Max(0, Math.Min(pool.Count - 1, idx + moves[m][j]));
+                    if (j > 0)
+                    {
+                        // Step through the pool; bounce off the ends of the range instead of sticking to them.
+                        int want = idx + moves[m][j];
+                        if (want < 0 || want >= pool.Count) want = idx - moves[m][j];
+                        idx = Math.Max(0, Math.Min(pool.Count - 1, want));
+                        // Never the same pitch three times running: lean back towards the centre of the range.
+                        if (pool[idx] == cur && cur == prev && pool.Count > 1)
+                            idx = pool[idx] > d.leadCenter ? Math.Max(0, idx - 1) : Math.Min(pool.Count - 1, idx + 1);
+                    }
                     int midi = pool[idx];
                     if (last && m == 2)
                     {
@@ -283,7 +293,7 @@ namespace PlanetResort.Game
                         }
                         midi = best;
                     }
-                    cur = midi;
+                    prev = cur; cur = midi;
                     notes.Add(new MelodyNote { step = step, len = len, midi = midi, strong = strong, vel = (strong ? 0.88f : 0.7f) + rng.Range(-0.07f, 0.07f) });
                 }
             }
@@ -541,10 +551,10 @@ namespace PlanetResort.Game
                         if (bar >= 2) Inst.Shaker(bus, Pos(d, g, ref rng, 3f), ShakerAccent[s & 3] + hv, 0.09f, 0.1f, seed);
                         break;
                     default:
-                        if (s == 0) Inst.Kick(bus, Pos(d, g, ref rng, 3f), 0.6f + hv, 0.55f, 95f, 42f, 0.12f);
-                        if (s == 10 && (bar & 1) == 1) Inst.Kick(bus, Pos(d, g, ref rng, 3f), 0.4f + hv, 0.55f, 95f, 42f, 0.12f);
-                        if (s == 8) Inst.Rim(bus, Pos(d, g, ref rng, 4f), 0.5f + hv, 0.2f, 0.9f);
-                        if (bar >= 2 && (s & 1) == 0) Inst.Shaker(bus, Pos(d, g, ref rng, 4f), ((s & 3) == 0 ? 0.3f : 0.5f) + hv, 0.075f, 0.3f, seed);
+                        if (s == 0) Inst.Kick(bus, Pos(d, g, ref rng, 3f), 0.6f + hv, 0.65f, 95f, 42f, 0.12f);
+                        if (s == 10 && (bar & 1) == 1) Inst.Kick(bus, Pos(d, g, ref rng, 3f), 0.4f + hv, 0.65f, 95f, 42f, 0.12f);
+                        if (s == 8) Inst.Rim(bus, Pos(d, g, ref rng, 4f), 0.5f + hv, 0.25f, 0.9f);
+                        if (bar >= 2 && (s & 1) == 0) Inst.Shaker(bus, Pos(d, g, ref rng, 4f), ((s & 3) == 0 ? 0.3f : 0.5f) + hv, 0.12f, 0.3f, seed);
                         break;
                 }
                 // Turnaround fill into the loop point.

@@ -1,0 +1,70 @@
+// Planet Resort — planets. Terrain parameters were tuned against the exporter's land/biome statistics and
+// the preview renders (aim: 35–55 % land, readable biomes, flat coast around the start site).
+const V = (biome, density, ...items) => ({ biome, items, density });
+
+const planets = [
+  { id: 'paradiso', name: 'Paradiso Prime', desc: 'Warm seas, soft sand and absolutely no infrastructure. Perfect.',
+    unlock: 1, cost: 0, seed: 7, radius: 40, sea: 0.02, continentFreq: 1.15, mountain: 2.8, roughness: 1, snowLat: 0.9, dryness: 0.38, exoticAmount: 0, startMoney: 12000, rainChance: 0.22,
+    deep: '#2B6C9E', shallow: '#E3D3A0', beach: '#F8E7B4', meadow: '#93D56E', forest: '#5FB86C', dry: '#E0C583', rock: '#A69C94', snow: '#F6F9FF', exotic: '#E48BC8',
+    water: '#45CBE6', waterDeep: '#1F74BA', foam: '#FFFFFF', atmosphere: '#8FD3FF', skyDay: '#6EC3F4', skyNight: '#0B1030', sun: '#FFF2CC', cloud: '#FFFFFF',
+    vegetation: [
+      V('beach', 0.1, 'wild_palm', 'wild_palm', 'wild_palm_short', 'wild_shell', 'wild_starfish'),
+      V('meadow', 0.15, 'wild_tree', 'wild_palm', 'wild_bush', 'wild_flowers', 'wild_flowers_blue', 'wild_rock', 'wild_fern', 'wild_tree'),
+      V('forest', 0.38, 'wild_tree', 'wild_broadleaf', 'wild_broadleaf', 'wild_palm', 'wild_fern'),
+      V('dry', 0.1, 'wild_palm_short', 'wild_bush', 'wild_rock', 'wild_pebbles', 'wild_tumbleweed'),
+      V('rock', 0.12, 'wild_rock', 'wild_boulder', 'wild_pebbles'),
+      V('snow', 0.05, 'wild_snow_rock'),
+    ] },
+  { id: 'glacia', name: 'Glacia Minor', desc: 'Crisp air, frozen lakes and a hot-chocolate economy waiting to happen. Bring a jumper. Bring two.',
+    unlock: 6, cost: 30000, seed: 23, radius: 40, sea: 0.0, continentFreq: 1.3, mountain: 3.6, roughness: 1.2, snowLat: 0.42, dryness: 0.18, exoticAmount: 0, startMoney: 20000, rainChance: 0.35,
+    deep: '#2C6A8C', shallow: '#BFD6DC', beach: '#DCE4E6', meadow: '#9CCFB4', forest: '#5E9F92', dry: '#C3CBB0', rock: '#8E97A6', snow: '#F7FBFF', exotic: '#B8E0FF',
+    water: '#9BEAF0', waterDeep: '#2B7CA6', foam: '#FFFFFF', atmosphere: '#BFE9FF', skyDay: '#9BD3F2', skyNight: '#0A1230', sun: '#F4F8FF', cloud: '#FFFFFF',
+    vegetation: [
+      V('beach', 0.05, 'wild_pebbles', 'wild_snow_rock', 'wild_dead_tree'),
+      V('meadow', 0.18, 'wild_pine', 'wild_snow_bush', 'wild_flowers_blue', 'wild_rock', 'wild_pine_snowy', 'wild_pine'),
+      V('forest', 0.42, 'wild_pine', 'wild_pine', 'wild_pine_snowy'),
+      V('dry', 0.08, 'wild_dead_tree', 'wild_pebbles', 'wild_snow_bush'),
+      V('rock', 0.12, 'wild_snow_rock', 'wild_boulder', 'wild_ice_spike'),
+      V('snow', 0.13, 'wild_pine_snowy', 'wild_ice_spike', 'wild_snow_rock', 'wild_pine_snowy', 'wild_snow_bush'),
+    ] },
+  { id: 'scorchio', name: 'Scorchio', desc: 'Black sand, red dunes and the occasional volcano. Factor 5000 recommended.',
+    unlock: 10, cost: 70000, seed: 41, radius: 40, sea: -0.03, continentFreq: 1.0, mountain: 4.2, roughness: 1.3, snowLat: 1, dryness: 0.52, exoticAmount: 0.4, startMoney: 30000, rainChance: 0.06,
+    deep: '#17586E', shallow: '#5FA39B', beach: '#4E4850', meadow: '#C6B76C', forest: '#86AA5C', dry: '#E0A25C', rock: '#6B4A44', snow: '#3A3038', exotic: '#D9512E',
+    water: '#3FD6C6', waterDeep: '#17607A', foam: '#F4FFFA', atmosphere: '#FFC89A', skyDay: '#F2B880', skyNight: '#1A0B14', sun: '#FFE0B0', cloud: '#FFE9D6',
+    vegetation: [
+      V('beach', 0.05, 'wild_lava_rock', 'wild_pebbles', 'wild_palm_short'),
+      V('meadow', 0.14, 'wild_cactus', 'wild_tumbleweed', 'wild_palm_short', 'wild_cactus_ball', 'wild_bush'),
+      V('forest', 0.22, 'wild_palm', 'wild_palm_short', 'wild_bush', 'wild_broadleaf'),
+      V('dry', 0.13, 'wild_cactus', 'wild_cactus_ball', 'wild_mesa_rock', 'wild_tumbleweed', 'wild_dead_tree'),
+      V('rock', 0.14, 'wild_lava_rock', 'wild_mesa_rock', 'wild_boulder'),
+      V('snow', 0.12, 'wild_lava_rock', 'wild_ember_bush'),
+      V('exotic', 0.22, 'wild_lava_rock', 'wild_ember_bush', 'wild_ember_bush', 'wild_dead_tree'),
+    ] },
+  { id: 'candyfloss', name: 'Candyfloss IV', desc: 'Pink hills, minty forests and a sea the colour of bubble bath. Dentists love it here.',
+    unlock: 14, cost: 140000, seed: 58, radius: 40, sea: 0.01, continentFreq: 1.25, mountain: 2.6, roughness: 0.8, snowLat: 0.93, dryness: 0.2, exoticAmount: 0.5, startMoney: 45000, rainChance: 0.2,
+    deep: '#6A5ACD', shallow: '#F3D9E6', beach: '#FFF1DA', meadow: '#A8E6C4', forest: '#62C7B0', dry: '#FFD9A0', rock: '#B79BC8', snow: '#FFFFFF', exotic: '#FF9ECB',
+    water: '#B9A6FF', waterDeep: '#6453C9', foam: '#FFFFFF', atmosphere: '#FFC4EC', skyDay: '#F7B6E0', skyNight: '#1B0F33', sun: '#FFF0F8', cloud: '#FFF6FB',
+    vegetation: [
+      V('beach', 0.06, 'wild_shell', 'wild_starfish', 'wild_swirl_tree', 'wild_palm_short'),
+      V('meadow', 0.13, 'wild_swirl_tree', 'wild_tentacle', 'wild_flowers', 'wild_mushroom', 'wild_fern'),
+      V('forest', 0.3, 'wild_tentacle', 'wild_glowshroom', 'wild_tree', 'wild_mushroom'),
+      V('dry', 0.1, 'wild_swirl_tree', 'wild_cactus_ball', 'wild_pebbles'),
+      V('rock', 0.14, 'wild_crystal', 'wild_boulder', 'wild_crystal'),
+      V('snow', 0.08, 'wild_crystal', 'wild_ice_spike'),
+      V('exotic', 0.26, 'wild_candy_tree', 'wild_candy_tree', 'wild_bulb', 'wild_swirl_tree', 'wild_mushroom', 'wild_flowers'),
+    ] },
+  { id: 'umbra', name: 'Umbra Atoll', desc: 'A thousand islands under a permanent sunset. Everything glows. Nobody knows why. Nobody is asking.',
+    unlock: 18, cost: 280000, seed: 77, radius: 40, sea: 0.09, continentFreq: 1.7, mountain: 1.2, roughness: 0.5, snowLat: 1, dryness: 0.3, exoticAmount: 0.45, startMoney: 60000, rainChance: 0.3,
+    deep: '#1B1F5E', shallow: '#3FA7B5', beach: '#DCCBE6', meadow: '#4FB8A0', forest: '#2F8F8A', dry: '#B7A7D9', rock: '#6E6A8C', snow: '#E8E4FF', exotic: '#8D6BE0',
+    water: '#3FE0D0', waterDeep: '#2A2F86', foam: '#D9FFFA', atmosphere: '#C49BFF', skyDay: '#7A63C9', skyNight: '#090721', sun: '#FFC9A8', cloud: '#E3C9FF',
+    vegetation: [
+      V('beach', 0.1, 'wild_glow_reed', 'wild_shell', 'wild_starfish', 'wild_glow_reed', 'wild_pebbles'),
+      V('meadow', 0.18, 'wild_night_tree', 'wild_glow_reed', 'wild_fern', 'wild_tentacle', 'wild_flowers_blue'),
+      V('forest', 0.32, 'wild_night_tree', 'wild_night_tree', 'wild_glowshroom', 'wild_fern'),
+      V('dry', 0.1, 'wild_glow_reed', 'wild_pebbles', 'wild_crystal'),
+      V('rock', 0.14, 'wild_crystal', 'wild_boulder', 'wild_rock'),
+      V('exotic', 0.26, 'wild_glowshroom', 'wild_bulb', 'wild_crystal', 'wild_night_tree', 'wild_tentacle'),
+    ] },
+];
+
+export default { planets };
