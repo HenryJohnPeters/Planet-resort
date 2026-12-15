@@ -67,7 +67,8 @@ namespace PlanetResort.Core
         readonly Stack<int> free = new Stack<int>();
         Rng rng;
         int nextId = 1, frame;
-        float spendAccum, spendTime, abstractOut;
+        float spendAccum, spendTime, abstractOut, abstractOwed, abstractPayTimer;
+        readonly float[] spendByLedger = new float[Ledger.IncomeCount], ledgerShare = new float[Ledger.IncomeCount];
         /// <summary>Average spend per simulated guest per second, used to bill the statistical pool.</summary>
         public float SpendRate = 0.25f;
 
@@ -104,6 +105,7 @@ namespace PlanetResort.Core
             thBroke = data.ThoughtIndex("broke");
 
             world.Removed += OnBuildingRemoved;
+            world.Changed += OnBuildingChanged;
         }
 
         // ------------------------------------------------------------------ lifecycle
@@ -194,6 +196,35 @@ namespace PlanetResort.Core
                 if (State[i] == TState.Use) { Pos[i] = p.entranceDir; Node[i] = grid.Nearest(Pos[i], Node[i]); }
                 Dest[i] = -1;
                 State[i] = TState.Idle; Anim[i] = TAnim.Idle; Timer[i] = rng.Range(0.2f, 1f);
+            }
+        }
+
+        /// <summary>
+        /// A building was relocated (or restyled): guests on their way are pointed at the new front door, and
+        /// guests visibly using it (in the pool, on the dance floor) move with it instead of being left behind.
+        /// </summary>
+        void OnBuildingChanged(Placed p)
+        {
+            for (int i = 0; i < HighWater; i++)
+            {
+                byte st = State[i];
+                if (st == TState.Free || Dest[i] != p.uid) continue;
+                if (destNode[i] == p.entranceNode && destDir[i] == p.entranceDir) continue; // not a move
+                destNode[i] = p.entranceNode; destDir[i] = p.entranceDir;
+                if (st == TState.Queue)
+                {
+                    if (p.queue > 0) p.queue--;
+                    State[i] = TState.Walk; Anim[i] = TAnim.Walk;
+                }
+                else if (st == TState.Use || st == TState.Wait)
+                {
+                    bool shown = st == TState.Use && p.def.show;
+                    Pos[i] = shown
+                        ? SphereMath.Offset(p.dir, p.yaw, rng.Range(-0.7f, 0.7f) * p.def.HalfW, rng.Range(-0.7f, 0.7f) * p.def.HalfD, world.Radius)
+                        : p.entranceDir;
+                    Target[i] = Pos[i];
+                    Node[i] = grid.Nearest(Pos[i], Node[i]);
+                }
             }
         }
 
@@ -290,11 +321,29 @@ namespace PlanetResort.Core
             spendTime += dt;
             if (spendTime > 20f)
             {
-                if (Count > 20) SpendRate = Mathf.Lerp(SpendRate, spendAccum / spendTime / Count, 0.35f);
+                if (Count > 20)
+                {
+                    SpendRate = Mathf.Lerp(SpendRate, spendAccum / spendTime / Count, 0.35f);
+                    // Remember where the simulated crowd's money went so the pool's spending lands in the same books.
+                    if (spendAccum > 0f)
+                        for (int k = 0; k < ledgerShare.Length; k++) ledgerShare[k] = Mathf.Lerp(ledgerShare[k], spendByLedger[k] / spendAccum, 0.35f);
+                }
                 spendAccum = 0f; spendTime = 0f;
+                Array.Clear(spendByLedger, 0, spendByLedger.Length);
             }
-            if (AbstractGuests <= 0) return;
-            sim.Economy.Earn(AbstractGuests * SpendRate * dt, Ledger.Other);
+            if (AbstractGuests <= 0) { abstractOwed = 0f; return; }
+            // Paid once a second, split across the ledger like the simulated guests' spending.
+            abstractOwed += AbstractGuests * SpendRate * dt;
+            abstractPayTimer += dt;
+            if (abstractPayTimer >= 1f)
+            {
+                abstractPayTimer = 0f;
+                float shares = 0f;
+                for (int k = 0; k < ledgerShare.Length; k++) shares += ledgerShare[k];
+                if (shares < 1e-3f) sim.Economy.Earn(abstractOwed, Ledger.Other);
+                else for (int k = 0; k < ledgerShare.Length; k++) if (ledgerShare[k] > 0f) sim.Economy.Earn(abstractOwed * ledgerShare[k] / shares, k);
+                abstractOwed = 0f;
+            }
             float stay = (sim.Package != null ? sim.Package.stay : 1.5f) * GameClock.DayLength;
             abstractOut += AbstractGuests * dt / stay;
             while (abstractOut >= 1f && AbstractGuests > 0)
@@ -486,8 +535,9 @@ namespace PlanetResort.Core
             float stepAngle = speed * dt / R;
             Vector3 from = Pos[i], goal = destDir[i], target;
             FlowField f = sim.Flow.Get(destNode[i]);
-            bool final = false;
-            if (f == null || !f.Reachable(node)) { target = goal; final = true; }
+            bool final = false, onField = f != null && f.Reachable(node);
+            int waypoint = -1;
+            if (!onField) { target = goal; final = true; }
             else
             {
                 byte slot = f.next[node];
@@ -500,6 +550,7 @@ namespace PlanetResort.Core
                     else
                     {
                         int tv = slot2 < GeoGrid.MaxNeighbours ? grid.Nb[n1 * GeoGrid.MaxNeighbours + slot2] : n1;
+                        waypoint = tv;
                         // A per-guest lateral offset stops crowds collapsing into single-file lines.
                         uint s = Seed[i];
                         float ox = ((s & 0xFF) / 255f - 0.5f) * 0.5f / R, oz = (((s >> 8) & 0xFF) / 255f - 0.5f) * 0.5f / R;
@@ -513,8 +564,20 @@ namespace PlanetResort.Core
             Vector3 h = to - from;
             if (h.sqrMagnitude > 1e-12f) Heading[i] = Vector3.Lerp(Heading[i], h.normalized, Mathf.Clamp01(dt * 8f)).normalized;
             Walked[i] += stepAngle * R;
-            int cand = grid.Nearest(to, node);
-            if (cand != node && (f == null || f.Reachable(cand) || !f.Reachable(node))) Node[i] = cand;
+            if (final && onField)
+            {
+                // Last stretch from the field's goal vertex to the door itself. The node is deliberately left
+                // alone: a door can be a few cells from its nearest walkable vertex (tightly packed buildings),
+                // and re-entering the field from a cell in between would walk the guest straight back again.
+            }
+            else
+            {
+                int cand = grid.Nearest(to, node);
+                if (cand != node && (!onField || f.Reachable(cand))) Node[i] = cand;
+                // Reached the steering point but the nearest vertex there is solid (the sideways offset can land
+                // beside a wall): step the node along the field anyway, or the same point is chosen forever.
+                else if (waypoint >= 0 && (to - target).sqrMagnitude < 1e-12f) Node[i] = waypoint;
+            }
             Anim[i] = water ? TAnim.Swim : TAnim.Walk;
             if (water && (Experience[i] & Bit(thSwim)) == 0 && rng.Chance(0.02f)) Think(i, thSwim);
             return final && SphereMath.Angle(to, goal) * R < 0.3f;
@@ -561,6 +624,7 @@ namespace PlanetResort.Core
                 return;
             }
             Cash[i] -= price; Spent[i] += price; spendAccum += price;
+            spendByLedger[Ledger.IncomeFor(p.def.cat)] += price;
             p.incomeToday += price; p.incomeTotal += price; p.visitsToday++; p.visitsTotal++;
             if (price > 0) sim.Economy.Earn(price, Ledger.IncomeFor(p.def.cat), p.dir, true);
             p.occupants++;

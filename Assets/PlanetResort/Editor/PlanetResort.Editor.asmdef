@@ -1,0 +1,8 @@
+{
+  "name": "PlanetResort.Editor",
+  "rootNamespace": "PlanetResort.EditorTools",
+  "references": ["PlanetResort.Core", "PlanetResort.Game"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "autoReferenced": true
+}

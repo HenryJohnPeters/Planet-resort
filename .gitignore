@@ -36,3 +36,4 @@ crashlytics-build.properties
 /Tools/Preview/out/
 !/Tools/**/*.csproj
 /Tools/CompileCheck/.pkg/
+/Tools/AudioCheck/out/

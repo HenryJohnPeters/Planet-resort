@@ -134,6 +134,8 @@ namespace PlanetResort.Game
             loading = true;
             LoadProgress = 0f;
             if (!firstBoot) SetState(AppState.Loading);
+            PlanetCamera rig = WorldCamera.GetComponent<PlanetCamera>();
+            if (rig != null) rig.InputEnabled = false;
             if (Session != null)
             {
                 Saves.Capture(Session);
@@ -156,6 +158,7 @@ namespace PlanetResort.Game
                 yield break;
             }
             Session = session;
+            session.Camera.InputEnabled = true;
             Saves.Game.activePlanet = def.id; Saves.Game.activeSandbox = sandbox;
             loading = false;
             SessionReady?.Invoke(session);

@@ -33,6 +33,12 @@ namespace PlanetResort.Game
             if (sim == null) return;
             sim.World.Paths.Added -= Create; sim.World.Paths.Removed -= Remove; sim.World.Paths.Dirty -= MarkDirty;
             if (previewMesh != null) Destroy(previewMesh);
+            foreach (GameObject go in views.Values)
+            {
+                if (go == null) continue;
+                MeshFilter f = go.GetComponent<MeshFilter>();
+                if (f != null && f.sharedMesh != null) Destroy(f.sharedMesh);
+            }
         }
 
         void MarkDirty(PathEdge e) => dirty.Add(e);

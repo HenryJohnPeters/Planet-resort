@@ -77,6 +77,20 @@ namespace PlanetResort.Game
             if (Moving == p) Cancel();
         }
 
+        /// <summary>A theme is usable once its level is reached and, for premium themes, its pack is owned.</summary>
+        public bool ThemeAvailable(int theme)
+        {
+            if (theme < 0 || theme >= sim.Data.Themes.Length) return false;
+            ThemeDef t = sim.Data.Themes[theme];
+            return sim.Progress.Unlocked(t.unlock, sim.Sandbox) && (App.Store == null || App.Store.Owns(t.pack));
+        }
+
+        public bool VariantAvailable(int variant)
+        {
+            if (variant < 0 || variant >= sim.Data.Variants.Length) return false;
+            return App.Store == null || App.Store.Owns(sim.Data.Variants[variant].pack);
+        }
+
         public Vector3 GhostDir => dir;
         public float GhostYaw => yaw;
         public bool CanConfirm => (Mode == BuildMode.Place || Mode == BuildMode.Move) && Preview.valid && (Mode == BuildMode.Move || sim.Economy.CanAfford(Def.cost));
@@ -95,7 +109,8 @@ namespace PlanetResort.Game
             if (theme >= 0) Theme = theme;
             Variant = Mathf.Clamp(Variant, 0, Mathf.Max(0, sim.Data.Variants.Length - 1));
             Theme = Mathf.Clamp(Theme, 0, Mathf.Max(0, sim.Data.Themes.Length - 1));
-            if (!sim.Progress.Unlocked(sim.Data.Themes.Length > 0 ? sim.Data.Themes[Theme].unlock : 1, sim.Sandbox)) Theme = 0;
+            if (sim.Data.Themes.Length > 0 && !ThemeAvailable(Theme)) Theme = 0;
+            if (sim.Data.Variants.Length > 0 && !VariantAvailable(Variant)) Variant = 0;
             dir = at ?? ScreenCentreDir();
             // Face the camera by default so the entrance is visible.
             yaw = startYaw ?? SphereMath.YawOf(dir, -ProjectedCameraUp(dir));
@@ -217,14 +232,16 @@ namespace PlanetResort.Game
 
         public void SetVariant(int variant)
         {
-            Variant = Mathf.Clamp(variant, 0, Mathf.Max(0, sim.Data.Variants.Length - 1));
+            variant = Mathf.Clamp(variant, 0, Mathf.Max(0, sim.Data.Variants.Length - 1));
+            if (sim.Data.Variants.Length > 0 && !VariantAvailable(variant)) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
+            Variant = variant;
             if (Mode == BuildMode.Place) { Audio.Play(Sfx.Recolor); Solve(true); }
         }
 
         public void SetTheme(int theme)
         {
             if (theme < 0 || theme >= sim.Data.Themes.Length) return;
-            if (!sim.Progress.Unlocked(sim.Data.Themes[theme].unlock, sim.Sandbox)) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
+            if (!ThemeAvailable(theme)) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
             Theme = theme;
             if (Mode == BuildMode.Place) { Audio.Play(Sfx.Recolor); Solve(true); }
         }
@@ -311,7 +328,7 @@ namespace PlanetResort.Game
         public void Restyle(Placed p, int variant, int theme)
         {
             if (p == null || (p.variant == variant && p.theme == theme)) return;
-            if (theme != p.theme && !sim.Progress.Unlocked(sim.Data.Themes[theme].unlock, sim.Sandbox)) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
+            if ((theme != p.theme && !ThemeAvailable(theme)) || (variant != p.variant && !VariantAvailable(variant))) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
             sim.Execute(new RestyleCommand { uid = p.uid, fromVariant = p.variant, toVariant = variant, fromTheme = p.theme, toTheme = theme });
             Variant = variant; Theme = theme; // remember the look for the next thing built
             Audio.Play(Sfx.Recolor); Haptics.Light();

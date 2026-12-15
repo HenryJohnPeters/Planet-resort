@@ -29,7 +29,7 @@ namespace PlanetResort.Game
         Mesh[] chunkMeshes;
         MeshRenderer[] chunkRenderers;
         Vector3[] chunkCentres;
-        Mesh oceanMesh;
+        Mesh oceanMesh, atmoMesh, starMesh;
         MeshRenderer sunRenderer, starRenderer;
         Transform sunTransform, starTransform;
         Material starMaterial, sunMaterial;
@@ -73,7 +73,7 @@ namespace PlanetResort.Game
             scratch.Clear();
             for (int i = 0; i < shell.VertexCount; i++) scratch.Add(shell.Verts[i] * (Radius * 1.075f), shell.Verts[i], new Color32(255, 255, 255, 255), Vector2.zero);
             scratch.T.AddRange(shell.Tris);
-            Mesh atmoMesh = Gfx.ToMesh(scratch, null, "Atmosphere");
+            atmoMesh = Gfx.ToMesh(scratch, null, "Atmosphere");
             Gfx.NewObject("Atmosphere", transform, atmoMesh, Gfx.AtmosphereMat);
 
             BuildSky(def);
@@ -113,7 +113,7 @@ namespace PlanetResort.Game
                 m.Add(c + e * s - n * s, -d, col, new Vector2(1, 0));
                 m.Quad(o, o + 1, o + 2, o + 3);
             }
-            Mesh starMesh = Gfx.ToMesh(m, null, "Stars");
+            starMesh = Gfx.ToMesh(m, null, "Stars");
             starMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2000f);
             starMaterial = Gfx.NewFx(Gfx.GlowTex, true);
             starMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry - 100;
@@ -284,6 +284,8 @@ namespace PlanetResort.Game
         {
             if (chunkMeshes != null) foreach (Mesh m in chunkMeshes) if (m != null) Destroy(m);
             if (oceanMesh != null) Destroy(oceanMesh);
+            if (atmoMesh != null) Destroy(atmoMesh);
+            if (starMesh != null) Destroy(starMesh);
             if (starMaterial != null) Destroy(starMaterial);
             if (sunMaterial != null) Destroy(sunMaterial);
         }

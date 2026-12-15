@@ -1,0 +1,83 @@
+# Architecture
+
+```
+Assets/PlanetResort/
+  Core/        PlanetResort.Core   — simulation and geometry. No scene, no MonoBehaviour, runs on plain .NET.
+    Math/      sphere maths, RNG, simplex noise
+    Planet/    geodesic grid, terrain generation
+    Mesh/      mesh buffers, primitive kit, data-driven modeller, terrain/ocean/path meshers
+    Data/      content definitions and the JSON loader
+    Build/     world registry, placement solver, paths, landscaping, vegetation, undo/redo commands
+    Nav/       walking costs and flow fields
+    Sim/       guests, ships, economy, progression, staff, weather, events, radio, alerts, ResortSim
+    Save/      save model and crash-safe file store
+  Game/        PlanetResort.Game   — everything Unity: rendering, input, audio, UI.
+    App/       boot, session lifetime, settings, saves, adaptive quality, monetisation interfaces
+    Planet/    terrain/sea/sky rendering, paths, instanced vegetation, shared materials
+    Camera/    orbit camera
+    Input/     gesture recognition and routing
+    Build/     construction controller, ghost preview, building views, particle bursts
+    Living/    crowd renderer, ships, wildlife, weather effects, night glow
+    Audio/     synthesised sound effects, generative music, ambience, radio voice, haptics
+    UI/Kit     theme, procedural sprites, widget factory, screen base class
+    UI/Hud     in-game interface
+    UI/Shell   splash, menus, settings, shop, postcards
+  Editor/      project setup and build menu
+  Resources/   Data (JSON), Shaders, Fonts
+  Tests/       EditMode tests (also run off-engine by Tools/CoreTests)
+Tools/         off-engine harnesses: CoreTests, CompileCheck, Preview, AudioCheck, Branding
+```
+
+## Boot
+
+There is nothing to set up in a scene. `App` is created by `RuntimeInitializeOnLoadMethod`, loads content from
+`Resources/Data`, loads the save, builds the camera, UI and audio, then loads the active planet. Terrain
+generation and save restoration run on a worker thread (`ResortSim` is pure C#); views are created over a few
+frames while the splash animates. The main menu is an overlay on the player's own live planet.
+
+## The planet as one grid
+
+`GeoGrid` (subdivided icosahedron) provides vertices, triangles, a 6-slot neighbour table and incident
+triangles. Triangles are emitted depth-first so each of the 80 render chunks owns a contiguous range.
+
+- **Terrain**: a height and colour per vertex. Landscaping edits heights; only the touched chunks re-mesh.
+- **Navigation**: a walking cost per vertex. Building footprints block vertices, paths make them cheap.
+- **Queries**: nearest vertex is a greedy walk over neighbours, O(1) with a hint (an agent's last vertex).
+
+## Construction
+
+`Placement.Solve` takes a raw pose and returns the final pose plus validity. Snapping is layered: match a
+neighbour's rotation in quarter turns, align centres, close small gaps; otherwise face and hug a nearby path;
+otherwise round the angle. Validation is a separating-axis test between footprint polygons projected into
+the candidate's tangent plane. Only another building or deep sea ever refuses a placement; decorations in the
+way are displaced (and restored on undo) and the ground is levelled by `Landscaping.FlattenFor`.
+
+Every mutation is a `BuildCommand` on `BuildHistory`, which charges and refunds through the economy.
+
+## Guests
+
+`TouristSim` holds parallel arrays. Per tick: needs decay, mood drifts toward need satisfaction, and a small
+state machine runs (idle → walk → queue → use → …). Decisions are budgeted per tick. Guests outside the camera's
+hemisphere are stepped every fourth tick with a 4× time step. Beyond the configured agent cap, arrivals join a
+statistical pool that still pays, departs and reviews at the rates measured from the simulated crowd, so
+population and income stay truthful.
+
+Walking uses `FlowFieldCache`: one Dijkstra per destination entrance, stored as a byte per vertex ("which
+neighbour next"). Fields are computed on a background thread, served stale while being refreshed, and evicted
+LRU. A guest's step is two array reads and a great-circle move.
+
+## Rendering
+
+- All lighting is per vertex in `PRCommon.cginc`. The planet is fixed at the origin; the sun direction is a
+  shader global, so time of day anywhere is `dot(up, sunDir)` and night lights (vertex alpha = emissive mask)
+  switch on along the terminator.
+- One instanced material (`PlanetResort/Lit`) draws every building, prop, tree and ship.
+- Frustum culling cannot hide the far side of a sphere, so terrain chunks, buildings, vegetation and guests
+  are additionally culled against the horizon.
+- The 3D view renders into a scaled buffer (`WorldCompositor`) and is presented behind a native-resolution UI.
+
+## Saving
+
+`SaveStore` writes `MAGIC|crc32|json` to a temp file, verifies it by reading it back, rotates two backups and
+renames. Loading tries the main file, then each backup. Guests are not saved individually; the population
+count is, and guests are redistributed around facilities on load.

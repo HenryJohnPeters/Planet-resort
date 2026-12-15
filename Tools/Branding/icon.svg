@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B2A6B"/><stop offset="0.45" stop-color="#C6497A"/><stop offset="0.8" stop-color="#FF8A5C"/><stop offset="1" stop-color="#FFC94A"/>
+    </linearGradient>
+    <radialGradient id="sea" cx="0.36" cy="0.3" r="0.85">
+      <stop offset="0" stop-color="#6FE3E0"/><stop offset="0.55" stop-color="#2EC4B6"/><stop offset="1" stop-color="#14808E"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0.72" stop-color="#FFF2CC" stop-opacity="0.55"/><stop offset="1" stop-color="#FFF2CC" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="planet"><circle cx="512" cy="566" r="300"/></clipPath>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#sky)"/>
+  <g fill="#FFFFFF">
+    <circle cx="150" cy="150" r="7" opacity="0.9"/><circle cx="270" cy="92" r="4" opacity="0.7"/><circle cx="860" cy="130" r="6" opacity="0.9"/>
+    <circle cx="930" cy="300" r="4" opacity="0.7"/><circle cx="96" cy="360" r="4" opacity="0.6"/><circle cx="760" cy="72" r="3" opacity="0.7"/>
+    <circle cx="420" cy="60" r="3" opacity="0.6"/><circle cx="950" cy="520" r="3" opacity="0.5"/>
+  </g>
+  <circle cx="512" cy="566" r="372" fill="url(#glow)"/>
+  <!-- orbit ring, back half -->
+  <ellipse cx="512" cy="590" rx="452" ry="118" fill="none" stroke="#FFF7E8" stroke-width="20" opacity="0.5" transform="rotate(-16 512 590)"/>
+  <circle cx="512" cy="566" r="300" fill="url(#sea)"/>
+  <g clip-path="url(#planet)">
+    <!-- island: sand then meadow -->
+    <path d="M250 520 C300 400 470 360 610 400 C740 436 800 520 770 610 C736 708 600 742 470 720 C340 700 220 632 250 520 Z" fill="#F6E4AE"/>
+    <path d="M300 528 C340 440 470 410 590 440 C690 466 736 530 714 596 C690 668 590 694 480 678 C372 662 276 610 300 528 Z" fill="#8FD06A"/>
+    <path d="M430 540 C470 500 560 500 600 536 C636 570 612 620 556 630 C492 640 400 590 430 540 Z" fill="#5FB36A"/>
+    <path d="M560 800 C610 770 690 776 720 810 C740 836 700 860 640 858 C590 856 540 830 560 800 Z" fill="#F6E4AE"/>
+    <!-- soft terminator shade -->
+    <path d="M512 266 A300 300 0 0 1 512 866 A380 380 0 0 0 512 266 Z" fill="#0B2B4A" opacity="0.16"/>
+    <ellipse cx="400" cy="400" rx="150" ry="70" fill="#FFFFFF" opacity="0.16" transform="rotate(-28 400 400)"/>
+  </g>
+  <!-- little resort: hut -->
+  <g transform="translate(596 452)">
+    <rect x="-46" y="0" width="92" height="64" rx="10" fill="#FFF7E8"/>
+    <path d="M-66 6 L0 -52 L66 6 Z" fill="#FF7F66"/>
+    <rect x="-12" y="24" width="24" height="40" rx="6" fill="#5EC4C9"/>
+    <rect x="18" y="20" width="18" height="18" rx="4" fill="#FFE08A"/>
+  </g>
+  <!-- palm tree -->
+  <g transform="translate(398 470)">
+    <path d="M0 96 C-6 50 -2 6 14 -40" fill="none" stroke="#9A6A42" stroke-width="20" stroke-linecap="round"/>
+    <g fill="#3FA65A">
+      <path d="M14 -44 C-30 -96 -100 -84 -128 -40 C-84 -58 -40 -48 14 -44 Z"/>
+      <path d="M14 -44 C40 -108 112 -112 146 -70 C98 -78 56 -62 14 -44 Z"/>
+      <path d="M14 -44 C-10 -118 40 -160 92 -150 C54 -122 30 -86 14 -44 Z"/>
+    </g>
+    <g fill="#5DBB63">
+      <path d="M14 -44 C-36 -58 -88 -22 -96 26 C-64 -8 -26 -26 14 -44 Z"/>
+      <path d="M14 -44 C64 -52 112 -14 116 34 C88 0 52 -22 14 -44 Z"/>
+    </g>
+    <circle cx="10" cy="-34" r="11" fill="#7A4A2A"/><circle cx="28" cy="-30" r="10" fill="#8A5A3C"/>
+  </g>
+  <!-- orbit ring, front half -->
+  <path d="M77.5 714.6 A452 118 -16 0 0 946.5 465.4" fill="none" stroke="#FFF7E8" stroke-width="20" stroke-linecap="round" opacity="0.95"/>
+  <!-- rocket on the ring -->
+  <g transform="translate(866 520) rotate(-52)">
+    <path d="M0 -62 C30 -34 34 16 22 44 L-22 44 C-34 16 -30 -34 0 -62 Z" fill="#FFF7E8"/>
+    <path d="M-22 22 L-48 56 L-20 46 Z" fill="#FF7F66"/><path d="M22 22 L48 56 L20 46 Z" fill="#FF7F66"/>
+    <circle cx="0" cy="-12" r="13" fill="#5EC4C9"/>
+    <path d="M-12 46 C-8 76 8 76 12 46 Z" fill="#FFC94A"/>
+  </g>
+</svg>

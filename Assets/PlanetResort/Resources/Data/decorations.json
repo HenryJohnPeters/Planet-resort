@@ -1,33 +1,715 @@
 {
   "buildings": [
     {
-      "id": "palm_tree", "name": "Palm Tree", "cat": "nature", "icon": "tree", "desc": "Instant holiday. Just add sunshine.",
-      "cost": 40, "unlock": 1, "shape": "circle", "w": 0.6, "appeal": 1.2, "tint": false,
+      "id": "street_lamp", "name": "Glow Lamp", "cat": "deco", "icon": "light", "desc": "Keeps the night-time shin-barking to a minimum.", "tint": false,
+      "cost": 30, "unlock": 1, "shape": "circle", "w": 0.4, "appeal": 0.8,
       "parts": [
-        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.8, 0.12], "c": "#B98A5A", "n": 6, "taper": 0.3, "r": [0, 0, 5] },
-        { "s": "sphere", "p": [-0.07, 0.72, 0], "sc": [0.78, 0.2, 0.78], "c": "leaf", "n": 8, "sway": 0.6 },
-        { "s": "sphere", "p": [-0.07, 0.82, 0], "sc": [0.46, 0.2, 0.46], "c": "leafdark", "n": 8, "sway": 0.8 },
-        { "s": "sphere", "p": [-0.02, 0.7, 0.05], "sc": [0.09, 0.09, 0.09], "c": "#7A4A2A", "n": 6 }
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.16, 0.06, 0.16], "c": "dark", "n": 6 },
+        { "s": "cyl", "p": [0, 0.06, 0], "sc": [0.05, 0.6, 0.05], "c": "dark", "n": 5 },
+        { "s": "cyl", "p": [0, 0.64, 0], "sc": [0.14, 0.03, 0.14], "c": "dark", "n": 6 },
+        { "s": "sphere", "p": [0, 0.66, 0], "sc": [0.2, 0.2, 0.2], "c": "glow", "e": 1, "n": 8 },
+        { "s": "cone", "p": [0, 0.83, 0], "sc": [0.16, 0.08, 0.16], "c": "dark", "n": 6 }
       ]
     },
     {
-      "id": "street_lamp", "name": "Glow Lamp", "cat": "deco", "icon": "lamp", "desc": "Keeps the night-time shin-barking to a minimum.",
-      "cost": 30, "unlock": 1, "shape": "circle", "w": 0.4, "appeal": 0.8, "tint": false,
+      "id": "tiki_torch", "name": "Tiki Torch", "cat": "deco", "icon": "local_fire_department",
+      "desc": "Ambient lighting with a small but exciting chance of singed eyebrows.", "tint": false, "cost": 45, "unlock": 2, "shape": "circle", "w": 0.36,
+      "appeal": 1,
       "parts": [
-        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.06, 0.12], "c": "dark", "n": 6 },
-        { "s": "cyl", "p": [0, 0.06, 0], "sc": [0.04, 0.62, 0.04], "c": "dark", "n": 5 },
-        { "s": "sphere", "p": [0, 0.66, 0], "sc": [0.17, 0.17, 0.17], "c": "glow", "e": 1, "n": 8 }
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.06, 0.62, 0.06], "c": "#9A6B43", "n": 5 },
+        { "s": "cyl", "p": [0, 0.36, 0], "sc": [0.08, 0.05, 0.08], "c": "red", "n": 5 },
+        { "s": "cone", "p": [0, 0.78, 0], "sc": [0.18, 0.2, 0.18], "c": "#C9A66B", "n": 6, "r": [180, 0, 0] },
+        { "s": "cone", "p": [0, 0.76, 0], "sc": [0.14, 0.26, 0.14], "c": "orange", "n": 5, "e": 1, "anim": "pulse", "sp": 2, "amp": 0.2 },
+        { "s": "cone", "p": [0, 0.77, 0], "sc": [0.07, 0.16, 0.07], "c": "yellow", "n": 4, "e": 1 }
       ]
     },
     {
-      "id": "flower_bed", "name": "Flower Bed", "cat": "deco", "icon": "flower", "desc": "Smells terrific. Do not ask what the fertiliser is.",
-      "cost": 25, "unlock": 1, "shape": "circle", "w": 0.8, "appeal": 1.5, "tint": false,
+      "id": "ufo_lamp", "name": "Hover Lamp", "cat": "deco", "icon": "flare", "desc": "A tiny flying saucer on a stick. The stick is to stop it leaving.",
+      "tint": false, "cost": 220, "unlock": 13, "shape": "circle", "w": 0.5, "appeal": 2,
       "parts": [
-        { "s": "cyl", "p": [0, 0, 0], "sc": [0.74, 0.07, 0.74], "c": "#8A5A3C", "n": 10 },
-        { "s": "sphere", "p": [0.16, 0.05, 0.1], "sc": [0.22, 0.16, 0.22], "c": "pink", "n": 6, "sway": 0.3 },
-        { "s": "sphere", "p": [-0.16, 0.05, 0.12], "sc": [0.2, 0.15, 0.2], "c": "yellow", "n": 6, "sway": 0.3 },
-        { "s": "sphere", "p": [0, 0.05, -0.18], "sc": [0.22, 0.17, 0.22], "c": "purple", "n": 6, "sway": 0.3 },
-        { "s": "sphere", "p": [0, 0.04, 0.02], "sc": [0.3, 0.1, 0.3], "c": "leaf", "n": 6 }
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.18, 0.05, 0.18], "c": "metal", "n": 6 },
+        { "s": "cyl", "p": [0, 0.05, 0], "sc": [0.03, 0.6, 0.03], "c": "metal", "n": 4 },
+        { "s": "sphere", "p": [0, 0.66, 0], "sc": [0.46, 0.12, 0.46], "c": "grey", "n": 8, "g": 1, "pv": [0, 0.7, 0], "anim": "bob", "sp": 0.5, "amp": 0.04 },
+        { "s": "dome", "p": [0, 0.74, 0], "sc": [0.22, 0.12, 0.22], "c": "teal", "n": 6, "e": 0.9, "g": 1, "pv": [0, 0.7, 0] },
+        { "s": "cone", "p": [0, 0.66, 0], "sc": [0.3, 0.3, 0.3], "c": "glow", "n": 6, "e": 0.9, "r": [180, 0, 0], "g": 1, "pv": [0, 0.7, 0] }
+      ]
+    },
+    {
+      "id": "bench", "name": "Park Bench", "cat": "deco", "icon": "chair", "desc": "For sitting, resting and loudly reviewing other people’s ice creams.",
+      "tint": false, "cost": 35, "unlock": 1, "w": 0.8, "d": 0.4, "appeal": 0.6,
+      "parts": [
+        { "s": "box", "p": [0.3, 0, 0], "sc": [0.06, 0.16, 0.3], "c": "dark" },
+        { "s": "box", "p": [-0.3, 0, 0], "sc": [0.06, 0.16, 0.3], "c": "dark" },
+        { "s": "box", "p": [0, 0.16, 0.03], "sc": [0.74, 0.05, 0.28], "c": "#B98A5A" },
+        { "s": "box", "p": [0, 0.2, -0.13], "sc": [0.74, 0.24, 0.05], "c": "#B98A5A", "r": [-10, 0, 0] }
+      ]
+    },
+    {
+      "id": "picnic_table", "name": "Picnic Table", "cat": "deco", "icon": "table_restaurant", "desc": "Seats six, or one family and their sandwiches.",
+      "tint": false, "cost": 70, "unlock": 3, "w": 0.9, "d": 0.9, "appeal": 0.8,
+      "parts": [
+        { "s": "box", "p": [0, 0.26, 0], "sc": [0.84, 0.05, 0.42], "c": "#B98A5A" },
+        { "s": "box", "p": [0.3, 0, 0], "sc": [0.06, 0.26, 0.5], "c": "#9A6B43" },
+        { "s": "box", "p": [-0.3, 0, 0], "sc": [0.06, 0.26, 0.5], "c": "#9A6B43" },
+        { "s": "box", "p": [0, 0.13, 0.36], "sc": [0.84, 0.04, 0.16], "c": "#B98A5A" },
+        { "s": "box", "p": [0, 0.13, -0.36], "sc": [0.84, 0.04, 0.16], "c": "#B98A5A" },
+        { "s": "box", "p": [-0.1, 0.31, 0], "sc": [0.3, 0.012, 0.3], "c": "red", "r": [0, 20, 0] },
+        { "s": "cyl", "p": [0.2, 0.31, 0.05], "sc": [0.1, 0.08, 0.1], "c": "white", "n": 6 }
+      ]
+    },
+    {
+      "id": "parasol_set", "name": "Parasol & Loungers", "cat": "deco", "icon": "beach_access", "desc": "A patch of shade and two places to do nothing in it.",
+      "tint": true, "cost": 90, "unlock": 2, "w": 1, "d": 0.9, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.05, 0.7, 0.05], "c": "wood", "n": 5 },
+        { "s": "cone", "p": [0, 0.6, 0], "sc": [0.92, 0.24, 0.92], "c": "roof", "n": 8 },
+        { "s": "sphere", "p": [0, 0.82, 0], "sc": [0.07, 0.07, 0.07], "c": "accent", "n": 5 },
+        { "s": "box", "p": [0.3, 0, 0.06], "sc": [0.24, 0.1, 0.6], "c": "trim" },
+        { "s": "box", "p": [-0.3, 0, 0.06], "sc": [0.24, 0.1, 0.6], "c": "trim" },
+        { "s": "box", "p": [0.3, 0.1, -0.18], "sc": [0.24, 0.16, 0.05], "c": "trim", "r": [-25, 0, 0] },
+        { "s": "box", "p": [-0.3, 0.1, -0.18], "sc": [0.24, 0.16, 0.05], "c": "trim", "r": [-25, 0, 0] },
+        { "s": "box", "p": [0.3, 0.1, 0.1], "sc": [0.2, 0.02, 0.4], "c": "accent" },
+        { "s": "box", "p": [-0.3, 0.1, 0.1], "sc": [0.2, 0.02, 0.4], "c": "accent" }
+      ]
+    },
+    {
+      "id": "hammock", "name": "Hammock", "cat": "deco", "icon": "airline_seat_flat", "desc": "Easy to get into. Getting out is tomorrow’s problem.",
+      "tint": false, "cost": 80, "unlock": 3, "w": 1.1, "d": 0.4, "appeal": 1,
+      "parts": [
+        { "s": "cyl", "p": [0.48, 0, 0], "sc": [0.06, 0.5, 0.06], "c": "#9A6B43", "n": 5, "r": [0, 0, 8] },
+        { "s": "cyl", "p": [-0.48, 0, 0], "sc": [0.06, 0.5, 0.06], "c": "#9A6B43", "n": 5, "r": [0, 0, -8] },
+        { "s": "sphere", "p": [0, 0.14, 0], "sc": [0.84, 0.14, 0.3], "c": "white", "n": 8, "anim": "swing", "ax": [1, 0, 0], "sp": 0.3, "amp": 6, "pv": [0, 0.45, 0] },
+        { "s": "box", "p": [0, 0.2, 0], "sc": [0.6, 0.02, 0.24], "c": "red", "g": 1, "pv": [0, 0.45, 0] }
+      ]
+    },
+    {
+      "id": "bin", "name": "Hungry Bin", "cat": "deco", "icon": "delete",
+      "desc": "Shaped like a frog so that people feed it. It works on children and most adults.", "tint": false, "cost": 25, "unlock": 1, "shape": "circle",
+      "w": 0.36, "appeal": 0.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.28, 0.26, 0.28], "c": "leaf", "n": 8 },
+        { "s": "dome", "p": [0, 0.3, 0], "sc": [0.3, 0.14, 0.3], "c": "leaf", "n": 8 },
+        { "s": "cyl", "p": [0, 0.25, 0], "sc": [0.3, 0.05, 0.3], "c": "black", "n": 8 },
+        { "s": "sphere", "p": [0.08, 0.38, 0.06], "sc": [0.1, 0.1, 0.1], "c": "white", "n": 5 },
+        { "s": "sphere", "p": [-0.08, 0.38, 0.06], "sc": [0.1, 0.1, 0.1], "c": "white", "n": 5 },
+        { "s": "sphere", "p": [0.08, 0.41, 0.1], "sc": [0.05, 0.05, 0.05], "c": "black", "n": 4 },
+        { "s": "sphere", "p": [-0.08, 0.41, 0.1], "sc": [0.05, 0.05, 0.05], "c": "black", "n": 4 }
+      ]
+    },
+    {
+      "id": "signpost", "name": "Signpost", "cat": "deco", "icon": "signpost",
+      "desc": "Points to the beach, the bar and \"more beach\". Accuracy not guaranteed.", "tint": false, "cost": 40, "unlock": 2, "shape": "circle", "w": 0.5,
+      "appeal": 0.6,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.06, 0.8, 0.06], "c": "#9A6B43", "n": 5 },
+        { "s": "box", "p": [0.1, 0.6, 0], "sc": [0.36, 0.1, 0.03], "c": "teal", "r": [0, 12, 0] },
+        { "s": "box", "p": [-0.1, 0.46, 0], "sc": [0.36, 0.1, 0.03], "c": "pink", "r": [0, -20, 0] },
+        { "s": "box", "p": [0.08, 0.32, 0], "sc": [0.34, 0.1, 0.03], "c": "yellow", "r": [0, 40, 0] },
+        { "s": "sphere", "p": [0, 0.78, 0], "sc": [0.1, 0.1, 0.1], "c": "red", "n": 5 }
+      ]
+    },
+    {
+      "id": "telescope", "name": "Coin Telescope", "cat": "deco", "icon": "travel_explore",
+      "desc": "One coin for two minutes of looking at a slightly closer bit of sea.", "tint": false, "cost": 160, "unlock": 7, "shape": "circle", "w": 0.46,
+      "appeal": 1.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.3, 0.05, 0.3], "c": "dark", "n": 8 },
+        { "s": "cyl", "p": [0, 0.05, 0], "sc": [0.07, 0.38, 0.07], "c": "metal", "n": 6 },
+        { "s": "cyl", "p": [0, 0.46, -0.16], "sc": [0.14, 0.36, 0.14], "c": "red", "n": 6, "r": [72, 0, 0], "g": 1, "pv": [0, 0.46, 0], "anim": "swing", "ax": [0, 1, 0], "sp": 0.2, "amp": 40 },
+        { "s": "cyl", "p": [0, 0.57, 0.18], "sc": [0.17, 0.05, 0.17], "c": "metal", "n": 6, "r": [72, 0, 0], "g": 1, "pv": [0, 0.46, 0] },
+        { "s": "box", "p": [0, 0.2, 0.06], "sc": [0.1, 0.1, 0.06], "c": "yellow" }
+      ]
+    },
+    {
+      "id": "fire_pit", "name": "Fire Pit", "cat": "deco", "icon": "outdoor_grill",
+      "desc": "For toasting marshmallows and telling stories about the one that got away.", "tint": false, "cost": 120, "unlock": 4, "shape": "circle",
+      "w": 0.8, "appeal": 2,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.04, 0.28], "sc": [0.2, 0.16, 0.18], "c": "#8A847E", "n": 5, "r": [0, 0, 0] },
+        { "s": "sphere", "p": [0.242, -0.04, 0.14], "sc": [0.2, 0.16, 0.18], "c": "#9C9690", "n": 5, "r": [0, 60, 0] },
+        { "s": "sphere", "p": [0.242, -0.04, -0.14], "sc": [0.2, 0.16, 0.18], "c": "#8A847E", "n": 5, "r": [0, 120, 0] },
+        { "s": "sphere", "p": [0, -0.04, -0.28], "sc": [0.2, 0.16, 0.18], "c": "#9C9690", "n": 5, "r": [0, 180, 0] },
+        { "s": "sphere", "p": [-0.242, -0.04, -0.14], "sc": [0.2, 0.16, 0.18], "c": "#8A847E", "n": 5, "r": [0, 240, 0] },
+        { "s": "sphere", "p": [-0.242, -0.04, 0.14], "sc": [0.2, 0.16, 0.18], "c": "#9C9690", "n": 5, "r": [0, 300, 0] },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.34, 0.06, 0.07], "c": "#9A6B43", "r": [0, 30, 0] },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.34, 0.06, 0.07], "c": "#9A6B43", "r": [0, -40, 0] },
+        { "s": "cone", "p": [0, 0.06, 0], "sc": [0.26, 0.4, 0.26], "c": "orange", "n": 5, "e": 1, "anim": "pulse", "sp": 2.2, "amp": 0.18 },
+        { "s": "cone", "p": [0.03, 0.07, 0.02], "sc": [0.14, 0.26, 0.14], "c": "yellow", "n": 4, "e": 1 }
+      ]
+    },
+    {
+      "id": "fountain_small", "name": "Splash Fountain", "cat": "deco", "icon": "water_drop",
+      "desc": "Soothing to listen to, unless you have just had a large drink.", "tint": false, "cost": 260, "unlock": 3, "shape": "circle", "w": 1,
+      "appeal": 2.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.96, 0.16, 0.96], "c": "stone", "n": 10 },
+        { "s": "cyl", "p": [0, 0.12, 0], "sc": [0.8, 0.07, 0.8], "c": "water", "n": 10, "e": 0.35 },
+        { "s": "cyl", "p": [0, 0.16, 0], "sc": [0.14, 0.34, 0.14], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.5, 0], "sc": [0.44, 0.06, 0.44], "c": "stone", "n": 8, "taper": 0.3, "r": [180, 0, 0] },
+        { "s": "dome", "p": [0, 0.5, 0], "sc": [0.36, 0.1, 0.36], "c": "water", "n": 8, "e": 0.4 },
+        { "s": "cone", "p": [0, 0.52, 0], "sc": [0.1, 0.34, 0.1], "c": "#DFF6FF", "n": 5, "e": 0.5, "anim": "pulse", "sp": 1.2, "amp": 0.25 }
+      ]
+    },
+    {
+      "id": "fountain_grand", "name": "Triple-Tier Fountain", "cat": "deco", "icon": "water",
+      "desc": "Three tiers of cascading water. The planning committee wanted four. Budget said two.", "tint": false, "cost": 900, "unlock": 7,
+      "shape": "circle", "w": 1.8, "appeal": 5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [1.76, 0.2, 1.76], "c": "stone", "n": 12 },
+        { "s": "cyl", "p": [0, 0.15, 0], "sc": [1.54, 0.08, 1.54], "c": "water", "n": 12, "e": 0.35 },
+        { "s": "cyl", "p": [0, 0.2, 0], "sc": [0.26, 0.4, 0.26], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.66, 0], "sc": [0.96, 0.1, 0.96], "c": "stone", "n": 10, "taper": 0.4, "r": [180, 0, 0] },
+        { "s": "cyl", "p": [0, 0.64, 0], "sc": [0.84, 0.04, 0.84], "c": "water", "n": 10, "e": 0.35 },
+        { "s": "cyl", "p": [0, 0.66, 0], "sc": [0.16, 0.3, 0.16], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 1.02, 0], "sc": [0.5, 0.08, 0.5], "c": "stone", "n": 8, "taper": 0.4, "r": [180, 0, 0] },
+        { "s": "dome", "p": [0, 1, 0], "sc": [0.4, 0.1, 0.4], "c": "water", "n": 8, "e": 0.4 },
+        { "s": "cone", "p": [0, 1.04, 0], "sc": [0.12, 0.44, 0.12], "c": "#DFF6FF", "n": 5, "e": 0.5, "anim": "pulse", "sp": 1.1, "amp": 0.25 },
+        { "s": "cone", "p": [0.28, 0.2, 0.485], "sc": [0.08, 0.3, 0.08], "c": "#DFF6FF", "n": 4, "e": 0.5 },
+        { "s": "cone", "p": [0.28, 0.2, -0.485], "sc": [0.08, 0.3, 0.08], "c": "#DFF6FF", "n": 4, "e": 0.5 },
+        { "s": "cone", "p": [-0.56, 0.2, 0], "sc": [0.08, 0.3, 0.08], "c": "#DFF6FF", "n": 4, "e": 0.5 }
+      ]
+    },
+    {
+      "id": "bird_bath", "name": "Bird Bath", "cat": "deco", "icon": "emoji_nature", "desc": "A spa for birds. They do not tip.", "tint": false, "cost": 90,
+      "unlock": 3, "shape": "circle", "w": 0.5, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.26, 0.05, 0.26], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.05, 0], "sc": [0.1, 0.36, 0.1], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.5, 0], "sc": [0.46, 0.1, 0.46], "c": "stone", "n": 8, "taper": 0.4, "r": [180, 0, 0] },
+        { "s": "cyl", "p": [0, 0.48, 0], "sc": [0.38, 0.03, 0.38], "c": "water", "n": 8, "e": 0.3 },
+        { "s": "sphere", "p": [0.12, 0.5, 0.02], "sc": [0.13, 0.11, 0.1], "c": "blue", "n": 5, "anim": "bob", "sp": 1.2, "amp": 0.015 },
+        { "s": "sphere", "p": [0.17, 0.58, 0.02], "sc": [0.07, 0.07, 0.07], "c": "blue", "n": 5, "g": 1, "pv": [0.12, 0.5, 0.02] },
+        { "s": "cone", "p": [0.2, 0.61, 0.02], "sc": [0.03, 0.06, 0.03], "c": "orange", "n": 4, "r": [0, 0, -90], "g": 1, "pv": [0.12, 0.5, 0.02] }
+      ]
+    },
+    {
+      "id": "koi_pond", "name": "Koi Pond", "cat": "deco", "icon": "set_meal", "desc": "The fish are purely ornamental. Please inform the chef.",
+      "tint": false, "cost": 340, "unlock": 5, "shape": "circle", "w": 1.4, "appeal": 3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [1.36, 0.06, 1.2], "c": "stone", "n": 12 },
+        { "s": "cyl", "p": [0, 0.03, 0], "sc": [1.16, 0.045, 1], "c": "water", "n": 12, "e": 0.35 },
+        { "s": "sphere", "p": [-0.52, -0.03, -0.34], "sc": [0.3, 0.24, 0.26], "c": "#9C9690", "n": 5 },
+        { "s": "sphere", "p": [0.5, -0.03, 0.34], "sc": [0.24, 0.2, 0.24], "c": "#8A847E", "n": 5 },
+        { "s": "cyl", "p": [-0.2, 0.076, 0.24], "sc": [0.24, 0.012, 0.24], "c": "leaf", "n": 6 },
+        { "s": "cyl", "p": [0.3, 0.076, -0.2], "sc": [0.18, 0.012, 0.18], "c": "leafdark", "n": 6 },
+        { "s": "sphere", "p": [-0.2, 0.08, 0.24], "sc": [0.1, 0.09, 0.1], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [0.3, 0.062, 0.1], "sc": [0.08, 0.03, 0.22], "c": "orange", "n": 5, "g": 1, "pv": [0, 0.08, 0], "anim": "spin", "sp": 22 },
+        { "s": "sphere", "p": [-0.28, 0.062, -0.08], "sc": [0.07, 0.03, 0.2], "c": "white", "n": 5, "g": 1, "pv": [0, 0.08, 0] },
+        { "s": "sphere", "p": [0.02, 0.062, -0.34], "sc": [0.2, 0.03, 0.07], "c": "red", "n": 5, "g": 1, "pv": [0, 0.08, 0] }
+      ]
+    },
+    {
+      "id": "statue_flamingo", "name": "Flamingo of Unusual Size", "cat": "deco", "icon": "cruelty_free", "desc": "Nine feet of pink plastic dignity.",
+      "tint": false, "cost": 240, "unlock": 4, "shape": "circle", "w": 0.7, "appeal": 2.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.5, 0.05, 0.5], "c": "stone", "n": 8 },
+        { "s": "cyl", "p": [0.03, 0.05, 0], "sc": [0.035, 0.56, 0.035], "c": "pink", "n": 4 },
+        { "s": "cyl", "p": [-0.05, 0.3, 0], "sc": [0.035, 0.3, 0.035], "c": "pink", "n": 4, "r": [0, 0, -50] },
+        { "s": "sphere", "p": [0, 0.56, 0], "sc": [0.3, 0.3, 0.44], "c": "pink", "n": 6 },
+        { "s": "cone", "p": [0, 0.74, -0.22], "sc": [0.14, 0.2, 0.1], "c": "#FF6FA0", "n": 4, "r": [-60, 0, 0] },
+        { "s": "cyl", "p": [0, 0.76, 0.14], "sc": [0.07, 0.42, 0.07], "c": "pink", "n": 5, "r": [12, 0, 0] },
+        { "s": "sphere", "p": [0, 1.12, 0.22], "sc": [0.16, 0.16, 0.18], "c": "pink", "n": 6 },
+        { "s": "cone", "p": [0, 1.2, 0.3], "sc": [0.07, 0.16, 0.07], "c": "black", "n": 4, "r": [120, 0, 0] }
+      ]
+    },
+    {
+      "id": "statue_gnome", "name": "Colossal Gnome", "cat": "deco", "icon": "emoji_events",
+      "desc": "He watches the resort. He judges the resort. He says nothing.", "tint": false, "cost": 420, "unlock": 6, "shape": "circle", "w": 0.9,
+      "appeal": 3.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.08, 0.8], "c": "stone", "n": 8 },
+        { "s": "sphere", "p": [0.14, 0.06, 0.1], "sc": [0.22, 0.14, 0.3], "c": "#5B4636", "n": 5 },
+        { "s": "sphere", "p": [-0.14, 0.06, 0.1], "sc": [0.22, 0.14, 0.3], "c": "#5B4636", "n": 5 },
+        { "s": "cyl", "p": [0, 0.14, 0], "sc": [0.56, 0.44, 0.48], "c": "blue", "n": 8, "taper": 0.15 },
+        { "s": "cyl", "p": [0, 0.3, 0], "sc": [0.6, 0.07, 0.52], "c": "#5B4636", "n": 8 },
+        { "s": "sphere", "p": [0, 0.56, 0], "sc": [0.44, 0.4, 0.42], "c": "#F2C9A0", "n": 7 },
+        { "s": "cone", "p": [0, 0.74, 0.14], "sc": [0.36, 0.4, 0.2], "c": "white", "n": 5, "r": [180, 0, 0] },
+        { "s": "sphere", "p": [0, 0.72, 0.21], "sc": [0.1, 0.1, 0.1], "c": "#E8A58A", "n": 5 },
+        { "s": "cone", "p": [0, 0.86, 0], "sc": [0.46, 0.6, 0.46], "c": "red", "n": 7, "r": [0, 0, 6] }
+      ]
+    },
+    {
+      "id": "statue_duck", "name": "Golden Duck", "cat": "deco", "icon": "military_tech",
+      "desc": "Awarded to ourselves, by ourselves, for outstanding services to ducks.", "tint": false, "cost": 800, "unlock": 9, "shape": "circle", "w": 1,
+      "appeal": 4.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.9, 0.12, 0.9], "c": "stone", "n": 8 },
+        { "s": "cyl", "p": [0, 0.12, 0], "sc": [0.66, 0.16, 0.66], "c": "white", "n": 8, "taper": 0.1 },
+        { "s": "box", "p": [0, 0.16, 0.335], "sc": [0.3, 0.08, 0.02], "c": "#EDBE4F" },
+        { "s": "sphere", "p": [0, 0.26, -0.04], "sc": [0.52, 0.42, 0.66], "c": "#EDBE4F", "n": 8 },
+        { "s": "cone", "p": [0, 0.48, -0.34], "sc": [0.24, 0.22, 0.12], "c": "#EDBE4F", "n": 4, "r": [-50, 0, 0] },
+        { "s": "sphere", "p": [0, 0.56, 0.16], "sc": [0.36, 0.34, 0.36], "c": "#EDBE4F", "n": 7 },
+        { "s": "sphere", "p": [0, 0.64, 0.34], "sc": [0.2, 0.08, 0.16], "c": "#E88B2E", "n": 5 },
+        { "s": "sphere", "p": [0.1, 0.76, 0.28], "sc": [0.06, 0.06, 0.06], "c": "black", "n": 4 },
+        { "s": "sphere", "p": [-0.1, 0.76, 0.28], "sc": [0.06, 0.06, 0.06], "c": "black", "n": 4 }
+      ]
+    },
+    {
+      "id": "sculpture_modern", "name": "Untitled No. 7", "cat": "deco", "icon": "category",
+      "desc": "Modern art. Nobody knows what it is, but it was very expensive, so it must be good.", "tint": false, "cost": 650, "unlock": 8,
+      "shape": "circle", "w": 0.9, "appeal": 4,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.1, 0.8], "c": "dark", "n": 8 },
+        { "s": "box", "p": [-0.08, 0.1, 0], "sc": [0.14, 0.9, 0.14], "c": "red", "r": [0, 20, 14] },
+        { "s": "torus", "p": [0.05, 0.8, 0], "sc": [0.6, 0.1, 0.6], "c": "yellow", "n": 10, "r": [62, 0, 20], "g": 1, "pv": [0, 0.9, 0], "anim": "spin", "sp": 24 },
+        { "s": "sphere", "p": [0.1, 1.08, 0.05], "sc": [0.28, 0.28, 0.28], "c": "blue", "n": 6, "g": 1, "pv": [0, 0.9, 0] },
+        { "s": "pyramid", "p": [0.22, 0.1, 0.16], "sc": [0.24, 0.34, 0.24], "c": "teal" }
+      ]
+    },
+    {
+      "id": "snowman", "name": "Eternal Snowman", "cat": "deco", "icon": "ac_unit",
+      "desc": "Refrigerated from the inside. Do not ask about the electricity bill.", "tint": false, "cost": 300, "unlock": 9, "shape": "circle", "w": 0.7,
+      "appeal": 2.5,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.03, 0], "sc": [0.56, 0.5, 0.56], "c": "white", "n": 7 },
+        { "s": "sphere", "p": [0, 0.38, 0], "sc": [0.42, 0.38, 0.42], "c": "white", "n": 7 },
+        { "s": "sphere", "p": [0, 0.68, 0], "sc": [0.3, 0.28, 0.3], "c": "white", "n": 7 },
+        { "s": "cone", "p": [0, 0.82, 0.12], "sc": [0.06, 0.16, 0.06], "c": "orange", "n": 4, "r": [90, 0, 0] },
+        { "s": "cyl", "p": [0, 0.93, 0], "sc": [0.3, 0.03, 0.3], "c": "black", "n": 6 },
+        { "s": "cyl", "p": [0, 0.95, 0], "sc": [0.2, 0.16, 0.2], "c": "black", "n": 6 },
+        { "s": "torus", "p": [0, 0.63, 0], "sc": [0.36, 0.08, 0.36], "c": "red", "n": 7 },
+        { "s": "cyl", "p": [0.18, 0.52, 0], "sc": [0.03, 0.34, 0.03], "c": "#5B4636", "n": 4, "r": [0, 0, -60] },
+        { "s": "cyl", "p": [-0.18, 0.52, 0], "sc": [0.03, 0.34, 0.03], "c": "#5B4636", "n": 4, "r": [0, 0, 60] }
+      ]
+    },
+    {
+      "id": "sandcastle", "name": "Sandcastle", "cat": "deco", "icon": "castle", "desc": "Structurally unsound, emotionally essential.", "tint": false,
+      "cost": 50, "unlock": 2, "shape": "circle", "w": 0.7, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.64, 0.1, 0.64], "c": "sand", "n": 8, "taper": 0.15 },
+        { "s": "box", "p": [0, 0.1, 0], "sc": [0.3, 0.22, 0.3], "c": "#E6CF95" },
+        { "s": "cyl", "p": [0.141, 0.08, 0.141], "sc": [0.16, 0.26, 0.16], "c": "sand", "n": 6 },
+        { "s": "cone", "p": [0.141, 0.34, 0.141], "sc": [0.18, 0.12, 0.18], "c": "#E6CF95", "n": 6 },
+        { "s": "cyl", "p": [0.141, 0.08, -0.141], "sc": [0.16, 0.26, 0.16], "c": "sand", "n": 6 },
+        { "s": "cone", "p": [0.141, 0.34, -0.141], "sc": [0.18, 0.12, 0.18], "c": "#E6CF95", "n": 6 },
+        { "s": "cyl", "p": [-0.141, 0.08, -0.141], "sc": [0.16, 0.26, 0.16], "c": "sand", "n": 6 },
+        { "s": "cone", "p": [-0.141, 0.34, -0.141], "sc": [0.18, 0.12, 0.18], "c": "#E6CF95", "n": 6 },
+        { "s": "cyl", "p": [-0.141, 0.08, 0.141], "sc": [0.16, 0.26, 0.16], "c": "sand", "n": 6 },
+        { "s": "cone", "p": [-0.141, 0.34, 0.141], "sc": [0.18, 0.12, 0.18], "c": "#E6CF95", "n": 6 },
+        { "s": "cyl", "p": [0, 0.32, 0], "sc": [0.015, 0.22, 0.015], "c": "dark", "n": 4 },
+        { "s": "box", "p": [0.05, 0.47, 0], "sc": [0.1, 0.06, 0.01], "c": "red", "anim": "sway", "sp": 0.8, "amp": 0.05 }
+      ]
+    },
+    {
+      "id": "flower_bed", "name": "Flower Bed", "cat": "deco", "icon": "local_florist", "desc": "Smells terrific. Do not ask what the fertiliser is.",
+      "tint": false, "cost": 25, "unlock": 1, "shape": "circle", "w": 0.8, "appeal": 1.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.76, 0.07, 0.76], "c": "#8A5A3C", "n": 10 },
+        { "s": "sphere", "p": [0, 0.02, 0], "sc": [0.6, 0.14, 0.6], "c": "leaf", "n": 7 },
+        { "s": "sphere", "p": [0.18, 0.06, 0.12], "sc": [0.2, 0.15, 0.2], "c": "pink", "n": 5, "sway": 0.3 },
+        { "s": "sphere", "p": [-0.18, 0.06, 0.12], "sc": [0.19, 0.15, 0.19], "c": "yellow", "n": 5, "sway": 0.3 },
+        { "s": "sphere", "p": [0, 0.06, -0.2], "sc": [0.2, 0.16, 0.2], "c": "purple", "n": 5, "sway": 0.3 },
+        { "s": "sphere", "p": [0, 0.1, 0.02], "sc": [0.16, 0.14, 0.16], "c": "white", "n": 5, "sway": 0.3 },
+        { "s": "sphere", "p": [0.2, 0.05, -0.12], "sc": [0.15, 0.12, 0.15], "c": "orange", "n": 5, "sway": 0.3 },
+        { "s": "sphere", "p": [-0.2, 0.05, -0.12], "sc": [0.15, 0.12, 0.15], "c": "red", "n": 5, "sway": 0.3 }
+      ]
+    },
+    {
+      "id": "tulip_row", "name": "Tulip Row", "cat": "deco", "icon": "filter_vintage",
+      "desc": "A regimented line of tulips. They were told to grow in formation and they did.", "tint": false, "cost": 45, "unlock": 3, "w": 1, "d": 0.36,
+      "appeal": 1.6,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.98, 0.07, 0.32], "c": "#8A5A3C" },
+        { "s": "box", "p": [0, 0.06, 0], "sc": [0.9, 0.08, 0.2], "c": "leaf" },
+        { "s": "sphere", "p": [-0.36, 0.14, -0.025], "sc": [0.12, 0.17, 0.12], "c": "red", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.18, 0.14, 0.025], "sc": [0.12, 0.17, 0.12], "c": "yellow", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [0, 0.14, -0.025], "sc": [0.12, 0.17, 0.12], "c": "pink", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [0.18, 0.14, 0.025], "sc": [0.12, 0.17, 0.12], "c": "white", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [0.36, 0.14, -0.025], "sc": [0.12, 0.17, 0.12], "c": "orange", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "planter", "name": "Stone Planter", "cat": "deco", "icon": "yard", "desc": "A plant in a pot. Revolutionary.", "tint": false, "cost": 40,
+      "unlock": 2, "shape": "circle", "w": 0.5, "appeal": 1,
+      "parts": [
+        { "s": "cyl", "p": [0, 0.26, 0], "sc": [0.46, 0.26, 0.46], "c": "stone", "n": 8, "taper": 0.28, "r": [180, 0, 0] },
+        { "s": "cyl", "p": [0, 0.24, 0], "sc": [0.5, 0.05, 0.5], "c": "white", "n": 8 },
+        { "s": "sphere", "p": [0, 0.22, 0], "sc": [0.42, 0.36, 0.42], "c": "leaf", "n": 6, "sway": 0.3 },
+        { "s": "sphere", "p": [0.1, 0.44, 0.05], "sc": [0.14, 0.12, 0.14], "c": "pink", "n": 5, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.1, 0.42, -0.06], "sc": [0.12, 0.1, 0.12], "c": "white", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "hedge", "name": "Hedge", "cat": "nature", "icon": "grass", "desc": "Neat, green and excellent for hiding the bins.", "tint": false, "cost": 30,
+      "unlock": 2, "w": 1, "d": 0.4, "appeal": 0.8,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.98, 0.36, 0.34], "c": "leafdark", "taper": 0.12 },
+        { "s": "box", "p": [0, 0.34, 0], "sc": [0.88, 0.07, 0.26], "c": "leaf" }
+      ]
+    },
+    {
+      "id": "topiary_ball", "name": "Topiary Lollipops", "cat": "nature", "icon": "park",
+      "desc": "Three perfect spheres. The gardener measures them. With callipers.", "tint": false, "cost": 110, "unlock": 3, "shape": "circle", "w": 0.6,
+      "appeal": 1.8,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.4, 0.14, 0.4], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.14, 0], "sc": [0.06, 0.9, 0.06], "c": "#9A6B43", "n": 5 },
+        { "s": "sphere", "p": [0, 0.2, 0], "sc": [0.5, 0.42, 0.5], "c": "leafdark", "n": 7 },
+        { "s": "sphere", "p": [0, 0.62, 0], "sc": [0.36, 0.3, 0.36], "c": "leaf", "n": 7 },
+        { "s": "sphere", "p": [0, 0.92, 0], "sc": [0.24, 0.22, 0.24], "c": "leafdark", "n": 6 }
+      ]
+    },
+    {
+      "id": "topiary_dino", "name": "Topiary T-Rex", "cat": "nature", "icon": "pets",
+      "desc": "Clipped from a single hedge by a gardener with a vision and no supervision.", "tint": false, "cost": 480, "unlock": 7, "w": 1.3, "d": 0.6,
+      "appeal": 4,
+      "parts": [
+        { "s": "cyl", "p": [0.05, 0, 0.14], "sc": [0.16, 0.34, 0.2], "c": "leafdark", "n": 5 },
+        { "s": "cyl", "p": [0.05, 0, -0.14], "sc": [0.16, 0.34, 0.2], "c": "leafdark", "n": 5 },
+        { "s": "sphere", "p": [0, 0.26, 0], "sc": [0.7, 0.46, 0.44], "c": "leaf", "n": 7, "r": [0, 0, 20] },
+        { "s": "cone", "p": [-0.22, 0.5, 0], "sc": [0.3, 0.56, 0.26], "c": "leaf", "n": 5, "r": [0, 0, 105] },
+        { "s": "sphere", "p": [0.36, 0.66, 0], "sc": [0.44, 0.3, 0.3], "c": "leaf", "n": 6 },
+        { "s": "box", "p": [0.5, 0.66, 0], "sc": [0.2, 0.04, 0.24], "c": "leafdark" },
+        { "s": "sphere", "p": [0.4, 0.86, 0.11], "sc": [0.06, 0.06, 0.06], "c": "white", "n": 4 },
+        { "s": "sphere", "p": [0.4, 0.86, -0.11], "sc": [0.06, 0.06, 0.06], "c": "white", "n": 4 },
+        { "s": "box", "p": [0.3, 0.5, 0.2], "sc": [0.14, 0.05, 0.05], "c": "leafdark", "r": [0, 0, -30] },
+        { "s": "box", "p": [0.3, 0.5, -0.2], "sc": [0.14, 0.05, 0.05], "c": "leafdark", "r": [0, 0, -30] }
+      ]
+    },
+    {
+      "id": "flower_arch", "name": "Flower Arch", "cat": "deco", "icon": "local_florist",
+      "desc": "Walk through it and feel briefly like you are in a perfume advert.", "tint": false, "cost": 280, "unlock": 5, "w": 1.1, "d": 0.4, "appeal": 3,
+      "parts": [
+        { "s": "cyl", "p": [0.44, 0, 0], "sc": [0.09, 0.7, 0.09], "c": "white", "n": 5 },
+        { "s": "cyl", "p": [-0.44, 0, 0], "sc": [0.09, 0.7, 0.09], "c": "white", "n": 5 },
+        { "s": "torus", "p": [0, 0.7, -0.05], "sc": [0.98, 0.1, 0.98], "c": "leaf", "n": 10, "r": [90, 0, 0] },
+        { "s": "sphere", "p": [-0.44, 0.67, 0.04], "sc": [0.16, 0.16, 0.16], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [-0.3, 0.97, 0.04], "sc": [0.16, 0.16, 0.16], "c": "white", "n": 5 },
+        { "s": "sphere", "p": [0, 1.1, 0.04], "sc": [0.16, 0.16, 0.16], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [0.3, 0.97, 0.04], "sc": [0.16, 0.16, 0.16], "c": "yellow", "n": 5 },
+        { "s": "sphere", "p": [0.44, 0.67, 0.04], "sc": [0.16, 0.16, 0.16], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [0.44, -0.03, 0], "sc": [0.26, 0.22, 0.26], "c": "leafdark", "n": 5 },
+        { "s": "sphere", "p": [-0.44, -0.03, 0], "sc": [0.26, 0.22, 0.26], "c": "leafdark", "n": 5 }
+      ]
+    },
+    {
+      "id": "flag_pole", "name": "Resort Flag", "cat": "deco", "icon": "flag",
+      "desc": "Flutters proudly, even when there is no wind. Especially then. We have a fan.", "tint": true, "cost": 60, "unlock": 2, "shape": "circle",
+      "w": 0.4, "appeal": 1,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.2, 0.06, 0.2], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0, 0.06, 0], "sc": [0.04, 1.3, 0.04], "c": "metal", "n": 5 },
+        { "s": "sphere", "p": [0, 1.34, 0], "sc": [0.08, 0.08, 0.08], "c": "accent", "n": 5 },
+        { "s": "box", "p": [0.17, 1.04, 0], "sc": [0.3, 0.26, 0.02], "c": "roof", "anim": "sway", "sp": 0.7, "amp": 0.06 },
+        { "s": "box", "p": [0.17, 1.13, 0.012], "sc": [0.3, 0.08, 0.01], "c": "accent", "g": 1 }
+      ]
+    },
+    {
+      "id": "welcome_arch", "name": "Welcome Arch", "cat": "deco", "icon": "festival",
+      "desc": "Says WELCOME on one side and COME BACK SOON on the other. Subtle.", "tint": true, "cost": 380, "unlock": 6, "w": 1.6, "d": 0.4, "appeal": 3,
+      "parts": [
+        { "s": "box", "p": [0.66, 0, 0], "sc": [0.2, 0.2, 0.3], "c": "stone" },
+        { "s": "box", "p": [-0.66, 0, 0], "sc": [0.2, 0.2, 0.3], "c": "stone" },
+        { "s": "cyl", "p": [0.66, 0.2, 0], "sc": [0.14, 0.9, 0.14], "c": "primary", "n": 6 },
+        { "s": "cyl", "p": [-0.66, 0.2, 0], "sc": [0.14, 0.9, 0.14], "c": "primary", "n": 6 },
+        { "s": "sphere", "p": [0.66, 1.3, 0], "sc": [0.16, 0.16, 0.16], "c": "light", "n": 6, "e": 1 },
+        { "s": "sphere", "p": [-0.66, 1.3, 0], "sc": [0.16, 0.16, 0.16], "c": "light", "n": 6, "e": 1 },
+        { "s": "box", "p": [0, 1.06, 0], "sc": [1.56, 0.26, 0.12], "c": "roof" },
+        { "s": "box", "p": [0, 1.1, 0.065], "sc": [1.2, 0.16, 0.02], "c": "accent", "e": 0.7 },
+        { "s": "box", "p": [0, 1.1, -0.065], "sc": [1.2, 0.16, 0.02], "c": "accent", "e": 0.7 },
+        { "s": "box", "p": [0, 1.32, 0], "sc": [0.5, 0.14, 0.1], "c": "secondary", "taper": 0.4 }
+      ]
+    },
+    {
+      "id": "selfie_frame", "name": "Selfie Frame", "cat": "deco", "icon": "photo_camera",
+      "desc": "A big frame to stand in. Responsible for 40% of all photographs taken here.", "tint": true, "cost": 200, "unlock": 5, "w": 1.2, "d": 0.4,
+      "appeal": 2.5,
+      "parts": [
+        { "s": "box", "p": [0.5, 0, 0], "sc": [0.12, 1, 0.1], "c": "accent" },
+        { "s": "box", "p": [-0.5, 0, 0], "sc": [0.12, 1, 0.1], "c": "accent" },
+        { "s": "box", "p": [0, 0.9, 0], "sc": [1.12, 0.12, 0.1], "c": "accent" },
+        { "s": "box", "p": [0, 0, 0], "sc": [1.12, 0.1, 0.1], "c": "accent" },
+        { "s": "box", "p": [0, 1.02, 0], "sc": [0.6, 0.2, 0.06], "c": "secondary" },
+        { "s": "sphere", "p": [-0.16, 1.07, 0.03], "sc": [0.1, 0.1, 0.04], "c": "red", "n": 5, "e": 0.5 },
+        { "s": "sphere", "p": [0.02, 1.07, 0.03], "sc": [0.1, 0.1, 0.04], "c": "white", "n": 5 },
+        { "s": "sphere", "p": [0.2, 1.07, 0.03], "sc": [0.1, 0.1, 0.04], "c": "white", "n": 5 },
+        { "s": "box", "p": [0.5, 0, 0.1], "sc": [0.24, 0.05, 0.3], "c": "stone" },
+        { "s": "box", "p": [-0.5, 0, 0.1], "sc": [0.24, 0.05, 0.3], "c": "stone" }
+      ]
+    },
+    {
+      "id": "balloon_arch", "name": "Balloon Arch", "cat": "deco", "icon": "celebration",
+      "desc": "Instant party. Slowly deflating reminder of party thereafter.", "tint": false, "cost": 230, "unlock": 6, "w": 1.5, "d": 0.4, "appeal": 2.8,
+      "parts": [
+        { "s": "sphere", "p": [-0.62, 0.02, 0], "sc": [0.3, 0.3, 0.3], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [-0.573, 0.257, 0], "sc": [0.3, 0.3, 0.3], "c": "yellow", "n": 5 },
+        { "s": "sphere", "p": [-0.438, 0.458, 0], "sc": [0.3, 0.3, 0.3], "c": "teal", "n": 5 },
+        { "s": "sphere", "p": [-0.237, 0.593, 0], "sc": [0.3, 0.3, 0.3], "c": "purple", "n": 5 },
+        { "s": "sphere", "p": [0, 0.64, 0], "sc": [0.3, 0.3, 0.3], "c": "orange", "n": 5 },
+        { "s": "sphere", "p": [0.237, 0.593, 0], "sc": [0.3, 0.3, 0.3], "c": "pink", "n": 5 },
+        { "s": "sphere", "p": [0.438, 0.458, 0], "sc": [0.3, 0.3, 0.3], "c": "yellow", "n": 5 },
+        { "s": "sphere", "p": [0.573, 0.257, 0], "sc": [0.3, 0.3, 0.3], "c": "teal", "n": 5 },
+        { "s": "sphere", "p": [0.62, 0.02, 0], "sc": [0.3, 0.3, 0.3], "c": "purple", "n": 5 },
+        { "s": "box", "p": [0.62, 0, 0], "sc": [0.16, 0.1, 0.16], "c": "dark" },
+        { "s": "box", "p": [-0.62, 0, 0], "sc": [0.16, 0.1, 0.16], "c": "dark" }
+      ]
+    },
+    {
+      "id": "wind_spinner", "name": "Pinwheel", "cat": "deco", "icon": "toys",
+      "desc": "Spins in the breeze. Mesmerising for children, cats and the occasional accountant.", "tint": false, "cost": 55, "unlock": 4, "shape": "circle",
+      "w": 0.44, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.04, 0.8, 0.04], "c": "white", "n": 4 },
+        { "s": "box", "p": [0, 0.8, 0.05], "sc": [0.14, 0.24, 0.02], "c": "pink", "taper": 0.8, "r": [0, 0, 0], "g": 1, "pv": [0, 0.8, 0.05], "anim": "spin", "ax": [0, 0, 1], "sp": 160 },
+        { "s": "box", "p": [0, 0.8, 0.05], "sc": [0.14, 0.24, 0.02], "c": "yellow", "taper": 0.8, "r": [0, 0, 90], "g": 1, "pv": [0, 0.8, 0.05] },
+        { "s": "box", "p": [0, 0.8, 0.05], "sc": [0.14, 0.24, 0.02], "c": "teal", "taper": 0.8, "r": [0, 0, 180], "g": 1, "pv": [0, 0.8, 0.05] },
+        { "s": "box", "p": [0, 0.8, 0.05], "sc": [0.14, 0.24, 0.02], "c": "purple", "taper": 0.8, "r": [0, 0, 270], "g": 1, "pv": [0, 0.8, 0.05] },
+        { "s": "sphere", "p": [0, 0.77, 0.06], "sc": [0.07, 0.07, 0.05], "c": "red", "n": 5, "g": 1, "pv": [0, 0.8, 0.05] }
+      ]
+    },
+    {
+      "id": "clock_tower", "name": "Clock Tower", "cat": "deco", "icon": "schedule",
+      "desc": "Always right twice a day, which is twice more than the ferry timetable.", "tint": true, "cost": 1500, "unlock": 9, "w": 1, "d": 1, "appeal": 6,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.96, 0.2, 0.96], "c": "stone" },
+        { "s": "box", "p": [0, 0.2, 0], "sc": [0.7, 1.5, 0.7], "c": "primary", "taper": 0.12 },
+        { "s": "box", "p": [0, 1.7, 0], "sc": [0.8, 0.6, 0.8], "c": "secondary" },
+        { "s": "cyl", "p": [0, 2, 0.4], "sc": [0.46, 0.03, 0.46], "c": "white", "n": 10, "r": [90, 0, 0], "e": 0.8 },
+        { "s": "cyl", "p": [0.4, 2, 0], "sc": [0.46, 0.03, 0.46], "c": "white", "n": 10, "r": [0, 0, -90], "e": 0.8 },
+        { "s": "box", "p": [0, 2, 0.44], "sc": [0.03, 0.19, 0.01], "c": "black", "anim": "spin", "ax": [0, 0, 1], "sp": -20 },
+        { "s": "box", "p": [0, 2, 0.44], "sc": [0.03, 0.14, 0.01], "c": "black", "r": [0, 0, -70] },
+        { "s": "pyramid", "p": [0, 2.3, 0], "sc": [0.92, 0.6, 0.92], "c": "roof" },
+        { "s": "sphere", "p": [0, 2.86, 0], "sc": [0.12, 0.12, 0.12], "c": "accent", "n": 5, "e": 0.6 },
+        { "s": "box", "p": [0, 0.2, 0.345], "sc": [0.24, 0.36, 0.03], "c": "accent" },
+        { "s": "box", "p": [0, 0.9, 0.31], "sc": [0.16, 0.26, 0.03], "c": "glass", "e": 0.85 }
+      ]
+    },
+    {
+      "id": "neon_palm", "name": "Neon Palm", "cat": "deco", "icon": "wb_incandescent",
+      "desc": "All the charm of a palm tree with none of the coconuts-on-heads paperwork.", "tint": false, "cost": 260, "unlock": 6, "shape": "circle",
+      "w": 0.7, "appeal": 2.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.3, 0.05, 0.3], "c": "dark", "n": 6 },
+        { "s": "cyl", "p": [0, 0.05, 0], "sc": [0.07, 0.9, 0.07], "c": "pink", "n": 5, "e": 1, "r": [0, 0, 6] },
+        { "s": "box", "p": [-0.095, 0.94, 0], "sc": [0.07, 0.4, 0.04], "c": "teal", "e": 1, "taper": 0.6, "r": [0, 0, -64] },
+        { "s": "box", "p": [-0.095, 0.94, 0], "sc": [0.07, 0.4, 0.04], "c": "teal", "e": 1, "taper": 0.6, "r": [0, 0, -32] },
+        { "s": "box", "p": [-0.095, 0.94, 0], "sc": [0.07, 0.4, 0.04], "c": "teal", "e": 1, "taper": 0.6, "r": [0, 0, 0] },
+        { "s": "box", "p": [-0.095, 0.94, 0], "sc": [0.07, 0.4, 0.04], "c": "teal", "e": 1, "taper": 0.6, "r": [0, 0, 32] },
+        { "s": "box", "p": [-0.095, 0.94, 0], "sc": [0.07, 0.4, 0.04], "c": "teal", "e": 1, "taper": 0.6, "r": [0, 0, 64] },
+        { "s": "sphere", "p": [-0.03, 0.9, 0.05], "sc": [0.1, 0.1, 0.1], "c": "yellow", "n": 5, "e": 1 }
+      ]
+    },
+    {
+      "id": "neon_heart", "name": "Neon Heart", "cat": "deco", "icon": "auto_awesome", "desc": "We love this planet. It says so, in six hundred watts.",
+      "tint": false, "cost": 320, "unlock": 8, "w": 0.9, "d": 0.36, "appeal": 3,
+      "parts": [
+        { "s": "box", "p": [0, 0, 0], "sc": [0.8, 0.06, 0.3], "c": "dark" },
+        { "s": "cyl", "p": [0.3, 0.06, 0], "sc": [0.04, 0.3, 0.04], "c": "dark", "n": 4 },
+        { "s": "cyl", "p": [-0.3, 0.06, 0], "sc": [0.04, 0.3, 0.04], "c": "dark", "n": 4 },
+        { "s": "box", "p": [0, 0.36, -0.03], "sc": [0.86, 0.9, 0.04], "c": "black" },
+        { "s": "box", "p": [0, 0.46, 0], "sc": [0.36, 0.36, 0.05], "c": "pink", "e": 1, "r": [0, 0, 45] },
+        { "s": "cyl", "p": [0.128, 0.846, 0.025], "sc": [0.36, 0.05, 0.36], "c": "pink", "n": 8, "e": 1, "r": [-90, 0, 0] },
+        { "s": "cyl", "p": [-0.128, 0.846, 0.025], "sc": [0.36, 0.05, 0.36], "c": "pink", "n": 8, "e": 1, "r": [-90, 0, 0] },
+        { "s": "sphere", "p": [0.3, 1.1, 0], "sc": [0.07, 0.07, 0.05], "c": "white", "n": 4, "e": 1 },
+        { "s": "sphere", "p": [-0.32, 0.5, 0], "sc": [0.07, 0.07, 0.05], "c": "white", "n": 4, "e": 1 }
+      ]
+    },
+    {
+      "id": "crystal_cluster", "name": "Glow Crystals", "cat": "deco", "icon": "diamond",
+      "desc": "Hums faintly at night. The geologists say that is fine. They say it very quickly.", "tint": false, "cost": 420, "unlock": 10, "shape": "circle",
+      "w": 0.7, "appeal": 3.5,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.06, 0], "sc": [0.6, 0.2, 0.56], "c": "#8A847E", "n": 6 },
+        { "s": "pyramid", "p": [0, 0.02, 0], "sc": [0.22, 0.8, 0.22], "c": "#B5A1FF", "e": 0.8, "r": [0, 20, 4] },
+        { "s": "pyramid", "p": [0.16, 0.02, 0.06], "sc": [0.18, 0.52, 0.18], "c": "#9BF6FF", "e": 0.8, "r": [0, 50, -18] },
+        { "s": "pyramid", "p": [-0.16, 0.02, -0.04], "sc": [0.16, 0.44, 0.16], "c": "#D4A5FF", "e": 0.8, "r": [6, 10, 20] },
+        { "s": "pyramid", "p": [0.02, 0.02, 0.18], "sc": [0.13, 0.3, 0.13], "c": "#9BF6FF", "e": 0.8, "r": [24, 0, 0] },
+        { "s": "pyramid", "p": [-0.04, 0.02, -0.18], "sc": [0.13, 0.34, 0.13], "c": "#B5A1FF", "e": 0.8, "r": [-22, 30, 0] }
+      ]
+    },
+    {
+      "id": "holo_tree", "name": "Hologram Tree", "cat": "deco", "icon": "hub",
+      "desc": "A tree made of light. Needs no water, drops no leaves, occasionally reboots.", "tint": false, "cost": 700, "unlock": 15, "shape": "circle",
+      "w": 0.8, "appeal": 4.5,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.44, 0.08, 0.44], "c": "dark", "n": 8 },
+        { "s": "cyl", "p": [0, 0.08, 0], "sc": [0.3, 0.03, 0.3], "c": "teal", "n": 8, "e": 1 },
+        { "s": "cyl", "p": [0, 0.11, 0], "sc": [0.06, 0.5, 0.06], "c": "#7DF9FF", "n": 4, "e": 0.8 },
+        { "s": "cone", "p": [0, 0.5, 0], "sc": [0.7, 0.4, 0.7], "c": "#7DF9FF", "n": 6, "e": 0.9, "g": 1, "pv": [0, 0.9, 0], "anim": "spin", "sp": 30 },
+        { "s": "cone", "p": [0, 0.78, 0], "sc": [0.52, 0.36, 0.52], "c": "#9BFFD0", "n": 6, "e": 0.9, "g": 1, "pv": [0, 0.9, 0] },
+        { "s": "cone", "p": [0, 1.04, 0], "sc": [0.34, 0.32, 0.34], "c": "#7DF9FF", "n": 6, "e": 0.9, "g": 1, "pv": [0, 0.9, 0] },
+        { "s": "sphere", "p": [0, 1.36, 0], "sc": [0.12, 0.12, 0.12], "c": "yellow", "n": 5, "e": 1, "anim": "pulse", "sp": 1, "amp": 0.3 }
+      ]
+    },
+    {
+      "id": "totem_tiki", "name": "Tiki Totem", "cat": "deco", "icon": "temple_buddhist",
+      "desc": "Marks the heart of a Tiki district. Nearby tiki-themed buildings gain appeal. It also frowns at litterers.", "tint": false, "cost": 900,
+      "unlock": 4, "shape": "circle", "w": 0.9, "appeal": 3, "district": 14, "districtTheme": "tiki",
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.1, 0.8], "c": "#B9A27A", "n": 8 },
+        { "s": "cyl", "p": [0, 0.1, 0], "sc": [0.5, 0.5, 0.5], "c": "#8B5A2B", "n": 7 },
+        { "s": "cyl", "p": [0, 0.6, 0], "sc": [0.56, 0.5, 0.56], "c": "#A66B35", "n": 7 },
+        { "s": "cyl", "p": [0, 1.1, 0], "sc": [0.5, 0.44, 0.5], "c": "#8B5A2B", "n": 7 },
+        { "s": "box", "p": [0.12, 0.76, 0.26], "sc": [0.12, 0.1, 0.05], "c": "glow", "e": 1 },
+        { "s": "box", "p": [-0.12, 0.76, 0.26], "sc": [0.12, 0.1, 0.05], "c": "glow", "e": 1 },
+        { "s": "box", "p": [0.11, 1.26, 0.23], "sc": [0.1, 0.08, 0.05], "c": "teal", "e": 1 },
+        { "s": "box", "p": [-0.11, 1.26, 0.23], "sc": [0.1, 0.08, 0.05], "c": "teal", "e": 1 },
+        { "s": "box", "p": [0, 0.24, 0.24], "sc": [0.3, 0.14, 0.05], "c": "white" },
+        { "s": "box", "p": [0, 0.64, 0.275], "sc": [0.12, 0.1, 0.06], "c": "#6B4226" },
+        { "s": "box", "p": [0.36, 0.72, 0], "sc": [0.26, 0.12, 0.08], "c": "red", "r": [0, 0, 20] },
+        { "s": "box", "p": [-0.36, 0.72, 0], "sc": [0.26, 0.12, 0.08], "c": "red", "r": [0, 0, -20] },
+        { "s": "cone", "p": [0, 1.54, 0], "sc": [0.3, 0.3, 0.3], "c": "orange", "n": 5, "e": 1, "anim": "pulse", "sp": 2, "amp": 0.2 }
+      ]
+    },
+    {
+      "id": "totem_neon", "name": "Neon Obelisk", "cat": "deco", "icon": "bolt",
+      "desc": "Marks the heart of a Neon district. Nearby neon-themed buildings gain appeal. Visible from orbit, apparently.", "tint": false, "cost": 1100,
+      "unlock": 7, "shape": "circle", "w": 0.9, "appeal": 3, "district": 14, "districtTheme": "neon",
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.1, 0.8], "c": "#34384F", "n": 8 },
+        { "s": "box", "p": [0, 0.1, 0], "sc": [0.34, 1.5, 0.34], "c": "#2B2D42", "taper": 0.3 },
+        { "s": "box", "p": [0, 0.3, 0], "sc": [0.38, 0.06, 0.38], "c": "#FF4FD8", "e": 1 },
+        { "s": "box", "p": [0, 0.62, 0], "sc": [0.35, 0.06, 0.35], "c": "#7DF9FF", "e": 1 },
+        { "s": "box", "p": [0, 0.94, 0], "sc": [0.32, 0.06, 0.32], "c": "#FF4FD8", "e": 1 },
+        { "s": "box", "p": [0, 1.26, 0], "sc": [0.29, 0.06, 0.29], "c": "#7DF9FF", "e": 1 },
+        { "s": "torus", "p": [0, 1.74, 0], "sc": [0.6, 0.06, 0.6], "c": "#FF4FD8", "n": 10, "e": 1, "r": [20, 0, 0], "anim": "spin", "sp": 50, "pv": [0, 1.77, 0] },
+        { "s": "sphere", "p": [0, 1.64, 0], "sc": [0.26, 0.26, 0.26], "c": "#7DF9FF", "n": 6, "e": 1, "anim": "pulse", "sp": 1, "amp": 0.2 },
+        { "s": "torus", "p": [0, 0.08, 0], "sc": [0.7, 0.05, 0.7], "c": "#FF4FD8", "n": 8, "e": 1 }
+      ]
+    },
+    {
+      "id": "totem_crystal", "name": "Crystal Spire", "cat": "deco", "icon": "diamond",
+      "desc": "Marks the heart of a Crystal district. Nearby crystal-themed buildings gain appeal. Do not lick it.", "tint": false, "cost": 1300, "unlock": 10,
+      "shape": "circle", "w": 0.9, "appeal": 3, "district": 14, "districtTheme": "crystal",
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.1, 0.8], "c": "#C9D6EA", "n": 8 },
+        { "s": "sphere", "p": [0, 0, 0], "sc": [0.66, 0.3, 0.6], "c": "#9FB4D9", "n": 6 },
+        { "s": "pyramid", "p": [0, 1, 0], "sc": [0.4, 0.9, 0.4], "c": "#B5A1FF", "e": 0.9, "g": 1, "pv": [0, 1, 0], "anim": "bob", "sp": 0.3, "amp": 0.05 },
+        { "s": "pyramid", "p": [0, 1, 0], "sc": [0.4, 0.6, 0.4], "c": "#9D8BEB", "e": 0.9, "r": [180, 0, 0], "g": 1, "pv": [0, 1, 0] },
+        { "s": "pyramid", "p": [0.24, 0.12, 0.1], "sc": [0.16, 0.5, 0.16], "c": "#9BF6FF", "e": 0.8, "r": [0, 30, -20] },
+        { "s": "pyramid", "p": [-0.24, 0.12, -0.06], "sc": [0.16, 0.44, 0.16], "c": "#9BF6FF", "e": 0.8, "r": [0, 10, 22] },
+        { "s": "pyramid", "p": [0, 0.12, -0.24], "sc": [0.14, 0.36, 0.14], "c": "#D4A5FF", "e": 0.8, "r": [-24, 0, 0] },
+        { "s": "torus", "p": [0, 0.9, 0], "sc": [0.7, 0.04, 0.7], "c": "#9BF6FF", "n": 10, "e": 1, "anim": "spin", "sp": 30, "r": [12, 0, 0], "pv": [0, 0.92, 0] }
+      ]
+    },
+    {
+      "id": "totem_rocket", "name": "Rocket Monument", "cat": "deco", "icon": "rocket",
+      "desc": "Marks the heart of a Retro-Rocket district. Nearby rocket-themed buildings gain appeal. Not a real rocket. Probably.", "tint": false,
+      "cost": 1500, "unlock": 13, "shape": "circle", "w": 0.9, "appeal": 3, "district": 14, "districtTheme": "rocket",
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.8, 0.1, 0.8], "c": "#D8D3C4", "n": 8 },
+        { "s": "cyl", "p": [0, 0.34, 0], "sc": [0.44, 1, 0.44], "c": "#F5F0E1", "n": 8, "taper": 0.25 },
+        { "s": "cone", "p": [0, 1.34, 0], "sc": [0.34, 0.4, 0.34], "c": "#D9534F", "n": 8 },
+        { "s": "cyl", "p": [0, 0.7, 0], "sc": [0.45, 0.12, 0.45], "c": "#D9534F", "n": 8 },
+        { "s": "cyl", "p": [0, 1, 0.16], "sc": [0.16, 0.04, 0.16], "c": "#9EE7FF", "n": 6, "r": [90, 0, 0], "e": 0.9 },
+        { "s": "box", "p": [0, 0.1, 0.24], "sc": [0.06, 0.5, 0.26], "c": "#D9534F", "taper": 0.5, "r": [0, 0, 0] },
+        { "s": "box", "p": [0.208, 0.1, -0.12], "sc": [0.06, 0.5, 0.26], "c": "#D9534F", "taper": 0.5, "r": [0, 120, 0] },
+        { "s": "box", "p": [-0.208, 0.1, -0.12], "sc": [0.06, 0.5, 0.26], "c": "#D9534F", "taper": 0.5, "r": [0, 240, 0] },
+        { "s": "cone", "p": [0, 0.36, 0], "sc": [0.3, 0.26, 0.3], "c": "orange", "n": 5, "e": 1, "r": [180, 0, 0], "anim": "pulse", "sp": 2.4, "amp": 0.2 },
+        { "s": "sphere", "p": [0, 1.74, 0], "sc": [0.1, 0.1, 0.1], "c": "#FFD23F", "n": 5, "e": 1 }
+      ]
+    },
+    {
+      "id": "palm_tree", "name": "Palm Tree", "cat": "nature", "icon": "park", "desc": "Instant holiday. Just add sunshine.", "tint": false, "cost": 40,
+      "unlock": 1, "shape": "circle", "w": 0.6, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0.06, 0, 0], "sc": [0.13, 0.5, 0.13], "c": "#B98A5A", "n": 6, "r": [0, 0, 8] },
+        { "s": "cyl", "p": [0, 0.48, 0], "sc": [0.11, 0.5, 0.11], "c": "#B98A5A", "n": 6, "taper": 0.2, "r": [0, 0, -4] },
+        { "s": "box", "p": [0.03, 0.94, 0], "sc": [0.16, 0.5, 0.05], "c": "leafdark", "taper": 0.75, "r": [112, 0, 0], "sway": 0.7 },
+        { "s": "box", "p": [0.03, 0.94, 0], "sc": [0.16, 0.5, 0.05], "c": "leaf", "taper": 0.75, "r": [112, 72, 0], "sway": 0.7 },
+        { "s": "box", "p": [0.03, 0.94, 0], "sc": [0.16, 0.5, 0.05], "c": "leafdark", "taper": 0.75, "r": [112, 144, 0], "sway": 0.7 },
+        { "s": "box", "p": [0.03, 0.94, 0], "sc": [0.16, 0.5, 0.05], "c": "leaf", "taper": 0.75, "r": [112, 216, 0], "sway": 0.7 },
+        { "s": "box", "p": [0.03, 0.94, 0], "sc": [0.16, 0.5, 0.05], "c": "leafdark", "taper": 0.75, "r": [112, 288, 0], "sway": 0.7 },
+        { "s": "sphere", "p": [0.03, 0.9, 0], "sc": [0.22, 0.16, 0.22], "c": "leafdark", "n": 5, "sway": 0.5 },
+        { "s": "sphere", "p": [0.08, 0.84, 0.05], "sc": [0.1, 0.1, 0.1], "c": "#7A4A2A", "n": 5 },
+        { "s": "sphere", "p": [-0.02, 0.84, -0.05], "sc": [0.1, 0.1, 0.1], "c": "#7A4A2A", "n": 5 }
+      ]
+    },
+    {
+      "id": "lollipop_tree", "name": "Lollipop Tree", "cat": "nature", "icon": "park",
+      "desc": "Round, green and cheerful. Does not actually taste of lollipop. We checked.", "tint": false, "cost": 35, "unlock": 1, "shape": "circle",
+      "w": 0.7, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.14, 0.5, 0.14], "c": "#9A6B43", "n": 6, "taper": 0.2 },
+        { "s": "sphere", "p": [0, 0.36, 0], "sc": [0.66, 0.62, 0.66], "c": "leafdark", "n": 8, "sway": 0.4 },
+        { "s": "sphere", "p": [0.1, 0.62, 0.06], "sc": [0.44, 0.42, 0.44], "c": "leaf", "n": 7, "sway": 0.6 },
+        { "s": "sphere", "p": [-0.16, 0.5, 0.14], "sc": [0.3, 0.28, 0.3], "c": "leaf", "n": 6, "sway": 0.5 }
+      ]
+    },
+    {
+      "id": "pine_tree", "name": "Pointy Pine", "cat": "nature", "icon": "forest", "desc": "Smells of forests and expensive candles.", "tint": false,
+      "cost": 50, "unlock": 4, "shape": "circle", "w": 0.7, "appeal": 1.3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.12, 0.3, 0.12], "c": "#9A6B43", "n": 5 },
+        { "s": "cone", "p": [0, 0.2, 0], "sc": [0.68, 0.5, 0.68], "c": "#3E8E6A", "n": 7, "sway": 0.3 },
+        { "s": "cone", "p": [0, 0.5, 0], "sc": [0.52, 0.46, 0.52], "c": "#49A078", "n": 7, "sway": 0.5 },
+        { "s": "cone", "p": [0, 0.8, 0], "sc": [0.34, 0.42, 0.34], "c": "#5BB58A", "n": 6, "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "blossom_tree", "name": "Blossom Tree", "cat": "nature", "icon": "filter_vintage",
+      "desc": "Sheds petals romantically. Sheds them on the pool filter less romantically.", "tint": false, "cost": 120, "unlock": 6, "shape": "circle",
+      "w": 0.8, "appeal": 2.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.14, 0.46, 0.14], "c": "#6B4A3A", "n": 6, "taper": 0.2, "r": [0, 0, -6] },
+        { "s": "cyl", "p": [0.04, 0.4, 0], "sc": [0.08, 0.34, 0.08], "c": "#6B4A3A", "n": 5, "r": [0, 0, 32] },
+        { "s": "sphere", "p": [0.02, 0.5, 0], "sc": [0.6, 0.46, 0.6], "c": "#FFB7D0", "n": 7, "sway": 0.5 },
+        { "s": "sphere", "p": [-0.2, 0.62, 0.06], "sc": [0.42, 0.36, 0.42], "c": "#FFD1E0", "n": 6, "sway": 0.6 },
+        { "s": "sphere", "p": [0.2, 0.7, -0.08], "sc": [0.38, 0.32, 0.38], "c": "#FF9EC0", "n": 6, "sway": 0.6 },
+        { "s": "sphere", "p": [0, 0.84, 0.04], "sc": [0.3, 0.26, 0.3], "c": "#FFD1E0", "n": 6, "sway": 0.7 }
+      ]
+    },
+    {
+      "id": "cactus", "name": "Friendly Cactus", "cat": "nature", "icon": "eco",
+      "desc": "Looks huggable. Is not huggable. The first-aid hut has a dedicated tweezers drawer.", "tint": false, "cost": 45, "unlock": 5, "shape": "circle",
+      "w": 0.6, "appeal": 1.2,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.2, 0.66, 0.2], "c": "#5FAE6B", "n": 6 },
+        { "s": "dome", "p": [0, 0.66, 0], "sc": [0.2, 0.1, 0.2], "c": "#5FAE6B", "n": 6 },
+        { "s": "cyl", "p": [0.1, 0.32, 0], "sc": [0.11, 0.2, 0.11], "c": "#6CBF78", "n": 5, "r": [0, 0, -90] },
+        { "s": "cyl", "p": [0.25, 0.3, 0], "sc": [0.11, 0.28, 0.11], "c": "#6CBF78", "n": 5 },
+        { "s": "dome", "p": [0.25, 0.58, 0], "sc": [0.11, 0.06, 0.11], "c": "#6CBF78", "n": 5 },
+        { "s": "cyl", "p": [-0.1, 0.22, 0], "sc": [0.1, 0.16, 0.1], "c": "#6CBF78", "n": 5, "r": [0, 0, 90] },
+        { "s": "cyl", "p": [-0.22, 0.2, 0], "sc": [0.1, 0.2, 0.1], "c": "#6CBF78", "n": 5 },
+        { "s": "dome", "p": [-0.22, 0.4, 0], "sc": [0.1, 0.06, 0.1], "c": "#6CBF78", "n": 5 },
+        { "s": "sphere", "p": [0.04, 0.72, 0.02], "sc": [0.1, 0.08, 0.1], "c": "pink", "n": 5 }
+      ]
+    },
+    {
+      "id": "alien_tree", "name": "Glowbulb Tree", "cat": "nature", "icon": "bubble_chart",
+      "desc": "Imported from somewhere with fewer safety regulations. Glows at night; purrs if stroked.", "tint": false, "cost": 240, "unlock": 11,
+      "shape": "circle", "w": 0.8, "appeal": 3,
+      "parts": [
+        { "s": "cyl", "p": [0, 0, 0], "sc": [0.16, 0.6, 0.16], "c": "#6C5B9E", "n": 6, "taper": 0.4, "r": [0, 0, 6] },
+        { "s": "cyl", "p": [-0.05, 0.52, 0], "sc": [0.07, 0.4, 0.07], "c": "#6C5B9E", "n": 5, "r": [0, 0, 40] },
+        { "s": "cyl", "p": [-0.05, 0.52, 0], "sc": [0.07, 0.36, 0.07], "c": "#6C5B9E", "n": 5, "r": [0, 0, -46] },
+        { "s": "cyl", "p": [-0.05, 0.52, 0], "sc": [0.07, 0.3, 0.07], "c": "#6C5B9E", "n": 5, "r": [44, 0, 0] },
+        { "s": "sphere", "p": [-0.33, 0.74, 0], "sc": [0.3, 0.3, 0.3], "c": "#FF8FD0", "n": 6, "e": 0.8, "sway": 0.5 },
+        { "s": "sphere", "p": [0.22, 0.68, 0], "sc": [0.26, 0.26, 0.26], "c": "#7DF9FF", "n": 6, "e": 0.8, "sway": 0.5 },
+        { "s": "sphere", "p": [-0.05, 0.66, 0.22], "sc": [0.22, 0.22, 0.22], "c": "#FFE066", "n": 6, "e": 0.8, "sway": 0.5 },
+        { "s": "sphere", "p": [-0.03, 0.82, 0], "sc": [0.34, 0.34, 0.34], "c": "#C59BFF", "n": 6, "e": 0.8, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "shrub", "name": "Shrub", "cat": "nature", "icon": "grass", "desc": "A bush with ambitions. It has none. It is a bush.", "tint": false, "cost": 15,
+      "unlock": 1, "shape": "circle", "w": 0.5, "appeal": 0.6,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.04, 0], "sc": [0.44, 0.34, 0.44], "c": "leafdark", "n": 6, "sway": 0.3 },
+        { "s": "sphere", "p": [0.1, 0.1, 0.06], "sc": [0.3, 0.26, 0.3], "c": "leaf", "n": 6, "sway": 0.4 },
+        { "s": "sphere", "p": [-0.12, 0.04, -0.06], "sc": [0.26, 0.24, 0.26], "c": "leaf", "n": 5, "sway": 0.4 }
+      ]
+    },
+    {
+      "id": "fern", "name": "Tropical Fern", "cat": "nature", "icon": "eco", "desc": "Prehistoric, leafy and thoroughly unbothered.", "tint": false,
+      "cost": 20, "unlock": 2, "shape": "circle", "w": 0.6, "appeal": 0.8,
+      "parts": [
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 0, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leaf", "taper": 0.8, "r": [62, 60, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 120, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leaf", "taper": 0.8, "r": [62, 180, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leafdark", "taper": 0.8, "r": [62, 240, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0.02, 0], "sc": [0.14, 0.38, 0.03], "c": "leaf", "taper": 0.8, "r": [62, 300, 0], "sway": 0.6 },
+        { "s": "box", "p": [0, 0, 0], "sc": [0.1, 0.3, 0.03], "c": "leaf", "taper": 0.8, "sway": 0.6 }
+      ]
+    },
+    {
+      "id": "boulder", "name": "Scenic Boulder", "cat": "nature", "icon": "landscape",
+      "desc": "A rock. Placed with enormous care to look as though nobody placed it.", "tint": false, "cost": 20, "unlock": 1, "shape": "circle", "w": 0.7,
+      "appeal": 0.6,
+      "parts": [
+        { "s": "sphere", "p": [0, -0.08, 0], "sc": [0.6, 0.46, 0.5], "c": "#9C9690", "n": 6, "r": [0, 20, 0] },
+        { "s": "sphere", "p": [0.2, -0.06, 0.14], "sc": [0.32, 0.26, 0.3], "c": "#8A847E", "n": 5 },
+        { "s": "sphere", "p": [-0.16, 0.2, -0.04], "sc": [0.2, 0.08, 0.2], "c": "leaf", "n": 5 }
       ]
     }
   ]

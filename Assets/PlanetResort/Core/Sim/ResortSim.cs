@@ -73,12 +73,17 @@ namespace PlanetResort.Core
             Progress.LevelUp += OnLevelUp;
             Progress.ObjectiveDone += o => ObjectiveDone?.Invoke(o);
             Ships.VipLanded += Events.NotifyVipLanded;
-            Ships.Landed += s => { if (rng.Chance(0.25f)) Radio.Say("ship.arrive", s.def.name, s.toUnload.ToString(), 120f); };
+            Ships.Landed += s =>
+            {
+                // A ship that only came to collect departing guests gets its own line ("0 new arrivals" reads badly).
+                if (rng.Chance(0.25f)) Radio.Say(s.toUnload > 0 ? "ship.arrive" : "ship.pickup", s.def.name, s.toUnload.ToString(), 120f);
+            };
             Weather.RainChanged += rain => Radio.Say(rain ? "weather.rain" : "weather.clear", null, null, 30f);
             Tourists.Bonded += (a, b, bond) => { if (bond == TBond.Love) Radio.Say("bond.love", Tourists.NameOf(a), Tourists.NameOf(b), 180f); else if (bond == TBond.Rival) Radio.Say("bond.rival", Tourists.NameOf(a), Tourists.NameOf(b), 240f); };
             Progress.Reviewed += r => { if (r.stars >= 5) Radio.Say("review.good", r.author, r.text, 150f); else if (r.stars <= 2) Radio.Say("review.bad", r.author, r.text, 150f); };
             World.Added += OnBuilt;
             World.Removed += p => { Staff.Recount(World); UpdateCentre(); };
+            World.Changed += p => Staff.Recount(World); // upgrades change how many staff a building needs
             World.Paths.Added += e => { if (Seen.Add("path")) Radio.Say("build.path"); };
 
             if (save != null) Restore(save);

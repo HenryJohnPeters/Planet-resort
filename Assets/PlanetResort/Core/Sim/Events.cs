@@ -349,6 +349,7 @@ namespace PlanetResort.Core
 
     public sealed class Alert
     {
+        /// <summary>icon is a Material Icons name, like every other icon field in the content.</summary>
         public string id, title, body, icon;
         /// <summary>Build-menu category that fixes the problem, if any.</summary>
         public string buildCat;
@@ -368,6 +369,7 @@ namespace PlanetResort.Core
         string signature = "";
 
         static readonly string[] NeedCat = { "food", "ride", "stay", "spa", "shop" };
+        static readonly string[] NeedIcon = { "restaurant", "attractions", "hotel", "spa", "shopping_bag" };
         static readonly string[] NeedTitle = { "Guests are hungry", "Guests are bored", "Nowhere to sleep", "Guests are frazzled", "Guests want souvenirs" };
         static readonly string[] NeedBody =
         {
@@ -387,14 +389,14 @@ namespace PlanetResort.Core
             World w = sim.World; TouristSim t = sim.Tourists;
 
             if (w.Ports.Count == 0)
-                Active.Add(new Alert { id = "port", title = "No way in", body = "Build a landing pad so ships can bring guests.", icon = "rocket", buildCat = "port", severity = 2 });
+                Active.Add(new Alert { id = "port", title = "No way in", body = "Build a landing pad so ships can bring guests.", icon = "rocket_launch", buildCat = "port", severity = 2 });
             if (sim.Economy.Money < 0)
-                Active.Add(new Alert { id = "debt", title = "In the red", body = "You are spending more than you earn. Check your prices and costs.", icon = "money", manage = "finance", severity = 2 });
+                Active.Add(new Alert { id = "debt", title = "In the red", body = "You are spending more than you earn. Check your prices and costs.", icon = "account_balance", manage = "finance", severity = 2 });
             for (int k = 0; k < Need.Count; k++)
             {
                 bool none = w.ByNeed[k].Count == 0 && t.Population > 0;
                 if (t.Missing[k] > 2.5f || (none && t.AvgNeeds[k] < 45f))
-                    Active.Add(new Alert { id = "need" + k, title = NeedTitle[k], body = NeedBody[k], icon = Need.Names[k], buildCat = NeedCat[k], severity = 1 });
+                    Active.Add(new Alert { id = "need" + k, title = NeedTitle[k], body = NeedBody[k], icon = NeedIcon[k], buildCat = NeedCat[k], severity = 1 });
             }
             if (t.QueuePressure > 4f)
             {
@@ -402,18 +404,18 @@ namespace PlanetResort.Core
                 foreach (Placed p in w.Items) if (p.queue > q) { q = p.queue; worst = p; }
                 Active.Add(new Alert
                 {
-                    id = "queue", title = "Long queues", icon = "queue", severity = 1, focusUid = worst != null ? worst.uid : 0, buildCat = worst != null ? worst.def.cat : null,
+                    id = "queue", title = "Long queues", icon = "groups", severity = 1, focusUid = worst != null ? worst.uid : 0, buildCat = worst != null ? worst.def.cat : null,
                     body = worst != null ? worst.def.name + " is packed. Upgrade it or build another." : "Popular places are full. Add capacity."
                 });
             }
             if (t.PricePressure > 5f)
-                Active.Add(new Alert { id = "prices", title = "Grumbles about prices", body = "Guests keep walking away from the till. Consider cheaper pricing.", icon = "price", manage = "prices", severity = 0 });
+                Active.Add(new Alert { id = "prices", title = "Grumbles about prices", body = "Guests keep walking away from the till. Consider cheaper pricing.", icon = "sell", manage = "prices", severity = 0 });
             float clean = 0f; int n = 0;
             foreach (Placed p in w.Items) if (!p.def.IsDeco && p.def.capacity > 0) { clean += p.cleanliness; n++; }
             if (n > 0 && clean / n < 0.4f)
-                Active.Add(new Alert { id = "dirty", title = "It is getting grubby", body = "Your staff cannot keep up. Raise the staffing level.", icon = "staff", manage = "staff", severity = 1 });
+                Active.Add(new Alert { id = "dirty", title = "It is getting grubby", body = "Your staff cannot keep up. Raise the staffing level.", icon = "cleaning_services", manage = "staff", severity = 1 });
             if (t.Population > 10 && t.AvgHappy < 40f)
-                Active.Add(new Alert { id = "unhappy", title = "Unhappy guests", body = "Morale is low. Tap a guest to see what is bothering them.", icon = "sad", severity = 1 });
+                Active.Add(new Alert { id = "unhappy", title = "Unhappy guests", body = "Morale is low. Tap a guest to see what is bothering them.", icon = "sentiment_dissatisfied", severity = 1 });
 
             string sig = "";
             foreach (Alert a in Active) sig += a.id + ";";
