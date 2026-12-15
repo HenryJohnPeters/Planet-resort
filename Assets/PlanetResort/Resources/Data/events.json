@@ -1,13 +1,816 @@
 {
   "events": [
-    { "id": "complaint_sand", "title": "A Formal Complaint", "icon": "complaint", "kind": "choice", "unlock": 1, "weight": 1, "minGuests": 5, "duration": 45,
-      "text": "A guest has filed a complaint that the beach is 'too sandy'.",
+    {
+      "id": "complaint_sand", "kind": "choice", "title": "A Formal Complaint", "icon": "feedback", "radio": "event.complaint",
+      "unlock": 1, "minGuests": 5, "weight": 1, "duration": 45,
+      "text": "A guest has filed a formal complaint that the beach is 'too sandy'. They would like it 'toned down a bit'.",
       "choices": [
-        { "label": "Apologise for the sand", "result": "They accept your apology on behalf of the sand.", "rep": 1 },
-        { "label": "Ignore it", "result": "The complaint is filed under 'S' for 'Seriously?'.", "rep": 0 }
-      ] }
+        { "label": "Apologise on behalf of the sand", "result": "They accept your apology. The sand declines to comment.", "rep": 1 },
+        { "label": "Hoover the beach", "result": "Staff spend an afternoon hoovering the beach. It makes no difference, but the guest feels heard.", "money": -150, "happy": 1,
+          "risk": 0.25, "altResult": "The hoover is now full of sand, crabs and one very small guest. Compensation is paid.", "altMoney": -350, "altRep": -1 },
+        { "label": "File it under 'S'", "result": "The complaint is filed under 'S' for 'Seriously?'." }
+      ]
+    },
+    {
+      "id": "complaint_sun", "kind": "choice", "title": "Sun Too Bright", "icon": "wb_sunny", "radio": "event.complaint",
+      "unlock": 1, "minGuests": 8, "weight": 1, "duration": 45,
+      "text": "A guest demands that the sun be 'turned down'. They have asked to speak to whoever is in charge of it.",
+      "choices": [
+        { "label": "Hand out free sunglasses", "result": "Everyone gets sunglasses. The resort now looks like a convention of secret agents.", "money": -200, "happy": 2 },
+        { "label": "Explain how stars work", "result": "The guest is fascinated, enrols in night school and leaves a glowing review.", "rep": 2,
+          "risk": 0.5, "altResult": "After a forty-minute lecture the guest understands astrophysics and would still like a refund.", "altMoney": -100, "altRep": -1 },
+        { "label": "Promise to look into it", "result": "You promise to raise it with the sun. The sun has not replied." }
+      ]
+    },
+    {
+      "id": "complaint_gravity", "kind": "choice", "title": "Gravity Grievance", "icon": "public", "radio": "event.complaint",
+      "unlock": 2, "minGuests": 12, "weight": 1, "duration": 45,
+      "text": "A guest complains that the planet's gravity 'was not mentioned in the brochure' and is 'a bit much, frankly'.",
+      "choices": [
+        { "label": "Offer a complimentary lie-down", "result": "The guest lies down. Gravity, they concede, is 'actually quite good for that'.", "money": -80, "happy": 1 },
+        { "label": "Sell them a helium balloon", "result": "They buy six balloons and are last seen drifting contentedly over the car park.", "money": 120,
+          "risk": 0.3, "altResult": "They buy sixty balloons. A search party is dispatched. Search parties are not cheap.", "altMoney": -400 },
+        { "label": "Blame the planet", "result": "You explain that the gravity came with the planet. The guest says they will be 'writing to the planet'." }
+      ]
+    },
+    {
+      "id": "complaint_ocean", "kind": "choice", "title": "Noisy Neighbour", "icon": "waves", "radio": "event.complaint",
+      "unlock": 1, "minGuests": 10, "weight": 1, "duration": 45,
+      "text": "A guest in a seafront room complains that the ocean is 'too loud' and asks whether the waves could be switched off after ten.",
+      "choices": [
+        { "label": "Issue earplugs", "result": "Earplugs are issued. The guest now complains that they cannot hear the ocean.", "money": -100, "happy": 1 },
+        { "label": "Put up a 'Quiet Please' sign facing the sea", "result": "The sign goes up and, by sheer coincidence, the tide goes out. The guest tips handsomely.", "money": 150, "rep": 1,
+          "risk": 0.35, "altResult": "The sea ignores the sign. The guest feels 'personally mocked by a body of water'.", "altRep": -1 },
+        { "label": "Let it wash over you", "result": "The waves continue. So does the guest." }
+      ]
+    },
+    {
+      "id": "complaint_chips", "kind": "choice", "title": "The Chip Thief", "icon": "fastfood", "radio": "event.complaint",
+      "unlock": 2, "minGuests": 15, "weight": 1, "duration": 45, "needsCat": "food",
+      "text": "A local seabird has stolen a guest's chips and, according to the complaint, 'looked smug about it'.",
+      "choices": [
+        { "label": "Replace the chips", "result": "Fresh chips are provided. The bird watches from a lamp-post, taking notes.", "money": -40, "happy": 1, "rep": 1 },
+        { "label": "Put the bird on trial", "result": "The trial is a sensation. The bird is found guilty and sentenced to community service as a weathervane.", "rep": 2, "happy": 2,
+          "risk": 0.4, "altResult": "The bird hires a lawyer and wins. You owe it damages. And chips.", "altMoney": -300, "altRep": -1 },
+        { "label": "Side with the bird", "result": "You rule that the chips were 'fair game'. The bird nods. The guest does not.", "rep": -1 }
+      ]
+    },
+    {
+      "id": "lost_property", "kind": "choice", "title": "The Lost Property Mystery", "icon": "luggage", "radio": "event.lost",
+      "unlock": 2, "minGuests": 20, "weight": 0.9, "duration": 50,
+      "text": "The lost property box now contains forty-six left flip-flops, a trombone and a small parcel that is ticking.",
+      "choices": [
+        { "label": "Open the ticking parcel", "result": "It is a priceless antique clock, and its grateful owner pays a handsome reward.", "money": 900,
+          "risk": 0.45, "altResult": "It is a novelty alarm clock that screams. It cannot be switched off. Guests are 'on edge'.", "altHappy": -3 },
+        { "label": "Auction the lot", "result": "The flip-flops sell as a set. The trombone goes to a Gloopling with no lips. Nobody bids on the ticking.", "money": 350 },
+        { "label": "Close the lid", "result": "You close the lid and back away. The ticking continues, very slightly faster." }
+      ]
+    },
+    {
+      "id": "pirates_karaoke", "kind": "choice", "title": "Space Pirates!", "icon": "mic", "radio": "event.pirates",
+      "unlock": 4, "minGuests": 30, "weight": 0.8, "duration": 60,
+      "text": "Space pirates have surrounded the resort. Their demands: one (1) karaoke night, 'with the good microphone'.",
+      "choices": [
+        { "label": "Hand over the microphone", "result": "The pirates sing shanties until dawn, tip generously and leave in tears. 'Best raid ever,' says the captain.", "money": 300, "rep": 2, "happy": 3,
+          "risk": 0.25, "altResult": "The captain performs a nineteen-minute power ballad. Twice. Guests flee to their rooms.", "altHappy": -3 },
+        { "label": "Pay them to go away", "result": "The pirates take the money and leave, humming sadly.", "money": -800 },
+        { "label": "Refuse to negotiate", "result": "The pirates sulk in orbit for an hour, then go home. One of them leaves a bad review.", "rep": -1,
+          "risk": 0.4, "altResult": "The pirates plunder every minibar on the planet and take the good microphone anyway.", "altMoney": -1200, "altHappy": -2 }
+      ]
+    },
+    {
+      "id": "vlogger", "kind": "choice", "title": "Paid in Exposure", "icon": "photo_camera", "radio": "event.odd",
+      "unlock": 3, "minGuests": 25, "weight": 1, "duration": 45,
+      "text": "A travel vlogger with eleven followers demands a free holiday in exchange for 'exposure'.",
+      "choices": [
+        { "label": "Agree to the exposure", "result": "The video goes viral: 'I Stayed On A Tiny Planet And Cried (Happy)'. Bookings jump.", "money": -300, "rep": 3,
+          "risk": 0.4, "altResult": "The video gets nine views. All eleven followers turn out to be the vlogger's mum.", "altMoney": -300 },
+        { "label": "Charge full price, with a smile", "result": "They pay up, grumbling, and film a segment called 'Resort Manager DESTROYS My Dreams'.", "money": 200 },
+        { "label": "Ignore the message", "result": "They review you anyway. Two stars: 'Left on read.'", "rep": -1 }
+      ]
+    },
+    {
+      "id": "blackhole_insurance", "kind": "choice", "title": "You Can't Be Too Careful", "icon": "shield", "radio": "event.odd",
+      "unlock": 2, "minGuests": 10, "weight": 0.8, "duration": 45,
+      "text": "A door-to-door salesman is offering the resort black hole insurance. 'You can't be too careful,' he says, carefully.",
+      "choices": [
+        { "label": "Buy the premium policy", "result": "You are now fully covered against black holes. The nearest one is 400 light years away. The staff feel very safe.", "money": -500, "happy": 1 },
+        { "label": "Haggle", "result": "You talk him down to 'black hole insurance, third party only'. Nobody knows what that means, including him.", "money": -100,
+          "risk": 0.3, "altResult": "He haggles back. You somehow end up with the policy AND a set of encyclopaedias.", "altMoney": -650 },
+        { "label": "Politely decline", "result": "He leaves a leaflet. It is mostly pictures of black holes looking menacing." }
+      ]
+    },
+    {
+      "id": "conga", "kind": "choice", "title": "The Unstoppable Conga", "icon": "celebration", "radio": "event.odd",
+      "unlock": 3, "minGuests": 40, "weight": 1, "duration": 45,
+      "text": "A conga line formed at the bar four hours ago and nobody knows how to stop it. It now has ninety members and a treasurer.",
+      "choices": [
+        { "label": "Join in", "result": "You lead the conga around the entire resort. Morale goes through the roof.", "happy": 4,
+          "risk": 0.2, "altResult": "You lead the conga into the sea. Towels and apologies are handed out.", "altMoney": -250, "altHappy": 1 },
+        { "label": "Hire a brass band to steer it", "result": "The band guides the conga past every shop on the planet. Everyone is happy, especially the shops.", "money": -300, "rep": 2, "happy": 2 },
+        { "label": "Let it burn itself out", "result": "The conga continues until dawn, elects a new leader, and continues.", "happy": 1 }
+      ]
+    },
+    {
+      "id": "lounger_war", "kind": "choice", "title": "The Sunlounger War", "icon": "beach_access", "radio": "event.complaint",
+      "unlock": 2, "minGuests": 20, "weight": 1, "duration": 45, "needsCat": "pool",
+      "text": "Guests have begun reserving sunloungers with towels at four in the morning. Two rival factions have formed. There has been 'an incident' with a lilo.",
+      "choices": [
+        { "label": "Buy more sunloungers", "result": "Peace breaks out. Both factions now reserve two loungers each, 'to be on the safe side'.", "money": -500, "happy": 3 },
+        { "label": "Confiscate every towel", "result": "Order is restored. The loungers are free, and guests admit it is 'probably for the best'.", "rep": 1,
+          "risk": 0.35, "altResult": "The factions unite against you. You are pelted with flip-flops.", "altHappy": -3, "altRep": -1 },
+        { "label": "Stay out of it", "result": "The Towel War enters its second day. A neutral zone is declared near the bins.", "happy": -2 }
+      ]
+    },
+    {
+      "id": "chef_freezer", "kind": "choice", "title": "Artistic Differences", "icon": "restaurant", "radio": "event.staff",
+      "unlock": 3, "minGuests": 25, "weight": 1, "duration": 45, "needsCat": "food",
+      "text": "The head chef has locked himself in the walk-in freezer and will only communicate through interpretive souffle.",
+      "choices": [
+        { "label": "Praise the souffle", "result": "You call the souffle 'brave'. The chef emerges, weeping, and cooks the best dinner in resort history.", "rep": 1, "happy": 2,
+          "risk": 0.3, "altResult": "You call the souffle 'nice'. NICE? The chef barricades the door with a frozen turkey.", "altHappy": -2 },
+        { "label": "Offer a pay rise", "result": "The freezer door opens before you have finished the sentence.", "money": -400, "rep": 2 },
+        { "label": "Wait it out", "result": "He comes out six hours later, very cold, and never speaks of it again. Dinner is late.", "happy": -1 }
+      ]
+    },
+    {
+      "id": "mascot", "kind": "choice", "title": "Sandy Wakes Up", "icon": "castle", "radio": "event.staff",
+      "unlock": 4, "minGuests": 30, "weight": 0.8, "duration": 45,
+      "text": "Sandy the Sandcastle, the resort mascot, has become genuinely sentient and is asking pointed questions about holiday pay.",
+      "choices": [
+        { "label": "Put Sandy on the payroll", "result": "Sandy is thrilled and immediately takes a week off. Guests adore the little 'Gone Fishing' sign.", "money": -350, "rep": 1, "happy": 2 },
+        { "label": "Offer a bucket and spade", "result": "Sandy accepts payment in kind and builds a small but tasteful extension.", "rep": 1,
+          "risk": 0.4, "altResult": "Sandy is insulted and forms a union. The union is also made of sand. It is surprisingly well organised.", "altMoney": -500 },
+        { "label": "Wait for high tide", "result": "The tide comes in. The problem, regrettably, resolves itself.", "happy": -1 }
+      ]
+    },
+    {
+      "id": "tax_refund", "kind": "choice", "title": "An Error in Your Favour", "icon": "account_balance", "radio": "event.windfall",
+      "unlock": 3, "minGuests": 0, "weight": 0.6, "duration": 45,
+      "text": "The Galactic Revenue Service has made an accounting error in your favour. Nobody has noticed. Yet.",
+      "choices": [
+        { "label": "Keep it and say nothing", "result": "The money goes quietly into the kitty. You sleep like a baby.", "money": 1500,
+          "risk": 0.35, "altResult": "They noticed. They always notice. You pay it back, plus a fine, plus 'a fee for noticing'.", "altMoney": -700 },
+        { "label": "Declare it honestly", "result": "The taxman is so startled by your honesty that he lets you keep some of it, and tells all his friends.", "money": 400, "rep": 2 },
+        { "label": "Leave the envelope unopened", "result": "You never open the envelope. It sits on your desk, radiating possibility." }
+      ]
+    },
+    {
+      "id": "sea_monster", "kind": "choice", "title": "Something in the Water", "icon": "kayaking", "radio": "event.odd",
+      "unlock": 5, "minGuests": 50, "weight": 0.8, "duration": 50,
+      "text": "Something enormous has surfaced offshore. It has forty eyes, a pleasant manner, and would like to hire a pedalo.",
+      "choices": [
+        { "label": "Rent it a pedalo", "result": "It pedals about happily all afternoon and returns the pedalo on time. A model customer.", "money": 300, "happy": 2,
+          "risk": 0.25, "altResult": "It eats the pedalo. It would like another pedalo.", "altMoney": -300 },
+        { "label": "Advertise it as an attraction", "result": "'Come and Meet the Thing!' Tickets sell out within the hour.", "money": 500, "rep": 3,
+          "risk": 0.35, "altResult": "It gets stage fright and submerges. Refunds all round.", "altMoney": -450 },
+        { "label": "Pretend not to see it", "result": "It leaves, a little hurt. Later you find a one-star review written in kelp.", "rep": -1 }
+      ]
+    },
+    {
+      "id": "biscuits", "kind": "choice", "title": "The Biscuit Ultimatum", "icon": "cookie", "radio": "event.staff",
+      "unlock": 2, "minGuests": 15, "weight": 1, "duration": 45,
+      "text": "The staff have presented a list of demands. It reads, in full: 'Chocolate biscuits. Not the plain ones. We know you have the good ones.'",
+      "choices": [
+        { "label": "Release the good biscuits", "result": "Productivity rises by forty percent. Crumbs rise by nine hundred percent.", "money": -250, "rep": 1, "happy": 2 },
+        { "label": "Offer the plain ones, warmly", "result": "Somehow, it works. The plain biscuits are dunked in dignified silence.",
+          "risk": 0.5, "altResult": "Work-to-rule begins. Towels are folded sarcastically and the pool is 'accidentally' filled with custard.", "altMoney": -200, "altHappy": -3 },
+        { "label": "Deny all knowledge of biscuits", "result": "The staff know. They have always known. Service turns noticeably frosty.", "rep": -1, "happy": -2 }
+      ]
+    },
+    {
+      "id": "haunted", "kind": "choice", "title": "Room Service for One Ghost", "icon": "bedtime", "radio": "event.odd",
+      "unlock": 4, "minGuests": 30, "weight": 0.8, "duration": 45, "needsCat": "stay",
+      "text": "Guests report that one of the rooms is haunted. The ghost is friendly enough, but keeps charging things to the minibar.",
+      "choices": [
+        { "label": "Market it as the Spooky Suite", "result": "The room is booked solid for a year. The ghost gets its own name badge.", "money": 600, "rep": 1,
+          "risk": 0.3, "altResult": "The ghost demands royalties and hires a lawyer. A dead one. They never rest.", "altMoney": -400 },
+        { "label": "Hire an exorcist", "result": "The exorcist and the ghost hit it off and leave to open a bed and breakfast together.", "money": -400, "happy": 1 },
+        { "label": "Send the ghost a bill", "result": "The ghost cannot pay, being dead. It leaves a review instead: 'Dead inside. Loved it.'" }
+      ]
+    },
+    {
+      "id": "emperor", "kind": "choice", "title": "His Imperial Dressing Gown", "icon": "military_tech", "radio": "event.odd",
+      "unlock": 6, "minGuests": 60, "weight": 0.7, "duration": 50,
+      "text": "A guest in a dressing gown insists he is the Emperor of Zog and demands a parade. Nobody has heard of Zog.",
+      "choices": [
+        { "label": "Throw the parade", "result": "He really IS the Emperor of Zog. Zog turns out to be extremely rich and extremely grateful.", "money": 2200, "rep": 3,
+          "risk": 0.5, "altResult": "He is a dentist from two systems over. A very, very happy dentist.", "altMoney": -300, "altHappy": 2 },
+        { "label": "Ask to see some ID", "result": "He produces a library card. The parade is cancelled. He takes it with imperial dignity.", "rep": -1 },
+        { "label": "Humour him from a distance", "result": "You salute whenever he passes. He knights a sunlounger." }
+      ]
+    },
+    {
+      "id": "tour_group", "kind": "choice", "title": "The Lost Tour Group", "icon": "tour", "radio": "event.odd",
+      "unlock": 5, "minGuests": 80, "weight": 0.8, "duration": 45,
+      "text": "A tour group of forty has been missing since Tuesday. They have been spotted having a lovely time, and are refusing to be found.",
+      "choices": [
+        { "label": "Send a search party with snacks", "result": "The group is lured back with sausage rolls. Their guide is found still holding up the little flag.", "money": -200, "rep": 1, "happy": 2 },
+        { "label": "Charge them for the extra nights", "result": "Forty invoices are slid under forty hedges. Most of them pay.", "money": 700,
+          "risk": 0.3, "altResult": "They move deeper into the wilderness and found a rival resort. It has better reviews.", "altRep": -2 },
+        { "label": "Leave them be", "result": "They are still out there. Occasionally a postcard arrives." }
+      ]
+    },
+
+    {
+      "id": "wedding_cake", "kind": "wedding", "title": "The Cake Is on Another Planet", "icon": "cake", "radio": "event.wedding",
+      "unlock": 2, "minGuests": 20, "weight": 0.9, "duration": 50, "needsCat": "food",
+      "text": "It is the wedding of the season, and the cake has been delivered to the wrong planet. The reception starts in ten minutes.",
+      "choices": [
+        { "label": "Build a cake out of burgers", "result": "The burger cake is a triumph. Three guests propose to it.", "money": -100, "rep": 3, "happy": 3,
+          "risk": 0.4, "altResult": "The burger cake slides off its stand during the first dance. The bride's mother has not blinked since.", "altMoney": -100, "altRep": -2 },
+        { "label": "Rush-order the real cake", "result": "The cake arrives by express courier, still warm from re-entry. Nobody ever knows.", "money": -900, "rep": 3, "happy": 2 },
+        { "label": "Hope nobody notices", "result": "The happy couple cut a traffic cone. There is not a dry eye in the house, for several reasons.", "rep": -2, "happy": -2 }
+      ]
+    },
+    {
+      "id": "wedding_ex", "kind": "wedding", "title": "Speak Now, in a Warship", "icon": "heart_broken", "radio": "event.wedding",
+      "unlock": 4, "minGuests": 40, "weight": 0.8, "duration": 50,
+      "text": "Mid-ceremony, the groom's ex has arrived to object. In a warship.",
+      "choices": [
+        { "label": "Seat them at the top table", "result": "By the second course the ex is leading a singalong. By the third they have caught the bouquet.", "rep": 2, "happy": 4,
+          "risk": 0.45, "altResult": "The buffet is vaporised. On the bright side, so is the bill for the buffet.", "altMoney": -700, "altRep": -2 },
+        { "label": "Open the bar for the crew", "result": "Two hundred marines join the reception. The dance floor has never been so well defended.", "money": -500, "rep": 1, "happy": 2 },
+        { "label": "Carry on regardless", "result": "The vows are exchanged at gunpoint. Guests describe the ceremony as 'tense, but moving'.", "rep": -1 }
+      ]
+    },
+    {
+      "id": "wedding_rings", "kind": "wedding", "title": "The Ring Bearer Incident", "icon": "favorite", "radio": "event.wedding",
+      "unlock": 6, "minGuests": 60, "weight": 0.8, "duration": 50, "needsCat": "food",
+      "text": "Disaster at the altar: the ring bearer, a very small Gloopling, has absorbed both rings and is refusing to give them back.",
+      "choices": [
+        { "label": "Use onion rings instead", "result": "The onion rings are declared legally binding in three star systems. The couple are delighted, and peckish.", "money": -20, "rep": 2, "happy": 3,
+          "risk": 0.3, "altResult": "The best man eats the rings during the vows. The marriage is technically void.", "altRep": -2 },
+        { "label": "Bribe the Gloopling with pudding", "result": "One trifle later the rings are returned, slightly sticky. The ceremony resumes.", "money": -150, "rep": 2, "happy": 2 },
+        { "label": "Let nature take its course", "result": "The congregation waits. And waits. The organist runs out of hymns and starts on advertising jingles.", "rep": -1, "happy": -2 }
+      ]
+    },
+
+    {
+      "id": "celeb_popstar", "kind": "celebrity", "title": "Superstar Incoming", "icon": "star", "radio": "event.celebrity",
+      "unlock": 3, "minGuests": 30, "weight": 0.8, "duration": 150,
+      "text": "A galactic pop sensation is arriving for a quiet break, disguised in enormous sunglasses and a hat that says 'NOT FAMOUS'. Show them a good time.",
+      "choices": [
+        { "label": "Delighted", "result": "{vip} had a wonderful time and posted four hundred selfies. Bookings have gone through the roof.", "money": 1500, "rep": 5, "happy": 3 },
+        { "label": "Unimpressed", "result": "{vip} described the resort as 'fine, I suppose' to nine billion followers. Ouch.", "rep": -3 }
+      ]
+    },
+    {
+      "id": "celeb_critic", "kind": "celebrity", "title": "The Critic Cometh", "icon": "rate_review", "radio": "event.celebrity",
+      "unlock": 6, "minGuests": 80, "weight": 0.7, "duration": 150,
+      "text": "The most feared holiday critic in the galaxy has booked in under a false name. They once gave a sunset two stars.",
+      "choices": [
+        { "label": "Won over", "result": "{vip} was seen smiling, then denied it. Their column calls the resort 'irritatingly good'.", "money": 800, "rep": 6 },
+        { "label": "Scathing", "result": "{vip}'s review is titled 'I Went So You Don't Have To'. It gets worse from there.", "rep": -4 }
+      ]
+    },
+
+    {
+      "id": "escape_ducks", "kind": "escape", "title": "Duck Break", "icon": "pets", "radio": "event.escape",
+      "unlock": 2, "minGuests": 15, "weight": 0.9, "duration": 60, "needsCat": "ride",
+      "text": "The prize ducks from the hook-a-duck stall turn out to be real, they have had enough, and they are OUT. Tap them to round them up!",
+      "choices": [
+        { "label": "All caught", "result": "Every duck is back in the pond. They deny everything.", "money": 200, "rep": 2, "happy": 2 },
+        { "label": "Got away", "result": "The ducks reach the sea, and freedom. One of them looks back, just once.", "money": -300, "rep": -1 }
+      ]
+    },
+    {
+      "id": "escape_lobsters", "kind": "escape", "title": "Lobster Jailbreak", "icon": "set_meal", "radio": "event.escape",
+      "unlock": 4, "minGuests": 30, "weight": 0.8, "duration": 60, "needsCat": "food",
+      "text": "The lobsters have escaped from the restaurant tank and are making for the sea in formation. Tap them before they get there!",
+      "choices": [
+        { "label": "All caught", "result": "Every lobster is back in the tank. Their leader is already drawing up a new plan.", "money": 300, "rep": 2, "happy": 1 },
+        { "label": "Got away", "result": "The lobsters reach the ocean and are never seen again. Tonight's special is salad.", "money": -400, "rep": -1, "happy": -1 }
+      ]
+    },
+
+    {
+      "id": "inspector", "kind": "inspector", "title": "Surprise Inspection", "icon": "fact_check", "radio": "event.inspector",
+      "unlock": 3, "minGuests": 20, "weight": 0.8, "duration": 30,
+      "text": "A Galactic Hygiene Inspector has arrived with a clipboard, a torch and a single white glove. He is running a finger along things.",
+      "choices": [
+        { "label": "Passed", "result": "Spotless! The inspector awards the Golden Mop and very nearly smiles.", "money": 600, "rep": 3 },
+        { "label": "Failed", "result": "The white glove is no longer white. The inspector issues a fine and a leaflet about mops.", "money": -600, "rep": -3 }
+      ]
+    },
+
+    {
+      "id": "meteor_shower", "kind": "meteor", "title": "Meteor Shower", "icon": "auto_awesome", "radio": "event.meteor",
+      "unlock": 1, "minGuests": 10, "weight": 0.7, "duration": 45,
+      "text": "Shooting stars are streaking across the sky. Guests are making wishes. Most of the wishes are about the buffet."
+    }
   ],
+
   "radio": [
-    { "on": "idle", "lines": ["You're listening to Radio {planet}. Current population: {guests}."] }
+    { "on": "idle", "lines": [
+      "You're listening to Radio {planet}. {guests} guests, one DJ, zero complaints. That I've read.",
+      "It's {time} on {planet}. If you're just waking up: good morning. If you're just off to bed: respect.",
+      "Radio {planet}: all of the hits, none of the royalties.",
+      "Traffic update: there's a crab on the main path. Expect delays of up to one crab.",
+      "Lost property has a flip-flop, a snorkel and somebody's dignity. Please collect.",
+      "Reminder: the sea is for swimming. The fountain is not. You know who you are.",
+      "Today's resort rating: {rating} stars. Management would like you to know they're 'trying their best'.",
+      "This hour is sponsored by sand. Sand: it gets everywhere.",
+      "Feeding the wildlife is forbidden. The wildlife has asked me to stop reading this out.",
+      "If you've lost a child, they're at reception. If you've lost an adult, well done.",
+      "Guest happiness is at {happy} percent. The rest is mostly sunburn.",
+      "Coming up: forty minutes of uninterrupted whale song. The whale is taking requests.",
+      "That was 'Agadoo', the extended orbital remix. You're welcome, and I'm sorry.",
+      "Fun fact: {planet} is completely round. Walk far enough and you'll bump into yourself.",
+      "Remember to drink water, wear sunscreen and tip your DJ. Mostly that last one.",
+      "The bank says we've got {money} in the kitty. I asked for a new microphone. I was ignored."
+    ] },
+    { "on": "idle.empty", "lines": [
+      "This is Radio {planet}, broadcasting to... nobody. Hello, nobody.",
+      "Still no guests. I've started interviewing a rock. He's a great listener.",
+      "Population: zero. Atmosphere: also quite thin. Somebody build a landing pad.",
+      "If a DJ talks on an empty planet, does he make a sound? Asking for me.",
+      "It's {time} and the beach is empty. The crabs are loving it. The accountants aren't.",
+      "This next song goes out to all our guests. So, a short silence.",
+      "No guests yet. On the bright side: no complaints, no queues, no 'Agadoo'.",
+      "Hello? Is this thing on? Is ANYTHING on?"
+    ] },
+    { "on": "idle.rain", "lines": [
+      "It's raining on {planet}. Management reminds you that rain is just the sea visiting.",
+      "Weather update: wet. Further outlook: damp. Stay tuned for 'moist'.",
+      "If you're out in this, the gift shop sells ponchos. Funny how that works.",
+      "The rain is NOT included in the price. It's a free gift.",
+      "Bit of drizzle about. The Glooplings are having the time of their lives.",
+      "For those on the beach: the beach is now a swimming pool. Enjoy your upgrade.",
+      "They said 'tropical paradise'. Tropical means it rains, folks. Read the small print."
+    ] },
+    { "on": "idle.unhappy", "lines": [
+      "Guest happiness is at {happy} percent. I'd read out the complaints, but we only have the hour.",
+      "Morale update: there isn't any. Back to the music.",
+      "If you see management, give them a hug. Or directions to the nearest problem.",
+      "We're hearing reports of 'grumbling'. Sources say the grumbling is 'justified'.",
+      "The complaints desk is open. The queue for it starts at the complaints desk.",
+      "Happiness is at {happy} percent. For context, that's about what you get at the dentist.",
+      "Somebody, somewhere on {planet}, is having a nice time. If it's you, please come forward."
+    ] },
+    { "on": "idle.night", "lines": [
+      "It's {time}. The stars are out, the lights are on, and somebody's doing karaoke. Badly.",
+      "Night has fallen on the resort. Please mind the Glooplings, they're hard to see in the dark.",
+      "Late-night Radio {planet}. Smooth sounds for people who should really be asleep.",
+      "It's dark, it's warm and the bar's still open. This is what we came for.",
+      "To the couple on the beach: we can all see you. The moon's very bright tonight.",
+      "{time}, and all's well. Mostly. Don't ask about the fountain.",
+      "Night shift checking in. The planet's gone all twinkly. Lovely.",
+      "Can't sleep? Count Glooplings. Very soothing. Slightly squelchy."
+    ] },
+    { "on": "idle.swim", "lines": [
+      "Plenty of swimmers out today. A reminder that the sea is not heated, tiled or supervised.",
+      "Lifeguard's update: everyone's fine. One guest has drifted off, but only emotionally.",
+      "The water's lovely, I'm told. I can't swim. I'm a DJ.",
+      "To the gentleman doing the butterfly stroke: nobody is impressed. Carry on.",
+      "Lots of you in the water today. The fish have asked me to say: 'eyes up here'.",
+      "Sea temperature: bath. Sea mood: playful. Sea contents: mostly guests."
+    ] },
+    { "on": "idle.happy", "lines": [
+      "Happiness is at {happy} percent! I don't want to jinx it, so I'll say nothing. Whoops.",
+      "Everyone's having a lovely time and frankly it's making me nervous.",
+      "Reports of widespread smiling. Management suspects something in the water. It's just nice water.",
+      "{rating} stars and {happy} percent happy. Somebody round here knows what they're doing.",
+      "I've not had a complaint all day. I've checked the phone's plugged in and everything.",
+      "This is officially a Good Day on {planet}. Frame it.",
+      "So much joy out there. Disgusting. Keep it up."
+    ] },
+
+    { "on": "first.port", "lines": [
+      "We have a {0}! {planet} is officially open. Ships, come on down!",
+      "A {0}! We're on the map. A small map. But a map.",
+      "Breaking news: {planet} now has a {0}. Things can arrive. Things can leave. Luxury.",
+      "The first {0} is built. Somewhere, a travel agent just felt a shiver.",
+      "{0} complete. To any ships listening: we're the round thing on your left."
+    ] },
+    { "on": "first.stay", "lines": [
+      "Our first {0}! Guests can now sleep indoors, like on the fancy planets.",
+      "A {0}! No more sleeping on rocks. The rocks are relieved.",
+      "Beds have arrived on {planet}. I repeat: beds. Actual ones.",
+      "The {0} is open. Checkout is at ten. Nobody has ever managed it.",
+      "Accommodation! We are now, legally speaking, a resort."
+    ] },
+    { "on": "first.food", "lines": [
+      "The {0} is open! Guests may now eat something other than their own packed lunch.",
+      "Food has come to {planet}. The seagulls have been informed, sadly.",
+      "Our first {0}! The menu is short, but it IS a menu.",
+      "A {0}! I'll have one of everything. Put it on management's tab.",
+      "Smell that? That's the {0}. And progress. But mostly the {0}."
+    ] },
+    { "on": "first.pool", "lines": [
+      "The {0} is open! No running, no bombing, no Nimboids near the filters.",
+      "We have a {0}! The sea is said to be 'a bit jealous'.",
+      "First {0} on {planet}. Armbands are available at reception.",
+      "A {0}! Somewhere to float about and think about nothing. Bliss.",
+      "The {0} is filled and ready. Last one in is a rotten Gloopling."
+    ] },
+    { "on": "first.spa", "lines": [
+      "The {0} is open. Come in tense, leave as a sort of happy pudding.",
+      "Our first {0}! Whale music, hot stones and cucumber for all.",
+      "{planet} now has a {0}. Stress, you have been served notice.",
+      "A {0}! Finally, somewhere to wear a dressing gown in public.",
+      "The {0} welcomes its first guests. Please leave your worries, and your shoes, at the door."
+    ] },
+    { "on": "first.shop", "lines": [
+      "The {0} is open! At last, somewhere to buy things nobody needs.",
+      "Retail has reached {planet}. Fridge magnets for everyone.",
+      "Our first {0}! Exit through it. Everybody does.",
+      "A {0}! Get your novelty hats while they're still funny.",
+      "The {0} is trading. Wallets out, standards down."
+    ] },
+    { "on": "first.night", "lines": [
+      "The {0} is open! {planet} officially has a nightlife. Earplugs at reception.",
+      "Our first {0}. I'd like to apologise in advance for the karaoke.",
+      "A {0}! At last, somewhere to dance badly in the dark.",
+      "{planet} just got a {0}. Bedtime is cancelled.",
+      "The {0} opens tonight. Dress code: enthusiastic."
+    ] },
+    { "on": "first.ride", "lines": [
+      "The {0} is open! You must be this tall, and this brave.",
+      "Our first ride! The {0} is now accepting screamers.",
+      "A {0}! Please keep all arms, legs and tentacles inside at all times.",
+      "{planet} has its first attraction: the {0}. Form an orderly queue. Or a disorderly one.",
+      "The {0} has passed its safety check. Well. A safety check."
+    ] },
+    { "on": "first.future", "lines": [
+      "The {0} is online. I don't know what it does, but it hums beautifully.",
+      "The future has arrived on {planet}, and it's called the {0}.",
+      "Our first {0}! The Holibots are beside themselves. Literally. They've made copies.",
+      "A {0}! Science says it's safe. Science also says 'probably'.",
+      "The {0} is open. Please do not press anything that glows."
+    ] },
+    { "on": "first.landmark", "lines": [
+      "The {0} is finished! {planet} finally has something for the postcards.",
+      "Our first landmark! You can see the {0} from orbit, and from my window, which is nicer.",
+      "Behold: the {0}. Culture has landed.",
+      "A {0}! The Loftians have already started queueing politely.",
+      "The {0} is unveiled. Photographs are permitted. Climbing is not. Barry."
+    ] },
+    { "on": "first.deco", "lines": [
+      "Somebody's put up a {0}. The place is looking positively loved.",
+      "Our first {0}! It's the little touches.",
+      "A {0}! We're decorating. This is how civilisations begin.",
+      "First decoration on {planet}: a {0}. Guests are already pointing at it.",
+      "A {0} has appeared. The resort just went up a notch."
+    ] },
+    { "on": "first.nature", "lines": [
+      "A {0} has been planted. Nature, but on purpose.",
+      "Our first {0}! The local wildlife has given it a cautious sniff.",
+      "Somebody's planted a {0}. The planet says thank you.",
+      "A {0}! Greenery makes everything better. Science fact.",
+      "The {0} is in. Give it a wave. Plants like that."
+    ] },
+
+    { "on": "build.port", "lines": [
+      "Another {0}! More ships, more guests, more people ignoring my request line.",
+      "A new {0} opens. Air traffic control has asked for a second chair.",
+      "More landing space! The sky over {planet} is getting busy.",
+      "A new {0}. I've lost count. The ships love it, though.",
+      "New {0} online. Pilots, please form an orderly orbit."
+    ] },
+    { "on": "build.stay", "lines": [
+      "A new {0} is taking bookings. Fresh sheets, fresh start.",
+      "More beds on {planet}! Fewer guests asleep in the flowerbeds.",
+      "Another {0}! Somewhere, a pillow is being plumped.",
+      "New rooms at the {0}. Minibar prices remain a mystery.",
+      "The latest {0} is open. First guest gets the good towels."
+    ] },
+    { "on": "build.food", "lines": [
+      "A new {0} is serving. My diet starts tomorrow. Again.",
+      "Another place to eat! The {0} is open and it smells incredible.",
+      "More food on {planet}. Belts are being loosened across the resort.",
+      "The {0} fires up the grill. Seagulls have been spotted circling.",
+      "New {0}! I'm told the portions are 'generous' and the napkins 'insufficient'."
+    ] },
+    { "on": "build.pool", "lines": [
+      "A new {0}! More water for people to stand in and chat.",
+      "Another {0} opens. Towels on loungers in three, two, one.",
+      "The {0} is ready. Bombing is still forbidden. I can see you, Keith.",
+      "More splashing on {planet}! The {0} is open.",
+      "New {0}. The water is 'refreshing', which means cold."
+    ] },
+    { "on": "build.spa", "lines": [
+      "A new {0} opens its doors. Breathe in. And out. Lovely.",
+      "Another {0}! The resort's cucumber budget just doubled.",
+      "More relaxation on {planet}. Calm down, everyone, in an orderly fashion.",
+      "The {0} is ready to de-stress you whether you like it or not.",
+      "New {0}. Robes are provided. Dignity is optional."
+    ] },
+    { "on": "build.shop", "lines": [
+      "A new {0}! Your suitcase has never been in more danger.",
+      "Another {0} opens. Souvenirs are now available in 'more'.",
+      "The {0} is open for business. Everything must go. Eventually.",
+      "More shopping on {planet}! I've got my eye on a novelty apron.",
+      "New {0}. Buy one, get one. That's how shops work."
+    ] },
+    { "on": "build.night", "lines": [
+      "A new {0}! Tonight's forecast: loud, with a chance of regret.",
+      "Another {0} opens. The Loftians have already written a letter.",
+      "The {0} is ready to party. I'll be there. I'm the one by the speakers.",
+      "More nightlife on {planet}! Sleep is for the journey home.",
+      "New {0}. Glow sticks at the door. Dignity in the cloakroom."
+    ] },
+    { "on": "build.ride", "lines": [
+      "A new {0}! Hold on to your hats, lunches and loved ones.",
+      "Another ride opens. The {0} awaits the brave and the foolish.",
+      "The {0} is spinning up. Queue here to feel alive.",
+      "More thrills on {planet}! The Nimboids are literally bouncing.",
+      "New {0}. Our lawyers describe it as 'almost entirely safe'."
+    ] },
+    { "on": "build.future", "lines": [
+      "A new {0} hums into life. The lights dimmed across the resort, but it's fine.",
+      "Another {0}! The future's getting crowded.",
+      "The {0} is operational. If you meet yourself coming out, do not make eye contact.",
+      "More science on {planet}! The {0} is open.",
+      "New {0}. The manual is nine hundred pages. Nobody's read it. Enjoy!"
+    ] },
+    { "on": "build.landmark", "lines": [
+      "A new {0} graces the skyline. Very grand. Very us.",
+      "Another landmark! The {0} is ready for its close-up.",
+      "The {0} is complete. Postcards are being printed as we speak.",
+      "{planet} gets a {0}. Tour guides, raise your umbrellas.",
+      "New {0}. Historians of the future, take note: we built this on a whim."
+    ] },
+    { "on": "build.deco", "lines": [
+      "Ooh, a new {0}. Very tasteful.",
+      "Someone's been decorating again. Loving the {0}.",
+      "Another {0}! The place is looking smashing.",
+      "A {0}, just there. Perfect. Nobody touch it.",
+      "The {0} really ties the planet together."
+    ] },
+    { "on": "build.nature", "lines": [
+      "A fresh {0} goes in. The bees send their regards.",
+      "More greenery! That {0} looks right at home.",
+      "Another {0}. {planet} is getting leafier by the minute.",
+      "A {0}! Shade, beauty, and somewhere for birds to judge us from.",
+      "Lovely spot for a {0}. Very nice."
+    ] },
+    { "on": "build.path", "lines": [
+      "We have a path! Guests can now walk somewhere without ruining their shoes.",
+      "The first path is down. Civilisation! Sort of!",
+      "A path! Follow it and see where it goes. Spoiler: over there.",
+      "Paths have come to {planet}. The grass breathes a sigh of relief.",
+      "First footpath laid. People walk faster on paths. Science says so. So does my nan."
+    ] },
+    { "on": "deco.lots", "lines": [
+      "Twenty-five decorations! {planet} is officially 'done up nice'.",
+      "Look at all these decorations. It's like a garden centre exploded, in a good way.",
+      "The resort is looking gorgeous. Somebody's got an eye for this.",
+      "Twenty-five bits of loveliness and counting. The guests are noticing.",
+      "So many decorations! Even the crabs are taking photos."
+    ] },
+
+    { "on": "ship.arrive", "lines": [
+      "The {0} has landed with {1} fresh holidaymakers. Welcome! Sun cream is this way.",
+      "{1} new arrivals stepping off the {0}. Pale now. Not for long.",
+      "Welcome to the {1} guests off the {0}. Your luggage is on a different planet.",
+      "The {0} touches down. {1} more people who've never heard my show. Poor things.",
+      "Another {0}, another {1} guests. Mind the step, and the crab.",
+      "{1} more for the buffet! The {0} is unloading at the pad.",
+      "A big Radio {planet} hello to the {1} new faces from the {0}."
+    ] },
+    { "on": "ship.pickup", "lines": [
+      "The {0} is here to take some of you home. Sorry. I don't make the rules.",
+      "Departures: the {0} is boarding. Please take your sunburn with you.",
+      "The {0} is on the pad for the homeward run. Tissues are available.",
+      "All aboard the {0}. Tell your friends about us. The nice bits.",
+      "The {0} is collecting guests. Don't cry because it's over. Cry because it's Monday."
+    ] },
+    { "on": "weather.rain", "lines": [
+      "Here comes the rain. Outdoor plans are now indoor plans.",
+      "Rain clouds over the resort! Sunbathers, you have been warned.",
+      "It's raining. The pool's getting wetter. Scientists are baffled.",
+      "Weather alert: wet stuff, falling. Umbrellas up, {planet}.",
+      "And that's rain. If you left your towel out, it's a flannel now.",
+      "A shower's rolling in. Free with every holiday."
+    ] },
+    { "on": "weather.clear", "lines": [
+      "The rain has stopped! Everybody back outside and act like nothing happened.",
+      "Sunshine's back. Resume holiday.",
+      "The clouds have cleared. You may now complain about the heat again.",
+      "And the sun returns to {planet}. Mind the puddles.",
+      "Blue skies again. That'll be the nice weather we ordered.",
+      "Rain's over. Towels should be dry by Thursday."
+    ] },
+    { "on": "dusk", "lines": [
+      "The sun's going down on {planet}. Lights on, shoes off, drinks up.",
+      "Sunset, everyone. Stop what you're doing and go 'ooh'.",
+      "Evening falls across the resort. The night shift takes over. Hello. I'm also the night shift.",
+      "That's dusk. If you're sunburnt, it's too late now.",
+      "Twilight on {planet}. The lamps are coming on and the moths are thrilled.",
+      "Day's done. Time to find out what this place is like after dark."
+    ] },
+    { "on": "dawn", "lines": [
+      "Good morning, {planet}! The sun's up. Some of you haven't been to bed. I'm not judging.",
+      "Dawn over the resort. First one to the sunloungers wins.",
+      "Rise and shine! Breakfast is served and the sea's been switched on.",
+      "It's a brand new day. Yesterday's mistakes have been swept under the sand.",
+      "Morning, campers! Another beautiful day in paradise, legally speaking.",
+      "The sun's back. Let's all pretend to be morning people."
+    ] },
+    { "on": "level.up", "lines": [
+      "Level {0}! {planet} is now officially a '{1}'. It says so on the certificate.",
+      "We've hit level {0}! From today, please refer to this planet as '{1}'.",
+      "Promotion! {planet} reaches level {0}. New title: {1}. New toys: unlocked.",
+      "Level {0}, everybody! The guidebooks now list us under '{1}'.",
+      "Ding! Level {0}. Management has bought itself a cake that says '{1}'.",
+      "{planet} is level {0}: '{1}'. New things to build. Go on. Treat yourself."
+    ] },
+    { "on": "objective.done", "lines": [
+      "Objective complete: '{0}'. Somebody's getting a gold star.",
+      "'{0}'? Done. Tick. Next!",
+      "Management has achieved '{0}'. I knew they had it in them. I didn't. But still.",
+      "That's '{0}' sorted. The bonus is in the bank.",
+      "Another one off the list: '{0}'. We're on a roll.",
+      "'{0}', complete! Pop the cork. The cheap one."
+    ] },
+    { "on": "guests.milestone", "lines": [
+      "We now have {0} guests on {planet}! That's {0} towels to wash.",
+      "{0} guests! I remember when it was just me and a crab.",
+      "Population milestone: {0} holidaymakers. The buffet has been reinforced.",
+      "{0} guests and counting. The planet's getting properly busy.",
+      "There are now {0} people on holiday here. Not one has requested a song. Rude.",
+      "{0} guests! If you all jump at once... please don't."
+    ] },
+
+    { "on": "missing.food", "lines": [
+      "Guests report being 'peckish', 'starving' and 'about to eat a deckchair'. A restaurant, maybe?",
+      "Food update: there's a queue for the vending machine. We don't have a vending machine.",
+      "To management: people need to eat. Ideally daily. Build something with a kitchen.",
+      "A hungry guest just tried to order the DJ. I'm flattered, but build a restaurant.",
+      "Stomachs are rumbling across {planet}. I thought it was thunder."
+    ] },
+    { "on": "missing.fun", "lines": [
+      "Guests are bored. One has started a pebble collection. Send attractions.",
+      "Entertainment update: there isn't any. I'm doing my best, but I'm one man.",
+      "To management: people want something to DO. A ride. A slide. A slightly exciting bench.",
+      "Boredom levels critical. A guest just asked me to read out the phone book. I did.",
+      "They came for thrills and got a nice view. Build something that spins."
+    ] },
+    { "on": "missing.rest", "lines": [
+      "Guests are sleeping on benches. The benches are fully booked.",
+      "We appear to have more guests than beds. This is what experts call 'bad'.",
+      "To management: people are napping in the flowerbeds. Rooms, please.",
+      "Accommodation update: a family of four has checked in to a hedge.",
+      "Yawning reported across {planet}. Build some beds before someone nods off in the sea."
+    ] },
+    { "on": "missing.relax", "lines": [
+      "Guests are frazzled. One was seen shouting at a cloud. Pool or spa, please.",
+      "To management: people need to unwind. A pool. A spa. A big calm puddle.",
+      "Stress levels rising. Somebody tried to relax in the fountain and got stuck.",
+      "Nowhere to chill out on {planet}. The guests are getting twitchy.",
+      "A resort without a pool is just a car park with sand. Just saying."
+    ] },
+    { "on": "missing.shop", "lines": [
+      "Guests have money and nowhere to spend it. This is a crisis. For us.",
+      "To management: people want souvenirs. They will buy literally anything. Build a shop.",
+      "A guest just offered to buy my headphones. Build a gift shop before I say yes.",
+      "Wallets are open on {planet} and there's nothing to buy. Tragic.",
+      "No shops! How is anyone supposed to prove they've been here?"
+    ] },
+    { "on": "queue.long", "lines": [
+      "Long queues reported. One guest has been waiting so long he's applied for residency.",
+      "The queues are getting silly. Build another one of whatever that is.",
+      "Queue update: still a queue. It now has its own gift shop.",
+      "People are queueing to join the queue. Capacity, management. Capacity.",
+      "If you're in a queue right now, this song goes out to you. It's eleven minutes long."
+    ] },
+    { "on": "money.low", "lines": [
+      "The resort is in the red. I've been asked to play fewer songs. Royalties.",
+      "Money's tight. Management has started checking down the back of the sofas.",
+      "Financial update: no. Just... no.",
+      "We're overdrawn. The bank manager has sent a card. It's not a birthday card.",
+      "The budget's gone. I'm now broadcasting through two tins and a piece of string.",
+      "Economy drive! Please reuse your towels. And your tea bags. And each other's."
+    ] },
+
+    { "on": "bond.love", "lines": [
+      "Love is in the air! {0} and {1} were spotted sharing a milkshake. Two straws.",
+      "Romance alert: {0} and {1} are holding hands. Or tentacles. Hard to tell.",
+      "This one's for {0} and {1}, our newest lovebirds. Get a room. We have several.",
+      "{0} has fallen for {1}. I give it a week. I'm a romantic like that.",
+      "Cupid strikes again: {0} and {1}. The buffet brings people together.",
+      "Aww. {0} and {1}. Somebody alert the wedding planner. And security."
+    ] },
+    { "on": "bond.rival", "lines": [
+      "Trouble in paradise: {0} and {1} both want the same sunlounger.",
+      "A feud is brewing between {0} and {1}. My money's on {1}.",
+      "{0} and {1} are not speaking. Loudly.",
+      "Rivalry update: {0} looked at {1} in 'a tone of voice'.",
+      "{0} versus {1}. Tickets available at reception.",
+      "We're told {0} and {1} have 'history'. It started ten minutes ago."
+    ] },
+    { "on": "review.good", "lines": [
+      "A five-star review from {0}! I'm having it framed.",
+      "{0} just gave us five stars. {0}, you're my favourite. Don't tell the others.",
+      "Five stars from {0}! Somebody tell management they're allowed to smile.",
+      "Top marks from {0}. We'll be insufferable about this for days.",
+      "Another five-star review, this one from {0}. We're getting good at this."
+    ] },
+    { "on": "review.bad", "lines": [
+      "A stinker of a review from {0}. I'd read it out, but there are children listening.",
+      "{0} did not enjoy their stay. They were very clear about it. For nine paragraphs.",
+      "Bad review incoming, from {0}. Somebody hide the suggestion box.",
+      "{0} has left us a review. It's mostly capital letters.",
+      "We've upset {0}. Management is advised to read it and have a little think."
+    ] },
+    { "on": "ad.start", "lines": [
+      "Our new {0} campaign is live! Brace for tourists.",
+      "The {0} campaign has launched. If it works, I want credit. If not, I never said this.",
+      "Marketing's gone big with {0}. The galaxy is about to hear about us.",
+      "{0} is go! I did the voiceover. Nobody asked me to.",
+      "New advertising: {0}. Truthful, tasteful and only slightly exaggerated."
+    ] },
+    { "on": "package.change", "lines": [
+      "New holiday package on sale: {0}. Expect a different sort of guest.",
+      "We're now selling the {0}. The brochures have been reprinted. Again.",
+      "The {0} is now our headline deal. Travel agents have been notified.",
+      "Package change! It's the {0} from here on. Adjust your expectations accordingly.",
+      "{planet} is now a '{0}' sort of planet. Fancy."
+    ] },
+
+    { "on": "event.complaint", "lines": [
+      "The complaints desk has a live one. Management to reception, please.",
+      "A guest would like 'a word'. It's never just the one word.",
+      "Complaint incoming. I've read it. It's a cracker.",
+      "Somebody's unhappy about something ridiculous again. Management, you're up.",
+      "We've had a formal complaint. In triplicate. With diagrams.",
+      "A guest has a grievance. Bring tea and patience."
+    ] },
+    { "on": "event.wedding", "lines": [
+      "Wedding bells on {planet}! What could possibly go wrong? Management, go and find out.",
+      "There's a wedding today, and there's already a problem. There's always a problem.",
+      "Here comes the bride. Here also comes a crisis. Management to the marquee.",
+      "We've got a wedding on and I'm hearing the word 'disaster'. Lovely.",
+      "It's somebody's big day, and it's going sideways. Management, help.",
+      "Wedding update: confetti, tears and at least one emergency."
+    ] },
+    { "on": "event.celebrity", "lines": [
+      "Rumour has it someone VERY famous is on their way. Act natural. Not like that.",
+      "A celebrity is inbound! Hide the bins. Fluff the pillows. Smile.",
+      "VIP alert! Somebody off the telly is landing shortly. Best behaviour, {planet}.",
+      "We've got a star arriving. Show them a good time and we'll never hear the end of it.",
+      "Famous person approaching! Everyone look busy and expensive.",
+      "Red carpet time. We don't have a red carpet. Somebody paint a towel."
+    ] },
+    { "on": "event.escape", "lines": [
+      "This is not a drill: something has escaped. Several somethings. Catch them!",
+      "Runaways on the loose! If you see one, grab it. Gently. They bite.",
+      "Escape alert! Management, get out there and round them up.",
+      "They're out! They're fast! They're heading for the buffet!",
+      "Would the owner of several escaped creatures please catch them. Quickly.",
+      "Jailbreak on {planet}! Catch them before they learn to fly the ships."
+    ] },
+    { "on": "event.inspector", "lines": [
+      "An inspector has arrived. Clipboard, grey suit, no smile. Everybody clean something.",
+      "Surprise inspection! Quick, hide the... everything.",
+      "The inspector's here. If the place is spotless, we're fine. Is it spotless?",
+      "Inspection in progress. I've hidden under my desk. It's mostly clean under here.",
+      "A person with a clipboard is looking at our bins. Fingers crossed, {planet}."
+    ] },
+    { "on": "event.meteor", "lines": [
+      "Look up! Meteor shower over {planet}. No extra charge.",
+      "Shooting stars overhead! Make a wish. I wished for a pay rise.",
+      "The sky's putting on a show. Meteor shower, everyone. Ooh. Aah.",
+      "Meteors! Totally safe. Probably. Enjoy the view.",
+      "It's raining space rocks, in the pretty way. Heads up, {planet}.",
+      "A meteor shower! Best seats are anywhere. It's the sky."
+    ] },
+    { "on": "event.pirates", "lines": [
+      "Um. We appear to be surrounded by space pirates. They'd like a word with management.",
+      "Pirate ship in orbit! They've made a demand. It's... not what I expected.",
+      "Ahoy! Space pirates off the port bow. Their captain is holding a songbook.",
+      "Pirates! Stay calm. Hide your valuables. Warm up your singing voice.",
+      "We've been boarded, sort of. Management, the pirates want to talk."
+    ] },
+    { "on": "event.lost", "lines": [
+      "Lost property is making a noise. Management, could you pop down?",
+      "Something odd has turned up in lost property. Odder than usual.",
+      "Would whoever left a mystery at reception please come and collect it.",
+      "The lost property box needs a grown-up. Management, that's you.",
+      "Reception reports 'a situation' in the lost-and-found."
+    ] },
+    { "on": "event.odd", "lines": [
+      "Something peculiar is happening. Management, your attention please.",
+      "We've got a situation. Not a bad one. Just a weird one.",
+      "Management to the front desk. Bring an open mind.",
+      "Well, this is new. Decision needed, management.",
+      "Reports are coming in of 'a thing'. Details are, frankly, baffling.",
+      "It's one of those days on {planet}. Management, you'll want to see this."
+    ] },
+    { "on": "event.staff", "lines": [
+      "The staff would like a word with management. They've brought placards.",
+      "Staff meeting in progress. I'm staff. I'm in it. Send biscuits.",
+      "A message from your hard-working staff: 'Oi.'",
+      "Trouble below stairs. Management to the staff room.",
+      "The team has demands. Reasonable ones. Mostly."
+    ] },
+    { "on": "event.windfall", "lines": [
+      "Good news for once! Management, check your post.",
+      "Something nice has happened. I know. I'm surprised too.",
+      "An unexpected envelope has arrived. It's not a bill. Probably.",
+      "Lady Luck has popped by {planet}. Management, don't mess it up.",
+      "A bit of good fortune! Decide what to do with it, management."
+    ] }
   ]
 }

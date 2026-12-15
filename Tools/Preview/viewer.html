@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Planet Resort preview</title>
+<style>html, body { margin: 0; background: #222; } canvas { display: block; }</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from '/node_modules/three/build/three.module.js';
+
+// ---------------------------------------------------------------------------------------------
+// Unity → three.js. Unity is left-handed and front faces satisfy Cross(b-a, c-a) → viewer. three.js is
+// right-handed with CCW front faces. Mirroring Z and swapping two indices per triangle maps one onto the
+// other exactly, so a model looks the same as in Unity and a wrongly wound primitive shows up as a hole
+// (materials are single-sided on purpose).
+// ---------------------------------------------------------------------------------------------
+const srgb = v => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+const LUT = new Float32Array(256); for (let i = 0; i < 256; i++) LUT[i] = srgb(i);
+
+function geometry(m) {
+  const n = m.p.length / 3;
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), emi = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = m.p[i * 3]; pos[i * 3 + 1] = m.p[i * 3 + 1]; pos[i * 3 + 2] = -m.p[i * 3 + 2];
+    nor[i * 3] = m.n[i * 3]; nor[i * 3 + 1] = m.n[i * 3 + 1]; nor[i * 3 + 2] = -m.n[i * 3 + 2];
+    col[i * 3] = LUT[m.c[i * 4]]; col[i * 3 + 1] = LUT[m.c[i * 4 + 1]]; col[i * 3 + 2] = LUT[m.c[i * 4 + 2]];
+    emi[i] = m.c[i * 4 + 3] / 255;
+  }
+  const idx = new Uint32Array(m.i.length);
+  for (let i = 0; i < m.i.length; i += 3) { idx[i] = m.i[i]; idx[i + 1] = m.i[i + 2]; idx[i + 2] = m.i[i + 1]; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('emis', new THREE.BufferAttribute(emi, 1));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingBox(); g.computeBoundingSphere();
+  return g;
+}
+
+/** Vertex-coloured lit material; colour alpha (attribute emis) is the night-emissive mask. */
+function modelMaterial(night, emisIsAlpha = false) {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uGlow = { value: night ? 2.4 : 0.12 };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float emis;\nvarying float vEmis;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvEmis = emis;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vEmis;\nuniform float uGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * vEmis * uGlow;');
+  };
+  return mat;
+}
+
+function lights(scene, night, dir = new THREE.Vector3(-0.55, 1.0, 0.45), shadowSize = 0) {
+  const sun = new THREE.DirectionalLight(night ? 0x8fa6ff : 0xfff1d6, night ? 0.35 : 2.5);
+  sun.position.copy(dir.clone().normalize().multiplyScalar(60));
+  const hemi = new THREE.HemisphereLight(night ? 0x26305e : 0xcfe8ff, night ? 0x10121f : 0xb9a58a, night ? 0.55 : 1.55);
+  scene.add(sun, hemi);
+  if (shadowSize > 0) {
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    const c = sun.shadow.camera; c.left = -shadowSize; c.right = shadowSize; c.top = shadowSize; c.bottom = -shadowSize; c.near = 1; c.far = 200;
+    sun.shadow.bias = -0.0015; sun.shadow.normalBias = 0.02;
+    c.updateProjectionMatrix();
+  }
+  return sun;
+}
+
+let renderer = null;
+function getRenderer(w, h) {
+  if (!renderer) {
+    renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  }
+  renderer.setPixelRatio(1);
+  renderer.setSize(w, h, false);
+  return renderer;
+}
+
+const cache = new Map();
+async function load(url) {
+  if (!cache.has(url)) cache.set(url, fetch(url + '?t=' + Date.now()).then(r => { if (!r.ok) throw new Error(url + ' → ' + r.status); return r.json(); }));
+  return cache.get(url);
+}
+
+function label(ctx, x, y, w, lines, night) {
+  ctx.textBaseline = 'top';
+  let yy = y + 8;
+  lines.forEach((t, i) => {
+    ctx.font = i === 0 ? '600 15px system-ui, sans-serif' : '12px system-ui, sans-serif';
+    ctx.fillStyle = night ? (i === 0 ? '#ffffff' : '#aeb7d6') : (i === 0 ? '#1c2333' : '#5b6477');
+    ctx.fillText(t, x + 10, yy, w - 16);
+    yy += i === 0 ? 19 : 15;
+  });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Model contact sheets
+// ---------------------------------------------------------------------------------------------
+function person() {
+  // A 0.22-unit tourist for scale.
+  const g = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ color: 0xe0527a });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.07, 3, 8), mat); body.position.y = 0.08;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 8), new THREE.MeshLambertMaterial({ color: 0xf2c9a0 })); head.position.y = 0.178;
+  g.add(body, head); g.traverse(o => { o.castShadow = true; });
+  return g;
+}
+
+function buildModelScene(e, opt) {
+  const night = !!opt.night;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(night ? 0x141a33 : 0xe9eef3);
+  const geo = geometry(e.mesh);
+  const mesh = new THREE.Mesh(geo, modelMaterial(night));
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+
+  const bb = geo.boundingBox;
+  const half = Math.max(e.w, e.d, bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.5;
+  const top = Math.max(bb.max.y, 0.2);
+  const groundR = half * 1.18 + 0.3;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(groundR, 48), new THREE.MeshLambertMaterial({ color: night ? 0x2a3152 : 0xc9d3c0 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = e.water ? -0.02 : 0; ground.receiveShadow = true;
+  scene.add(ground);
+
+  // Footprint outline (the area the game reserves) and a tick on the +Z (entrance) side.
+  if (e.w > 0 && opt.footprint !== false) {
+    const FY = 0.046; // just above the automatic foundation skirt
+    const pts = [];
+    if (e.shape === 'circle') for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * e.w / 2, FY, Math.sin(a) * e.w / 2)); }
+    else { const x = e.w / 2, z = e.d / 2; pts.push(new THREE.Vector3(-x, FY, -z), new THREE.Vector3(x, FY, -z), new THREE.Vector3(x, FY, z), new THREE.Vector3(-x, FY, z), new THREE.Vector3(-x, FY, -z)); }
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: night ? 0x6f7fd0 : 0xd0493f })));
+    const zf = -(e.shape === 'circle' ? e.w / 2 : e.d / 2); // Unity +Z is three -Z
+    const tick = [new THREE.Vector3(-0.08, 0.012, zf - 0.04), new THREE.Vector3(0, 0.012, zf - 0.2), new THREE.Vector3(0.08, 0.012, zf - 0.04)];
+    scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(tick), new THREE.LineBasicMaterial({ color: night ? 0x6f7fd0 : 0xd0493f })));
+  }
+  if (opt.person !== false) {
+    const p = person();
+    const zf = -(e.shape === 'circle' ? e.w / 2 : e.d / 2);
+    p.position.set(Math.min(half * 0.55, 0.9), 0, zf - 0.16);
+    scene.add(p);
+  }
+
+  const yaw = (opt.yaw ?? 32) * Math.PI / 180, pitch = (opt.pitch ?? 30) * Math.PI / 180;
+  const centre = new THREE.Vector3(0, top * 0.42, 0);
+  const radius = Math.sqrt(half * half * 1.25 + top * top * 0.3) + 0.12;
+  const fov = 24;
+  const dist = radius / Math.sin(fov * Math.PI / 360) * 1.02;
+  const cam = new THREE.PerspectiveCamera(fov, opt.aspect ?? 1, 0.1, 500);
+  // Unity camera at (+x, +y, +z) looking at the front (+Z) and right (+X) faces → three (+x, +y, -z).
+  cam.position.set(centre.x + Math.sin(yaw) * Math.cos(pitch) * dist, centre.y + Math.sin(pitch) * dist, centre.z - Math.cos(yaw) * Math.cos(pitch) * dist);
+  cam.lookAt(centre);
+  // Key light from the viewer's upper left so the front face is lit and the right face is in soft shade.
+  const ld = new THREE.Vector3(Math.sin(yaw - 0.95), 1.15, -Math.cos(yaw - 0.95));
+  const sun = lights(scene, night, ld, Math.max(groundR, top) * 1.3 + 1);
+  sun.target.position.copy(centre); scene.add(sun.target);
+  return { scene, cam, dispose: () => { geo.dispose(); } };
+}
+
+window.renderSheet = async function (spec) {
+  const data = await load('/out/data/models.json');
+  const byKey = new Map(data.entries.map(e => [e.group + '|' + e.key, e]));
+  const items = spec.items.map(k => byKey.get(k)).filter(Boolean);
+  const cols = spec.cols, cell = spec.cell, ch = Math.round(cell * (spec.cellAspect ?? 1));
+  const rows = Math.ceil(items.length / cols);
+  const head = spec.title ? 40 : 0;
+  const cv = document.createElement('canvas'); cv.width = cols * cell; cv.height = rows * ch + head;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = spec.night ? '#141a33' : '#e9eef3'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (spec.title) { ctx.fillStyle = spec.night ? '#fff' : '#1c2333'; ctx.font = '700 20px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText(spec.title, 12, 21); }
+  const r = getRenderer(cell, ch);
+  items.forEach((e, i) => {
+    const s = buildModelScene(e, { night: spec.night, yaw: spec.yaw, pitch: spec.pitch, aspect: cell / ch, person: spec.person, footprint: spec.footprint });
+    r.render(s.scene, s.cam);
+    const x = (i % cols) * cell, y = Math.floor(i / cols) * ch + head;
+    ctx.drawImage(r.domElement, x, y);
+    ctx.strokeStyle = spec.night ? '#2b345c' : '#d4dbe3'; ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, ch - 1);
+    const dims = e.w > 0 ? `${(+e.w).toFixed(1)}×${(+e.d).toFixed(1)}${e.shape === 'circle' ? ' ○' : ''}  h ${(+e.height).toFixed(2)}  ${e.tris} tris` : `${e.tris} tris`;
+    label(ctx, x, y, cell, [e.label, dims], spec.night);
+    s.dispose();
+  });
+  return cv.toDataURL('image/png');
+};
+
+// ---------------------------------------------------------------------------------------------
+// Planets
+// ---------------------------------------------------------------------------------------------
+function oceanMaterial(colors, night) {
+  const c = k => new THREE.Color(colors[k] || '#3fc1e0');
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.FrontSide,
+    uniforms: { uShallow: { value: c('water') }, uDeep: { value: c('waterDeep') }, uFoam: { value: c('foam') }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uNight: { value: night ? 1 : 0 } },
+    vertexShader: `attribute float emis; varying float vS; varying vec3 vN; varying vec3 vV;
+      void main(){ vS = emis; vN = normalize(mat3(modelMatrix) * normal); vec4 wp = modelMatrix * vec4(position,1.0); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix * viewMatrix * wp; }`,
+    fragmentShader: `uniform vec3 uShallow, uDeep, uFoam, uSun; uniform float uNight; varying float vS; varying vec3 vN; varying vec3 vV;
+      void main(){
+        float s = smoothstep(0.0, 1.0, vS);
+        vec3 col = mix(uDeep, uShallow, s);
+        float foam = smoothstep(0.90, 0.985, vS);
+        col = mix(col, uFoam, foam * 0.75);
+        float ndl = clamp(dot(vN, uSun), 0.0, 1.0);
+        float light = mix(0.38 + 0.82 * ndl, 0.16 + 0.2 * ndl, uNight);
+        vec3 h = normalize(uSun + vV); float spec = pow(max(dot(vN, h), 0.0), 60.0) * 0.5 * (1.0 - uNight);
+        float fres = pow(1.0 - max(dot(vN, vV), 0.0), 3.0);
+        col = col * light + vec3(spec) + fres * 0.10;
+        float alpha = mix(0.90, 0.46, s) + foam * 0.3;
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0));
+        #include <colorspace_fragment>
+      }`
+  });
+}
+
+function atmosphere(radius, color) {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uCol: { value: new THREE.Color(color || '#8fd3ff') } },
+    vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vP = mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 uCol; varying vec3 vN; varying vec3 vP; void main(){ float f = pow(clamp(dot(normalize(vN), normalize(vP)), 0.0, 1.0), 2.2); gl_FragColor = vec4(uCol * f * 0.9, f); }`
+  });
+  return new THREE.Mesh(new THREE.SphereGeometry(radius * 1.075, 64, 48), mat);
+}
+
+function buildPlanet(p, night) {
+  const group = new THREE.Group();
+  const tgeo = geometry(p.terrain);
+  const terrain = new THREE.Mesh(tgeo, modelMaterial(night)); terrain.receiveShadow = true; terrain.castShadow = true;
+  group.add(terrain);
+  const ogeo = geometry(p.ocean);
+  const oceanMat = oceanMaterial(p.colors, night);
+  const ocean = new THREE.Mesh(ogeo, oceanMat); ocean.renderOrder = 2;
+  group.add(ocean);
+
+  // Vegetation: one InstancedMesh per wild item. Matrices are mirrored with S·M·S (S = diag(1,1,-1)).
+  const counts = p.vegDefs.map(() => 0);
+  for (let i = 0; i < p.veg.length; i += 13) counts[p.veg[i]]++;
+  const meshes = p.vegDefs.map((d, k) => { const m = new THREE.InstancedMesh(geometry(d.mesh), modelMaterial(night), Math.max(1, counts[k])); m.count = 0; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m; });
+  const M = new THREE.Matrix4();
+  for (let i = 0; i < p.veg.length; i += 13) {
+    const v = p.veg, k = v[i], im = meshes[k];
+    // columns right, up, forward, pos (Unity) → mirrored: negate z row and z column.
+    M.set(v[i + 1], v[i + 4], -v[i + 7], v[i + 10],
+          v[i + 2], v[i + 5], -v[i + 8], v[i + 11],
+          -v[i + 3], -v[i + 6], v[i + 9], -v[i + 12],
+          0, 0, 0, 1);
+    im.setMatrixAt(im.count++, M);
+  }
+  meshes.forEach(m => { m.instanceMatrix.needsUpdate = true; });
+  return { group, oceanMat };
+}
+
+/** views: [{ lat, lon }] in degrees relative to the start site (lon 0 = start site facing camera), or { coast: true }. */
+window.renderPlanet = async function (spec) {
+  const p = await load('/out/data/planet_' + spec.id + '.json');
+  const night = !!spec.night;
+  const W = spec.size, H = spec.size;
+  const cols = spec.cols ?? 2, rows = Math.ceil(spec.views.length / cols);
+  const cv = document.createElement('canvas'); cv.width = cols * W; cv.height = rows * H;
+  const ctx = cv.getContext('2d');
+  const r = getRenderer(W, H);
+  const R = p.radius;
+  const start = new THREE.Vector3(p.start[0], p.start[1], -p.start[2]).normalize();
+
+  spec.views.forEach((view, i) => {
+    const scene = new THREE.Scene();
+    const { group, oceanMat } = buildPlanet(p, night);
+    scene.add(group);
+    const cam = new THREE.PerspectiveCamera(view.coast ? 38 : 30, W / H, 0.5, 1000);
+    let sunDir;
+    if (view.coast) {
+      scene.background = new THREE.Color(night ? (p.colors.skyNight || '#0b1030') : (p.colors.skyDay || '#6ec3f4'));
+      const up = start.clone();
+      const east = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), up).normalize();
+      const north = new THREE.Vector3().crossVectors(up, east).normalize();
+      const az = (view.az ?? 30) * Math.PI / 180, distBack = view.back ?? 13, h = view.height ?? 8.5;
+      const back = north.clone().multiplyScalar(-Math.cos(az)).addScaledVector(east, Math.sin(az));
+      cam.position.copy(up.clone().multiplyScalar(R + h).addScaledVector(back, distBack));
+      cam.up.copy(up);
+      cam.lookAt(up.clone().multiplyScalar(R + 0.3));
+      sunDir = up.clone().multiplyScalar(1.0).addScaledVector(east, -0.75).addScaledVector(north, 0.35).normalize();
+      const sun = lights(scene, night, sunDir, 26);
+      sun.position.copy(up.clone().multiplyScalar(R).addScaledVector(sunDir, 80));
+      sun.target.position.copy(up.clone().multiplyScalar(R)); scene.add(sun.target);
+      // Hemisphere light "up" should follow the local up.
+      scene.children.forEach(o => { if (o.isHemisphereLight) o.position.copy(up); });
+    } else {
+      scene.background = new THREE.Color(night ? 0x05060f : 0x0c1230);
+      scene.add(atmosphere(R, p.colors.atmosphere));
+      // Rotate the camera around the planet relative to the start site.
+      const lon = (view.lon ?? 0) * Math.PI / 180, lat = (view.lat ?? 15) * Math.PI / 180;
+      const axisY = new THREE.Vector3(0, 1, 0);
+      let dir = start.clone(); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); dir.normalize();
+      dir.applyAxisAngle(axisY, lon);
+      const side = new THREE.Vector3().crossVectors(axisY, dir).normalize();
+      dir.applyAxisAngle(side, -lat);
+      if (view.pole) dir.set(0.02, view.pole, 0.02).normalize();
+      cam.position.copy(dir.clone().multiplyScalar(R * 4.35));
+      cam.lookAt(0, 0, 0);
+      const right = new THREE.Vector3().crossVectors(cam.up, dir).normalize();
+      const camUp = new THREE.Vector3().crossVectors(dir, right).normalize();
+      sunDir = dir.clone().addScaledVector(right, -0.75).addScaledVector(camUp, 0.55).normalize();
+      lights(scene, night, sunDir, 0);
+    }
+    oceanMat.uniforms.uSun.value.copy(sunDir);
+    r.render(scene, cam);
+    const x = (i % cols) * W, y = Math.floor(i / cols) * H;
+    ctx.drawImage(r.domElement, x, y);
+    const text = i === 0 ? `${p.name} (${p.id}) — land ${p.stats.land.toFixed(0)}%, ${p.stats.veg} wild items` : (view.name || '');
+    ctx.font = '600 16px system-ui, sans-serif'; ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x + 8, y + 8, ctx.measureText(text).width + 16, text ? 26 : 0);
+    ctx.fillStyle = '#fff'; ctx.fillText(text, x + 16, y + 13);
+    scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  });
+  return cv.toDataURL('image/png');
+};
+
+window.listModels = async function () {
+  const data = await load('/out/data/models.json');
+  return { variant: data.variant, theme: data.theme, level: data.level, entries: data.entries.map(e => ({ group: e.group, key: e.key, id: e.id, cat: e.cat, tris: e.tris })) };
+};
+window.listPlanets = async function () { return (await load('/out/data/index.json')).exported; };
+window.viewerReady = true;
+</script>
+</body>
+</html>

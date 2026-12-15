@@ -69,7 +69,7 @@ namespace PlanetResort.Core
 
         /// <summary>Names of the JSON documents under Resources/Data.</summary>
         public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature" };
-        public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events";
+        public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events", ShipsFile = "ships";
 
         /// <param name="read">Returns the JSON text for a document name, or null if missing.</param>
         public static GameData Load(Func<string, string> read)
@@ -101,7 +101,7 @@ namespace PlanetResort.Core
             var eco = Parse<EconomyFile>(read(EconomyFile)) ?? new EconomyFile();
             d.Packages = eco.packages ?? new PackageDef[0];
             d.Ads = eco.ads ?? new AdDef[0];
-            d.Ships = eco.ships ?? new ShipDef[0];
+            d.Ships = (Parse<ShipFile>(read(ShipsFile)) ?? new ShipFile()).ships ?? new ShipDef[0];
             d.Levels = eco.levels ?? new LevelDef[0];
             d.Objectives = eco.objectives ?? new ObjectiveDef[0];
 

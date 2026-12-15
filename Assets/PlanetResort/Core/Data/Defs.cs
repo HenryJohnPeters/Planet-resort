@@ -108,6 +108,8 @@ namespace PlanetResort.Core
     {
         public string id, name;
         public string primary, secondary, roof, accent;
+        /// <summary>Optional cosmetic pack id; empty = free for everyone.</summary>
+        public string pack;
     }
 
     /// <summary>An architectural theme: re-skins shared material slots and adds ornaments scaled to the footprint.</summary>
@@ -116,6 +118,8 @@ namespace PlanetResort.Core
     {
         public string id, name, desc;
         public int unlock = 1;
+        /// <summary>Optional cosmetic pack id; empty = earned by levelling up.</summary>
+        public string pack;
         public string trim, wood, stone, metal, glass, light;
         /// <summary>Ornament parts. p is in normalised footprint space: x,z in [-1,1], y in building heights.</summary>
         public PartDef[] ornaments;
@@ -288,6 +292,8 @@ namespace PlanetResort.Core
         public string id, name, desc;
         public int unlock = 1;
         public int cost;
+        /// <summary>Optional expansion pack id; empty = part of the base game.</summary>
+        public string pack;
         public int seed = 1;
         public float radius = 40f;
         /// <summary>Higher = more ocean. Roughly the continental noise value that becomes shoreline.</summary>
@@ -313,6 +319,7 @@ namespace PlanetResort.Core
     [Serializable] public class StyleFile { public VariantDef[] variants; public ThemeDef[] themes; public PathStyleDef[] paths; }
     [Serializable] public class PlanetFile { public PlanetDef[] planets; }
     [Serializable] public class PeopleFile { public SpeciesDef[] species; public TraitDef[] traits; public ThoughtDef[] thoughts; public ReviewTemplate[] reviews; }
-    [Serializable] public class EconomyFile { public PackageDef[] packages; public AdDef[] ads; public ShipDef[] ships; public LevelDef[] levels; public ObjectiveDef[] objectives; }
+    [Serializable] public class EconomyFile { public PackageDef[] packages; public AdDef[] ads; public LevelDef[] levels; public ObjectiveDef[] objectives; }
+    [Serializable] public class ShipFile { public ShipDef[] ships; }
     [Serializable] public class EventFile { public EventDef[] events; public RadioLine[] radio; }
 }

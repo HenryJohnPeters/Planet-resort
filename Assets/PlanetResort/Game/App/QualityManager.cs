@@ -1,0 +1,120 @@
+using System;
+using UnityEngine;
+
+namespace PlanetResort.Game
+{
+    /// <summary>
+    /// Keeps the frame rate steady without making the planet look empty. Resolution is the first thing to
+    /// give (the world renders into a scaled buffer while the UI stays crisp), then vegetation density and
+    /// particle counts; crowd *numbers* are the last resort, and distant guests drop to cheaper impostors
+    /// long before any are hidden. Runs automatically unless the player pins a tier.
+    /// </summary>
+    public sealed class QualityManager
+    {
+        public struct Profile
+        {
+            public float renderScale;       // 0.55..1 of native resolution for the 3D view
+            public int msaa;                // 0, 2 or 4
+            public int crowdDetailed;       // guests drawn with the animated mesh
+            public int crowdTotal;          // guests drawn at all (the rest become impostor dots)
+            public int simCap;              // guests simulated individually
+            public float vegetation;        // 0..1
+            public float particles;         // 0..1
+            public bool glow;               // night-light halos
+        }
+
+        public static readonly Profile Low = new Profile { renderScale = 0.7f, msaa = 0, crowdDetailed = 250, crowdTotal = 1200, simCap = 1200, vegetation = 0.55f, particles = 0.5f, glow = false };
+        public static readonly Profile Medium = new Profile { renderScale = 0.85f, msaa = 2, crowdDetailed = 600, crowdTotal = 2500, simCap = 2500, vegetation = 0.8f, particles = 0.8f, glow = true };
+        public static readonly Profile High = new Profile { renderScale = 1f, msaa = 4, crowdDetailed = 1200, crowdTotal = 4000, simCap = 4000, vegetation = 1f, particles = 1f, glow = true };
+
+        public Profile Current { get; private set; } = Medium;
+        public QualityTier ActiveTier { get; private set; } = QualityTier.Medium;
+        public int TargetFps { get; private set; } = 60;
+        public float AverageFrameMs { get; private set; } = 16.6f;
+        public bool BatterySaverActive { get; private set; }
+        public event Action Changed;
+
+        readonly Settings settings;
+        float slowTime, fastTime, checkTimer;
+        float dynamicScale = 1f;
+        float batteryTimer;
+        bool autoStarted;
+
+        public QualityManager(Settings settings)
+        {
+            this.settings = settings;
+            QualitySettings.vSyncCount = 0;
+            settings.Changed += Reconfigure;
+            Reconfigure();
+        }
+
+        /// <summary>First guess for a device nobody has profiled yet.</summary>
+        static QualityTier GuessTier()
+        {
+            int mem = SystemInfo.systemMemorySize, gpuMem = SystemInfo.graphicsMemorySize, cores = SystemInfo.processorCount;
+            if (!Application.isMobilePlatform) return QualityTier.High;
+            if (mem >= 7000 && cores >= 8 && gpuMem >= 3000) return QualityTier.High;
+            if (mem >= 3500 && cores >= 6) return QualityTier.Medium;
+            return QualityTier.Low;
+        }
+
+        void Reconfigure()
+        {
+            bool saver = settings.BatterySaver || BatterySaverActive;
+            if (settings.Quality != QualityTier.Auto) { ActiveTier = settings.Quality; dynamicScale = 1f; }
+            else if (!autoStarted) { ActiveTier = GuessTier(); autoStarted = true; }
+            QualityTier tier = ActiveTier;
+            Profile p = tier == QualityTier.Low ? Low : tier == QualityTier.High ? High : Medium;
+            if (saver)
+            {
+                p.renderScale = Mathf.Min(p.renderScale, 0.75f);
+                p.msaa = 0; p.particles *= 0.6f; p.vegetation *= 0.8f;
+                p.crowdDetailed = Mathf.Min(p.crowdDetailed, 350);
+            }
+            p.renderScale = Mathf.Clamp(p.renderScale * dynamicScale, 0.55f, 1f);
+            Current = p;
+            TargetFps = saver ? 30 : settings.TargetFps;
+            Application.targetFrameRate = TargetFps;
+            QualitySettings.antiAliasing = p.msaa;
+            Changed?.Invoke();
+        }
+
+        public void Tick(float unscaledDt)
+        {
+            if (unscaledDt <= 0f || unscaledDt > 0.5f) return; // ignore hitches from loading or app resume
+            AverageFrameMs = Mathf.Lerp(AverageFrameMs, unscaledDt * 1000f, 0.05f);
+
+            batteryTimer -= unscaledDt;
+            if (batteryTimer <= 0f)
+            {
+                batteryTimer = 30f;
+                bool low = settings.AutoBatterySaver && SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0f && SystemInfo.batteryLevel < 0.2f;
+                if (low != BatterySaverActive) { BatterySaverActive = low; Reconfigure(); }
+            }
+
+            if (settings.Quality != QualityTier.Auto) return;
+            float target = 1000f / TargetFps;
+            if (AverageFrameMs > target * 1.18f) { slowTime += unscaledDt; fastTime = 0f; }
+            else if (AverageFrameMs < target * 1.03f) { fastTime += unscaledDt; slowTime = 0f; }
+            else { slowTime = Mathf.Max(0f, slowTime - unscaledDt); fastTime = 0f; }
+
+            checkTimer -= unscaledDt;
+            if (checkTimer > 0f) return;
+            checkTimer = 1f;
+            if (slowTime > 2.5f)
+            {
+                slowTime = 0f;
+                // Resolution first; only then step the whole tier down.
+                if (dynamicScale > 0.72f) dynamicScale -= 0.08f;
+                else if (ActiveTier > QualityTier.Low) { ActiveTier--; dynamicScale = 0.92f; }
+                Reconfigure();
+            }
+            else if (fastTime > 12f)
+            {
+                fastTime = 0f;
+                if (dynamicScale < 1f) { dynamicScale = Mathf.Min(1f, dynamicScale + 0.08f); Reconfigure(); }
+                else if (ActiveTier < QualityTier.High && ActiveTier < GuessTier() + 1) { ActiveTier++; dynamicScale = 0.85f; Reconfigure(); }
+            }
+        }
+    }
+}

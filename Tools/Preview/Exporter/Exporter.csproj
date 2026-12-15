@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Off-engine model/planet exporter for the preview renderer (see ../README.md). Never compiled by Unity. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>CS0649;CS0414;CS0067</NoWarn>
+    <DefineConstants>$(DefineConstants);PLANETRESORT_OFFENGINE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/PlanetResort/Core/**/*.cs" LinkBase="Core" />
+    <Compile Include="../../UnityShim/*.cs" LinkBase="Shim" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>

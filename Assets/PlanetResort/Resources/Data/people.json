@@ -1,20 +1,678 @@
 {
   "species": [
-    { "id": "human", "name": "Human", "plural": "Humans", "desc": "Sunburn enthusiasts.", "body": "human", "colors": ["#F2C8A0", "#C98E62", "#8A5A3C", "#F7D9B8"], "likes": [1, 1, 1, 1, 1], "wealth": 1, "unlock": 1,
-      "firstNames": ["Pat", "Sam", "Alex", "Robin", "Jo", "Casey"], "lastNames": ["Smith", "Okafor", "Tanaka", "Garcia", "Novak"] }
+    {
+      "id": "human", "name": "Human", "plural": "Humans", "body": "human", "unlock": 1,
+      "desc": "Sunburn enthusiasts from a damp blue planet. Will queue for anything, then complain about the queue.",
+      "colors": ["#F6D3B0", "#E8B88E", "#C98E62", "#A06A44", "#7A4E32", "#F9E0C8"],
+      "scale": 1.0, "speed": 1.0, "wealth": 1.0,
+      "likes": [1.0, 1.0, 1.0, 1.0, 1.0],
+      "loves": "pool", "hates": "future",
+      "firstNames": ["Barry", "Sharon", "Nigel", "Doreen", "Keith", "Maureen", "Gary", "Linda", "Trevor", "Brenda", "Colin", "Pauline", "Derek", "Tracey", "Clive", "Janet"],
+      "lastNames": ["Butterworth", "Pemberton", "Higginbottom", "Okafor-Smythe", "Ramsbottom", "Tanaka-Jones", "Winterbourne", "Postlethwaite", "Nkemelu", "Crumb", "Patel-Hargreaves", "Sidebottom"]
+    },
+    {
+      "id": "gloop", "name": "Gloopling", "plural": "Glooplings", "body": "blob", "unlock": 1,
+      "desc": "Cheerful gelatinous blobs. Eat constantly, have no pockets, and leave every chair slightly damp.",
+      "colors": ["#7FE0B0", "#6FD3E8", "#B5F06E", "#F0A6E0", "#FFD76E"],
+      "scale": 0.9, "speed": 0.8, "wealth": 0.8,
+      "likes": [1.5, 0.9, 1.1, 1.2, 0.7],
+      "loves": "food", "hates": "ride",
+      "firstNames": ["Blorp", "Squidge", "Globbert", "Wobbleen", "Splodge", "Gloria", "Oozy", "Plop", "Jellifer", "Slurpo", "Bubbla", "Dribbs", "Gunther", "Squelch"],
+      "lastNames": ["Gloopington", "McSplat", "Von Ooze", "Dripsworth", "Puddleby", "Slimewell", "Wobbleton", "the Viscous", "Squelchford", "Blobson", "of the Third Puddle"]
+    },
+    {
+      "id": "zorb", "name": "Zorblaxian", "plural": "Zorblaxians", "body": "human", "unlock": 3,
+      "desc": "Lime-green party animals with two volume settings: loud and asleep. Consider museums a form of punishment.",
+      "colors": ["#8EE04A", "#5FCB5A", "#C6F05A", "#3FC98C", "#A8E86A"],
+      "scale": 0.95, "speed": 1.15, "wealth": 0.9,
+      "likes": [1.2, 1.5, 0.7, 0.8, 1.0],
+      "loves": "night", "hates": "landmark",
+      "firstNames": ["Zap", "Zib", "Xanthe", "Vroom", "Kazoo", "Zelda", "Blitz", "Fizz", "Quark", "Zeppo", "Wizz", "Jinx", "Razzle", "Zuzu"],
+      "lastNames": ["Zorbleflax", "Partyzoid", "Xx-Tremm", "Von Zoom", "Glitterax", "Discotron", "Whoopsalot", "Zingfizzle", "Maximus-Fun", "Krakatoot", "Boomshaka"]
+    },
+    {
+      "id": "lofti", "name": "Loftian", "plural": "Loftians", "body": "tall", "unlock": 5,
+      "desc": "Nine feet of good breeding. Adore culture, loathe bass, and look down on everyone, mostly for geometric reasons.",
+      "colors": ["#C9B8F0", "#A8C8F0", "#E8C8E8", "#B8E0E0", "#D8D0F8"],
+      "scale": 1.25, "speed": 1.2, "wealth": 1.5,
+      "likes": [0.8, 0.8, 1.1, 1.4, 1.3],
+      "loves": "landmark", "hates": "night",
+      "firstNames": ["Peregrine", "Araminta", "Cornelius", "Octavia", "Humphrey", "Philippa", "Montague", "Venetia", "Algernon", "Cressida", "Ptolemy", "Hortensia", "Barnaby", "Clementine"],
+      "lastNames": ["Fforbes-Altitude", "de Stratosphere", "Highbrow-Smythe", "Longshanks", "von Lofty", "Tallboy-Carruthers", "of the Upper Air", "St John-Stilts", "Cloudesley", "Neck-Featherstone", "Loomington"]
+    },
+    {
+      "id": "nimbi", "name": "Nimboid", "plural": "Nimboids", "body": "floaty", "unlock": 8,
+      "desc": "Giddy little gas-bags who bob about going 'wheee'. Live for rides. Regard swimming pools as a personal threat.",
+      "colors": ["#FFC6E0", "#FFE0A6", "#C6E8FF", "#E0C6FF", "#C6FFE0", "#FFD0C0"],
+      "scale": 0.9, "speed": 1.1, "wealth": 1.0,
+      "likes": [0.7, 1.6, 0.8, 1.0, 1.2],
+      "loves": "ride", "hates": "pool",
+      "firstNames": ["Puff", "Waft", "Breezy", "Zephyr", "Drift", "Nimbus", "Whoosh", "Billow", "Gusty", "Flumph", "Hover", "Misty", "Wisp", "Cirrus"],
+      "lastNames": ["Floatsworth", "Updraft", "McCumulus", "Windlesham", "Lightly", "Balloonby", "Drifterton", "O'Vapour", "Thermal", "Heliumson", "Gently"]
+    },
+    {
+      "id": "servo", "name": "Holibot", "plural": "Holibots", "body": "bot", "unlock": 11,
+      "desc": "Robots on legally mandated leave. Relax with ruthless efficiency, shop compulsively, and distrust anything involving hot stones.",
+      "colors": ["#C8D4E0", "#F0C860", "#E87A6A", "#7AC8E8", "#A8E0B0"],
+      "scale": 1.0, "speed": 1.0, "wealth": 1.3,
+      "likes": [0.7, 1.2, 1.2, 0.8, 1.6],
+      "loves": "future", "hates": "spa",
+      "firstNames": ["Unit 7", "Clank", "Beep-Beep", "Servo", "Gizmo", "Bolt", "Sprocket", "Dot", "Widget", "Rusty", "Pixel", "Cog", "Ada", "Toggle", "Buzz 2.0"],
+      "lastNames": ["Mk II", "v3.1", "(Refurbished)", "Leisure Edition", "Off-Duty", "Out-of-Office", "Sparkplug", "the Unplugged", "Factory-Reset", "Beta", "Ironside"]
+    },
+    {
+      "id": "mogul", "name": "Slugarch", "plural": "Slugarchs", "body": "blob", "unlock": 14,
+      "desc": "Fabulously wealthy slug aristocracy. Never hurry, never queue, and tip in currencies you have not heard of.",
+      "colors": ["#E8C46A", "#D8A0D8", "#A0D8C8", "#F0D8A0", "#C8A0E8"],
+      "scale": 1.3, "speed": 0.7, "wealth": 2.0,
+      "likes": [1.3, 0.7, 1.2, 1.6, 1.4],
+      "loves": "spa", "hates": "ride",
+      "firstNames": ["Baron", "Countess", "Lord", "Lady", "Duke", "Dame", "Sir", "Madame", "Emperor", "Duchess", "Chairman", "Her Opulence"],
+      "lastNames": ["Slithersby III", "Von Goldslime", "Moneytrail", "de Luxe", "Platinum-Mucus", "Opulenza", "Richington-Slugg", "of the Seven Vaults", "Gastropodsworth", "Velvetfoot", "Caviarface"]
+    }
   ],
+
   "traits": [
-    { "id": "easy", "name": "Easy-going", "desc": "Happy with a deckchair and a view.", "likes": [1, 1, 1, 1, 1], "patience": 1.3, "spend": 1, "social": 1 }
+    { "id": "easy", "name": "Easy-going", "desc": "Happy with a deckchair and a view. Suspiciously low-maintenance.", "likes": [1.0, 1.0, 1.0, 1.0, 1.0], "patience": 1.6, "spend": 1.0, "social": 1.0 },
+    { "id": "foodie", "name": "Foodie", "desc": "Plans the day around meals, and the meals around snacks.", "likes": [1.6, 0.9, 1.0, 1.0, 0.9], "patience": 1.0, "spend": 1.2, "social": 1.1 },
+    { "id": "thrill", "name": "Thrill-seeker", "desc": "If it does not spin, drop or void the insurance, they are not interested.", "likes": [1.0, 1.7, 0.8, 0.75, 0.9], "patience": 0.8, "spend": 1.1, "social": 1.2 },
+    { "id": "napper", "name": "Professional Napper", "desc": "Travelled eleven light years for a lie-down. Does not regret it.", "likes": [1.0, 0.8, 1.5, 1.2, 0.8], "patience": 1.4, "spend": 0.8, "social": 0.7 },
+    { "id": "shopper", "name": "Shopaholic", "desc": "Owns a fridge magnet from every planet, and three fridges to put them on.", "likes": [0.9, 0.9, 1.0, 0.9, 1.7], "patience": 1.0, "spend": 1.6, "social": 1.0 },
+    { "id": "zen", "name": "Spa Devotee", "desc": "Has not had a tense muscle since the last election. Smells faintly of cucumber.", "likes": [0.9, 0.8, 1.1, 1.7, 1.0], "patience": 1.8, "spend": 1.2, "social": 0.9 },
+    { "id": "tightwad", "name": "Bargain Hunter", "desc": "Brought their own teabags. Will ask if there is a discount for asking.", "likes": [0.9, 1.0, 1.0, 0.9, 0.75], "patience": 1.2, "spend": 0.6, "social": 1.0 },
+    { "id": "roller", "name": "High Roller", "desc": "Thinks 'budget' is a kind of small parrot. Tips before being served.", "likes": [1.2, 1.2, 1.0, 1.2, 1.4], "patience": 0.7, "spend": 1.8, "social": 1.3 },
+    { "id": "grump", "name": "Seasoned Complainer", "desc": "Has a favourite pen for complaint forms. This IS their holiday.", "likes": [1.0, 0.9, 1.1, 1.0, 0.9], "patience": 0.5, "spend": 0.9, "social": 0.4 },
+    { "id": "butterfly", "name": "Social Butterfly", "desc": "Has already befriended the pilot, the chef and a confused seagull.", "likes": [1.1, 1.2, 0.9, 1.0, 1.0], "patience": 1.1, "spend": 1.1, "social": 2.5 },
+    { "id": "romantic", "name": "Hopeless Romantic", "desc": "Here for the sunsets. Falls in love roughly twice per buffet.", "likes": [1.0, 1.0, 1.0, 1.3, 1.1], "patience": 1.3, "spend": 1.2, "social": 2.0 },
+    { "id": "loner", "name": "Lone Explorer", "desc": "Came to get away from it all, and you are part of 'it all'.", "likes": [0.9, 1.1, 1.0, 1.1, 0.75], "patience": 1.5, "spend": 0.9, "social": 0.3 }
   ],
+
   "thoughts": [
-    { "id": "arrive", "lines": ["Holiday time!"], "mood": 2 },
-    { "id": "no_food", "lines": ["Is there anywhere to eat on this planet?"], "mood": -5 },
-    { "id": "no_fun", "lines": ["There is nothing to do here."], "mood": -4 },
-    { "id": "no_bed", "lines": ["I slept on a rock. A ROCK."], "mood": -8 },
-    { "id": "no_relax", "lines": ["I need to unwind and there is nowhere to do it."], "mood": -3 },
-    { "id": "no_shop", "lines": ["I want to buy tat and there is no tat."], "mood": -2 }
+    { "id": "arrive", "mood": 2, "lines": [
+      "Holiday time! I've already lost my sunglasses.",
+      "Out of office: ON. Shoes: OFF.",
+      "Smells like sea air and overpriced ice cream. Lovely.",
+      "I've been here four seconds and I'm already not at work.",
+      "Right. Where's the buffet?",
+      "The brochure said 'unspoilt'. Let's spoil it.",
+      "My luggage went to a different galaxy, but I'm staying positive.",
+      "First impressions: it's round. I like that in a planet."
+    ] },
+    { "id": "no_food", "mood": -5, "lines": [
+      "Is there anywhere to eat on this planet? Anywhere?",
+      "I'm so hungry I'm eyeing up the wildlife.",
+      "My stomach just filed a formal complaint.",
+      "I'd settle for a crisp. A single crisp.",
+      "I licked a rock. It did not help.",
+      "Do they expect us to photosynthesise?",
+      "The all-inclusive package appears to include nothing."
+    ] },
+    { "id": "no_fun", "mood": -4, "lines": [
+      "There is nothing to do here. I counted.",
+      "I've watched that crab for an hour. The crab is also bored.",
+      "So far the highlight has been a slightly interesting cloud.",
+      "I've started naming the grains of sand. This one's Gerald.",
+      "I came for thrills. I got 'a nice sit-down'.",
+      "Is 'staring into the middle distance' the main attraction?",
+      "I've read the safety card twice. For fun."
+    ] },
+    { "id": "no_bed", "mood": -8, "lines": [
+      "I slept on a rock. A ROCK.",
+      "My room appears to be 'outdoors'.",
+      "Another night on the bench. The bench and I are now legally married.",
+      "Used my suitcase as a pillow. It was not memory foam.",
+      "The brochure said 'sleep under the stars'. I assumed there'd be a roof involved.",
+      "I'd kill for a bed. Or a hammock. Or a sturdy shelf.",
+      "Woke up covered in dew and regret."
+    ] },
+    { "id": "no_relax", "mood": -3, "lines": [
+      "I need to unwind and there is nowhere to do it.",
+      "I'm more tense than when I arrived. Impressive, really.",
+      "My shoulders are up around my ears. Send a spa.",
+      "I tried relaxing on the floor. A beetle judged me.",
+      "Not one pool? I packed four swimsuits.",
+      "I came here to do nothing, and there's nowhere to do it properly."
+    ] },
+    { "id": "no_shop", "mood": -2, "lines": [
+      "I want to buy tat and there is no tat.",
+      "My nan expects a fridge magnet. What am I supposed to tell her?",
+      "Money burning a hole in my pocket and nothing to throw it at.",
+      "No gift shop? How will anyone know I've been on holiday?",
+      "I need a novelty hat like I need air.",
+      "Not a single overpriced keyring. Barbaric."
+    ] },
+    { "id": "queue", "mood": -3, "lines": [
+      "I've been in this queue so long I've made enemies.",
+      "This queue has its own weather system.",
+      "I joined the queue young and full of hope.",
+      "Gave up queueing. I have a life. Sort of.",
+      "The couple in front of me have started a family.",
+      "Queueing is not a holiday activity, whatever my dad says.",
+      "I've seen glaciers move faster."
+    ] },
+    { "id": "pricey", "mood": -3, "lines": [
+      "HOW much? For THAT?",
+      "I asked the price and my wallet fainted.",
+      "At these prices I expect the burger to do a little dance.",
+      "I'd have to sell a kidney. Luckily I've got three.",
+      "Daylight robbery. And it isn't even daylight.",
+      "Too rich for my blood. And I've got expensive blood.",
+      "I'm not paying that. I'll just look at it from here."
+    ] },
+    { "id": "bargain", "mood": 2, "lines": [
+      "What a bargain! I bought two and I don't even want one.",
+      "At these prices I'm practically making money.",
+      "Cheap AND cheerful. My two favourite things.",
+      "I've saved so much I can afford to waste it.",
+      "That was suspiciously good value. I'm not asking questions.",
+      "A proper bargain. I shall be insufferable about it."
+    ] },
+    { "id": "broke", "mood": -4, "lines": [
+      "I've run out of money. I'm now paying in compliments.",
+      "My wallet is empty. Even the moths have left.",
+      "Skint. Brassic. Financially on holiday.",
+      "I checked my balance and it checked out.",
+      "Down to my last coin. It's a button, actually.",
+      "Time to go home. My bank has stopped taking my calls."
+    ] },
+    { "id": "great_food", "mood": 3, "lines": [
+      "That was the best meal I've had on any planet.",
+      "I'd marry that lunch if it were legal.",
+      "Compliments to the chef. And the chef's mum.",
+      "I've undone my belt. That's the highest praise I have.",
+      "Delicious! No idea what it was, and I'm not asking.",
+      "I'm so full I've developed my own gravity.",
+      "Five stars. I'd give it six but I ate the sixth."
+    ] },
+    { "id": "great_fun", "mood": 4, "lines": [
+      "AGAIN! AGAIN! AGAIN!",
+      "I screamed so hard I saw the future.",
+      "My legs are jelly and my soul is alive.",
+      "That was brilliant. I may have left my stomach up there.",
+      "Best. Thing. Ever. I need a sit-down.",
+      "I laughed so much something clicked. Probably fine.",
+      "I want to go on it until I'm sick. That's the goal."
+    ] },
+    { "id": "slept_well", "mood": 3, "lines": [
+      "Slept like a log. A very comfortable log.",
+      "Eight hours! I didn't know I could do that.",
+      "That bed and I have an understanding now.",
+      "I woke up refreshed, which was confusing.",
+      "Best night's sleep since before I had children.",
+      "The pillow was so soft I apologised to it.",
+      "I dreamt of nothing at all. Bliss."
+    ] },
+    { "id": "great_relax", "mood": 3, "lines": [
+      "I'm so relaxed I've forgotten my own surname.",
+      "My stress has left the planet.",
+      "I've gone completely floppy. This is the dream.",
+      "I've achieved inner peace, and outer wrinkliness.",
+      "So calm. Someone check I'm still breathing.",
+      "Every muscle has unclenched, including a few I didn't know about."
+    ] },
+    { "id": "great_shop", "mood": 2, "lines": [
+      "I bought a hat I'll never wear. Thrilled.",
+      "Retail therapy works. I'm cured.",
+      "Got souvenirs for everyone, even people I dislike.",
+      "This snow globe has a tiny me inside. Take my money.",
+      "I don't need it. I love it. Sold.",
+      "My suitcase won't close and I regret nothing."
+    ] },
+    { "id": "scenery", "mood": 2, "lines": [
+      "Would you look at that view.",
+      "It's so pretty I forgot to take a photo. Briefly.",
+      "Somebody's put real effort into this bit.",
+      "I could stare at this for hours. I intend to.",
+      "Flowers! Lamps! This is properly lovely.",
+      "That's going straight on the mantelpiece. The photo, I mean.",
+      "Ooh, it's like a postcard, but I'm in it."
+    ] },
+    { "id": "rain", "mood": -2, "lines": [
+      "Rain. On holiday. Typical.",
+      "I packed for sunshine and optimism. Neither is waterproof.",
+      "'It's only a shower,' I said, an hour ago.",
+      "My ice cream has become soup.",
+      "Lovely weather for Glooplings.",
+      "I've come nine light years to stand under an awning.",
+      "The forecast said 'sunny spells'. This is a wet spell."
+    ] },
+    { "id": "crowded", "mood": -2, "lines": [
+      "It was so packed I was briefly someone else's luggage.",
+      "Elbows. So many elbows.",
+      "Too many people. I include myself in that.",
+      "I got to know eleven strangers very well, very quickly.",
+      "If I'd wanted to be squashed I'd have taken the bus.",
+      "Busy in there. I've been hugged by accident twice."
+    ] },
+    { "id": "dirty", "mood": -4, "lines": [
+      "The floor was sticky. The ceiling was also sticky.",
+      "I've seen cleaner asteroid mines.",
+      "Something in the corner moved. I've decided not to know.",
+      "I wiped my feet on the way OUT.",
+      "There was a mop, but it had clearly given up.",
+      "That table had more history than a museum.",
+      "The bin was full, so someone had started a second, informal bin."
+    ] },
+    { "id": "friend", "mood": 3, "lines": [
+      "I've made a friend! We both hate the same things.",
+      "Met someone lovely. We've already planned a reunion we won't attend.",
+      "New best mate. Old best mate need never know.",
+      "We bonded over a dropped ice cream.",
+      "Swapped numbers with a stranger. Holiday me is so sociable.",
+      "Found someone who laughs at my jokes. Suspicious, but I'll take it."
+    ] },
+    { "id": "love", "mood": 5, "lines": [
+      "I think I'm in love. Or it's sunstroke. Either way, lovely.",
+      "Our eyes met across a crowded buffet.",
+      "Holiday romance! Mother warned me. Mother was wrong.",
+      "They laughed at my joke. I'm planning the wedding.",
+      "My heart's doing that fluttery thing. Might be the shellfish.",
+      "We shared a milkshake. Two straws. It's serious.",
+      "I've met The One. Well, A One. Definitely a One."
+    ] },
+    { "id": "rival", "mood": -2, "lines": [
+      "That one took my sunlounger. This means war.",
+      "I have a nemesis now. The holiday's really come together.",
+      "They know what they did.",
+      "We reached for the last sausage at the same time. Neither of us has forgiven.",
+      "I shall be perfectly civil and seethe quietly.",
+      "Their sandcastle was bigger. Their SMUGNESS was bigger."
+    ] },
+    { "id": "celebrity", "mood": 4, "lines": [
+      "I just saw someone famous! I pretended not to care. I care SO much.",
+      "A celebrity was RIGHT THERE. Breathing the same air!",
+      "I got an autograph. On my arm. Never washing.",
+      "Someone famous used that door. I have touched the door.",
+      "I waved. They sort of blinked. We're basically friends.",
+      "Took forty photos of the back of a famous head."
+    ] },
+    { "id": "swim", "mood": 2, "lines": [
+      "The water's lovely once you're in. Everyone says so. They're lying, but still.",
+      "Went for a paddle. Something tickled my foot. Don't care.",
+      "I'm basically a dolphin now.",
+      "Had a swim in the sea. It's wet and big. Would recommend.",
+      "Floated on my back and forgot I have a job.",
+      "Splish, and indeed, splash."
+    ] },
+    { "id": "long_walk", "mood": -2, "lines": [
+      "My feet have filed for divorce.",
+      "Was that a walk or a pilgrimage?",
+      "Everything is miles from everything else.",
+      "I've done my steps for the year.",
+      "Would it kill them to build a path?",
+      "I set off young. I have arrived old."
+    ] },
+    { "id": "night_fun", "mood": 4, "lines": [
+      "What a night! I danced with a robot. It led.",
+      "The lights! The music! My knees!",
+      "I've not stayed up this late since I was allowed to.",
+      "This planet really wakes up after dark.",
+      "I did karaoke. I was told it was 'brave'.",
+      "Dancing till dawn. Dawn is in twenty minutes, but still.",
+      "My ears are ringing and I've never been happier."
+    ] },
+    { "id": "district", "mood": 2, "lines": [
+      "This whole area goes together. Someone's got taste.",
+      "It all matches! Even the bins match!",
+      "Lovely bit of town, this. Very themed.",
+      "Feels like a proper neighbourhood. I want to move in.",
+      "Someone's had a vision, and I'm standing in it.",
+      "Coordinated architecture. Fancy."
+    ] },
+    { "id": "leaving_happy", "mood": 1, "lines": [
+      "Don't want to go home. Might hide in a bush.",
+      "Best holiday in years. I've already forgotten my password.",
+      "Booking again the moment I land.",
+      "I'm leaving, but my heart stays. Also one flip-flop.",
+      "Home tomorrow. Diet starts Monday.",
+      "Ten out of ten. Would get sunburnt again.",
+      "I'll tell everyone about this place. They'll be sick of me."
+    ] },
+    { "id": "leaving_sad", "mood": -2, "lines": [
+      "Well. That was a holiday, technically.",
+      "I'm going home for a rest.",
+      "I'd say it's been lovely, but my mother raised me not to lie.",
+      "Can't wait to be back at work. Never thought I'd say that.",
+      "I shall be writing a letter. A STRONG letter.",
+      "At least the journey home is something to look forward to.",
+      "I've had better weeks at the dentist."
+    ] }
   ],
+
   "reviews": [
-    { "tag": "generic", "minStars": 1, "maxStars": 5, "lines": ["It was a planet. I was on it."] }
+    { "tag": "generic", "minStars": 5, "maxStars": 5, "lines": [
+      "Perfect. I have no notes, which my family will tell you is unprecedented.",
+      "{planet} is the best planet I have ever stood on, and I have stood on four.",
+      "I cried when I left. Then I cried at customs. Then I booked again.",
+      "Five stars. I'd give it my firstborn but he's also booked to come back.",
+      "Everything worked, everyone smiled and nobody tried to sell me a timeshare. Heaven.",
+      "I arrived a broken {species}. I leave a slightly sunburnt, happy one.",
+      "If {planet} were a person I would propose to it.",
+      "Ten out of ten. Have already told eleven strangers about {building}."
+    ] },
+    { "tag": "generic", "minStars": 4, "maxStars": 4, "lines": [
+      "Really very good. Knocked off a star to keep them humble.",
+      "A lovely time on {planet}. {building} was a highlight. Would orbit again.",
+      "Four stars. The fifth is for when they name a cocktail after me.",
+      "Did exactly what it said in the brochure, which never happens.",
+      "Great holiday. Only complaint is that it ended.",
+      "Very nice indeed. As a {species} I am hard to please, and I was pleased.",
+      "Came for a weekend. Considered faking my own disappearance to stay.",
+      "Solid. Sunny. Would recommend to friends and selected enemies."
+    ] },
+    { "tag": "generic", "minStars": 3, "maxStars": 3, "lines": [
+      "It was fine. I've said 'fine' and I meant 'fine'.",
+      "{planet}: a perfectly adequate sphere.",
+      "Some good bits, some bad bits, mostly bits.",
+      "Three stars. Neither the best nor the worst week of my life. Just a week.",
+      "{building} was nice. The rest was there too.",
+      "I neither regret nor treasure this holiday.",
+      "Decent enough. I've had worse times at better places.",
+      "It's got potential, like my nephew. Check back in a few years."
+    ] },
+    { "tag": "generic", "minStars": 2, "maxStars": 2, "lines": [
+      "Two stars. One for the sunshine, one for the flight home.",
+      "I've had more fun waiting for a bus. At least the bus arrived.",
+      "The best thing about {planet} was watching it get smaller.",
+      "Not terrible, in the same way a damp sock is not terrible.",
+      "The brochure and I need to have words.",
+      "As a {species}, I've been to worse. Not many. But some.",
+      "Needs work. Quite a lot of work. Possibly a different planet.",
+      "{building} was all right. That's the whole review."
+    ] },
+    { "tag": "generic", "minStars": 1, "maxStars": 1, "lines": [
+      "One star, and only because I couldn't work out how to give none.",
+      "I've had root canals with better atmosphere.",
+      "{planet} is a rock. I do not mean that as a compliment.",
+      "My holiday was ruined. My week was ruined. My SHOES were ruined.",
+      "Would rather have stayed at work. I work in a sewage plant.",
+      "Avoid. Tell your friends to avoid. Tell your enemies it's lovely.",
+      "I want my money back, my time back and an apology from the planet itself.",
+      "The only five-star thing about {planet} is how fast I left it."
+    ] },
+
+    { "tag": "arrive", "minStars": 4, "maxStars": 5, "lines": [
+      "From the moment the ramp came down I knew {planet} was going to be good.",
+      "Stepped off the ship, breathed in, and my shoulders dropped six inches.",
+      "Lovely landing, lovely welcome, lovely everything. Suspicious, really.",
+      "Arrived with low expectations and a heavy suitcase. Left with neither.",
+      "First holiday where the planet looked better than the brochure.",
+      "Got off the ship grumpy. Got back on it grinning. Explain that."
+    ] },
+    { "tag": "arrive", "minStars": 1, "maxStars": 2, "lines": [
+      "Should have stayed on the ship. The ship had snacks.",
+      "The landing was the highlight, and we hit a seagull.",
+      "I arrived full of hope. {planet} soon sorted that out.",
+      "Got off the ship, looked around, tried to get back on the ship.",
+      "The welcome committee was a crab. It was not welcoming.",
+      "My first words on {planet} were 'oh'. My last were also 'oh'."
+    ] },
+
+    { "tag": "no_food", "minStars": 1, "maxStars": 3, "lines": [
+      "Nowhere to eat. I survived on a mint I found in my coat.",
+      "I lost weight on this holiday, and not on purpose.",
+      "The all-you-can-eat buffet was technically accurate: you could eat nothing.",
+      "Dear {planet}: guests require food. I'm told this is well documented.",
+      "Hungriest I've been since the Great Biscuit Shortage. Build a restaurant.",
+      "On day two I tried to order a seagull. It declined.",
+      "My stomach rumbled so loudly it set off a car alarm on the ship home."
+    ] },
+    { "tag": "no_fun", "minStars": 1, "maxStars": 3, "lines": [
+      "There is nothing to do on {planet}. I did it all twice.",
+      "Entertainment consisted of a rock and my own thoughts. The rock was better.",
+      "I've had livelier afternoons in a waiting room.",
+      "Bring a book. Bring several. Bring a library.",
+      "The most exciting moment was when my deckchair collapsed.",
+      "I became so bored I started enjoying the safety announcements.",
+      "Is 'sitting' an attraction? Asking as a very bored {species}."
+    ] },
+    { "tag": "no_bed", "minStars": 1, "maxStars": 3, "lines": [
+      "There was no bed. I repeat: I paid for a holiday and there was NO BED.",
+      "Slept on a bench. Woke up to find a crab had moved in with me.",
+      "My accommodation was described as 'al fresco'. It was a field.",
+      "I'd rate my room, but I'd have to find it first.",
+      "Three nights under the stars sounds romantic. It is damp.",
+      "I used a sunlounger as a bed and a towel as a duvet. One star for the towel.",
+      "Build more rooms. My spine will never forgive {planet}."
+    ] },
+    { "tag": "no_relax", "minStars": 1, "maxStars": 3, "lines": [
+      "Came to relax. Left needing a holiday.",
+      "No pool, no spa, no peace. Just me and my rising blood pressure.",
+      "I packed four swimsuits and wore none. They're furious.",
+      "The only place to unwind was a puddle. It was occupied.",
+      "More stressed than when I arrived. My therapist says thank you.",
+      "A resort without a pool is just a place. {planet} is just a place."
+    ] },
+    { "tag": "no_shop", "minStars": 1, "maxStars": 4, "lines": [
+      "No gift shop. I had to make my own souvenir out of sand. It has not travelled well.",
+      "My nan asked for a fridge magnet. I've brought her a pebble. She knows.",
+      "I had money and nothing to waste it on. Deeply unsettling.",
+      "How am I meant to prove I went on holiday without a novelty mug?",
+      "Wanted to buy tat. There was no tat. A tat-less planet.",
+      "Lovely place, but I left with all my money, which feels wrong."
+    ] },
+    { "tag": "queue", "minStars": 1, "maxStars": 3, "lines": [
+      "I spent my holiday in a queue. It was a nice queue, but still.",
+      "Queued for {building} so long I qualified for a pension.",
+      "The queues on {planet} are visible from space. I checked on the way home.",
+      "Met my partner in a queue. Got divorced in the same queue.",
+      "Build another one. Whatever it is. Just build another one.",
+      "I've stood in queues on nine planets. This was the queue-iest.",
+      "By the time I reached the front I'd forgotten what I was queueing for."
+    ] },
+    { "tag": "pricey", "minStars": 1, "maxStars": 3, "lines": [
+      "The prices are out of this world, and so, sadly, was I.",
+      "I paid HOW much for a burger? Was it a famous burger?",
+      "They charge like a wounded space rhino.",
+      "My wallet has filed a restraining order against {planet}.",
+      "Lovely resort if you're a Slugarch. I am not a Slugarch.",
+      "I had to remortgage my moon to afford lunch.",
+      "{building} was nice, but for that money it should have tucked me in."
+    ] },
+    { "tag": "bargain", "minStars": 3, "maxStars": 5, "lines": [
+      "Unbelievable value. I kept checking the bill for the catch.",
+      "So cheap I assumed it was a mistake and ran.",
+      "I spent less here than I do staying at home. Might move in.",
+      "Bargain of the galaxy. Told no one, so it stays quiet. Oh. Whoops.",
+      "My wallet actually thanked me. Out loud. Unsettling, but nice.",
+      "Great prices at {building}. I went back four times out of sheer thrift."
+    ] },
+    { "tag": "broke", "minStars": 1, "maxStars": 3, "lines": [
+      "Ran out of money on day one. Spent day two looking at things wistfully.",
+      "I arrived with savings. I left with a keyring and an overdraft.",
+      "By the end I was paying for drinks with compliments. They stopped working.",
+      "{planet} cleaned me out. I had to hitchhike to the spaceport.",
+      "I'm not saying it's expensive, but I now owe money to a vending machine.",
+      "Lovely place. Shame I could only afford to look at it."
+    ] },
+    { "tag": "great_food", "minStars": 4, "maxStars": 5, "lines": [
+      "The food! I ate until my trousers surrendered.",
+      "I'd fly back just for {building}. I may already be on my way.",
+      "Finally, a planet where 'local delicacy' isn't a threat.",
+      "I've put on a stone and it was worth every ounce.",
+      "The chef deserves a medal, a statue, and a hug if that's allowed.",
+      "As a {species} I know my food, and this was proper food.",
+      "I dream about that lunch. My partner has noticed."
+    ] },
+    { "tag": "great_fun", "minStars": 4, "maxStars": 5, "lines": [
+      "I haven't screamed like that since my wedding. Brilliant.",
+      "{building} rearranged my internal organs and I'd like to go again.",
+      "So much fun I forgot to check my messages for two whole days.",
+      "Went on everything twice. My legs no longer work. No regrets.",
+      "The rides are terrifying in exactly the right way.",
+      "I laughed so much I pulled something. Worth it.",
+      "My kids said it was 'actually good'. There is no higher praise."
+    ] },
+    { "tag": "slept_well", "minStars": 3, "maxStars": 5, "lines": [
+      "Best sleep of my life. I missed two meals and a meteor shower. Fine by me.",
+      "The bed at {building} understood me better than my family does.",
+      "I slept so well I woke up in a good mood. My partner was alarmed.",
+      "Quiet rooms, soft pillows. I'd like to be buried here, eventually.",
+      "Nine hours a night. I didn't know my body could do that.",
+      "Stole the pillow. Not sorry. Bill me."
+    ] },
+    { "tag": "great_relax", "minStars": 4, "maxStars": 5, "lines": [
+      "I am now so relaxed I'm legally a liquid.",
+      "Went in a stressed {species}. Came out a happy puddle.",
+      "{building} unknotted muscles I've had knotted since school.",
+      "Floated about for three days. Forgot my own postcode.",
+      "My shoulders have come down from my ears for the first time in years.",
+      "I've never been so calm. I didn't even argue on the flight home."
+    ] },
+    { "tag": "great_shop", "minStars": 3, "maxStars": 5, "lines": [
+      "Bought so many souvenirs the ship needed a second run-up.",
+      "I now own nine novelty hats and a snow globe of {planet}. Thrilled.",
+      "The gift shop alone is worth the fare.",
+      "Everyone's getting a fridge magnet this year, whether they want one or not.",
+      "My suitcase came home heavier, and so did I.",
+      "I don't know what I bought at {building}, but I love it."
+    ] },
+    { "tag": "scenery", "minStars": 3, "maxStars": 5, "lines": [
+      "Whoever does the flowers on {planet} deserves a pay rise.",
+      "So pretty I filled my camera and had to start deleting pictures of my family.",
+      "Every corner looks like a postcard. I bought the postcards as well.",
+      "The views! I just stood there with my mouth open. A bug flew in. Still worth it.",
+      "Beautifully kept. Even the lamp-posts looked pleased with themselves.",
+      "Went for a stroll and came back three hours later, smiling like an idiot.",
+      "It's the little touches. Somebody here genuinely loves this place."
+    ] },
+    { "tag": "rain", "minStars": 1, "maxStars": 2, "lines": [
+      "It rained. On my holiday. On ME, specifically.",
+      "I came for the sun and got a three-day drizzle with a sea view.",
+      "My suntan is rust.",
+      "The brochure showed blue skies. I'd like to speak to that sky's manager.",
+      "Everything I own is damp, including my spirits.",
+      "Paid for paradise. Got a car wash."
+    ] },
+    { "tag": "rain", "minStars": 3, "maxStars": 4, "lines": [
+      "It rained a bit, but it was warm rain, which is the good kind.",
+      "A spot of drizzle. Felt just like home, but with better snacks.",
+      "Got soaked, laughed, bought a novelty poncho. Holiday made.",
+      "The rain cleared the beach nicely. Had it to myself, in a cagoule.",
+      "Bit wet. Still better than the office.",
+      "You can't blame a planet for its weather. I've tried. Nothing happens."
+    ] },
+    { "tag": "crowded", "minStars": 1, "maxStars": 3, "lines": [
+      "Popular, isn't it? I've been closer to strangers here than to my own spouse.",
+      "{building} was so full I left with someone else's shoe.",
+      "Nice place. Shame everyone else thinks so too.",
+      "I didn't so much walk around as get carried along.",
+      "Could not move for {species} tourists. And I AM one.",
+      "They need more of everything. Especially room."
+    ] },
+    { "tag": "dirty", "minStars": 1, "maxStars": 3, "lines": [
+      "I've seen tidier compost heaps.",
+      "The bins were overflowing and one of them growled at me.",
+      "{building} needs a clean. And possibly an exorcist.",
+      "My shoes stuck to the floor. One is still there. I've made my peace.",
+      "Hire a cleaner. Hire nine. Hire a hose.",
+      "There was a smell. I won't describe it, because I'm trying to forget it.",
+      "The staff were lovely, all two of them. They looked very tired."
+    ] },
+    { "tag": "friend", "minStars": 3, "maxStars": 5, "lines": [
+      "Met {partner} here and we have not stopped talking since. Send help.",
+      "Made a friend for life. {partner}, if you're reading this: Tuesday still good?",
+      "Came alone, left with a pen pal and a matching sunburn.",
+      "{partner} and I bonded over our shared hatred of sand. Lovely.",
+      "The best souvenir was {partner}'s phone number.",
+      "Great place to meet people. I met {partner}, who is people."
+    ] },
+    { "tag": "love", "minStars": 3, "maxStars": 5, "lines": [
+      "I came for the sun and left with {partner}. Five stars for {partner}.",
+      "Fell in love by the buffet. {partner}, you had me at 'are you finishing that?'",
+      "Met {partner} on {planet}. We're getting married here if they'll have us.",
+      "Holiday romance of the century. {partner}, call me. I mean it this time.",
+      "My heart belongs to {partner}, and also a little bit to {building}.",
+      "Arrived single. Left smitten. Mother is delighted and suspicious.",
+      "{partner} and I watched the sunset together. I've written a poem. It's awful."
+    ] },
+    { "tag": "love", "minStars": 1, "maxStars": 2, "lines": [
+      "Met the love of my life, {partner}. Shame about literally everything else.",
+      "The only good thing on {planet} was {partner}, and I'm taking them with me.",
+      "Found love. Did not find lunch, a bed, or anything to do. Swings and roundabouts.",
+      "{partner} was wonderful. The resort was a cautionary tale.",
+      "We'll tell our grandchildren we met somewhere nicer."
+    ] },
+    { "tag": "rival", "minStars": 1, "maxStars": 3, "lines": [
+      "Holiday ruined by {partner}, who knows EXACTLY what they did.",
+      "{partner} took my sunlounger on day one. I have not known peace since.",
+      "I'd have enjoyed it more without {partner} existing so loudly nearby.",
+      "To {partner}: I saw you. I saw what you did at the buffet.",
+      "One star deducted for every time {partner} smirked at me.",
+      "The planet is fine. {partner} should be barred from it."
+    ] },
+    { "tag": "rival", "minStars": 4, "maxStars": 5, "lines": [
+      "Made a sworn enemy in {partner}. Honestly it gave the week some structure.",
+      "Lovely holiday. Beat {partner} to the last sunlounger every single morning.",
+      "{partner} and I loathed each other all week. Same time next year?",
+      "Nothing sharpens a holiday like a nemesis. Thank you, {partner}.",
+      "Five stars. {partner} gets none."
+    ] },
+    { "tag": "celebrity", "minStars": 3, "maxStars": 5, "lines": [
+      "I saw someone FAMOUS at {building}! I was very cool about it. I fainted.",
+      "Shared a planet with a celebrity. We're basically colleagues now.",
+      "A famous person looked in my general direction. Holiday of a lifetime.",
+      "If it's good enough for the stars, it's good enough for a {species} like me.",
+      "Got a selfie with a celebrity's elbow. It's my wallpaper now.",
+      "I went on the same ride as someone off the telly. I will mention this forever."
+    ] },
+    { "tag": "swim", "minStars": 3, "maxStars": 5, "lines": [
+      "The sea on {planet} is like a warm bath with fish in it. Loved it.",
+      "Swam every day. Something nibbled my toe. We've stayed in touch.",
+      "Crystal clear water. I could see my feet, which was a nice catch-up.",
+      "Floated in the lagoon until I went wrinkly. Peak holiday.",
+      "As a {species} I'm not built for swimming, and I did it anyway. Glorious.",
+      "Best paddle of my life, and I take paddling very seriously."
+    ] },
+    { "tag": "swim", "minStars": 1, "maxStars": 2, "lines": [
+      "The sea was the best bit, and I swallowed quite a lot of it.",
+      "Spent most of the holiday in the ocean, as there was nothing on land.",
+      "Had a swim. It was the only free thing to do. It showed.",
+      "I only went in the sea to get away from the rest of the resort."
+    ] },
+    { "tag": "long_walk", "minStars": 1, "maxStars": 3, "lines": [
+      "Everything on {planet} is a very long way from everything else.",
+      "I walked so far I think I lapped the planet. Twice.",
+      "Bring hiking boots. And a sherpa. And a will.",
+      "Have these people never heard of a path? Or a bus? Or mercy?",
+      "My step counter exploded on day two.",
+      "{building} was lovely, once I'd recovered from the trek to reach it.",
+      "I arrived at lunch so late it was dinner."
+    ] },
+    { "tag": "night_fun", "minStars": 4, "maxStars": 5, "lines": [
+      "{planet} after dark is something else. I've not danced like that since my hip.",
+      "The nightlife! I went to bed at dawn and I'm a {species} of a certain age.",
+      "Did karaoke. Got a standing ovation. They may just have been leaving. Still counts.",
+      "I don't remember all of Thursday night, but I'm told I was magnificent.",
+      "The lights, the music, the tiny umbrellas in the drinks. Perfect.",
+      "{building} at midnight is the happiest place in the galaxy.",
+      "Danced with a robot, a blob and somebody's nan. Best night ever."
+    ] },
+    { "tag": "district", "minStars": 4, "maxStars": 5, "lines": [
+      "Gorgeous little neighbourhoods. Everything matches. Even the bins have a theme.",
+      "Whoever planned {planet} has an eye for it. Proper architecture, this.",
+      "Wandering the themed streets was a holiday in itself.",
+      "It felt like a real little town, not just buildings dropped from orbit.",
+      "The whole area around {building} is a treat. I took two hundred photos of walls.",
+      "Tasteful! On a holiday planet! I nearly fell over."
+    ] },
+    { "tag": "leaving_happy", "minStars": 3, "maxStars": 5, "lines": [
+      "Didn't want to leave. They had to peel me off the sunlounger.",
+      "Already booked for next year. And the year after. I may have a problem.",
+      "I waved at {planet} out of the window until it was a dot. Then I waved at the dot.",
+      "Came home happy, sunburnt and broke. The holy trinity.",
+      "I've been back three days and I'm still humming the resort jingle.",
+      "Left a flip-flop behind on purpose so I'd have to come back.",
+      "A proper holiday. I feel like a new {species}."
+    ] },
+    { "tag": "leaving_sad", "minStars": 1, "maxStars": 3, "lines": [
+      "The highlight was the departure lounge.",
+      "I've never been so glad to see a ship. I hugged the pilot.",
+      "Going home felt like being rescued.",
+      "I'd like the week back, please. I had plans for it.",
+      "When they announced boarding, people cheered. I was one of them.",
+      "I shall be writing a strongly worded letter, once I've stopped shaking my head.",
+      "{planet}: come for the holiday, stay because your ship is delayed."
+    ] }
   ]
 }

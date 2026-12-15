@@ -1,0 +1,13 @@
+{
+  "name": "planet-resort-preview",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Off-engine contact-sheet renderer for Planet Resort's procedural models and planets.",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}

@@ -1,0 +1,404 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using PlanetResort.Core;
+
+namespace PlanetResort.Game
+{
+    public enum AppState { Boot, Splash, Loading, Menu, Playing, Showcase, Photo }
+
+    /// <summary>
+    /// Application root. Created automatically at startup (no scene setup required), it loads content and
+    /// the save, owns the long-lived services and drives the top-level flow:
+    /// splash → main menu (floating over the player's living planet) → play.
+    /// </summary>
+    public sealed class App : MonoBehaviour
+    {
+        public static App Instance { get; private set; }
+        public static GameData Data { get; private set; }
+        public static Settings Settings { get; private set; }
+        public static SaveService Saves { get; private set; }
+        public static QualityManager Quality { get; private set; }
+        public static Monetisation Store { get; private set; }
+        public static GameSession Session { get; private set; }
+        public static AppState State { get; private set; } = AppState.Boot;
+        /// <summary>0..1 while a planet is loading.</summary>
+        public static float LoadProgress { get; private set; }
+        public static Camera WorldCamera { get; private set; }
+        public static WorldCompositor Compositor => Instance != null ? Instance.compositor : null;
+        /// <summary>Layer reserved for off-screen thumbnail rendering; the world camera never draws it.</summary>
+        public const int ThumbnailLayer = 31;
+
+        public static event Action<AppState> StateChanged;
+        /// <summary>Raised after a planet finishes loading (also after switching planets).</summary>
+        public static event Action<GameSession> SessionReady;
+        public static event Action SessionClosing;
+
+        WorldCompositor compositor;
+        bool loading;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Instance != null) return;
+            var go = new GameObject("Planet Resort");
+            DontDestroyOnLoad(go);
+            go.AddComponent<App>();
+        }
+
+        void Awake()
+        {
+            Instance = this;
+            Application.runInBackground = false;
+            Screen.sleepTimeout = SleepTimeout.NeverSleep;
+            Input.multiTouchEnabled = true;
+
+            // The game builds its own camera, listener and lighting; clear out anything the open scene contains.
+            foreach (Camera c in Camera.allCameras) c.gameObject.SetActive(false);
+            foreach (Light l in UnityEngine.Object.FindObjectsOfType<Light>()) l.enabled = false;
+            foreach (AudioListener l in UnityEngine.Object.FindObjectsOfType<AudioListener>()) l.enabled = false;
+            RenderSettings.fog = false;
+            RenderSettings.ambientLight = Color.white;
+
+            Settings = new Settings();
+            Settings.Load();
+            Quality = new QualityManager(Settings);
+            Data = GameData.Load(name =>
+            {
+                TextAsset t = Resources.Load<TextAsset>("Data/" + name);
+                return t != null ? t.text : null;
+            });
+            Saves = new SaveService();
+            Saves.Load(Data);
+            Store = new Monetisation(Saves);
+
+            if (EventSystem.current == null)
+            {
+                var es = new GameObject("EventSystem");
+                es.transform.SetParent(transform, false);
+                es.AddComponent<EventSystem>();
+                es.AddComponent<StandaloneInputModule>();
+            }
+
+            // Deliberately NOT tagged MainCamera: Unity redirects Graphics.Blit(null) to Camera.main's target texture.
+            var camGo = new GameObject("World Camera");
+            camGo.transform.SetParent(transform, false);
+            WorldCamera = camGo.AddComponent<Camera>();
+            WorldCamera.clearFlags = CameraClearFlags.SolidColor;
+            WorldCamera.backgroundColor = new Color(0.03f, 0.04f, 0.1f);
+            WorldCamera.cullingMask = ~(1 << ThumbnailLayer);
+            WorldCamera.transform.position = new Vector3(0, 0, -200f);
+            camGo.AddComponent<AudioListener>();
+            compositor = camGo.AddComponent<WorldCompositor>();
+            compositor.Init(WorldCamera);
+
+            gameObject.AddComponent<TouchInput>();
+            Audio.Init(transform);
+            Audio.SetVolumes(Settings.MasterVolume, Settings.MusicVolume, Settings.SfxVolume, Settings.AmbienceVolume);
+            Haptics.Enabled = Settings.Haptics;
+            Audio.SetMenuMode(true);
+
+            Quality.Changed += OnQualityChanged;
+            Settings.Changed += OnSettingsChanged;
+            OnQualityChanged();
+
+            UIRoot.Create(transform);
+            SetState(AppState.Splash);
+            StartCoroutine(LoadPlanet(Saves.Game.activePlanet, Saves.Game.activeSandbox, AppState.Menu, true));
+        }
+
+        void OnQualityChanged()
+        {
+            compositor.SetScale(Quality.Current.renderScale);
+            if (Session != null) Session.ApplyQuality();
+        }
+
+        void OnSettingsChanged()
+        {
+            if (Session != null) Session.ApplyAccessibility();
+        }
+
+        static void SetState(AppState s)
+        {
+            if (State == s) return;
+            State = s;
+            StateChanged?.Invoke(s);
+        }
+
+        // ------------------------------------------------------------------ planet loading
+
+        IEnumerator LoadPlanet(string planetId, bool sandbox, AppState then, bool firstBoot)
+        {
+            if (loading) yield break;
+            loading = true;
+            LoadProgress = 0f;
+            if (!firstBoot) SetState(AppState.Loading);
+            if (Session != null)
+            {
+                Saves.Capture(Session);
+                SessionClosing?.Invoke();
+                Destroy(Session.gameObject);
+                Session = null;
+                yield return null;
+            }
+            PlanetDef def = Data.Planet(planetId);
+            PlanetSave save = Saves.Game.Find(def.id, sandbox);
+            double away = save != null && firstBoot ? Saves.SecondsAway() : 0;
+            var session = new GameObject("Session " + def.id).AddComponent<GameSession>();
+            session.transform.SetParent(transform, false);
+            yield return session.Load(Data, def, save, sandbox, WorldCamera, away, p => LoadProgress = p);
+            if (!session.Ready)
+            {
+                Debug.LogError("Planet failed to load: " + def.id);
+                Destroy(session.gameObject);
+                loading = false;
+                yield break;
+            }
+            Session = session;
+            Saves.Game.activePlanet = def.id; Saves.Game.activeSandbox = sandbox;
+            loading = false;
+            SessionReady?.Invoke(session);
+            if (firstBoot)
+            {
+                // Give the splash its moment, but never hold the player up for long.
+                float wait = Mathf.Max(0f, 2.2f - Time.realtimeSinceStartup);
+                if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
+            }
+            Enter(then);
+        }
+
+        void Enter(AppState s)
+        {
+            if (Session == null) return;
+            PlanetCamera cam = Session.Camera;
+            switch (s)
+            {
+                case AppState.Menu:
+                    Session.Sim.Clock.Speed = 1;
+                    Session.Build.Cancel();
+                    cam.SetShowcase(true, true);
+                    Audio.SetMenuMode(true);
+                    break;
+                case AppState.Playing:
+                    bool fromMenu = State == AppState.Menu || State == AppState.Loading || State == AppState.Splash;
+                    cam.SetShowcase(false);
+                    Audio.SetMenuMode(false);
+                    if (fromMenu) cam.FlyTo(Session.Sim.ResortCentre, Session.Sim.World.Items.Count == 0 ? 42f : 30f, 1.6f);
+                    break;
+                case AppState.Showcase:
+                    Session.Build.Cancel();
+                    cam.SetShowcase(true, false, Session.PointOfInterest);
+                    break;
+                case AppState.Photo:
+                    Session.Build.Cancel();
+                    break;
+            }
+            SetState(s);
+        }
+
+        // ------------------------------------------------------------------ flow commands used by the UI
+
+        /// <summary>Main menu → game.</summary>
+        public void Play()
+        {
+            if (Session == null || loading) return;
+            Enter(AppState.Playing);
+        }
+
+        public void ReturnToMenu()
+        {
+            if (Session == null || loading) return;
+            Saves.Capture(Session);
+            Enter(AppState.Menu);
+        }
+
+        public void SetShowcase(bool on)
+        {
+            if (Session == null || loading) return;
+            Enter(on ? AppState.Showcase : AppState.Playing);
+        }
+
+        public void SetPhotoMode(bool on)
+        {
+            if (Session == null || loading) return;
+            Enter(on ? AppState.Photo : AppState.Playing);
+        }
+
+        public bool PlanetAvailable(PlanetDef def, out string reason)
+        {
+            reason = null;
+            if (!Store.Owns(def.pack)) { reason = "Part of an expansion"; return false; }
+            if (Saves.Game.PlanetUnlocked(def.id)) return true;
+            if (Saves.Game.bestLevel < def.unlock) { reason = "Reach level " + def.unlock; return false; }
+            reason = "Costs " + Economy.Format(def.cost);
+            return false;
+        }
+
+        /// <summary>Buys a new planet with money from the current resort.</summary>
+        public bool UnlockPlanet(PlanetDef def)
+        {
+            if (Saves.Game.PlanetUnlocked(def.id)) return true;
+            if (!Store.Owns(def.pack) || Saves.Game.bestLevel < def.unlock || Session == null) return false;
+            if (!Session.Sim.Economy.CanAfford(def.cost)) return false;
+            Session.Sim.Economy.Spend(def.cost, Ledger.Misc);
+            Saves.Game.UnlockPlanet(def.id);
+            Saves.Capture(Session);
+            return true;
+        }
+
+        /// <summary>Switches to another planet (or the sandbox version of one) and starts playing.</summary>
+        public void OpenPlanet(string planetId, bool sandbox, bool startPlaying = true)
+        {
+            if (loading) return;
+            if (Session != null && Session.Sim.Planet.id == planetId && Session.Sandbox == sandbox) { if (startPlaying) Play(); return; }
+            StartCoroutine(LoadPlanet(planetId, sandbox, startPlaying ? AppState.Playing : AppState.Menu, false));
+        }
+
+        /// <summary>Wipes the current planet and starts it afresh.</summary>
+        public void RestartPlanet()
+        {
+            if (Session == null || loading) return;
+            string id = Session.Sim.Planet.id; bool sandbox = Session.Sandbox;
+            SessionClosing?.Invoke();
+            Destroy(Session.gameObject);
+            Session = null;
+            Saves.Forget(id, sandbox);
+            StartCoroutine(LoadPlanet(id, sandbox, AppState.Playing, false));
+        }
+
+        // ------------------------------------------------------------------ frame loop and lifecycle
+
+        void Update()
+        {
+            float udt = Time.unscaledDeltaTime;
+            Quality.Tick(udt);
+            if (Session == null || !Session.Ready) return;
+            if (State == AppState.Menu || State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo)
+            {
+                Session.Tick(Time.deltaTime);
+                if (State != AppState.Menu) Saves.Tick(udt, Session);
+            }
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            Audio.Pause(paused);
+            if (paused && Session != null && Session.Ready) Saves.Capture(Session);
+        }
+
+        void OnApplicationFocus(bool focus)
+        {
+            if (!focus && Session != null && Session.Ready && Saves.SecondsSinceSave > 5f) Saves.Capture(Session);
+        }
+
+        void OnApplicationQuit()
+        {
+            if (Session != null && Session.Ready) Saves.Capture(Session);
+        }
+    }
+
+    /// <summary>
+    /// Renders the 3D world into an off-screen buffer at a fraction of native resolution and presents it
+    /// behind the UI. The interface therefore stays pin-sharp while the expensive part scales with the device.
+    /// </summary>
+    public sealed class WorldCompositor : MonoBehaviour
+    {
+        Camera cam;
+        RenderTexture target;
+        float scale = 1f;
+        int lastW, lastH, lastAa;
+
+        public RenderTexture Target => target;
+        public float Scale => scale;
+        public event Action<RenderTexture> TargetChanged;
+        Camera presentCam;
+        WorldPresenter presenter;
+
+        public void Init(Camera camera)
+        {
+            cam = camera;
+            // A camera that draws nothing itself and simply copies the world buffer to the screen.
+            var go = new GameObject("World Presenter");
+            go.transform.SetParent(transform.parent, false);
+            presentCam = go.AddComponent<Camera>();
+            presentCam.cullingMask = 0; presentCam.clearFlags = CameraClearFlags.SolidColor; presentCam.backgroundColor = Color.black;
+            presentCam.depth = 50; presentCam.allowHDR = false; presentCam.allowMSAA = false; presentCam.useOcclusionCulling = false;
+            presenter = go.AddComponent<WorldPresenter>();
+            presentCam.enabled = false;
+            Refresh();
+        }
+
+        /// <summary>
+        /// Renders the world (no UI) into a fresh texture of any size: used for postcards, which deserve
+        /// full quality regardless of the live render scale. Caller owns the returned texture.
+        /// </summary>
+        public Texture2D Capture(int width, int height)
+        {
+            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.Default, RenderTextureReadWrite.Default, 4);
+            RenderTexture prevTarget = cam.targetTexture, prevActive = RenderTexture.active;
+            cam.targetTexture = rt; cam.aspect = (float)width / height;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply(false);
+            RenderTexture.active = prevActive;
+            cam.targetTexture = prevTarget;
+            cam.ResetAspect();
+            RenderTexture.ReleaseTemporary(rt);
+            return tex;
+        }
+
+        public void SetScale(float s)
+        {
+            s = Mathf.Clamp(s, 0.5f, 1f);
+            if (Mathf.Abs(s - scale) < 0.01f) return;
+            scale = s;
+            Refresh();
+        }
+
+        void Update()
+        {
+            if (Screen.width != lastW || Screen.height != lastH || QualitySettings.antiAliasing != lastAa) Refresh();
+        }
+
+        void Refresh()
+        {
+            if (cam == null) return;
+            lastW = Screen.width; lastH = Screen.height; lastAa = QualitySettings.antiAliasing;
+            if (scale >= 0.99f)
+            {
+                // Native resolution: render straight to the screen, no extra blit.
+                if (target != null) { cam.targetTexture = null; target.Release(); Destroy(target); target = null; TargetChanged?.Invoke(null); }
+                if (presentCam != null) { presentCam.enabled = false; presenter.Source = null; }
+                PlanetCamera pc = cam.GetComponent<PlanetCamera>();
+                if (pc != null) pc.RecomputeLimits();
+                return;
+            }
+            int w = Mathf.Max(64, Mathf.RoundToInt(Screen.width * scale)), h = Mathf.Max(64, Mathf.RoundToInt(Screen.height * scale));
+            if (target != null && target.width == w && target.height == h && target.antiAliasing == Mathf.Max(1, lastAa)) return;
+            if (target != null) { cam.targetTexture = null; target.Release(); Destroy(target); }
+            target = new RenderTexture(w, h, 24, RenderTextureFormat.Default)
+            {
+                name = "World", antiAliasing = Mathf.Max(1, lastAa), filterMode = FilterMode.Bilinear, useMipMap = false, hideFlags = HideFlags.DontSave
+            };
+            cam.targetTexture = target;
+            if (presentCam != null) { presenter.Source = target; presentCam.enabled = true; }
+            PlanetCamera pcam = cam.GetComponent<PlanetCamera>();
+            if (pcam != null) pcam.RecomputeLimits();
+            TargetChanged?.Invoke(target);
+        }
+
+        void OnDestroy()
+        {
+            if (target != null) { if (cam != null) cam.targetTexture = null; target.Release(); Destroy(target); }
+        }
+    }
+
+    public sealed class WorldPresenter : MonoBehaviour
+    {
+        public RenderTexture Source;
+        void OnPostRender() { if (Source != null) Graphics.Blit(Source, (RenderTexture)null); }
+    }
+}

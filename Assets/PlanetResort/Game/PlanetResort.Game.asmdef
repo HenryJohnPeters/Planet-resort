@@ -1,0 +1,9 @@
+{
+  "name": "PlanetResort.Game",
+  "rootNamespace": "PlanetResort.Game",
+  "references": ["PlanetResort.Core", "UnityEngine.UI", "Unity.Burst"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

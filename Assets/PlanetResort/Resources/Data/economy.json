@@ -1,20 +1,136 @@
 {
   "packages": [
-    { "id": "standard", "name": "Classic Getaway", "desc": "A bit of everything for a bit of everyone.", "icon": "ticket", "unlock": 1, "fare": 30, "stay": 1.5, "wealth": 1, "demand": 1 }
+    {
+      "id": "classic", "name": "Classic Getaway", "icon": "beach_access", "unlock": 1,
+      "desc": "A bit of everything for a bit of everyone. Sun, sea, and a buffet of uncertain origin.",
+      "fare": 30, "stay": 1.5, "wealth": 1.0, "demand": 1.0,
+      "needs": [1.0, 1.0, 1.0, 1.0, 1.0]
+    },
+    {
+      "id": "backpack", "name": "Budget Backpackers", "icon": "backpack", "unlock": 3,
+      "desc": "They arrive in bulk, sleep anywhere and spend almost nothing. But there are SO many of them.",
+      "fare": 14, "stay": 1.0, "wealth": 0.6, "demand": 1.5,
+      "species": ["gloop", "zorb", "lofti", "mogul"], "weights": [2.0, 1.6, 0.4, 0.1],
+      "needs": [1.1, 1.1, 0.8, 0.7, 0.6]
+    },
+    {
+      "id": "family", "name": "Family Fun Fortnight", "icon": "family_restroom", "unlock": 5,
+      "desc": "Long stays, short attention spans. Needs feeding and entertaining roughly every nine minutes.",
+      "fare": 42, "stay": 2.25, "wealth": 1.0, "demand": 1.1,
+      "species": ["human", "nimbi", "mogul"], "weights": [2.2, 1.6, 0.4],
+      "needs": [1.25, 1.35, 1.0, 0.8, 1.1]
+    },
+    {
+      "id": "party", "name": "Party Planet", "icon": "celebration", "unlock": 8,
+      "desc": "Sleep is for the journey home. Bring nightlife, bring rides, bring earplugs for everybody else.",
+      "fare": 36, "stay": 1.25, "wealth": 1.15, "demand": 1.25,
+      "species": ["zorb", "nimbi", "human", "lofti"], "weights": [3.0, 2.0, 1.2, 0.3],
+      "needs": [1.0, 1.6, 0.65, 0.7, 0.9]
+    },
+    {
+      "id": "wellness", "name": "Wellness Retreat", "icon": "spa", "unlock": 11,
+      "desc": "Calm, wealthy guests who want pools, spas and silence. They will pay extra for the silence.",
+      "fare": 70, "stay": 2.5, "wealth": 1.5, "demand": 0.8,
+      "species": ["lofti", "gloop", "mogul", "zorb"], "weights": [2.5, 1.5, 1.5, 0.3],
+      "needs": [0.85, 0.6, 1.1, 1.7, 0.9]
+    },
+    {
+      "id": "luxury", "name": "Luxury Escape", "icon": "diamond", "unlock": 14,
+      "desc": "Fewer guests, fatter wallets, higher standards. They expect the best, and they tip in gemstones.",
+      "fare": 120, "stay": 2.0, "wealth": 2.0, "demand": 0.6,
+      "species": ["mogul", "lofti", "servo", "gloop", "zorb"], "weights": [4.0, 2.2, 1.5, 0.3, 0.3],
+      "needs": [1.1, 0.9, 1.0, 1.3, 1.5]
+    }
   ],
+
   "ads": [
-    { "id": "flyers", "name": "Asteroid Flyers", "desc": "Leaflets, fired at passing ships.", "icon": "megaphone", "unlock": 1, "cost": 400, "days": 1, "boost": 0.25 }
+    {
+      "id": "flyers", "name": "Asteroid Flyers", "icon": "campaign", "unlock": 1,
+      "desc": "Leaflets, fired at passing ships. Cheap, cheerful and only technically littering.",
+      "cost": 300, "days": 1, "boost": 0.15
+    },
+    {
+      "id": "jingle", "name": "Subspace Radio Jingle", "icon": "radio", "unlock": 3,
+      "desc": "Eleven seconds long and impossible to forget. Scientists have tried.",
+      "cost": 900, "days": 2, "boost": 0.25
+    },
+    {
+      "id": "comet", "name": "Comet Billboard", "icon": "auto_awesome", "unlock": 6,
+      "desc": "Your logo, on a comet, visible from nine systems. Comes round again every 76 years, free of charge.",
+      "cost": 2400, "days": 3, "boost": 0.4
+    },
+    {
+      "id": "influencer", "name": "Celebrity Endorsement", "icon": "photo_camera", "unlock": 9,
+      "desc": "A famous face says they 'literally live here'. They have never been. Nobody checks.",
+      "cost": 6000, "days": 3, "boost": 0.6
+    },
+    {
+      "id": "cupfinal", "name": "Galactic Cup Final Advert", "icon": "live_tv", "unlock": 12,
+      "desc": "Thirty seconds at half-time, watched by forty billion beings and a number of confused pets.",
+      "cost": 15000, "days": 4, "boost": 0.9
+    }
   ],
-  "ships": [
-    { "id": "pod", "name": "Shuttle Pod", "desc": "Seats eight. Legroom not included.", "unlock": 1, "seats": 8, "scale": 1,
-      "parts": [
-        { "s": "sphere", "p": [0, 0.15, 0], "sc": [1.3, 0.7, 1.3], "c": "white", "n": 10 },
-        { "s": "dome", "p": [0, 0.55, 0], "sc": [0.7, 0.35, 0.7], "c": "glass", "n": 8, "e": 0.8 },
-        { "s": "torus", "p": [0, 0.32, 0], "sc": [1.6, 0.14, 1.6], "c": "red", "n": 14 }
-      ] }
+
+  "levels": [
+    { "xp": 60,    "reward": 400,   "title": "Promising Sandbar" },
+    { "xp": 160,   "reward": 600,   "title": "Hidden Gem (Very Hidden)" },
+    { "xp": 320,   "reward": 800,   "title": "Mildly Recommended" },
+    { "xp": 560,   "reward": 1000,  "title": "Proper Little Resort" },
+    { "xp": 900,   "reward": 1500,  "title": "Brochure Material" },
+    { "xp": 1400,  "reward": 2000,  "title": "Postcard Famous" },
+    { "xp": 2100,  "reward": 2500,  "title": "Regional Treasure" },
+    { "xp": 3100,  "reward": 3500,  "title": "Comet-Stop Favourite" },
+    { "xp": 4500,  "reward": 4500,  "title": "Sector Sensation" },
+    { "xp": 6400,  "reward": 6000,  "title": "Five-Moon Destination" },
+    { "xp": 9000,  "reward": 8000,  "title": "Quadrant Darling" },
+    { "xp": 12500, "reward": 10000, "title": "Honeymoon Capital" },
+    { "xp": 17000, "reward": 13000, "title": "Jewel of the Spiral Arm" },
+    { "xp": 23000, "reward": 16000, "title": "Interstellar Hotspot" },
+    { "xp": 31000, "reward": 20000, "title": "Galactic Must-See" },
+    { "xp": 41000, "reward": 25000, "title": "Bucket-List Planet" },
+    { "xp": 54000, "reward": 30000, "title": "Paradise, Legally Speaking" },
+    { "xp": 70000, "reward": 40000, "title": "Wonder of the Known Universe" },
+    { "xp": 90000, "reward": 50000, "title": "Best Planet Ever (Self-Certified)" }
   ],
-  "levels": [ { "xp": 60, "reward": 1500, "title": "Promising Sandbar" }, { "xp": 180, "reward": 2500, "title": "Hidden Gem" } ],
+
   "objectives": [
-    { "id": "o_port", "title": "Open for business", "desc": "Build a Landing Pad so ships can arrive.", "kind": "buildCat", "target": "port", "amount": 1, "reward": 500, "xp": 10 }
+    { "id": "o_port", "title": "Open for Business", "desc": "Build a landing pad so ships have somewhere to put the tourists.", "kind": "buildCat", "target": "port", "amount": 1, "reward": 400, "xp": 10 },
+    { "id": "o_stay", "title": "Somewhere to Flop", "desc": "Build some accommodation. Guests are fussy about sleeping indoors.", "kind": "buildCat", "target": "stay", "amount": 1, "reward": 300, "xp": 10 },
+    { "id": "o_food", "title": "Feed the Masses", "desc": "Build somewhere to eat before somebody tries the wildlife.", "kind": "buildCat", "target": "food", "amount": 1, "reward": 300, "xp": 10 },
+    { "id": "o_path", "title": "The Beaten Track", "desc": "Lay 20 units of path. Guests walk faster when they are not wading through shrubbery.", "kind": "paths", "amount": 20, "reward": 250, "xp": 10 },
+    { "id": "o_deco", "title": "A Touch of Class", "desc": "Place 5 decorations. A lamp here, a flower there, and suddenly it is a destination.", "kind": "deco", "amount": 5, "reward": 250, "xp": 10 },
+    { "id": "o_guests20", "title": "Word of Mouth", "desc": "Have 20 guests on the planet at once. More beds means more bodies.", "kind": "guests", "amount": 20, "reward": 500, "xp": 20 },
+    { "id": "o_shop", "title": "Exit Through the Gift Shop", "desc": "Build a shop. Guests cannot go home without proof they were here.", "kind": "buildCat", "target": "shop", "amount": 1, "reward": 300, "xp": 15 },
+    { "id": "o_pool", "title": "Make a Splash", "desc": "Build a pool so guests can relax, float, and argue about sunloungers.", "kind": "buildCat", "target": "pool", "amount": 1, "reward": 400, "xp": 15 },
+    { "id": "o_level3", "title": "Getting Noticed", "desc": "Reach resort level 3. Serve guests and build new things to earn experience.", "kind": "level", "amount": 3, "reward": 500, "xp": 0 },
+    { "id": "o_ride", "title": "Scream if You Want to Go Faster", "desc": "Build an attraction. Bored guests write the longest reviews.", "kind": "buildCat", "target": "ride", "amount": 1, "reward": 500, "xp": 20 },
+    { "id": "o_happy65", "title": "Smiles All Round", "desc": "Reach an average guest happiness of 65. Cover every need and keep the queues short.", "kind": "happiness", "amount": 65, "reward": 600, "xp": 25 },
+    { "id": "o_served100", "title": "A Hundred Holidays", "desc": "Wave goodbye to 100 guests in total. Ideally they wave back.", "kind": "served", "amount": 100, "reward": 700, "xp": 30 },
+    { "id": "o_rating35", "title": "Three and a Half Stars", "desc": "Reach a guest rating of 3.5 stars. Reviews are written on the ship home.", "kind": "rating", "amount": 35, "reward": 800, "xp": 30 },
+    { "id": "o_stay4", "title": "No Vacancies", "desc": "Own 4 places to stay. Beds decide how many guests want to come.", "kind": "buildCat", "target": "stay", "amount": 4, "reward": 800, "xp": 30 },
+    { "id": "o_income", "title": "Actual Profit", "desc": "Take 2,500 in a single day. Check the finance tab to see where it comes from.", "kind": "income", "amount": 2500, "reward": 1000, "xp": 40 },
+    { "id": "o_guests60", "title": "Standing Room Only", "desc": "Have 60 guests on the planet at once.", "kind": "guests", "amount": 60, "reward": 1200, "xp": 40 },
+    { "id": "o_deco30", "title": "Chelsea Flower Show", "desc": "Place 30 decorations. Pretty surroundings make every building nearby more appealing.", "kind": "deco", "amount": 30, "reward": 1000, "xp": 40 },
+    { "id": "o_level5", "title": "Proper Little Resort", "desc": "Reach resort level 5.", "kind": "level", "amount": 5, "reward": 1500, "xp": 0 },
+    { "id": "o_night", "title": "After Dark", "desc": "Build some nightlife. The planet looks its best with the lights on.", "kind": "buildCat", "target": "night", "amount": 1, "reward": 1200, "xp": 50 },
+    { "id": "o_path150", "title": "Spaghetti Junction", "desc": "Lay 150 units of path in total. Curves are encouraged.", "kind": "paths", "amount": 150, "reward": 1200, "xp": 50 },
+    { "id": "o_money", "title": "Rainy Day Fund", "desc": "Have 20,000 in the bank. Try not to look at it too hard.", "kind": "money", "amount": 20000, "reward": 1500, "xp": 60 },
+    { "id": "o_spa", "title": "And... Relax", "desc": "Build a spa. Whale music, hot stones and very small towels.", "kind": "buildCat", "target": "spa", "amount": 1, "reward": 1500, "xp": 60 },
+    { "id": "o_guests150", "title": "Crowd Pleaser", "desc": "Have 150 guests on the planet at once. You may need a second landing pad.", "kind": "guests", "amount": 150, "reward": 2500, "xp": 80 },
+    { "id": "o_rating42", "title": "Critically Acclaimed", "desc": "Reach a guest rating of 4.2 stars.", "kind": "rating", "amount": 42, "reward": 2500, "xp": 80 },
+    { "id": "o_level8", "title": "Regional Treasure", "desc": "Reach resort level 8.", "kind": "level", "amount": 8, "reward": 3000, "xp": 0 },
+    { "id": "o_landmark", "title": "Something for the Postcards", "desc": "Build a landmark. Every great resort needs one thing visible from orbit.", "kind": "buildCat", "target": "landmark", "amount": 1, "reward": 3000, "xp": 100 },
+    { "id": "o_income2", "title": "Rolling in It", "desc": "Take 20,000 in a single day.", "kind": "income", "amount": 20000, "reward": 4000, "xp": 120 },
+    { "id": "o_served2000", "title": "Two Thousand Tans", "desc": "Wave goodbye to 2,000 guests in total.", "kind": "served", "amount": 2000, "reward": 4000, "xp": 120 },
+    { "id": "o_guests400", "title": "Small Town", "desc": "Have 400 guests on the planet at once.", "kind": "guests", "amount": 400, "reward": 6000, "xp": 150 },
+    { "id": "o_level11", "title": "Five-Moon Destination", "desc": "Reach resort level 11.", "kind": "level", "amount": 11, "reward": 6000, "xp": 0 },
+    { "id": "o_future", "title": "The Future, Eventually", "desc": "Build something futuristic. Nobody knows what it does, but the queue is enormous.", "kind": "buildCat", "target": "future", "amount": 1, "reward": 6000, "xp": 200 },
+    { "id": "o_happy78", "title": "Deliriously Happy", "desc": "Reach an average guest happiness of 78. Decorate, upgrade and staff generously.", "kind": "happiness", "amount": 78, "reward": 8000, "xp": 200 },
+    { "id": "o_deco120", "title": "Planet in Bloom", "desc": "Place 120 decorations. There is no such thing as too many flowers.", "kind": "deco", "amount": 120, "reward": 8000, "xp": 250 },
+    { "id": "o_guests1000", "title": "A Thousand Sunburns", "desc": "Have 1,000 guests on the planet at once.", "kind": "guests", "amount": 1000, "reward": 15000, "xp": 400 },
+    { "id": "o_rating46", "title": "Practically Perfect", "desc": "Reach a guest rating of 4.6 stars.", "kind": "rating", "amount": 46, "reward": 15000, "xp": 400 },
+    { "id": "o_level15", "title": "Interstellar Hotspot", "desc": "Reach resort level 15.", "kind": "level", "amount": 15, "reward": 20000, "xp": 0 },
+    { "id": "o_guests2500", "title": "Tourist Trap (Affectionate)", "desc": "Have 2,500 guests on the planet at once.", "kind": "guests", "amount": 2500, "reward": 40000, "xp": 800 },
+    { "id": "o_level20", "title": "Galactic Legend", "desc": "Reach resort level 20. There is a certificate. It is very shiny.", "kind": "level", "amount": 20, "reward": 100000, "xp": 0 }
   ]
 }
