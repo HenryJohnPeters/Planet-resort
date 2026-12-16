@@ -33,8 +33,11 @@ namespace PlanetResort.Game
         {
             progress?.Invoke(0.05f);
             int capacity = 4096;
+            // The device's guest cap must apply while the save is restored, or a big resort loads every guest as
+            // an individual agent on a phone that can only afford to simulate half of them.
+            int simCap = App.Quality != null ? App.Quality.Current.simCap : 0;
             // Terrain generation and save restoration are pure C#: do them off the main thread.
-            Task<ResortSim> task = Task.Run(() => new ResortSim(data, planet, save, sandbox, capacity));
+            Task<ResortSim> task = Task.Run(() => new ResortSim(data, planet, save, sandbox, capacity, simCap));
             while (!task.IsCompleted) yield return null;
             if (task.IsFaulted)
             {
@@ -42,7 +45,7 @@ namespace PlanetResort.Game
                 // A damaged planet save must never lock the player out: fall back to a fresh planet.
                 RecoveredFresh = save != null;
                 save = null;
-                task = Task.Run(() => new ResortSim(data, planet, null, sandbox, capacity));
+                task = Task.Run(() => new ResortSim(data, planet, null, sandbox, capacity, simCap));
                 while (!task.IsCompleted) yield return null;
                 if (task.IsFaulted) { Debug.LogException(task.Exception); yield break; }
             }
@@ -99,6 +102,20 @@ namespace PlanetResort.Game
             ApplyAccessibility();
             Ready = true;
             progress?.Invoke(1f);
+        }
+
+        /// <summary>
+        /// Credits takings for time spent in the background: the simulation does not run there, so without this
+        /// switching apps for an hour earned nothing while closing the game for an hour earned plenty.
+        /// </summary>
+        public int CreditAway(double seconds)
+        {
+            if (!Ready || Sim == null) return 0;
+            int got = Sim.ApplyOffline(seconds);
+            if (got <= 0) return 0;
+            SecondsAway = seconds;
+            OfflineEarnings = got;
+            return got;
         }
 
         public void ApplyQuality()

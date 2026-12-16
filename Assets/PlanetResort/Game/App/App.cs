@@ -354,12 +354,24 @@ namespace PlanetResort.Game
             }
         }
 
+        long pausedAtUnix;
+
         void OnApplicationPause(bool paused)
         {
             // An ad keeps the game's audio paused until it closes, even if the app is resumed underneath it.
             if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
             if (paused) Settings?.Flush();
             if (paused && Session != null && Session.Ready) Saves.Capture(Session);
+
+            // Time in the background earns like time with the app closed (an advert is not time away).
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (paused) { pausedAtUnix = Monetisation.AdShowing ? 0 : now; return; }
+            long away = pausedAtUnix > 0 ? now - pausedAtUnix : 0;
+            pausedAtUnix = 0;
+            bool inResort = State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo;
+            if (away < 60 || !inResort || Session == null) return;
+            int got = Session.CreditAway(away);
+            if (got > 0 && Hud.I != null) Hud.I.Feedback.WelcomeBack(away >= 300);
         }
 
         void OnApplicationFocus(bool focus)

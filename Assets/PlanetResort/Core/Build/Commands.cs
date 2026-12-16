@@ -169,44 +169,74 @@ namespace PlanetResort.Core
         public override void Undo(World w) => w.Vegetation.SetCleared(verts, false);
     }
 
-    /// <summary>Undo/redo stack. Money moves through the supplied callback so the economy stays the single source of truth.</summary>
+    /// <summary>
+    /// Undo/redo stack. Money moves through the supplied callback so the economy stays the single source of truth:
+    /// undo refunds exactly what the action charged and redo charges it again, so the two always balance.
+    /// With a clock, history expires: an action can be undone for <see cref="Window"/> in-game seconds (the clock
+    /// stops while the game is paused), after which it is settled and only demolishing gets money back. Without a
+    /// clock (the sandbox) history never expires.
+    /// </summary>
     public sealed class BuildHistory
     {
         public const int Limit = 60;
+        /// <summary>In-game seconds an action stays undoable (and an undone one redoable).</summary>
+        public const float Window = 120f;
+
         readonly List<BuildCommand> undo = new List<BuildCommand>();
         readonly List<BuildCommand> redo = new List<BuildCommand>();
+        readonly List<double> undoAt = new List<double>(), redoAt = new List<double>();
         readonly World world;
         readonly Action<int, string> spend; // positive = charge, negative = refund
+        readonly Func<double> clock;
 
         public event Action Changed;
         public event Action<BuildCommand, bool> Applied; // (command, wasUndo)
 
-        public BuildHistory(World world, Action<int, string> spend) { this.world = world; this.spend = spend; }
+        public BuildHistory(World world, Action<int, string> spend, Func<double> clock = null) { this.world = world; this.spend = spend; this.clock = clock; }
 
-        public bool CanUndo => undo.Count > 0;
-        public bool CanRedo => redo.Count > 0;
+        double Now => clock != null ? clock() : 0.0;
+        // Entries are pushed in time order, so the top of a stack is its newest: if it has expired, all have.
+        bool Fresh(List<double> at) => at.Count > 0 && (clock == null || Now - at[at.Count - 1] <= Window);
+
+        public bool CanUndo => Fresh(undoAt);
+        public bool CanRedo => Fresh(redoAt);
         public string UndoLabel => CanUndo ? undo[undo.Count - 1].Label : "";
         public string RedoLabel => CanRedo ? redo[redo.Count - 1].Label : "";
 
+        /// <summary>In-game seconds left to undo the latest action (0 if none; infinite without a clock).</summary>
+        public float UndoTimeLeft => !CanUndo ? 0f : clock == null ? float.PositiveInfinity : (float)(Window - (Now - undoAt[undoAt.Count - 1]));
+
+        void Expire(List<BuildCommand> list, List<double> at)
+        {
+            if (clock == null) return;
+            double now = Now;
+            int stale = 0;
+            while (stale < at.Count && now - at[stale] > Window) stale++;
+            if (stale > 0) { list.RemoveRange(0, stale); at.RemoveRange(0, stale); }
+        }
+
         public void Execute(BuildCommand c)
         {
+            Expire(undo, undoAt);
             c.Do(world);
             if (c.cost != 0) spend?.Invoke(c.cost, c.Label);
-            undo.Add(c);
-            if (undo.Count > Limit) undo.RemoveAt(0);
-            redo.Clear();
+            undo.Add(c); undoAt.Add(Now);
+            if (undo.Count > Limit) { undo.RemoveAt(0); undoAt.RemoveAt(0); }
+            redo.Clear(); redoAt.Clear();
             Applied?.Invoke(c, false);
             Changed?.Invoke();
         }
 
         public BuildCommand Undo()
         {
-            if (!CanUndo) return null;
+            Expire(undo, undoAt);
+            if (undo.Count == 0) return null;
             BuildCommand c = undo[undo.Count - 1];
-            undo.RemoveAt(undo.Count - 1);
+            undo.RemoveAt(undo.Count - 1); undoAt.RemoveAt(undoAt.Count - 1);
             c.Undo(world);
             if (c.cost != 0) spend?.Invoke(-c.cost, "Undo: " + c.Label);
-            redo.Add(c);
+            Expire(redo, redoAt);
+            redo.Add(c); redoAt.Add(Now);
             Applied?.Invoke(c, true);
             Changed?.Invoke();
             return c;
@@ -214,17 +244,20 @@ namespace PlanetResort.Core
 
         public BuildCommand Redo()
         {
-            if (!CanRedo) return null;
+            Expire(redo, redoAt);
+            if (redo.Count == 0) return null;
             BuildCommand c = redo[redo.Count - 1];
-            redo.RemoveAt(redo.Count - 1);
+            redo.RemoveAt(redo.Count - 1); redoAt.RemoveAt(redoAt.Count - 1);
             c.Do(world);
             if (c.cost != 0) spend?.Invoke(c.cost, c.Label);
-            undo.Add(c);
+            Expire(undo, undoAt);
+            undo.Add(c); undoAt.Add(Now);
             Applied?.Invoke(c, false);
             Changed?.Invoke();
             return c;
         }
 
-        public void Clear() { undo.Clear(); redo.Clear(); Changed?.Invoke(); }
+        /// <summary>Forgets all history: everything done so far is settled.</summary>
+        public void Clear() { undo.Clear(); redo.Clear(); undoAt.Clear(); redoAt.Clear(); Changed?.Invoke(); }
     }
 }

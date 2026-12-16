@@ -221,6 +221,18 @@ namespace PlanetResort.Game
             if (App.Saves != null && App.Saves.LastWriteFailed) SaveFailed();
         }
 
+        /// <summary>After the app comes back from the background: the welcome-back card, or a toast for a short break.</summary>
+        public void WelcomeBack(bool card)
+        {
+            if (session == null || session.OfflineEarnings <= 0) return;
+            if (card && !hud.Tutorial.Active)
+            {
+                GameSession s = session;
+                hud.EnqueueModal(() => { if (hud.Session == s) hud.Welcome.Open(s); });
+            }
+            else hud.Toasts.Show(HudKit.Signed(session.OfflineEarnings) + " in takings while you were away", "beach_access");
+        }
+
         void OnSimToast(string text) { if (hud.Playing) hud.Toasts.Show(text, "campaign"); }
 
         void OnDid(string text)
@@ -254,7 +266,7 @@ namespace PlanetResort.Game
             {
                 case BuildMode.Path: Tip("path", "Paths join up by themselves. Start on a doorstep or an existing path and guests will find their way."); break;
                 case BuildMode.Sculpt: Tip("terrain", "Press and hold to keep sculpting. Buildings flatten their own plot, so this is purely for showing off."); break;
-                case BuildMode.Bulldoze: Tip("bulldoze", "You get most of the money back for anything you remove, and Undo forgives everything."); break;
+                case BuildMode.Bulldoze: Tip("bulldoze", "You get most of the money back for anything you remove, and Undo takes back anything from the last couple of minutes."); break;
                 case BuildMode.Move: Tip("move", "Moving is free. You can also press and hold any building to pick it up."); break;
             }
         }

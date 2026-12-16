@@ -238,7 +238,8 @@ namespace PlanetResort.Game
             for (int i = 0; i < all.Length; i++)
             {
                 ObjectiveDef o = all[i];
-                bool done = i < pr.ObjectiveIndex, current = i == pr.ObjectiveIndex;
+                // Saves from before the objectives were reordered can have some done further down the list.
+                bool done = pr.IsObjectiveDone(i), current = i == pr.ObjectiveIndex;
                 RectTransform card = HudKit.HCard(list, "Objective", current ? UITheme.Paper : UITheme.WithAlpha(UITheme.Paper, 0.55f), 16f, 14f);
                 HudKit.Ico(card, done ? "check_circle" : current ? "flag" : "radio_button_unchecked", 44, done ? UITheme.Teal : current ? UITheme.SunDark : UITheme.Disabled);
                 RectTransform oc = UI.VStack(card, "Text", 4f, 0f, TextAnchor.MiddleLeft);

@@ -368,6 +368,7 @@ namespace PlanetResort.Core
         float timer;
         string signature = "";
 
+        /// <summary>Fallback build tab per need, for content with nothing that serves it.</summary>
         static readonly string[] NeedCat = { "food", "ride", "stay", "spa", "shop" };
         static readonly string[] NeedIcon = { "restaurant", "attractions", "hotel", "spa", "shopping_bag" };
         static readonly string[] NeedTitle = { "Guests are hungry", "Guests are bored", "Nowhere to sleep", "Guests are frazzled", "Guests want souvenirs" };
@@ -396,7 +397,7 @@ namespace PlanetResort.Core
             {
                 bool none = w.ByNeed[k].Count == 0 && t.Population > 0;
                 if (t.Missing[k] > 2.5f || (none && t.AvgNeeds[k] < 45f))
-                    Active.Add(new Alert { id = "need" + k, title = NeedTitle[k], body = NeedBody[k], icon = NeedIcon[k], buildCat = NeedCat[k], severity = 1 });
+                    Active.Add(new Alert { id = "need" + k, title = NeedTitle[k], body = NeedBody[k], icon = NeedIcon[k], buildCat = CategoryFor(sim, k), severity = 1 });
             }
             if (w.Ports.Count > 0 && sim.Ships.LongestWait > 90f && sim.Ships.WaitingTotal >= 6)
                 Active.Add(new Alert { id = "departures", title = "Long wait for a ship home", body = sim.Ships.WaitingTotal + " guests are queueing at the pads to leave. Another landing pad or a bigger spaceport would get them home.", icon = "flight_takeoff", buildCat = "port", severity = 1 });
@@ -425,6 +426,33 @@ namespace PlanetResort.Core
             string sig = "";
             foreach (Alert a in Active) sig += a.id + ";";
             if (sig != signature) { signature = sig; Changed?.Invoke(); }
+        }
+
+        /// <summary>
+        /// The build tab that fixes a missing need: the category of the cheapest building the player can build now
+        /// that serves it, preferring venues that work all day (a night venue is a poor answer to daytime boredom).
+        /// With nothing unlocked yet, the tab of whatever unlocks first, so the button never opens on nothing useful.
+        /// </summary>
+        public static string CategoryFor(ResortSim sim, int need)
+        {
+            if (need < 0 || need >= Need.Count) return null;
+            BuildingDef best = null;
+            foreach (BuildingDef d in sim.Data.Buildings)
+            {
+                if (d.wild || d.IsDeco || d.IsPort || d.needIndex != need || d.capacity <= 0 || d.IsStay != (need == Need.Rest)) continue;
+                if (best == null || Better(sim, d, best)) best = d;
+            }
+            return best != null ? best.cat : NeedCat[need];
+        }
+
+        static bool Better(ResortSim sim, BuildingDef a, BuildingDef b)
+        {
+            bool ua = sim.IsUnlocked(a), ub = sim.IsUnlocked(b);
+            if (ua != ub) return ua;
+            if (!ua && a.unlock != b.unlock) return a.unlock < b.unlock;
+            if (a.night != b.night) return !a.night;
+            if (a.cost != b.cost) return a.cost < b.cost;
+            return string.CompareOrdinal(a.id, b.id) < 0;
         }
     }
 }

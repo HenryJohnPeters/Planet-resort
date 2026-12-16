@@ -43,6 +43,10 @@ namespace PlanetResort.Core
         public readonly uint[] Seed, Experience;
         readonly int[] thoughts; readonly byte[] thoughtHead; readonly int[] leaderId; readonly float[] favScore;
         readonly int[] destNode; readonly Vector3[] destDir;
+        /// <summary>Planet time before which a guest's next rough night costs nothing more (one per night).</summary>
+        readonly double[] roughUntil;
+        /// <summary>A night on a bench costs mood and a quarter of a day's holiday, once per this many seconds.</summary>
+        public const float RoughNightCooldown = GameClock.DayLength * 0.5f;
 
         // Camera-driven level of detail.
         public Vector3 FocusDir = Vector3.up;
@@ -106,7 +110,7 @@ namespace PlanetResort.Core
             int n = capacity;
             Pos = new Vector3[n]; Heading = new Vector3[n]; Target = new Vector3[n]; destDir = new Vector3[n];
             Node = new int[n]; Dest = new int[n]; Home = new int[n]; Leader = new int[n]; Partner = new int[n]; Id = new int[n]; Fav = new int[n];
-            leaderId = new int[n]; destNode = new int[n]; favScore = new float[n];
+            leaderId = new int[n]; destNode = new int[n]; favScore = new float[n]; roughUntil = new double[n];
             State = new byte[n]; Anim = new byte[n]; Species = new byte[n]; Trait = new byte[n]; Bond = new byte[n]; Flags = new byte[n];
             Timer = new float[n]; Stay = new float[n]; Cash = new float[n]; Spent = new float[n]; Happy = new float[n]; Walked = new float[n];
             Needs = new float[n * Need.Count];
@@ -156,7 +160,7 @@ namespace PlanetResort.Core
             float wealth = (pkg != null ? pkg.wealth : 1f) * (sp != null ? sp.wealth : 1f) * (vip ? 5f : 1f);
             Cash[i] = rng.Range(CashMin, CashMax) * wealth; Spent[i] = 0f;
             Stay[i] = (pkg != null ? pkg.stay : 1.5f) * GameClock.DayLength * rng.Range(0.8f, 1.2f);
-            Happy[i] = 72f; Walked[i] = 0f; Experience[i] = 0u;
+            Happy[i] = 72f; Walked[i] = 0f; Experience[i] = 0u; roughUntil[i] = double.NegativeInfinity;
             int o = i * Need.Count;
             Needs[o + Need.Food] = rng.Range(55f, 85f); Needs[o + Need.Fun] = rng.Range(35f, 65f); Needs[o + Need.Rest] = rng.Range(80f, 100f);
             Needs[o + Need.Relax] = rng.Range(50f, 80f); Needs[o + Need.Shop] = rng.Range(45f, 80f);
@@ -363,7 +367,7 @@ namespace PlanetResort.Core
                 if (visits > 0) { abstractVisits -= visits; sim.OnPoolServed(visits); }
                 float shares = 0f;
                 for (int k = 0; k < ledgerShare.Length; k++) shares += ledgerShare[k];
-                if (shares < 1e-3f) sim.Economy.Earn(abstractOwed, Ledger.Other);
+                if (shares < 1e-3f) sim.Economy.Earn(abstractOwed, Ledger.Other, default, false, true); // takings, not a windfall
                 else for (int k = 0; k < ledgerShare.Length; k++) if (ledgerShare[k] > 0f) sim.Economy.Earn(abstractOwed * ledgerShare[k] / shares, k);
                 abstractOwed = 0f;
             }
@@ -424,8 +428,14 @@ namespace PlanetResort.Core
                 if (tooDear) { Think(i, thPricey); if (HasMoneyLeft(i)) PricePressure += 1f; }
                 else Miss(i, Need.Rest);
                 Needs[o + Need.Rest] = Mathf.Max(Needs[o + Need.Rest], 30f); // a rough night on a bench
-                Happy[i] -= 6f;
-                Stay[i] -= GameClock.DayLength * 0.25f;
+                // A bench at 30 energy is still "tired at night", so the guest asks again at every decision: the night
+                // itself is only paid for once, or a few hours without beds would empty the resort.
+                if (sim.Clock.Time >= roughUntil[i])
+                {
+                    roughUntil[i] = sim.Clock.Time + RoughNightCooldown;
+                    Happy[i] = Mathf.Max(0f, Happy[i] - 6f);
+                    Stay[i] -= GameClock.DayLength * 0.25f;
+                }
             }
 
             int bestNeed = -1; float bestUrgency = Urgency;

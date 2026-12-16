@@ -86,7 +86,7 @@ app icon and launch logo.
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 80 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
+| 98 unit, content-validation, construction, navigation, soak, balance and regression tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |
@@ -128,6 +128,24 @@ Three audits (UI, graphics and performance, gameplay) were run over the written 
 - The atmosphere shell fades out near the camera. Wind sway follows the ground on a sphere.
 - A soft moonlight fill keeps shapes readable on the night side.
 - `node render.mjs scene --game` previews all of this with the game's own shader code.
+
+**Gameplay and economy** (each fix has a regression test in `Tests/EditMode/GameplayFixTests.cs`)
+- Offline earnings could compound without limit. Windfalls fed the income rate, so each reload paid more: about
+  9.7k, then 321k, then 176k for a minute away. Offline pay now follows the operating rate (takings minus running
+  costs), capped by what the guests present could spend. Inflated rates in old saves are clamped on load. Time spent
+  in the background now earns the same as time with the app closed.
+- Event windfalls no longer count toward the income objective. Today's books are saved, so objective progress
+  survives a reload.
+- The rating no longer snaps on load: the reviews it averages are saved, and old saves rebuild an equivalent set.
+- The device's guest cap applies while a save loads, not only after.
+- Snapping never turns a valid spot into an invalid one; it falls back to the unsnapped pose.
+- Need alerts open a build tab that has something affordable and unlocked.
+- Undo works for two in-game minutes and is cleared at day end and when an objective completes, so it cannot farm
+  refunds or rewards. Money stays symmetric between undo and redo.
+- A night without a bed is penalised once, not on every attempt to find one.
+- Attractions and pools come earlier in the objectives, and Critically Acclaimed moves after Deliriously Happy.
+  Saves now record completed objectives by id, and old saves are mapped through the previous order.
+- All eight play-test personas still pass. In 12 days, four of them complete three to six more objectives than before, and one completes one more.
 
 **Performance** (details in `docs/PERFORMANCE.md`)
 - The flow-field cache thrash is fixed. It had kept a core busy and churned about 1 GB per 2 game-minutes at 4,000
