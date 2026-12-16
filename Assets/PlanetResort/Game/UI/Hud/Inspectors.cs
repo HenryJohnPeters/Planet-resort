@@ -125,11 +125,15 @@ namespace PlanetResort.Game
             HudToolButton.Create(row, "open_with", "Move", () => b.BeginMove(p), false).Button.ClickSound = null;
             HudToolButton.Create(row, "content_copy", "Duplicate", () => b.Duplicate(p), false).Button.ClickSound = null;
             HudToolButton.Create(row, "my_location", "Find", () => hud.Session.Camera.FlyTo(p.dir, p.def.IsDeco ? 10f : 16f, 0.8f), false);
+            // Removing sits apart from the everyday tools, at the far end, so a thumb reaching for Find cannot hit it.
+            RectTransform gap = UI.Rect("Gap", row);
+            LayoutElement gl = gap.Size(28f, -1f);
+            gl.flexibleWidth = 1f;
             string label = hud.Session.Sandbox ? removeWord : removeWord + " +" + Economy.Format(p.SellValue);
             HudToolButton remove = HudToolButton.Create(row, "delete", label, () => Demolish(hud, p), false);
             remove.Tint(UITheme.Danger);
             remove.Button.ClickSound = null;
-            if (hud.LeftHanded) remove.Rt.SetAsFirstSibling();
+            if (hud.LeftHanded) { remove.Rt.SetAsFirstSibling(); gap.SetSiblingIndex(1); }
             return row;
         }
 

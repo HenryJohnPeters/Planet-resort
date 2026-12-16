@@ -83,6 +83,24 @@ Gameplay pass (new save, no sandbox):
       would; neither happens in Showcase or postcard mode, or with "Rest when idle" off.
 - [ ] Screen rotation set to Portrait or Landscape holds through turning the phone; Auto follows it again.
       Android Back on the title screen asks before leaving.
+- [ ] Platform: with the phone's text size set large (Android Font size, iOS Larger Text) a fresh install
+      starts with larger in-game text, and moving the slider then sticks; turning on Android Battery Saver or
+      iOS Low Power Mode switches the game's battery saver on within 30 seconds; a short trip to another app
+      ends in a "banked while you were away" note, a break of 15 minutes or more in the welcome back card;
+      Xcode's Simulate Memory Warning saves the game and it carries on; after Apply Project Setup, Player
+      Settings show Optimized Frame Pacing, Resizable Window, Render outside safe area and the iOS deferred
+      bottom-edge gesture.
+- [ ] One-handed: double tap and slide down zooms in on that spot, slide up zooms out (not while a build tool
+      is open); camera menu, Whole planet glides out; holding the clock pauses and holding again resumes at the
+      same speed; the Office and Passport cards close when pulled down by their header; in the Colour Studio
+      and the variant rows, each swatch answers taps right up to its neighbour without stealing them; a
+      story event card at 135% text in landscape shows every line and button; Skip tutorial asks first.
+- [ ] Gestures inside sheets: an up-and-down drag that starts on a swatch strip scrolls the Colour Studio
+      and the Passport; in portrait the Build menu pulls down to close from its card grid; a button pressed with
+      a small sideways wobble still clicks; the Studio's three colour sliders each answer only their own row.
+      Welcome back: leave for over 15 minutes, come back, leave again before collecting, come back; the card
+      shows one combined sum and Double it pays that sum once. Leave the resort untouched for two minutes on
+      Auto quality, then touch it: no stutter while quality settles.
 
 Layout pass — every screen in portrait and landscape on: a small 16:9 phone, a tall 20:9 phone with a
 notch/punch-hole, an iPhone with Dynamic Island and home indicator, a 4:3 tablet, an 8-inch tablet and an

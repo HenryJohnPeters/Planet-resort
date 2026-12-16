@@ -119,6 +119,7 @@ namespace PlanetResort.Game
             App.SessionReady += OnSessionReady;
             App.SessionClosing += OnSessionClosing;
             App.StateChanged += OnState;
+            App.MemoryWarning += OnMemoryWarning;
             if (App.Session != null && App.Session.Ready) OnSessionReady(App.Session);
         }
 
@@ -131,12 +132,22 @@ namespace PlanetResort.Game
             App.SessionReady -= OnSessionReady;
             App.SessionClosing -= OnSessionClosing;
             App.StateChanged -= OnState;
+            App.MemoryWarning -= OnMemoryWarning;
             PassportButton.Stop();
             Thumbs.Dispose();
             if (I == this) I = null;
         }
 
         void MarkLayoutDirty() { layoutDirty = true; }
+
+        /// <summary>Building portraits are redrawn on demand, so free them when no sheet or card is showing one.</summary>
+        void OnMemoryWarning()
+        {
+            if (Session == null) return;
+            foreach (HudSheet s in sheets) if (s.IsOpen) return;
+            foreach (HudModal m in modals) if (m.IsOpen) return;
+            Thumbs.Bind(Session);
+        }
 
         /// <summary>
         /// Only handedness and text size change the HUD's layout. Sliders fire continuously while dragged,
@@ -494,7 +505,8 @@ namespace PlanetResort.Game
             ShellUI.OpenPause();
         }
 
-        float BottomInset()
+        /// <summary>How much of the bottom of the safe area the bars and any open sheet cover, in canvas units.</summary>
+        public float BottomInset()
         {
             if (Landscape || bottomStack == null) return 12f;
             float inset = Playing ? bottomStack.rect.height + 24f : 12f;

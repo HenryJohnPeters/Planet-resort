@@ -62,17 +62,60 @@ namespace PlanetResort.Core
             y = Math.Max(0f, (min - h) * 0.5f);
         }
 
+        /// <summary>
+        /// As <see cref="HitPadding(float,float,float,out float,out float)"/>, for a control sitting in a row or column
+        /// whose items are gapX / gapY apart (negative = not laid out on that axis). Each side may only grow into half
+        /// the gap, so two neighbours never overlap and a tap always lands on the control nearest the finger.
+        /// </summary>
+        public static void HitPadding(float w, float h, float min, float gapX, float gapY, out float x, out float y)
+        {
+            HitPadding(w, h, min, out x, out y);
+            if (gapX >= 0f) x = Math.Min(x, gapX * 0.5f);
+            if (gapY >= 0f) y = Math.Min(y, gapY * 0.5f);
+        }
+
         /// <summary>Tap slop in screen pixels for a screen of the given density (160 assumed when unknown).</summary>
         public static float SlopPixels(float dpi) => Math.Max(10f, (dpi > 0f ? dpi : 160f) * SlopInches);
 
         /// <summary>A drag that has moved (dx, dy) is up-and-down (a scroll) rather than sideways (a slide).</summary>
         public static bool IsVerticalDrag(float dx, float dy) => Math.Abs(dy) > Math.Abs(dx);
 
+        /// <summary>Seconds after one tap within which a second touch counts as its partner (double tap, or tap-and-slide zoom).</summary>
+        public const float DoubleTapSeconds = 0.32f;
+
+        /// <summary>Fraction of the screen's short side a one-thumb zoom slide must travel to halve or double the view.</summary>
+        public const float OneFingerZoomSpan = 0.4f;
+
+        /// <summary>
+        /// One-thumb zoom (double tap, then slide without lifting): the pinch factor for a slide of dy screen
+        /// pixels (positive = up) on a screen whose short side is shortPx. Sliding down zooms in (> 1), as in maps.
+        /// </summary>
+        public static float OneFingerZoom(float dy, float shortPx)
+        {
+            float span = Math.Max(1f, shortPx * OneFingerZoomSpan);
+            return (float)Math.Pow(2.0, -dy / span);
+        }
+
         /// <summary>Whether a sheet 'height' tall, released 'pulled' units down while moving 'downSpeed', should close.</summary>
         public static bool SheetShouldClose(float pulled, float downSpeed, float height)
         {
             if (pulled <= 0f) return false;
             return pulled > height * SheetCloseFraction || (downSpeed > SheetFlickSpeed && pulled > SheetFlickMin);
+        }
+
+        /// <summary>Smallest and largest in-game text scale, and the step the Settings slider moves in.</summary>
+        public const float TextScaleMin = 0.85f, TextScaleMax = 1.35f, TextScaleStep = 0.05f;
+
+        /// <summary>
+        /// The in-game text scale that matches the phone's own text size setting (Android font scale, iOS
+        /// Dynamic Type as a multiple of the default), snapped to the slider's steps and kept in range.
+        /// </summary>
+        public static float TextScaleFromSystem(float systemScale)
+        {
+            if (!(systemScale > 0f) || float.IsInfinity(systemScale)) return 1f;
+            float s = Math.Max(TextScaleMin, Math.Min(TextScaleMax, systemScale));
+            float steps = (float)Math.Round((s - TextScaleMin) / TextScaleStep);
+            return (float)Math.Round(TextScaleMin + steps * TextScaleStep, 2);
         }
 
         /// <summary>The frame rate to ask for: the player's choice, or less when idle.</summary>

@@ -111,6 +111,16 @@ Research into what players praise and criticise in Two Point Hospital and simila
 | Taps pick the building drawn under the finger (roofs of tall buildings at low angles) | `Game/Build/BuildController.cs` | Written |
 | Tablet and foldable canvas scaling; smallest text raised to about 10–11 pt | `Game/UI/Kit/UIRoot.cs`, `UITheme.cs` | Written |
 | Takings and welcome back on return from the background; idle 30 fps and screen sleep; rotation lock; Android Back at the title | `Game/App/App.cs`, `GameSession.cs`, `QualityManager.cs`, `SettingsScreen.cs`, `ShellUI.cs` | Written |
+| Phone power saver / Low Power Mode turns on the battery saver; text size starts at the phone's own | `Game/App/DeviceInfo.cs`, `Plugins/iOS/PRDevice.mm`, `Settings.cs` | Written |
+| Low-memory warning: save, trim path-finding fields and building portraits, unload | `Game/App/App.cs`, `Core/Nav/FlowField.cs`, `Hud.cs` | Written |
+| Player settings: Android frame pacing, resizable window, cut-out rendering; iOS deferred bottom-edge gesture, hidden status bar | `Editor/ProjectSetup.cs` | Written |
+| Finger-sized touch for chips, tool buttons and swatches (capped at half the gap in tight rows); wider Studio swatches | `Game/UI/Kit/UI.cs`, `HudKit.cs`, `Studio.cs`, `Passport.cs` | Written |
+| One-thumb zoom (double tap and slide) and a "Whole planet" camera button; bulldozer taps pick what is drawn | `Game/Input/TouchInput.cs`, `PlanetCamera.cs`, `BottomBar.cs`, `BuildController.cs` | Written |
+| Pull-down to close the Office and Passport cards; modal cards shrink to fit short screens; hold the clock to pause | `Manage.cs`, `Passport.cs`, `HudKit.cs`, `TopBar.cs` | Written |
+| Shrink-to-fit text follows the text-size setting; Passport explanations wrap instead of shrinking to 6 pt | `Game/UI/Kit/UI.cs`, `Passport.cs` | Written |
+| Mistap guards: skip tutorial asks first, Studio Revert can be undone, Demolish set apart from Find; tool hints for sculpt, bulldoze and tap-to-build | `Tutorial.cs`, `Studio.cs`, `Inspectors.cs`, `ToolBars.cs` | Written |
+| Settings sliders save once they settle and only a new text size rescans the UI; Studio repaints only the colour tracks a drag changes | `Settings.cs`, `App.cs`, `UIRoot.cs`, `Studio.cs` | Written |
+| Review fixes: Auto quality does not tune at the idle frame rate; the welcome back card keeps its own sum, so a second trip away cannot double a bonus twice; touch areas never overlap across rows of sliders; a tap that wobbles on a sheet button still clicks; a sheet reopened mid-close sits where it should; sideways strips pass up-and-down swipes to their list or sheet; roofs seen against the sky can be tapped; returning counts as attention once the clock has caught up | `QualityManager.cs`, `Feedback.cs`, `UI.cs`, `HudKit.cs`, `BuildController.cs`, `App.cs` | Written |
 
 ## Phase 6 — Production readiness (Done / Written / Open)
 
@@ -122,7 +132,7 @@ Research into what players praise and criticise in Two Point Hospital and simila
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 121 unit, content-validation, construction, navigation, soak, balance, career, goals and mobile tests, plus a scripted player bot | Done |
+| 126 unit, content-validation, construction, navigation, soak, balance, career, goals and mobile tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |

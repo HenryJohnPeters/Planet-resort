@@ -89,13 +89,42 @@ namespace PlanetResort.EditorTools
             if ((int)PlayerSettings.Android.minSdkVersion < 24) PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
             PlayerSettings.Android.forceInternetPermission = false; // fully offline game
             PlayerSettings.Android.forceSDCardPermission = false;
+            PlayerSettings.Android.androidIsGame = true;
+            PlayerSettings.Android.startInFullscreen = true;
+            // Draw the planet under the camera cut-out too; the interface already keeps to the safe area.
+            PlayerSettings.Android.renderOutsideSafeArea = true;
+            // Foldables, tablets and split screen: the layout responds to any size, so let the window change.
+            SetSerializedSetting("androidResizableWindow", 1);
+            // Swappy frame pacing ("Optimized Frame Pacing"): steadier 30/60 fps and less wasted power on Android.
+            SetSerializedSetting("androidUseSwappy", 1);
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.targetOSVersionString = "13.0";
             PlayerSettings.iOS.hideHomeButton = false;
+            PlayerSettings.statusBarHidden = true;
+            // A drag that starts near the bottom edge (paths, landscaping, the build bar) should not throw the
+            // player to the home screen: iOS then wants a second swipe to leave. 4 = SystemGestureDeferMode.BottomEdge.
+            SetSerializedSetting("deferSystemGesturesMode", 4);
             PlayerSettings.iOS.requiresPersistentWiFi = false;
             PlayerSettings.iOS.appleEnableAutomaticSigning = true;
 
             UseLegacyInputManager();
+        }
+
+        /// <summary>
+        /// Sets a player setting by its name in ProjectSettings.asset, for the few that are not exposed as
+        /// PlayerSettings properties in every supported Unity version. Unknown names are skipped.
+        /// </summary>
+        static void SetSerializedSetting(string name, int value)
+        {
+            Object[] assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            SerializedProperty p = so.FindProperty(name);
+            if (p == null) { Debug.Log("[Planet Resort] Player setting '" + name + "' is not in this Unity version; skipped."); return; }
+            if (p.propertyType == SerializedPropertyType.Boolean) { if (p.boolValue == (value != 0)) return; p.boolValue = value != 0; }
+            else if (p.propertyType == SerializedPropertyType.Integer || p.propertyType == SerializedPropertyType.Enum) { if (p.intValue == value) return; p.intValue = value; }
+            else return;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         /// <summary>The game reads touches through UnityEngine.Input, so the classic Input Manager must be active.</summary>

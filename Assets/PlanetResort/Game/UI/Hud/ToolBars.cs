@@ -168,9 +168,9 @@ namespace PlanetResort.Game
     public sealed class ToolBars : HudPart
     {
         static readonly Color Blocked = new Color(1f, 0.56f, 0.5f);
-        const string PlaceHint = "Drag the building  ·  drag the ring to turn it  ·  drag elsewhere to look around";
+        const string PlaceHint = "Drag it into place  ·  tap it to build  ·  drag the ring to turn it  ·  drag elsewhere to look around";
         const string DecoHint = "Tap the ground to plant one";
-        const string MoveHint = "Drag it to its new home  ·  drag the ring to turn it";
+        const string MoveHint = "Drag it to its new home  ·  tap it to set it down  ·  drag the ring to turn it";
 
         RectTransform stack;
         GameObject panel;
@@ -193,7 +193,7 @@ namespace PlanetResort.Game
         // Terrain
         readonly List<HudToolButton> brushButtons = new List<HudToolButton>();
         readonly List<GameObject> biomeRings = new List<GameObject>();
-        GameObject biomeRow;
+        GameObject biomeRow, sculptHint;
 
         static readonly BrushMode[] Brushes = { BrushMode.Raise, BrushMode.Lower, BrushMode.Smooth, BrushMode.Flatten, BrushMode.Paint, BrushMode.Erase };
         static readonly string[] BrushNames = { "Raise", "Lower", "Smooth", "Flatten", "Paint", "Erase" };
@@ -225,7 +225,7 @@ namespace PlanetResort.Game
             panel = null; key = null;
             status = null; confirm = null; snap = null; selectVariant = selectTheme = null;
             pathReadout = null; pathCoin = null; pathChips.Clear();
-            brushButtons.Clear(); biomeRings.Clear(); biomeRow = null;
+            brushButtons.Clear(); biomeRings.Clear(); biomeRow = null; sculptHint = null;
         }
 
         /// <summary>Shows the toolbar for the controller's current mode, rebuilding only when the tool or item changed.</summary>
@@ -498,6 +498,11 @@ namespace PlanetResort.Game
                 brushButtons.Add(HudToolButton.Create(brushes, BrushIcons[i], BrushNames[i], () => b.BeginSculpt(mode), true, 108f));
             }
 
+            // How to use it, in the space the biome swatches take while painting.
+            Text how = Hint(p, "Tap or drag across the land to shape it  ·  two fingers move the view");
+            how.Size(-1f, UITheme.Touch);
+            sculptHint = how.gameObject;
+
             RectTransform swatches = HudStyle.Strip(p, "Biomes", 2f);
             biomeRow = swatches.parent.parent.gameObject;
             biomeRings.Clear();
@@ -545,6 +550,7 @@ namespace PlanetResort.Game
             for (int i = 0; i < brushButtons.Count; i++) brushButtons[i].Selected = Brushes[i] == b.Brush;
             bool paint = b.Brush == BrushMode.Paint;
             if (biomeRow != null && biomeRow.activeSelf != paint) biomeRow.SetActive(paint);
+            if (sculptHint != null && sculptHint.activeSelf == paint) sculptHint.SetActive(!paint);
             for (int i = 0; i < biomeRings.Count; i++)
             {
                 bool on = Biomes[i] == b.PaintBiome;
@@ -562,7 +568,7 @@ namespace PlanetResort.Game
             LayoutElement il = info.Size(-1f, UITheme.Touch, 1f);
             il.minWidth = 0f; il.preferredWidth = 0f;
             HudKit.IconDisc(info, "delete", 64f, UITheme.Danger);
-            Text t = UI.Label(info, "Tap a building, path or plant to remove it", UITheme.Small, UITheme.White);
+            Text t = UI.Label(info, "Tap a building or path to remove it  ·  drag across plants to clear them", UITheme.Small, UITheme.White);
             t.BestFit(20);
             LayoutElement tl = t.Size(-1f, 84f, 1f);
             tl.minWidth = 0f; tl.preferredWidth = 0f;

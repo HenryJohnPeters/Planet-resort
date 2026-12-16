@@ -13,10 +13,22 @@ namespace PlanetResort.Game
     public sealed class ScaledText : MonoBehaviour
     {
         public int baseSize;
+        /// <summary>Smallest size a shrink-to-fit label may reach (0 = as it was set up).</summary>
+        public int bestFitMin;
+
         public void Apply(float scale)
         {
             var t = GetComponent<Text>();
-            if (t != null) t.fontSize = Mathf.RoundToInt(baseSize * scale);
+            if (t == null) return;
+            int size = Mathf.RoundToInt(baseSize * scale);
+            t.fontSize = size;
+            // A shrink-to-fit label draws at its max size, not fontSize: keep that in step with the text-size setting.
+            if (t.resizeTextForBestFit)
+            {
+                if (bestFitMin <= 0) bestFitMin = t.resizeTextMinSize;
+                t.resizeTextMaxSize = size;
+                t.resizeTextMinSize = Mathf.Min(bestFitMin, size);
+            }
         }
     }
 
@@ -179,6 +191,17 @@ namespace PlanetResort.Game
             return t;
         }
 
+        /// <summary>Changes a label's design size, keeping it in step with the player's text-size setting.</summary>
+        public static Text Resize(this Text t, int size)
+        {
+            if (t == null) return null;
+            ScaledText st = t.GetComponent<ScaledText>();
+            if (st == null) st = t.gameObject.AddComponent<ScaledText>();
+            st.baseSize = size;
+            st.Apply(App.Settings != null ? App.Settings.TextScale : 1f);
+            return t;
+        }
+
         /// <summary>A single-line label that never wraps (titles, numbers).</summary>
         public static Text Line(Transform parent, string text, int size = UITheme.Body, Color? color = null, bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
         {
@@ -280,7 +303,7 @@ namespace PlanetResort.Game
         public static ScrollRect Scroll(Transform parent, string name, bool vertical, out RectTransform content, float spacing = UITheme.Gap, float padding = UITheme.Pad)
         {
             RectTransform rt = Rect(name, parent);
-            var scroll = rt.gameObject.AddComponent<ScrollRect>();
+            var scroll = rt.gameObject.AddComponent<UIScroll>();
             var bg = rt.gameObject.AddComponent<Image>();
             bg.color = new Color(0, 0, 0, 0); bg.raycastTarget = true; // catches drags between items
             RectTransform viewport = Rect("Viewport", rt);
@@ -370,14 +393,57 @@ namespace PlanetResort.Game
             return new Vector4(-x, -y, -x, -y);
         }
 
+        void OnEnable() { Apply(); } // sizes worked out while the screen was hidden send no callback
         void OnRectTransformDimensionsChange() { Apply(); }
+        void OnTransformParentChanged() { Apply(); }
 
         public void Apply()
         {
             if (Target == null) return;
-            Rect r = ((RectTransform)transform).rect;
+            var self = (RectTransform)transform;
+            Rect r = self.rect;
             if (r.width <= 0f && r.height <= 0f) return; // not laid out yet
-            Target.raycastPadding = PaddingFor(r.width, r.height, Min);
+            Gaps(self, out float gx, out float gy);
+            PlanetResort.Core.Ergonomics.HitPadding(r.width, r.height, Min, gx, gy, out float x, out float y);
+            Target.raycastPadding = new Vector4(-x, -y, -x, -y);
+        }
+
+        /// <summary>
+        /// The room between this control and its neighbours (negative = no limit), so neither a tight strip of
+        /// swatches nor a column of sliders ever has two touch areas overlapping. Along the axis its own row or
+        /// column lays it out, that is the group's spacing; across it, the control's slack inside its row plus the
+        /// spacing between rows, when an outer stack lays the rows out.
+        /// </summary>
+        static void Gaps(RectTransform self, out float gx, out float gy)
+        {
+            gx = gy = -1f;
+            Transform parent = self.parent;
+            LayoutGroup g = Group(parent);
+            if (g == null) return;
+            if (g is GridLayoutGroup grid) { gx = Mathf.Max(0f, grid.spacing.x); gy = Mathf.Max(0f, grid.spacing.y); return; }
+            if (g is HorizontalLayoutGroup hg) { gx = Mathf.Max(0f, hg.spacing); gy = Across(self, parent, false); }
+            else if (g is VerticalLayoutGroup vg) { gy = Mathf.Max(0f, vg.spacing); gx = Across(self, parent, true); }
+        }
+
+        static float Across(RectTransform self, Transform line, bool horizontal)
+        {
+            LayoutGroup outer = Group(line.parent);
+            if (outer == null) return -1f;
+            float spacing;
+            if (horizontal && outer is HorizontalLayoutGroup oh) spacing = oh.spacing;
+            else if (!horizontal && outer is VerticalLayoutGroup ov) spacing = ov.spacing;
+            else if (outer is GridLayoutGroup og) spacing = horizontal ? og.spacing.x : og.spacing.y;
+            else return -1f;
+            Rect lr = ((RectTransform)line).rect, sr = self.rect;
+            float slack = horizontal ? lr.width - sr.width : lr.height - sr.height;
+            return Mathf.Max(0f, slack) + Mathf.Max(0f, spacing);
+        }
+
+        static LayoutGroup Group(Transform t)
+        {
+            if (t == null) return null;
+            LayoutGroup g = t.GetComponent<LayoutGroup>();
+            return g != null && g.enabled ? g : null;
         }
     }
 
@@ -477,6 +543,53 @@ namespace PlanetResort.Game
             scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 26f));
             transform.localScale = new Vector3(scale, scale, 1f);
             if (Mathf.Abs(scale - target) < 0.002f) { transform.localScale = new Vector3(target, target, 1f); scale = target; enabled = false; }
+        }
+    }
+
+    /// <summary>
+    /// A scroll view that only takes drags along its own direction. A drag across it goes on to whatever holds
+    /// it: an up-and-down swipe that starts on a sideways strip of swatches still scrolls the list around it, or
+    /// pulls its sheet down to close, instead of being swallowed by a strip that cannot move that way.
+    /// </summary>
+    public sealed class UIScroll : ScrollRect
+    {
+        bool across;
+
+        public override void OnInitializePotentialDrag(PointerEventData e)
+        {
+            // Touching the outer list stops its fling too, wherever the finger lands.
+            Up(e, ExecuteEvents.initializePotentialDrag);
+            base.OnInitializePotentialDrag(e);
+        }
+
+        public override void OnBeginDrag(PointerEventData e)
+        {
+            Vector2 d = e.position - e.pressPosition;
+            bool sideways = Mathf.Abs(d.x) >= Mathf.Abs(d.y);
+            across = horizontal != vertical && (horizontal ? !sideways : sideways);
+            if (across) Up(e, ExecuteEvents.beginDragHandler);
+            else base.OnBeginDrag(e);
+        }
+
+        public override void OnDrag(PointerEventData e)
+        {
+            if (across) Up(e, ExecuteEvents.dragHandler);
+            else base.OnDrag(e);
+        }
+
+        public override void OnEndDrag(PointerEventData e)
+        {
+            if (!across) { base.OnEndDrag(e); return; }
+            across = false;
+            Up(e, ExecuteEvents.endDragHandler);
+        }
+
+        void Up<T>(PointerEventData e, ExecuteEvents.EventFunction<T> f) where T : IEventSystemHandler
+        {
+            Transform p = transform.parent;
+            if (p == null) return;
+            GameObject target = ExecuteEvents.GetEventHandler<T>(p.gameObject);
+            if (target != null) ExecuteEvents.Execute(target, e, f);
         }
     }
 

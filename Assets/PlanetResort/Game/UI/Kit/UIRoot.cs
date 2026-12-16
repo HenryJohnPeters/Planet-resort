@@ -73,7 +73,11 @@ namespace PlanetResort.Game
             ToastLayer = UI.Rect("Toasts", safeTop).Stretch();
             ApplyLayout();
 
-            if (App.Settings != null) App.Settings.Changed += ApplyTextScale;
+            if (App.Settings != null)
+            {
+                appliedTextScale = App.Settings.TextScale;
+                App.Settings.Changed += ApplyTextScale;
+            }
 
             // The two halves of the interface register themselves here.
             ShellUI.Build(this);
@@ -123,9 +127,14 @@ namespace PlanetResort.Game
         public static float ShortSideFor(float shortPx, float longPx, float dpi, bool trustDpi)
             => PlanetResort.Core.Ergonomics.ShortSideUnits(shortPx, longPx, dpi, trustDpi);
 
+        float appliedTextScale = -1f;
+
         void ApplyTextScale()
         {
+            // Every setting change lands here (a volume drag is many); only a new text size walks the whole UI.
             float scale = App.Settings.TextScale;
+            if (Mathf.Approximately(scale, appliedTextScale)) return;
+            appliedTextScale = scale;
             foreach (ScaledText t in GetComponentsInChildren<ScaledText>(true)) t.Apply(scale);
         }
 

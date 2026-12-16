@@ -15,6 +15,9 @@ namespace PlanetResort.Game
         GameObject coin;
         int lastTrend = -9, lastFace = -9, lastHappy = -9, lastRating = -9, lastLevel = -9, lastClock = -9, lastDay = -9, lastSpeed = -9;
         float lastXp = -1f;
+        HudLongPress clockHold;
+        int resumeSpeed = 1;
+        const string HoldTipKey = "pr.tip.holdclock";
 
         public void BuildStatus(RectTransform row)
         {
@@ -62,6 +65,9 @@ namespace PlanetResort.Game
         public void BuildClock(RectTransform row)
         {
             RectTransform c = HudKit.Pill(row, "Clock", CycleSpeed, 12f, 18);
+            // Tap steps through the speeds; hold pauses (or carries on) in one go.
+            clockHold = c.gameObject.AddComponent<HudLongPress>();
+            clockHold.OnLongPress = TogglePause;
             RectTransform col = UI.VStack(c, "Time", -4f, 0f, TextAnchor.MiddleCenter, false);
             clock = UI.Line(col, "12:00", UITheme.Small, UITheme.White, true, TextAnchor.MiddleCenter);
             day = UI.Line(col, "Day 1", UITheme.Tiny, HudKit.WhiteSoft, false, TextAnchor.MiddleCenter);
@@ -95,8 +101,28 @@ namespace PlanetResort.Game
         void CycleSpeed()
         {
             if (sim == null) return;
-            sim.Clock.Speed = (sim.Clock.Speed + 1) % 4;
-            if (sim.Clock.Speed == 0) Haptics.Light();
+            if (clockHold != null && clockHold.Consume()) return; // that press was a hold, already handled
+            int s = (sim.Clock.Speed + 1) % 4;
+            SetSpeed(s);
+            if (s == 0 && PlayerPrefs.GetInt(HoldTipKey, 0) == 0)
+            {
+                PlayerPrefs.SetInt(HoldTipKey, 1);
+                HudUI.Toast("Tip: hold the clock to pause, and hold it again to carry on", "touch_app");
+            }
+        }
+
+        void TogglePause()
+        {
+            if (sim == null) return;
+            if (sim.Clock.Speed == 0) SetSpeed(Mathf.Clamp(resumeSpeed, 1, 3));
+            else SetSpeed(0);
+        }
+
+        void SetSpeed(int s)
+        {
+            if (sim.Clock.Speed > 0) resumeSpeed = sim.Clock.Speed;
+            sim.Clock.Speed = s;
+            if (s == 0) Haptics.Light();
             RefreshClock();
         }
 

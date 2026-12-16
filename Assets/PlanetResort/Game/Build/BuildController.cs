@@ -15,6 +15,8 @@ namespace PlanetResort.Game
     public sealed class BuildController : GestureHandler
     {
         public override int Priority => 10;
+        /// <summary>Tools read quick taps and strokes (tap to move the ghost, then drag it), so the one-thumb zoom waits until they close.</summary>
+        public override bool AllowsOneFingerZoom => Mode == BuildMode.None;
 
         public BuildMode Mode { get; private set; }
         public BuildingDef Def { get; private set; }
@@ -465,7 +467,17 @@ namespace PlanetResort.Game
 
         public override bool OnTap(Vector2 pos)
         {
-            if (!planet.ScreenToSurface(pos, out Vector3 hit)) return false;
+            if (!planet.ScreenToSurface(pos, out Vector3 hit))
+            {
+                // Seen low across the planet, a tall roof stands against the sky: still pick what is drawn there.
+                if (Mode != BuildMode.None) return false;
+                Placed sky = PickOnScreen(pos);
+                if (sky == null) return false;
+                bool again = Selected == sky;
+                Select(sky);
+                if (!again) { Audio.Play(Sfx.Tap); Haptics.Selection(); }
+                return true;
+            }
             switch (Mode)
             {
                 case BuildMode.Place:
@@ -494,7 +506,7 @@ namespace PlanetResort.Game
                     return true;
 
                 case BuildMode.Bulldoze:
-                    BulldozeAt(hit);
+                    BulldozeAt(pos, hit);
                     return true;
 
                 case BuildMode.Path:
@@ -535,8 +547,9 @@ namespace PlanetResort.Game
 
         public override bool OnLongPress(Vector2 pos)
         {
-            if (Mode != BuildMode.None || !planet.ScreenToSurface(pos, out Vector3 hit)) return false;
-            Placed p = PickOnScreen(pos) ?? sim.World.Pick(hit, 0.2f);
+            if (Mode != BuildMode.None) return false;
+            Placed p = PickOnScreen(pos);
+            if (p == null && planet.ScreenToSurface(pos, out Vector3 hit)) p = sim.World.Pick(hit, 0.2f);
             if (p == null) return false;
             BeginMove(p);
             return true;
@@ -547,12 +560,13 @@ namespace PlanetResort.Game
         /// column it is drawn as (base to roof, footprint wide), so at a low, tilted camera a tall tower is
         /// picked by its roof rather than by the ground behind it, and a tap a fingertip short of a small
         /// prop still finds it. Where columns overlap, the one nearest the camera (drawn in front) wins.
+        /// 'strict' drops the fingertip of forgiveness, for taps that destroy rather than select.
         /// </summary>
-        Placed PickOnScreen(Vector2 pos)
+        Placed PickOnScreen(Vector2 pos, bool strict = false)
         {
             Camera c = cam.Cam;
             if (c == null) return null;
-            float finger = Mathf.Max(18f, TouchInput.Slop * 1.6f); // about 3 mm of forgiveness
+            float finger = strict ? 0f : Mathf.Max(18f, TouchInput.Slop * 1.6f); // about 3 mm of forgiveness
             Vector3 eye = c.transform.position, right = c.transform.right;
             float R = planet.Radius;
             Placed best = null; float bestScore = float.MaxValue;
@@ -779,9 +793,11 @@ namespace PlanetResort.Game
 
         // ------------------------------------------------------------------ bulldozer
 
-        void BulldozeAt(Vector3 hit)
+        void BulldozeAt(Vector2 pos, Vector3 hit)
         {
-            Placed p = sim.World.Pick(hit, 0.25f);
+            // What is drawn under the finger goes, so a tall tower at a low camera is cleared by tapping its
+            // roof. No near-miss forgiveness here: a tap on the path beside a building must not knock it down.
+            Placed p = PickOnScreen(pos, true) ?? sim.World.Pick(hit, 0.25f);
             if (p != null) { Demolish(p); return; }
             if (sim.World.Paths.Nearest(hit, 0.7f, out _, out PathEdge edge, out _))
             {

@@ -116,6 +116,7 @@ namespace PlanetResort.Game
             Settings.Changed += OnSettingsChanged;
             OnQualityChanged();
             ApplyRotation();
+            Application.lowMemory += OnLowMemory;
 
             UIRoot.Create(transform);
             SetState(AppState.Splash);
@@ -155,6 +156,7 @@ namespace PlanetResort.Game
         // ------------------------------------------------------------------ rotation, idle and battery
 
         RotationLock appliedRotation = (RotationLock)(-1);
+        bool markInputNextFrame;
         Coroutine rotationRoutine;
         bool sleepAllowed;
 
@@ -418,6 +420,13 @@ namespace PlanetResort.Game
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }
             float udt = Time.unscaledDeltaTime;
+            Settings.SaveIfDue();
+            if (markInputNextFrame)
+            {
+                // The first frame after a resume, once the clock has caught up with the time spent away.
+                markInputNextFrame = false;
+                TouchInput.MarkInput();
+            }
             UpdateIdle();
             Quality.Tick(udt);
             if (Session == null || !Session.Ready) return;
@@ -439,6 +448,32 @@ namespace PlanetResort.Game
             }
         }
 
+        /// <summary>Raised after a low-memory warning, once the game has saved and trimmed its own caches.</summary>
+        public static event Action MemoryWarning;
+        float lastMemoryWarning = -999f;
+
+        /// <summary>
+        /// iOS and Android warn before they close a game for memory. Save first, so the worst case is a quick
+        /// reload with nothing lost, then hand back everything that can be rebuilt when needed.
+        /// </summary>
+        void OnLowMemory()
+        {
+            if (Time.unscaledTime - lastMemoryWarning < 10f) return; // warnings come in bursts
+            lastMemoryWarning = Time.unscaledTime;
+            try
+            {
+                if (Session != null && Session.Ready && !loading)
+                {
+                    Saves.Capture(Session);
+                    Session.TrimMemory();
+                }
+                MemoryWarning?.Invoke();
+            }
+            catch (Exception e) { Debug.LogException(e); }
+            Resources.UnloadUnusedAssets();
+            GC.Collect();
+        }
+
         /// <summary>When the app went into the background (Unix seconds), so takings can be paid on return. 0 = not away.</summary>
         long backgroundedAt;
 
@@ -448,6 +483,7 @@ namespace PlanetResort.Game
             if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
             if (paused)
             {
+                Settings.SaveNow();
                 if (Session != null && Session.Ready) Saves.Capture(Session);
                 // An advert or the share sheet also pauses the app; only a real trip away earns takings.
                 backgroundedAt = Monetisation.AdShowing ? 0 : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -465,7 +501,10 @@ namespace PlanetResort.Game
         {
             long at = backgroundedAt;
             backgroundedAt = 0;
-            TouchInput.MarkInput(); // coming back counts as attention: full frame rate, screen stays on
+            // Coming back counts as attention: full frame rate, screen stays on. Marked again next frame, because
+            // the unscaled clock may only jump forward by the time away then, which would read as one long idle.
+            TouchInput.MarkInput();
+            markInputNextFrame = true;
             if (at <= 0 || loading || Session == null || !Session.Ready) return;
             double away = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - at;
             if (Session.Resume(away) > 0) Saves.Capture(Session);
@@ -478,6 +517,7 @@ namespace PlanetResort.Game
 
         void OnApplicationQuit()
         {
+            Settings.SaveNow();
             if (Session != null && Session.Ready) Saves.Capture(Session);
         }
     }

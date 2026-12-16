@@ -16,7 +16,7 @@ environment it was built in had no Editor. What is verified, and how:
 
 | | Verified by |
 | --- | --- |
-| Simulation, construction rules, navigation, economy, saves, career and customisation, content, touch and screen-size rules | 121 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Simulation, construction rules, navigation, economy, saves, career and customisation, content, touch and screen-size rules | 126 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
 | Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings |
 | Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
 | How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |
@@ -75,14 +75,20 @@ dotnet run --project Tools/AudioCheck                                       # re
   weddings and escaped animals; a radio DJ who comments on what is actually happening; written reviews.
 - **Management without micromanagement**: three price levels per building, holiday packages, advertising,
   one staffing policy, objectives, levels and alerts that each come with a one-tap fix. Sandbox mode.
-- **Made for phones**: every control takes taps over at least a 44 pt square, whatever size it is drawn;
-  tap and scroll thresholds are a physical distance, not a pixel count; pinch zooms toward your fingers, two
-  fingers pan, and lifting one finger keeps panning; taps pick the building drawn under the finger, roof
-  included; sliders only slide sideways, so lists still scroll over them; bottom sheets swipe down to close.
+- **Made for phones**: every control takes taps over at least a 44 pt square, whatever size it is drawn,
+  and in tight rows of swatches each touch still goes to the one under the finger; tap and scroll thresholds
+  are a physical distance, not a pixel count; pinch zooms toward your fingers, two fingers pan, and lifting
+  one finger keeps panning; double tap and slide zooms with one thumb, and the camera menu has "Whole planet";
+  taps (and the bulldozer) pick the building drawn under the finger, roof included; sliders only slide
+  sideways, so lists still scroll over them; bottom sheets and the tall Office and Passport cards pull down to
+  close; hold the clock to pause. Cards that would run off a short landscape screen shrink to fit.
   Tablets and unfolded foldables get a larger canvas instead of giant buttons, and the smallest text is about
-  10 pt. Returning to the app pays the time-away takings just as a cold start does. The frame rate drops to 30
-  when nobody is touching the screen, and after ten idle minutes the screen may sleep as usual. Rotation can be
-  locked to portrait or landscape. On Android, Back at the title screen asks before leaving.
+  10 pt, and text starts at the phone's own text size. Returning to the app pays the time-away takings just as
+  a cold start does (a quick look away gets a note, a proper break the welcome back card). The frame rate drops
+  to 30 when nobody is touching the screen, after ten idle minutes the screen may sleep as usual, and the
+  phone's own power saver or Low Power Mode switches on the battery saver. A low-memory warning saves the game
+  and frees what can be rebuilt. Rotation can be locked to portrait or landscape. On Android, Back at the title
+  screen asks before leaving; on iOS a drag from the bottom edge does not throw you to the home screen.
 - **Presentation**: splash and animated main menu over your own planet, tutorial that waits for real actions,
   cinematic showcase camera, follow-a-guest camera, postcard mode with sharing, adaptive quality,
   accessibility options (text size, colour-blind build colours, reduced motion, left-handed layout, captions).

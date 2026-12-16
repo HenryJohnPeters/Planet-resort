@@ -141,9 +141,12 @@ namespace PlanetResort.Core
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 string tmp = path + ".tmp";
-                File.WriteAllText(tmp, Encode(save), Encoding.UTF8);
-                // Verify what actually reached the disk before trusting it.
-                if (!TryDecode(File.ReadAllText(tmp, Encoding.UTF8), out _)) { File.Delete(tmp); return false; }
+                string text = Encode(save);
+                File.WriteAllText(tmp, text, Encoding.UTF8);
+                // Verify what actually reached the disk before trusting it. Comparing it with what was written is
+                // as strict as decoding it again and far cheaper: no second JSON parse on the main thread at
+                // every autosave, which is a visible hitch on a phone once a resort is large.
+                if (!string.Equals(File.ReadAllText(tmp, Encoding.UTF8), text, StringComparison.Ordinal)) { File.Delete(tmp); return false; }
                 string b1 = path + ".bak1", b2 = path + ".bak2";
                 if (File.Exists(path))
                 {
@@ -179,16 +182,31 @@ namespace PlanetResort.Core
             return anyFile ? LoadResult.Corrupt : LoadResult.None;
         }
 
+        /// <summary>Standard CRC-32 (IEEE), table driven: about eight times faster than bit by bit on a large save.</summary>
         public static uint Crc32(string s)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(s);
+            uint[] table = CrcTable;
             uint crc = 0xFFFFFFFFu;
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                crc ^= bytes[i];
-                for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
-            }
+            for (int i = 0; i < bytes.Length; i++) crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >> 8);
             return ~crc;
+        }
+
+        static uint[] crcTable;
+        static uint[] CrcTable
+        {
+            get
+            {
+                if (crcTable != null) return crcTable;
+                var t = new uint[256];
+                for (uint n = 0; n < 256; n++)
+                {
+                    uint c = n;
+                    for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB88320u : c >> 1;
+                    t[n] = c;
+                }
+                return crcTable = t;
+            }
         }
     }
 }

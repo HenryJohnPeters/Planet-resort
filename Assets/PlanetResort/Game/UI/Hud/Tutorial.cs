@@ -60,7 +60,7 @@ namespace PlanetResort.Game
             finishButton = finish.gameObject;
             finishButton.SetActive(false);
             UIButton skip = UI.Button(b, "Skip tutorial", null, ButtonStyle.Ghost, Skip);
-            if (skip.LabelText != null) { skip.LabelText.color = UITheme.InkSoft; skip.LabelText.fontSize = Mathf.RoundToInt(UITheme.Tiny * (App.Settings != null ? App.Settings.TextScale : 1f)); }
+            if (skip.LabelText != null) { skip.LabelText.color = UITheme.InkSoft; skip.LabelText.Resize(UITheme.Tiny); }
             skip.Hug(150f);
             bubble = b.gameObject;
 
@@ -119,8 +119,14 @@ namespace PlanetResort.Game
 
         void Skip()
         {
-            Complete();
-            HudUI.Toast("Tutorial skipped. The objective at the top will keep you right.", "flag");
+            // It sits beside the lesson text, so a stray thumb must not end the tutorial for good.
+            Dialogs.Confirm("Skip the tutorial?",
+                "The objective at the top will still guide you, and every tool stays in the Build menu.",
+                "Skip it", () =>
+                {
+                    Complete();
+                    HudUI.Toast("Tutorial skipped. The objective at the top will keep you right.", "flag");
+                }, false, "Keep learning", "school");
         }
 
         // ------------------------------------------------------------------ flow

@@ -92,6 +92,14 @@ namespace PlanetResort.Game
 
         public void ZoomBy(float factor) { targetAltitude = Mathf.Clamp(targetAltitude * factor, MinAltitude, MaxAltitude); }
 
+        /// <summary>Glides out until the whole planet fits on screen: the one-tap way back from a close look.</summary>
+        public void ShowWholePlanet()
+        {
+            Interrupt();
+            StopFollow();
+            FlyTo(Focus, MaxAltitude, 0.8f);
+        }
+
         public void Follow(Func<Vector3> target, Func<bool> alive, float altitude = 9f)
         {
             followTarget = target; followAlive = alive;

@@ -58,7 +58,8 @@ namespace PlanetResort.Game
             });
             batterySaver = UI.Toggle(gfx, "Battery saver", s.BatterySaver, v => { App.Settings.BatterySaver = v; Commit(); });
             Hint(gfx, "30 fps and a slightly softer picture. Cooler phone, longer holiday.");
-            autoBattery = UI.Toggle(gfx, "Switch it on below 20% battery", s.AutoBatterySaver, v => { App.Settings.AutoBatterySaver = v; Commit(); });
+            autoBattery = UI.Toggle(gfx, "Switch it on when the phone saves power", s.AutoBatterySaver, v => { App.Settings.AutoBatterySaver = v; Commit(); });
+            Hint(gfx, "Below 20% battery, or while the phone's own power saver or Low Power Mode is on.");
             idleSaver = UI.Toggle(gfx, "Rest when idle", s.IdleSaver, v => { App.Settings.IdleSaver = v; Commit(); });
             Hint(gfx, "Nobody touching the screen? 30 fps after " + Mathf.RoundToInt(Ergonomics.IdleFpsAfter) + " seconds, and after "
                 + Mathf.RoundToInt(Ergonomics.IdleSleepAfter / 60f) + " minutes the screen may sleep as usual. One tap wakes everything.");
@@ -109,11 +110,13 @@ namespace PlanetResort.Game
             textSize = UI.Slider(access, 0f, TextSteps, TextToStep(s.TextScale), v =>
             {
                 App.Settings.TextScale = TextMin + Mathf.RoundToInt(v) * TextStep;
+                App.Settings.TextScaleCustom = true;
                 textValue.text = Percent(App.Settings.TextScale);
                 Commit();
             }, UITheme.Coral);
             textSize.wholeNumbers = true;
             UI.Label(access, "The quick brown alien jumps over the lazy sun lounger.", UITheme.Body, UITheme.InkSoft);
+            Hint(access, "Starts at your phone's own text size, until you move the slider.");
             UI.Divider(access);
             colourBlind = UI.Toggle(access, "Colour-blind friendly build colours", s.ColourBlind, v => { App.Settings.ColourBlind = v; Commit(); });
             reduceMotion = UI.Toggle(access, "Reduce motion", s.ReduceMotion, v => { App.Settings.ReduceMotion = v; Commit(); });

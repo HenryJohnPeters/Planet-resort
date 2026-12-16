@@ -217,8 +217,16 @@ namespace PlanetResort.Game
             if (v.sqrMagnitude < 1f) v = Vector2.up;
             v.Normalize();
 
-            // Push out from the middle of the free area until the inset frame is reached.
-            float top = 300f, bottom = 250f, side = 100f;
+            // Push out from the middle of the free area until the inset frame is reached. The frame keeps clear
+            // of the notch and rounded corners, the status row and the bottom bar or any open sheet.
+            float px = half.x * 2f / Mathf.Max(1, Screen.width);
+            Rect sa = Screen.safeArea;
+            if (sa.width <= 0f || sa.height <= 0f) sa = new Rect(0f, 0f, Screen.width, Screen.height);
+            float safeTop = (Screen.height - sa.yMax) * px, safeBottom = sa.yMin * px;
+            float safeSide = Mathf.Max(sa.xMin, Screen.width - sa.xMax) * px;
+            float top = Mathf.Max(300f, safeTop + 230f);
+            float bottom = Mathf.Max(250f, safeBottom + hud.BottomInset() + 70f);
+            float side = Mathf.Max(100f, safeSide + 70f);
             Vector2 mid = new Vector2(0f, (bottom - top) * 0.5f);
             float hx = Mathf.Max(40f, half.x - side), hy = Mathf.Max(40f, half.y - (top + bottom) * 0.5f);
             float k = Mathf.Min(Mathf.Abs(v.x) > 1e-4f ? hx / Mathf.Abs(v.x) : float.MaxValue, Mathf.Abs(v.y) > 1e-4f ? hy / Mathf.Abs(v.y) : float.MaxValue);

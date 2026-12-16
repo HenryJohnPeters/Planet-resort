@@ -185,9 +185,24 @@ namespace PlanetResort.Game
             }
         }
 
-        /// <summary>Back from the background with takings to collect: welcome the player now, or when play next begins.</summary>
+        /// <summary>Away for less than this, a return is a quiet note rather than a card.</summary>
+        const double BriefAbsenceSeconds = 15 * 60;
+
+        /// <summary>
+        /// Back from the background with takings to collect. A quick look at a message gets a small note; a
+        /// proper break gets the welcome back card, now or when play next begins.
+        /// </summary>
         void OnReturned()
         {
+            // A welcome back card still on screen (not yet doubled) simply grows by the new takings.
+            if (hud.Welcome.TryGrow(session, session.OfflineEarnings, session.SecondsAway)) { welcomed = true; return; }
+            if (session.SecondsAway < BriefAbsenceSeconds && hud.Playing)
+            {
+                welcomed = true;
+                HudUI.Toast("+" + Economy.Format(session.OfflineEarnings) + " banked while you were away", "beach_access");
+                Audio.Play(Sfx.Coin, 0.7f);
+                return;
+            }
             welcomed = false;
             if (hud.Playing) EnterPlay();
         }
@@ -201,7 +216,9 @@ namespace PlanetResort.Game
                 if (session.OfflineEarnings > 0 && !hud.Tutorial.Active)
                 {
                     GameSession s = session;
-                    hud.EnqueueModal(() => { if (hud.Session == s) hud.Welcome.Open(s); });
+                    // The card keeps its own sum: a second trip away before it shows adds to it, never replaces it.
+                    hud.Welcome.Add(s, s.OfflineEarnings, s.SecondsAway);
+                    hud.EnqueueModal(() => { if (hud.Session == s) hud.Welcome.OpenWaiting(s); });
                 }
             }
             if (App.Saves != null && App.Saves.LastWriteFailed) SaveFailed();
@@ -419,12 +436,45 @@ namespace PlanetResort.Game
     /// <summary>"While you were away..." Shown once when a planet loads with offline earnings.</summary>
     public sealed class WelcomeBackCard : HudModal
     {
+        const double CapSeconds = 2 * 3600;
         GameSession session;
-        bool doubled, busy;
+        bool doubled, busy, capped;
+        int amount;
+        double secondsAway;
+        // Takings waiting for the card to be shown (one or more trips away), and whose they are.
+        GameSession waitingFor;
+        int waitingAmount;
+        double waitingSeconds;
+        bool waitingCapped;
 
-        public void Open(GameSession s)
+        /// <summary>Adds a trip away's takings to the card that will show next.</summary>
+        public void Add(GameSession s, int earned, double seconds)
         {
+            if (s == null || earned <= 0) return;
+            if (waitingFor != s) { waitingFor = s; waitingAmount = 0; waitingSeconds = 0; waitingCapped = false; }
+            waitingAmount += earned; waitingSeconds += seconds; waitingCapped |= seconds > CapSeconds + 60;
+        }
+
+        /// <summary>
+        /// If this session's card is on screen and its bonus not yet taken (or being fetched), the new takings join
+        /// it and the card redraws. Each amount is then offered for doubling exactly once.
+        /// </summary>
+        public bool TryGrow(GameSession s, int earned, double seconds)
+        {
+            if (earned <= 0 || !IsOpen || session != s || doubled || busy) return false;
+            amount += earned; secondsAway += seconds; capped |= seconds > CapSeconds + 60;
+            Recompose();
+            Audio.Play(Sfx.Coin, 0.7f);
+            return true;
+        }
+
+        /// <summary>Shows the card with everything waiting for this session (queued: does nothing if already shown).</summary>
+        public void OpenWaiting(GameSession s)
+        {
+            if (waitingFor != s || waitingAmount <= 0) return;
             session = s; doubled = false; busy = false;
+            amount = waitingAmount; secondsAway = waitingSeconds; capped = waitingCapped;
+            waitingFor = null; waitingAmount = 0; waitingSeconds = 0; waitingCapped = false;
             Show();
             Audio.Play(Sfx.CoinBig);
             Haptics.Success();
@@ -435,12 +485,11 @@ namespace PlanetResort.Game
         protected override void Compose()
         {
             if (session == null) return;
-            int amount = session.OfflineEarnings;
             RectTransform card = HudKit.ModalCard(Safe, "Welcome back", CardWidth(860f));
             HudKit.IconDisc(HudKit.CentreRow(card), "beach_access", 132f, UITheme.Teal);
             UI.Label(card, "Welcome back!", UITheme.H2, UITheme.Ink, true, TextAnchor.MiddleCenter);
-            string away = HudKit.Duration(Math.Min(session.SecondsAway, 2 * 3600));
-            string lead = session.SecondsAway > 2 * 3600 + 60
+            string away = HudKit.Duration(Math.Min(secondsAway, CapSeconds));
+            string lead = capped
                 ? "The resort ran itself while you were gone. The staff banked the first " + away + " of takings:"
                 : "The resort ran itself for " + away + " while you were gone, and nobody set fire to anything. Takings:";
             HudKit.Para(card, lead, UITheme.Small, UITheme.InkSoft, TextAnchor.MiddleCenter);
@@ -464,7 +513,7 @@ namespace PlanetResort.Game
             if (busy || doubled || session == null) return;
             busy = true;
             GameSession s = session;
-            int amount = s.OfflineEarnings;
+            int bonus = amount; // what the card shows, not whatever the session earned most recently
             App.Store.ShowRewarded(ok =>
             {
                 busy = false;
@@ -474,7 +523,7 @@ namespace PlanetResort.Game
                     return;
                 }
                 if (App.Session != s || s.Sim == null) return;
-                s.Sim.Economy.Earn(amount, Ledger.Other);
+                s.Sim.Economy.Earn(bonus, Ledger.Other);
                 doubled = true;
                 Audio.Play(Sfx.CoinBig);
                 Haptics.Success();

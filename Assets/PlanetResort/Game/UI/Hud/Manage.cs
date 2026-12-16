@@ -40,6 +40,8 @@ namespace PlanetResort.Game
             float height = Landscape ? Area.y - 60f : Mathf.Min(Area.y - 150f, 1760f);
             RectTransform card = HudKit.Surface(Safe, "Office", UITheme.Cream);
             card.Pin(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardWidth, height));
+            // A tall card's close button is a long reach for a thumb: pulling the card down also closes it.
+            SheetSwipe.Attach(card, Hide);
 
             RectTransform body = UI.VStack(card, "Body", 6f, 0f);
             body.Stretch(20f, 14f, 20f, 16f);

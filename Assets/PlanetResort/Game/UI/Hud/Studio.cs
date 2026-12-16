@@ -165,7 +165,7 @@ namespace PlanetResort.Game
             sl.minHeight = 0f;
 
             // Your designs.
-            RectTransform slots = HudStyle.Strip(list, "Slots", 4f);
+            RectTransform slots = HudStyle.Strip(list, "Slots", 10f);
             Career c = C;
             for (int i = 0; i < Career.MaxStudioSlots; i++)
             {
@@ -209,24 +209,26 @@ namespace PlanetResort.Game
             hexText.Size(-1f, 36f);
 
             // Curated swatches.
-            RectTransform swatches = HudStyle.Strip(list, "Swatches", 2f);
+            // Finger-wide cells with a real gap between them: the strip scrolls, so there is room.
+            RectTransform swatches = HudStyle.Strip(list, "Swatches", 8f);
             foreach (string hex in Palettes.Swatches)
             {
                 string h = hex;
                 RectTransform cell = UI.Rect("Swatch " + hex, swatches);
-                cell.Size(80f, UITheme.Touch);
+                cell.Size(96f, UITheme.Touch);
                 HudKit.Clickable(cell, () => SetColour(h), Sfx.Toggle);
                 Image ring = UI.Image(cell, "Ring", UISprites.Circle, UITheme.Ink);
-                ring.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(76f, 76f));
+                ring.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(90f, 90f));
                 swatchRings.Add(ring.gameObject);
                 Image back = UI.Image(cell, "Edge", UISprites.Circle, UITheme.Sand);
-                back.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(64f, 64f));
+                back.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(76f, 76f));
                 Image dot = UI.Image(cell, "Colour", UISprites.Circle, HudKit.ParseHex(hex, Color.white));
-                dot.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(58f, 58f));
+                dot.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(70f, 70f));
             }
 
             // Fine tuning.
-            RectTransform tune = HudKit.VCard(list, "Tune", UITheme.Paper, 14f, 0f);
+            RectTransform tune = HudKit.VCard(list, "Tune", UITheme.Paper, 14f, 16f); // room between the sliders: each touch area stops halfway
+            tracksPainted = false;
             hue = new ColourSlider(tune, "Hue", v => OnSlider());
             sat = new ColourSlider(tune, "Colour", v => OnSlider());
             val = new ColourSlider(tune, "Light", v => OnSlider());
@@ -284,11 +286,17 @@ namespace PlanetResort.Game
             PaintTracks(c);
         }
 
+        Hsv painted;
+        bool tracksPainted;
+
         void PaintTracks(Hsv c)
         {
-            hue.Paint(t => new Hsv(t, Mathf.Max(0.35f, c.s), Mathf.Max(0.55f, c.v)).ToColor32());
-            sat.Paint(t => new Hsv(c.h, t, Mathf.Max(0.25f, c.v)).ToColor32());
-            val.Paint(t => new Hsv(c.h, c.s, t).ToColor32());
+            // Each track shows the other two values, so a drag only repaints (and re-uploads) the tracks it changes.
+            bool all = !tracksPainted;
+            if (all || c.s != painted.s || c.v != painted.v) hue.Paint(t => new Hsv(t, Mathf.Max(0.35f, c.s), Mathf.Max(0.55f, c.v)).ToColor32());
+            if (all || c.h != painted.h || c.v != painted.v) sat.Paint(t => new Hsv(c.h, t, Mathf.Max(0.25f, c.v)).ToColor32());
+            if (all || c.h != painted.h || c.s != painted.s) val.Paint(t => new Hsv(c.h, c.s, t).ToColor32());
+            painted = c; tracksPainted = true;
             Color now = c.ToColor32();
             hue.Dot.color = sat.Dot.color = val.Dot.color = now;
         }
@@ -362,10 +370,22 @@ namespace PlanetResort.Game
 
         void Revert()
         {
-            if (original == null) return;
+            if (original == null || design == null) return;
+            bool same = true;
+            for (int i = 0; i < Palettes.SlotNames.Length; i++) same &= design.Get(i) == original.Get(i);
+            if (same) return;
+            // It sits between Inspire and Done, so a stray thumb must be able to take it back.
+            CustomScheme before = design.Clone();
+            int at = slot;
             design = original.Clone();
             mood = -1;
             Changed();
+            HudUI.Toast("Back to how it was", "undo", "Undo", () =>
+            {
+                if (!IsOpen || slot != at) return;
+                design = before;
+                Changed();
+            });
         }
 
         void Changed()

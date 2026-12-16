@@ -128,6 +128,20 @@ namespace PlanetResort.Core
             lock (gate) { fields.Clear(); pending.Clear(); queued.Clear(); }
         }
 
+        /// <summary>
+        /// Drops the least recently used fields until at most 'keep' remain (the phone is short of memory).
+        /// Anything dropped is simply worked out again the next time a guest needs it. Returns how many went.
+        /// </summary>
+        public int Trim(int keep)
+        {
+            int removed = 0;
+            lock (gate)
+            {
+                while (fields.Count > System.Math.Max(0, keep)) { int before = fields.Count; Evict(); if (fields.Count == before) break; removed++; }
+            }
+            return removed;
+        }
+
         sealed class Scratch
         {
             public readonly float[] dist; public readonly int[] heap; public readonly int[] heapPos; public int count;

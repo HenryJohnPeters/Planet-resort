@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using PlanetResort.Core;
 
 namespace PlanetResort.Game
 {
@@ -27,6 +28,11 @@ namespace PlanetResort.Game
         public bool Haptics = true;
         // Accessibility
         public float TextScale = 1f;
+        /// <summary>
+        /// The player has set the text size themselves. Until then it follows the phone's own text size, read
+        /// at every launch, so someone who reads everything large gets large text from the first screen.
+        /// </summary>
+        public bool TextScaleCustom;
         public bool ColourBlind;
         public bool ReduceMotion;
         public bool LeftHanded;
@@ -41,6 +47,23 @@ namespace PlanetResort.Game
         public bool Challenges = true;
 
         public event Action Changed;
+
+        const float SaveDelay = 0.6f;
+        float saveDue = -1f;
+
+        /// <summary>Writes changed settings to disk once they have settled. Called every frame by the app.</summary>
+        public void SaveIfDue()
+        {
+            if (saveDue >= 0f && Time.unscaledTime >= saveDue) SaveNow();
+        }
+
+        /// <summary>Writes any unsaved change straight away (the app is going to the background or closing).</summary>
+        public void SaveNow()
+        {
+            if (saveDue < 0f) return;
+            saveDue = -1f;
+            PlayerPrefs.Save();
+        }
 
         const string Prefix = "pr.";
 
@@ -57,7 +80,10 @@ namespace PlanetResort.Game
             IdleSaver = PlayerPrefs.GetInt(Prefix + "idlesaver", 1) == 1;
             Rotation = (RotationLock)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "rotation", 0), 0, 2);
             Haptics = PlayerPrefs.GetInt(Prefix + "haptics", 1) == 1;
-            TextScale = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "textscale", TextScale), 0.85f, 1.35f);
+            TextScale = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "textscale", TextScale), Ergonomics.TextScaleMin, Ergonomics.TextScaleMax);
+            // Anyone who moved the slider before this setting existed keeps their choice.
+            TextScaleCustom = PlayerPrefs.GetInt(Prefix + "textscale.custom", Mathf.Approximately(TextScale, 1f) ? 0 : 1) == 1;
+            if (!TextScaleCustom) TextScale = Ergonomics.TextScaleFromSystem(DeviceInfo.SystemTextScale());
             ColourBlind = PlayerPrefs.GetInt(Prefix + "colourblind", 0) == 1;
             ReduceMotion = PlayerPrefs.GetInt(Prefix + "reducemotion", 0) == 1;
             LeftHanded = PlayerPrefs.GetInt(Prefix + "lefthanded", 0) == 1;
@@ -83,6 +109,7 @@ namespace PlanetResort.Game
             PlayerPrefs.SetInt(Prefix + "rotation", (int)Rotation);
             PlayerPrefs.SetInt(Prefix + "haptics", Haptics ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "textscale", TextScale);
+            PlayerPrefs.SetInt(Prefix + "textscale.custom", TextScaleCustom ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "colourblind", ColourBlind ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "reducemotion", ReduceMotion ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "lefthanded", LeftHanded ? 1 : 0);
@@ -91,7 +118,9 @@ namespace PlanetResort.Game
             PlayerPrefs.SetInt(Prefix + "confirmdemolish", ConfirmDemolish ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "eventpopups", EventPopups ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "challenges", Challenges ? 1 : 0);
-            PlayerPrefs.Save();
+            // Writing to disk waits until the settings have been left alone for a moment: one drag of a
+            // slider is dozens of Apply calls, and each Save is a file write on the main thread.
+            saveDue = Time.unscaledTime + SaveDelay;
             Audio.SetVolumes(MasterVolume, MusicVolume, SfxVolume, AmbienceVolume);
             Game.Haptics.Enabled = Haptics;
             Changed?.Invoke();

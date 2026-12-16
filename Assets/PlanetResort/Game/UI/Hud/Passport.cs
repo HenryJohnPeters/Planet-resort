@@ -154,6 +154,8 @@ namespace PlanetResort.Game
             float height = Landscape ? Area.y - 60f : Mathf.Min(Area.y - 150f, 1760f);
             RectTransform card = HudKit.Surface(Safe, "Passport", UITheme.Cream);
             card.Pin(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardWidth, height));
+            // A tall card's close button is a long reach for a thumb: pulling the card down also closes it.
+            SheetSwipe.Attach(card, Hide);
 
             RectTransform body = UI.VStack(card, "Body", 6f, 0f);
             body.Stretch(20f, 14f, 20f, 16f);
@@ -300,9 +302,9 @@ namespace PlanetResort.Game
             string subText = c.StreakOnGrace(c.Daily.date) ? "You missed yesterday, so today keeps the streak alive. One day off is always fine."
                 : bonus > 0 ? "Task rewards +" + bonus + "% while it lasts. Missing one day won't break it."
                 : "Finish all three tasks on most days for up to +50% rewards. One day off never breaks a streak.";
+            // Explanations wrap and grow the card rather than shrinking to fit a fixed box.
             Text sub = UI.Label(col, subText, UITheme.Tiny, UITheme.InkSoft);
-            sub.BestFit(16);
-            sub.Size(-1f, 64f);
+            sub.Size(-1f, -1f).minHeight = 40f;
             RectTransform clock = UI.VStack(head, "Clock", 0f, 0f, TextAnchor.MiddleRight);
             clock.Size(190f, 84f);
             UI.Line(clock, "New tasks in", UITheme.Tiny, UITheme.InkSoft, false, TextAnchor.MiddleRight).Size(-1f, 34f);
@@ -420,8 +422,7 @@ namespace PlanetResort.Game
             Text title = UI.Line(col, posted ? "Postcard sent!" : "Today's postcard", UITheme.Small, UITheme.Ink, true);
             title.Size(-1f, 44f);
             Text body = UI.Label(col, posted ? "On its way home. A fresh set of tasks arrives tomorrow." : "Claim all three tasks to send it home and keep your streak going.", UITheme.Tiny, UITheme.InkSoft);
-            body.BestFit(16);
-            body.Size(-1f, 60f);
+            body.Size(-1f, -1f).minHeight = 40f;
 
             // What the next postcards lead to.
             StampDef next = null;
@@ -435,8 +436,8 @@ namespace PlanetResort.Game
                 RectTransform hint = HudKit.HCard(card, "Next", UITheme.WithAlpha(UITheme.Grape, 0.1f), 10f, 10f);
                 HudKit.Ico(hint, "local_activity", 30, UITheme.Grape);
                 Text h = UI.Label(hint, "Next stamp: " + next.title + " (" + PassportKit.ProgressText(next, c) + ")", UITheme.Tiny, UITheme.Grape, true);
-                h.BestFit(16);
-                LayoutElement hl = h.Size(-1f, 40f, 1f);
+                LayoutElement hl = h.Size(-1f, -1f, 1f);
+                hl.minHeight = 64f;
                 hl.minWidth = 0f; hl.preferredWidth = 0f;
                 StampDef target = next;
                 HudKit.Clickable(hint, () => Open("stamps", target.id), Sfx.Tab);
@@ -549,8 +550,7 @@ namespace PlanetResort.Game
             if (has) PassportKit.Tag(top, "Earned", PassportKit.ChapterColor(s.chapter), "check");
             string desc = hidden ? (string.IsNullOrEmpty(s.hint) ? "Keep playing to find this one." : s.hint) : s.desc;
             Text d = UI.Label(col, desc, UITheme.Tiny, UITheme.InkSoft);
-            d.BestFit(16);
-            d.Size(-1f, 40f);
+            d.Size(-1f, -1f).minHeight = 36f;
 
             if (!has && !hidden)
             {
@@ -573,8 +573,8 @@ namespace PlanetResort.Game
                 RectTransform rewards = HudKit.HCard(card, "Rewards", UITheme.WithAlpha(UITheme.Grape, has ? 0.06f : 0.1f), 10f, 10f);
                 HudKit.Ico(rewards, has ? "lock_open" : "redeem", 30, UITheme.Grape);
                 Text r = UI.Label(rewards, string.Join("  ·  ", names), UITheme.Tiny, UITheme.Grape, true);
-                r.BestFit(15);
-                LayoutElement rl = r.Size(-1f, 40f, 1f);
+                LayoutElement rl = r.Size(-1f, -1f, 1f);
+                rl.minHeight = 40f;
                 rl.minWidth = 0f; rl.preferredWidth = 0f;
             }
         }
@@ -595,7 +595,7 @@ namespace PlanetResort.Game
             PassportKit.Tag(mr, designed + " / " + c.StudioSlots, UITheme.Grape);
             HudKit.Para(mine, designed == 0 ? "Design your own in the Colour Studio: pick walls, trim, roof and accent, and watch a building change as you go."
                 : "Tap one to change it. Every building wearing a design changes with it, on every planet.", UITheme.Tiny);
-            RectTransform slots = HudStyle.Strip(mine, "Slots", 4f);
+            RectTransform slots = HudStyle.Strip(mine, "Slots", 10f);
             for (int i = 0; i < Career.MaxStudioSlots; i++)
             {
                 int slot = i;

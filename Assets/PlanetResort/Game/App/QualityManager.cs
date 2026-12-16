@@ -102,11 +102,16 @@ namespace PlanetResort.Game
             if (batteryTimer <= 0f)
             {
                 batteryTimer = 30f;
-                bool low = settings.AutoBatterySaver && SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0f && SystemInfo.batteryLevel < 0.2f;
+                bool lowBattery = SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0f && SystemInfo.batteryLevel < 0.2f;
+                // The phone's own power saver is the player asking every app to go easy: honour it too.
+                bool low = settings.AutoBatterySaver && (lowBattery || DeviceInfo.PowerSaverOn());
                 if (low != BatterySaverActive) { BatterySaverActive = low; Reconfigure(); }
             }
 
             if (settings.Quality != QualityTier.Auto) return;
+            // At the idle frame rate every phone looks fast: tuning now would climb tiers the device cannot
+            // hold, and the player would come back to stutter while Auto stepped down again.
+            if (Idle) { slowTime = fastTime = 0f; return; }
             float target = 1000f / FrameRate;
             if (AverageFrameMs > target * 1.18f) { slowTime += unscaledDt; fastTime = 0f; }
             else if (AverageFrameMs < target * 1.03f) { fastTime += unscaledDt; slowTime = 0f; }

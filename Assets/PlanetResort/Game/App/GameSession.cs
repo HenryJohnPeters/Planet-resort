@@ -122,6 +122,17 @@ namespace PlanetResort.Game
             return amount;
         }
 
+        /// <summary>
+        /// The phone is short of memory: give back what can be rebuilt on demand. Path-finding fields are the
+        /// biggest such cache; the cap stays lower for the rest of the visit.
+        /// </summary>
+        public void TrimMemory()
+        {
+            if (Sim == null) return;
+            Sim.Flow.MaxFields = Mathf.Min(Sim.Flow.MaxFields, 96);
+            Sim.Flow.Trim(32);
+        }
+
         /// <summary>A colour scheme's colours changed in place (a Colour Studio design): rebuild what wears it.</summary>
         public void RepaintScheme(int variant)
         {

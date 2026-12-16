@@ -100,7 +100,8 @@ namespace PlanetResort.Game
         /// <summary>Gives any rect the kit button's springy press, sound and haptic tick.</summary>
         public static UIButton Clickable(Component c, Action onClick, Sfx? sound = Sfx.Tap)
         {
-            Hit(c);
+            // Small chips and tool buttons answer a finger-sized touch, like kit buttons do.
+            HitArea.Ensure(Hit(c));
             UIButton b = c.GetComponent<UIButton>();
             if (b == null) b = c.gameObject.AddComponent<UIButton>();
             b.OnClick = onClick; b.ClickSound = sound;
@@ -196,6 +197,7 @@ namespace PlanetResort.Game
             rt.sizeDelta = new Vector2(width, 200f);
             rt.anchoredPosition = Vector2.zero;
             rt.Fit(false, true);
+            rt.gameObject.AddComponent<FitOnScreen>();
             return rt;
         }
 
@@ -295,6 +297,8 @@ namespace PlanetResort.Game
             t.resizeTextForBestFit = true;
             t.resizeTextMaxSize = t.fontSize;
             t.resizeTextMinSize = Mathf.Min(minSize, t.fontSize);
+            ScaledText st = t.GetComponent<ScaledText>();
+            if (st != null) st.bestFitMin = minSize;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
             return t;
@@ -685,6 +689,30 @@ namespace PlanetResort.Game
     /// says it can be done. Lists and sliders inside the sheet keep their own drags; anything else (the
     /// title, the background, a button that the finger slides off) moves the sheet.
     /// </summary>
+    /// <summary>
+    /// Shrinks a content-sized card evenly when it would run past the top and bottom of the screen: a long
+    /// story choice on a landscape phone with large text still shows every line and every button.
+    /// </summary>
+    public sealed class FitOnScreen : MonoBehaviour
+    {
+        public float Margin = 20f;
+        public float MinScale = 0.7f;
+
+        void OnEnable() { Apply(); }
+        void OnRectTransformDimensionsChange() { Apply(); }
+        void OnTransformParentChanged() { Apply(); }
+
+        void Apply()
+        {
+            var rt = (RectTransform)transform;
+            var parent = rt.parent as RectTransform;
+            if (parent == null) return;
+            float h = rt.rect.height, room = parent.rect.height - 2f * Margin;
+            float s = h > room && h > 0f && room > 0f ? Mathf.Max(MinScale, room / h) : 1f;
+            if (!Mathf.Approximately(rt.localScale.x, s)) rt.localScale = new Vector3(s, s, 1f);
+        }
+    }
+
     public sealed class SheetSwipe : MonoBehaviour, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         Action close;
@@ -708,7 +736,14 @@ namespace PlanetResort.Game
         {
             Vector2 d = e.position - e.pressPosition;
             active = d.y < 0f && Mathf.Abs(d.y) > Mathf.Abs(d.x);
-            if (!active) return;
+            if (!active)
+            {
+                // Not a pull down: hand the gesture back to the button under the finger, so a tap that wobbled
+                // a couple of millimetres still clicks (uGUI cancels the press when the drag goes elsewhere).
+                // Only for its own drags: one passed on by a strip inside the sheet stays with that strip.
+                if (e.pointerPress != null && e.pointerDrag == gameObject) e.pointerDrag = e.pointerPress;
+                return;
+            }
             UITween.Stop(settle);
             if (!moved) baseY = rt.anchoredPosition.y;
             moved = true; offset = baseY - rt.anchoredPosition.y; speed = 0f;
@@ -744,7 +779,10 @@ namespace PlanetResort.Game
             }, () => { offset = 0f; moved = false; }, Ease.OutCubic);
         }
 
-        void OnDisable()
+        void OnDisable() { Restore(); }
+
+        /// <summary>Puts a pulled sheet back where it rests (it may be shown again before its close fade ends).</summary>
+        public void Restore()
         {
             UITween.Stop(settle);
             if (moved && rt != null) rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, baseY);
@@ -830,6 +868,12 @@ namespace PlanetResort.Game
         protected override void OnShow()
         {
             if (dirty) Rebuild();
+            // Swiped closed and reopened within the fade: the panel never went inactive, so put it back here.
+            if (Panel != null)
+            {
+                SheetSwipe swipe = Panel.GetComponent<SheetSwipe>();
+                if (swipe != null) swipe.Restore();
+            }
             Refresh();
         }
 

@@ -108,6 +108,101 @@ namespace PlanetResort.Tests
         }
 
         [Test]
+        public void TextStartsAtThePhonesOwnSize()
+        {
+            Assert.AreEqual(1f, Ergonomics.TextScaleFromSystem(1f), 1e-4f, "standard stays standard");
+            Assert.AreEqual(1.15f, Ergonomics.TextScaleFromSystem(1.15f), 1e-4f, "Android 'large'");
+            Assert.AreEqual(1.1f, Ergonomics.TextScaleFromSystem(19f / 17f), 1e-4f, "iOS Extra Large snaps to a slider step");
+            Assert.AreEqual(Ergonomics.TextScaleMax, Ergonomics.TextScaleFromSystem(2f), 1e-4f, "huge accessibility sizes stop at the largest the layouts take");
+            Assert.AreEqual(Ergonomics.TextScaleMin, Ergonomics.TextScaleFromSystem(0.8f), 1e-4f);
+            Assert.AreEqual(1f, Ergonomics.TextScaleFromSystem(0f), "unknown means standard");
+            Assert.AreEqual(1f, Ergonomics.TextScaleFromSystem(float.NaN));
+            for (float x = 0.5f; x < 2.5f; x += 0.013f)
+            {
+                float t = Ergonomics.TextScaleFromSystem(x);
+                float steps = (t - Ergonomics.TextScaleMin) / Ergonomics.TextScaleStep;
+                Assert.AreEqual(System.Math.Round(steps), steps, 1e-3, "always a slider step, for " + x);
+            }
+        }
+
+        [Test]
+        public void PathFindingCacheShrinksWhenMemoryIsShort()
+        {
+            using (var r = new TestResort(level: 3))
+            {
+                FlowFieldCache flow = r.Sim.Flow;
+                flow.Clear();
+                int vertices = r.Sim.Terrain.Grid.VertexCount;
+                for (int g = 0; g < 40; g++) flow.Get(g * 37 % vertices);
+                flow.Process(100);
+                Assert.AreEqual(40, flow.Count);
+                // Guests have just used the first five: those must survive the trim.
+                for (int g = 0; g < 5; g++) Assert.IsNotNull(flow.Get(g * 37 % vertices));
+                Assert.AreEqual(30, flow.Trim(10));
+                Assert.AreEqual(10, flow.Count);
+                Assert.AreEqual(0, flow.Trim(20), "nothing to drop");
+                for (int g = 0; g < 5; g++) Assert.IsNotNull(flow.Get(g * 37 % vertices), "recently used field " + g + " was kept");
+                Assert.AreEqual(10, flow.Trim(0));
+                Assert.IsNull(flow.Get(5), "a dropped field is simply worked out again");
+                flow.Process(10);
+                Assert.IsNotNull(flow.Get(5));
+            }
+        }
+
+        [Test]
+        public void TheFasterSaveChecksumMatchesTheOldOne()
+        {
+            // The standard CRC-32 check value: saves written before the table-driven version still load.
+            Assert.AreEqual(0xCBF43926u, SaveStore.Crc32("123456789"));
+            Assert.AreEqual(0u, SaveStore.Crc32(""));
+            string text = "Planet Resort \u00e9t\u00e9 \U0001F680 " + new string('x', 5000);
+            uint slow = 0xFFFFFFFFu;
+            foreach (byte b in System.Text.Encoding.UTF8.GetBytes(text))
+            {
+                slow ^= b;
+                for (int k = 0; k < 8; k++) slow = (slow & 1) != 0 ? (slow >> 1) ^ 0xEDB88320u : slow >> 1;
+            }
+            Assert.AreEqual(~slow, SaveStore.Crc32(text));
+        }
+
+        [Test]
+        public void NeighboursInATightRowNeverShareATouch()
+        {
+            // An 80-wide swatch on its own grows to 120 (20 each side)...
+            Ergonomics.HitPadding(80f, 104f, 120f, -1f, -1f, out float x, out float y);
+            Assert.AreEqual(20f, x, 1e-4f);
+            Assert.AreEqual(8f, y, 1e-4f);
+            // ...but in a row 8 apart it may only take half the gap, so the touch areas meet and never overlap.
+            Ergonomics.HitPadding(80f, 104f, 120f, 8f, -1f, out x, out y);
+            Assert.AreEqual(4f, x, 1e-4f);
+            Assert.AreEqual(8f, y, 1e-4f, "the row does not limit the other direction");
+            Ergonomics.HitPadding(80f, 104f, 120f, 0f, 6f, out x, out y);
+            Assert.AreEqual(0f, x, 1e-4f, "touching neighbours keep exactly their own area");
+            Assert.AreEqual(3f, y, 1e-4f);
+            Ergonomics.HitPadding(200f, 140f, 120f, 2f, 2f, out x, out y);
+            Assert.AreEqual(0f, x, 1e-4f, "big controls are never grown");
+            Assert.AreEqual(0f, y, 1e-4f);
+        }
+
+        [Test]
+        public void OneThumbZoomFollowsTheSlide()
+        {
+            const float shortPx = 1080f;
+            Assert.AreEqual(1f, Ergonomics.OneFingerZoom(0f, shortPx), 1e-5f);
+            Assert.Greater(Ergonomics.OneFingerZoom(-50f, shortPx), 1f, "sliding down zooms in");
+            Assert.Less(Ergonomics.OneFingerZoom(50f, shortPx), 1f, "sliding up zooms out");
+            float span = shortPx * Ergonomics.OneFingerZoomSpan;
+            Assert.AreEqual(2f, Ergonomics.OneFingerZoom(-span, shortPx), 1e-4f, "one span doubles the view");
+            // A slide in several small steps ends where one long slide would: the zoom tracks the thumb exactly.
+            float stepped = 1f;
+            for (int i = 0; i < 10; i++) stepped *= Ergonomics.OneFingerZoom(-span / 10f, shortPx);
+            Assert.AreEqual(Ergonomics.OneFingerZoom(-span, shortPx), stepped, 1e-4f);
+            // There and back again leaves the view where it started.
+            Assert.AreEqual(1f, Ergonomics.OneFingerZoom(120f, shortPx) * Ergonomics.OneFingerZoom(-120f, shortPx), 1e-5f);
+            Assert.IsFalse(float.IsNaN(Ergonomics.OneFingerZoom(10f, 0f)), "a zero-size screen does not break it");
+        }
+
+        [Test]
         public void ComingBackPaysTheSameTakingsAsAColdStart()
         {
             using (var r = new TestResort(level: 3))

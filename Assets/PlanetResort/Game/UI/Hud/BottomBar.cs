@@ -125,7 +125,7 @@ namespace PlanetResort.Game
     /// <summary>Little popover above the Camera button: showcase, postcard, tour a guest.</summary>
     public sealed class HudCameraMenu : HudSheet
     {
-        const float Width = 440f, Height = 3f * UITheme.Touch + 2f * 10f + 2f * 20f;
+        const float Width = 440f, Height = 4f * UITheme.Touch + 3f * 10f + 2f * 20f;
         public override float Covered => 0f;
         protected override bool SwipeToClose => false; // a popover over its button, not a docked sheet
 
@@ -140,6 +140,11 @@ namespace PlanetResort.Game
 
             RectTransform col = UI.VStack(Panel, "Items", 10f, 20f);
             col.Stretch();
+            UI.Button(col, "Whole planet", "public", ButtonStyle.Secondary, () =>
+            {
+                Hide();
+                if (Hud.I != null && Hud.I.Session != null) Hud.I.Session.Camera.ShowWholePlanet();
+            });
             UI.Button(col, "Showcase", "movie", ButtonStyle.Secondary, () => { Hide(); if (App.Instance != null) App.Instance.SetShowcase(true); });
             UI.Button(col, "Postcard", "photo_camera", ButtonStyle.Sun, () => { Hide(); if (App.Instance != null) App.Instance.SetPhotoMode(true); });
             UI.Button(col, "Tour a guest", "directions_walk", ButtonStyle.Primary, () => { Hide(); if (Hud.I != null) Hud.I.Bottom.TourGuest(); });
