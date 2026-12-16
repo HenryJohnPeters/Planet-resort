@@ -94,7 +94,11 @@ namespace PlanetResort.Game
             {
                 var es = new GameObject("EventSystem");
                 es.transform.SetParent(transform, false);
-                es.AddComponent<EventSystem>();
+                var system = es.AddComponent<EventSystem>();
+                // The default 10 px is about half a millimetre on a modern phone: the smallest wobble turned a tap
+                // on a card inside a scroll list into a drag and swallowed the click. Match the world's gesture
+                // threshold (TouchInput.DragThreshold) instead.
+                system.pixelDragThreshold = Mathf.Max(10, Mathf.RoundToInt((Screen.dpi > 0f ? Screen.dpi : 160f) * 0.07f));
                 es.AddComponent<StandaloneInputModule>();
             }
 
@@ -384,6 +388,7 @@ namespace PlanetResort.Game
             }
             float udt = Time.unscaledDeltaTime;
             Quality.Tick(udt);
+            Settings.Tick(udt);
             if (Session == null || !Session.Ready) return;
             if (State == AppState.Menu || State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo)
             {
@@ -392,11 +397,24 @@ namespace PlanetResort.Game
             }
         }
 
+        long pausedAtUnix;
+
         void OnApplicationPause(bool paused)
         {
             // An ad keeps the game's audio paused until it closes, even if the app is resumed underneath it.
             if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
+            if (paused) Settings?.Flush();
             if (paused && Session != null && Session.Ready) Saves.Capture(Session);
+
+            // Time in the background earns like time with the app closed (an advert is not time away).
+            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            if (paused) { pausedAtUnix = Monetisation.AdShowing ? 0 : now; return; }
+            long away = pausedAtUnix > 0 ? now - pausedAtUnix : 0;
+            pausedAtUnix = 0;
+            bool inResort = State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo;
+            if (away < 60 || !inResort || Session == null) return;
+            int got = Session.CreditAway(away);
+            if (got > 0 && Hud.I != null) Hud.I.Feedback.WelcomeBack(away >= 300);
         }
 
         void OnApplicationFocus(bool focus)
@@ -406,6 +424,7 @@ namespace PlanetResort.Game
 
         void OnApplicationQuit()
         {
+            Settings?.Flush();
             if (Session != null && Session.Ready) Saves.Capture(Session);
         }
     }
@@ -477,14 +496,16 @@ namespace PlanetResort.Game
 
         void Update()
         {
-            if (Screen.width != lastW || Screen.height != lastH || QualitySettings.antiAliasing != lastAa) Refresh();
+            if (Screen.width != lastW || Screen.height != lastH || Msaa != lastAa) Refresh();
         }
+
+        static int Msaa => App.Quality != null && App.Quality.Current.msaa > 1 ? App.Quality.Current.msaa : 1;
 
         void Refresh()
         {
             if (cam == null) return;
-            lastW = Screen.width; lastH = Screen.height; lastAa = QualitySettings.antiAliasing;
-            if (scale >= 0.99f)
+            lastW = Screen.width; lastH = Screen.height; lastAa = Msaa;
+            if (scale >= 0.99f && lastAa <= 1)
             {
                 // Native resolution: render straight to the screen, no extra blit.
                 if (target != null) { cam.targetTexture = null; target.Release(); Destroy(target); target = null; TargetChanged?.Invoke(null); }
@@ -494,11 +515,13 @@ namespace PlanetResort.Game
                 return;
             }
             int w = Mathf.Max(64, Mathf.RoundToInt(Screen.width * scale)), h = Mathf.Max(64, Mathf.RoundToInt(Screen.height * scale));
-            if (target != null && target.width == w && target.height == h && target.antiAliasing == Mathf.Max(1, lastAa)) return;
+            if (target != null && target.width == w && target.height == h && target.antiAliasing == lastAa) return;
             if (target != null) { cam.targetTexture = null; target.Release(); Destroy(target); }
             target = new RenderTexture(w, h, 24, RenderTextureFormat.Default)
             {
-                name = "World", antiAliasing = Mathf.Max(1, lastAa), filterMode = FilterMode.Bilinear, useMipMap = false, hideFlags = HideFlags.DontSave
+                name = "World", antiAliasing = lastAa, filterMode = FilterMode.Bilinear, useMipMap = false, hideFlags = HideFlags.DontSave,
+                // The multisampled surface only needs to exist on chip while the world draws (Metal / Vulkan tilers).
+                memorylessMode = lastAa > 1 ? RenderTextureMemoryless.MSAA : RenderTextureMemoryless.None
             };
             cam.targetTexture = target;
             if (presentCam != null) { presenter.Source = target; presentCam.enabled = true; }

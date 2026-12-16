@@ -18,10 +18,15 @@ namespace PlanetResort.Game
         {
             public GameObject go;
             public CanvasGroup group;
+            public LayoutElement layout;
+            public Request request;
             public string text;
-            public float left, fade;
+            public float left, fade, height;
             public bool closing;
         }
+
+        // After fading out, a closing toast folds its height away so the one above glides down instead of jumping.
+        const float CollapseTime = 0.14f;
 
         struct Request { public string text, icon, actionLabel; public Action action; public bool danger; public float duration; }
 
@@ -41,7 +46,13 @@ namespace PlanetResort.Game
         public void Relayout()
         {
             if (layer == null) return;
-            foreach (Toast t in shown) HudKit.Kill(t.go);
+            // Rotating the phone (or changing text size) must not lose the Undo toast the player was about to tap.
+            var carried = new List<Request>();
+            foreach (Toast t in shown)
+            {
+                if (!t.closing && t.left > 0.3f) { Request r = t.request; r.duration = t.left; carried.Add(r); }
+                HudKit.Kill(t.go);
+            }
             shown.Clear();
             HudKit.Kill(stack);
             landscape = HudKit.IsLandscape;
@@ -57,6 +68,7 @@ namespace PlanetResort.Game
                 stack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(left ? -16f : 16f, 16f), new Vector2(w, 100f));
             }
             stack.Fit(false, true);
+            foreach (Request r in carried) Present(r);
         }
 
         public void Show(string text, string icon = null, string actionLabel = null, Action action = null, bool danger = false, float duration = 0f)
@@ -95,7 +107,7 @@ namespace PlanetResort.Game
             Text label = UI.Label(rt, r.text, UITheme.Small, UITheme.White, true);
             LayoutElement ll = label.gameObject.AddComponent<LayoutElement>();
             ll.minWidth = 0f;
-            var toast = new Toast { go = rt.gameObject, group = rt.Group(), text = r.text, left = r.duration };
+            var toast = new Toast { go = rt.gameObject, group = rt.Group(), layout = le, request = r, text = r.text, left = r.duration };
             Action act = r.action;
             if (r.actionLabel != null)
             {
@@ -114,6 +126,7 @@ namespace PlanetResort.Game
             if (t.closing) return;
             t.closing = true; t.fade = 1f;
             t.group.blocksRaycasts = false;
+            t.height = t.go != null ? ((RectTransform)t.go.transform).rect.height : 0f;
         }
 
         /// <summary>Runs timers and fades, and keeps the stack sitting just above whatever covers the bottom of the screen.</summary>
@@ -137,6 +150,14 @@ namespace PlanetResort.Game
                 {
                     t.fade -= dt * 6f;
                     t.group.alpha = Mathf.Clamp01(t.fade);
+                    if (t.fade <= 0f && t.height > 1f)
+                    {
+                        // Fold away: fade covers 1 → 0, then the height shrinks over CollapseTime.
+                        float k = Mathf.Clamp01(1f + t.fade / (6f * CollapseTime));
+                        t.layout.minHeight = 0f;
+                        t.layout.preferredHeight = t.height * k * k;
+                        if (k > 0f) continue;
+                    }
                     if (t.fade <= 0f) { HudKit.Kill(t.go); shown.RemoveAt(i); }
                     continue;
                 }
@@ -167,6 +188,7 @@ namespace PlanetResort.Game
             sim.LevelUp += OnLevelUp;
             sim.Toast += OnSimToast;
             session.Build.Did += OnDid;
+            session.Build.Stepped += OnStepped;
             session.Build.Denied += OnDenied;
             session.Build.ModeChanged += OnModeChanged;
         }
@@ -178,6 +200,7 @@ namespace PlanetResort.Game
             if (session.Build != null)
             {
                 session.Build.Did -= OnDid;
+                session.Build.Stepped -= OnStepped;
                 session.Build.Denied -= OnDenied;
                 session.Build.ModeChanged -= OnModeChanged;
             }
@@ -198,6 +221,18 @@ namespace PlanetResort.Game
             if (App.Saves != null && App.Saves.LastWriteFailed) SaveFailed();
         }
 
+        /// <summary>After the app comes back from the background: the welcome-back card, or a toast for a short break.</summary>
+        public void WelcomeBack(bool card)
+        {
+            if (session == null || session.OfflineEarnings <= 0) return;
+            if (card && !hud.Tutorial.Active)
+            {
+                GameSession s = session;
+                hud.EnqueueModal(() => { if (hud.Session == s) hud.Welcome.Open(s); });
+            }
+            else hud.Toasts.Show(HudKit.Signed(session.OfflineEarnings) + " in takings while you were away", "beach_access");
+        }
+
         void OnSimToast(string text) { if (hud.Playing) hud.Toasts.Show(text, "campaign"); }
 
         void OnDid(string text)
@@ -205,6 +240,15 @@ namespace PlanetResort.Game
             if (!hud.Playing) return;
             BuildController b = session.Build;
             hud.Toasts.Show(text, "undo", "Undo", () => { if (b != null) b.Undo(); });
+        }
+
+        // Undo and redo say what they changed, and offer the way back, so a mis-tap is never a mystery.
+        void OnStepped(BuildCommand c, bool wasUndo)
+        {
+            if (!hud.Playing || c == null) return;
+            BuildController b = session.Build;
+            if (wasUndo) hud.Toasts.Show("Undone: " + c.Label, "undo", "Redo", () => { if (b != null) b.Redo(); });
+            else hud.Toasts.Show("Redone: " + c.Label, "redo", "Undo", () => { if (b != null) b.Undo(); });
         }
 
         void OnDenied(string reason)
@@ -222,7 +266,7 @@ namespace PlanetResort.Game
             {
                 case BuildMode.Path: Tip("path", "Paths join up by themselves. Start on a doorstep or an existing path and guests will find their way."); break;
                 case BuildMode.Sculpt: Tip("terrain", "Press and hold to keep sculpting. Buildings flatten their own plot, so this is purely for showing off."); break;
-                case BuildMode.Bulldoze: Tip("bulldoze", "You get most of the money back for anything you remove, and Undo forgives everything."); break;
+                case BuildMode.Bulldoze: Tip("bulldoze", "You get most of the money back for anything you remove, and Undo takes back anything from the last couple of minutes."); break;
                 case BuildMode.Move: Tip("move", "Moving is free. You can also press and hold any building to pick it up."); break;
             }
         }
@@ -330,7 +374,10 @@ namespace PlanetResort.Game
                 RectTransform bonus = HudKit.HCard(card, "Bonus", UITheme.WithAlpha(UITheme.Sun, 0.35f), 14f, 10f);
                 UI.Line(bonus, "A little something from head office:", UITheme.Small, UITheme.Ink);
                 UI.Spacer(bonus, 0f, 0f, true);
-                HudKit.Money(bonus, reward, UITheme.Body, UITheme.Ink);
+                Text sumText = HudKit.Money(bonus, reward, UITheme.Body, UITheme.Ink);
+                // Count the bonus up once the card has popped in; the width is fixed first so the row stays put.
+                sumText.Size(Mathf.Ceil(sumText.preferredWidth) + 4f);
+                UITween.Count(sumText, 0, reward, v => Economy.Format(v), 0.9f);
             }
 
             // Everything that needed a level in (from, to].
@@ -407,10 +454,11 @@ namespace PlanetResort.Game
     {
         GameSession session;
         bool doubled, busy;
+        double shownAmount;
 
         public void Open(GameSession s)
         {
-            session = s; doubled = false; busy = false;
+            session = s; doubled = false; busy = false; shownAmount = 0;
             Show();
             Audio.Play(Sfx.CoinBig);
             Haptics.Success();
@@ -435,8 +483,18 @@ namespace PlanetResort.Game
 
             RectTransform sum = UI.HStack(card, "Sum", 14f, 0f, TextAnchor.MiddleCenter);
             sum.Size(-1f, 96f);
-            HudKit.Coin(sum, 72f);
-            UI.Line(sum, "+" + Economy.Format(doubled ? amount * 2.0 : amount), UITheme.H1, UITheme.Ink, true);
+            RectTransform coin = HudKit.Coin(sum, 72f);
+            double total = doubled ? amount * 2.0 : amount;
+            Text figure = UI.Line(sum, "+" + Economy.Format(total), UITheme.H1, UITheme.Ink, true);
+            // Takings count up from what was shown before (zero, or the single amount once it is doubled).
+            figure.Size(Mathf.Ceil(figure.preferredWidth) + 8f);
+            if (shownAmount != total)
+            {
+                double from = shownAmount;
+                shownAmount = total;
+                UITween.Count(figure, from, total, v => "+" + Economy.Format(v), doubled ? 0.7f : 1.1f);
+                UITween.Pop(coin, 1.3f, 0.35f);
+            }
 
             if (!doubled && App.Store != null && App.Store.RewardedOffered)
             {

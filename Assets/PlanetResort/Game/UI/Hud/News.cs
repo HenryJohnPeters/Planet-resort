@@ -395,10 +395,18 @@ namespace PlanetResort.Game
         public override bool Closable => false;
         ResortSim sim;
         ActiveEvent ev;
+        UIBar timer;
+        float timerTotal;
+        bool urgent;
+        int heldSpeed;  // the speed to hand back, or 0 if the clock was not slowed
 
         public void Open(ResortSim sim, ActiveEvent a)
         {
             this.sim = sim; ev = a;
+            // The answer timer runs on the simulation clock: at triple speed the player would get a third of the
+            // time to read the card. Drop to normal speed while it is up so the time limit is the same for everyone.
+            if (!IsOpen) heldSpeed = 0;
+            if (sim != null && sim.Clock.Speed > 1) { heldSpeed = sim.Clock.Speed; sim.Clock.Speed = 1; }
             Show();
             Audio.Play(Sfx.EventStart);
             Haptics.Medium();
@@ -412,6 +420,12 @@ namespace PlanetResort.Game
             HudKit.IconDisc(head, Icons.Exists(ev.def.icon) ? ev.def.icon : "campaign", 112f, UITheme.Grape);
             HudKit.Title(head, ev.def.title, UITheme.H3, 112f);
             HudKit.Para(card, ev.def.text, UITheme.Body, UITheme.Ink);
+            // The clock keeps running (at normal speed) while the card is up and silence picks the last answer, so show it.
+            timerTotal = Mathf.Max(10f, ev.def.duration);
+            timer = UI.Bar(card, UITheme.Teal, 14f);
+            timer.Smooth = false;
+            timer.Value = Mathf.Clamp01(ev.timeLeft / timerTotal);
+            urgent = false;
             UI.Spacer(card, 0f, 4f);
             EventChoice[] choices = ev.def.choices;
             for (int i = 0; choices != null && i < choices.Length; i++)
@@ -421,9 +435,9 @@ namespace PlanetResort.Game
                 ButtonStyle style = i == 0 ? ButtonStyle.Primary : last ? ButtonStyle.Ghost : ButtonStyle.Secondary;
                 UIButton b = UI.Button(card, choices[i].label, null, style, () => Choose(index));
                 HudKit.WrapLabel(b);
-                if (last) { b.Background.color = UITheme.Sand; }
+                if (last) { b.SetBackground(UITheme.Sand); }
             }
-            UI.Label(card, "Take your time. Not too much, though: silence counts as the last answer.", UITheme.Tiny, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
+            UI.Label(card, "Time runs at normal speed while you decide. Silence counts as the last answer.", UITheme.Tiny, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
         }
 
         void Choose(int index)
@@ -433,7 +447,27 @@ namespace PlanetResort.Game
             if (IsOpen) Hide();
         }
 
-        protected override void OnHide() { ev = null; sim = null; }
+        void Update()
+        {
+            if (ev == null || timer == null) return;
+            float k = Mathf.Clamp01(ev.timeLeft / timerTotal);
+            timer.Value = k;
+            bool nowUrgent = ev.timeLeft < 5f;
+            if (nowUrgent != urgent)
+            {
+                urgent = nowUrgent;
+                timer.Color = urgent ? UITheme.Coral : UITheme.Teal;
+                if (urgent) { Haptics.Light(); UITween.Pop(timer.transform, 1.15f, 0.25f); }
+            }
+        }
+
+        protected override void OnHide()
+        {
+            // Hand the speed back unless the player changed it meanwhile (or paused).
+            if (heldSpeed > 0 && sim != null && App.Session != null && App.Session.Sim == sim && sim.Clock.Speed == 1) sim.Clock.Speed = heldSpeed;
+            heldSpeed = 0;
+            ev = null; sim = null; timer = null;
+        }
     }
 
     /// <summary>How an event turned out, with what it did to the books, the reviews and the mood.</summary>

@@ -80,6 +80,17 @@ namespace PlanetResort.Core
 
             r.dir = dir; r.yaw = SphereMath.WrapAngle(yaw);
             Validate(w, def, r, ignoreUid);
+
+            // Snapping is a suggestion. If it would turn a spot the player can use into a red ghost, place exactly
+            // where they pointed instead; if neither works, keep the snapped pose so the ghost does not jitter.
+            if (!r.valid && (r.snappedToNeighbour || r.snappedToPath || r.snappedAngle))
+            {
+                Vector3 snappedDir = r.dir; float snappedYaw = r.yaw;
+                r.dir = rawDir.normalized; r.yaw = SphereMath.WrapAngle(rawYaw);
+                Validate(w, def, r, ignoreUid);
+                if (r.valid) r.hasGuide = r.snappedToPath = r.snappedToNeighbour = r.snappedAngle = false;
+                else { r.dir = snappedDir; r.yaw = snappedYaw; Validate(w, def, r, ignoreUid); }
+            }
             return r;
         }
 

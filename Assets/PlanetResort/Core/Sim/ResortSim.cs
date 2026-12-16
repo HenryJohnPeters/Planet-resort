@@ -53,7 +53,11 @@ namespace PlanetResort.Core
         static readonly int[] Milestones = { 10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000, 3000, 5000 };
 
         /// <param name="seedSalt">Varies the simulation's randomness (guests, ships, events) without changing the planet; 0 = default.</param>
-        public ResortSim(GameData data, PlanetDef planet, PlanetSave save = null, bool sandbox = false, int agentCapacity = 4096, uint seedSalt = 0)
+        /// <param name="simCap">
+        /// Guests the device can afford to simulate individually (0 = agentCapacity). Applied before the save is
+        /// restored, so a big resort loads straight into the statistical pool instead of overloading a slow phone.
+        /// </param>
+        public ResortSim(GameData data, PlanetDef planet, PlanetSave save = null, bool sandbox = false, int agentCapacity = 4096, uint seedSalt = 0, int simCap = 0)
         {
             Data = data; Planet = planet;
             uint seed = (uint)planet.seed * 7919u + 13u + seedSalt * 2654435761u;
@@ -65,8 +69,10 @@ namespace PlanetResort.Core
             Flow = new FlowFieldCache(Terrain.Grid, World.Nav);
             Economy.Sandbox = sandbox || (save != null && save.sandbox);
             Economy.Money = planet.startMoney;
-            History = new BuildHistory(World, (amount, label) => Economy.Spend(amount, Ledger.Construction));
+            // Undo is for second thoughts, not a free demolition later: outside the sandbox it expires (see BuildHistory).
+            History = new BuildHistory(World, (amount, label) => Economy.Spend(amount, Ledger.Construction), Economy.Sandbox ? (Func<double>)null : () => Clock.Time);
             Tourists = new TouristSim(this, agentCapacity, seed + 2);
+            if (simCap > 0) Tourists.SimCap = Mathf.Min(simCap, Tourists.Capacity);
             Ships = new ShipSim(this, seed + 3);
             Events = new EventDirector(this, seed + 4);
             Radio = new RadioDJ(this, seed + 5);
@@ -148,6 +154,7 @@ namespace PlanetResort.Core
                 lastDay = Clock.Day;
                 Economy.EndDay();
                 foreach (Placed p in World.Items) { p.incomeToday = 0f; p.visitsToday = 0; }
+                if (!Sandbox) History.Clear(); // a new day: yesterday's building work is settled
                 DayEnded?.Invoke();
             }
         }
@@ -326,7 +333,8 @@ namespace PlanetResort.Core
                 case "paths": current = Mathf.RoundToInt(World.Paths.TotalLength); break;
                 case "deco": current = World.DecoCount; break;
                 case "level": current = Progress.Level; break;
-                case "income": current = Mathf.RoundToInt(Mathf.Max(Economy.Sum(Economy.IncomeToday), Economy.Sum(Economy.IncomeYesterday))); break;
+                // Takings from guests only: a reward or the welcome-back bonus is not a good day's trading.
+                case "income": current = Mathf.RoundToInt(Mathf.Max(Economy.TakingsToday, Economy.TakingsYesterday)); break;
                 case "served": current = Progress.LifetimeGuests; break;
             }
             return Mathf.Clamp01(current / (float)Mathf.Max(1, o.amount));
@@ -339,6 +347,8 @@ namespace PlanetResort.Core
                 ObjectiveDef o = Progress.CurrentObjective;
                 if (o == null || ObjectiveProgress(o, out _) < 1f) return;
                 Progress.CompleteObjective();
+                // The reward is earned: the building work that won it can no longer be undone for a full refund.
+                if (!Sandbox) History.Clear();
                 if (o.reward > 0) Economy.Earn(o.reward, Ledger.Other);
                 int bonus = Progress.AddXp(o.xp);
                 if (bonus > 0) Economy.Earn(bonus, Ledger.Other);
@@ -348,18 +358,54 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ offline progress
 
+        /// <summary>Longest absence that still earns in the free game (real seconds); First Class raises it.</summary>
+        public const double OfflineCapSeconds = FirstClass.FreeOfflineHours * 3600.0;
+        /// <summary>Share of the operating rate paid while away.</summary>
+        public const float OfflineShare = 0.3f;
+
         /// <summary>
         /// A modest welcome-back bonus for time spent away (capped, no timers to wait on). Returns the amount paid.
+        /// The bonus is a windfall: it does not feed the income rate, so it can never compound on the next visit.
         /// The cap is two hours in the free game and eight with First Class (FirstClass.OfflineCapSeconds).
         /// </summary>
-        public int ApplyOffline(double secondsAway, double capSeconds = FirstClass.FreeOfflineHours * 3600.0)
+        public int ApplyOffline(double secondsAway, double capSeconds = OfflineCapSeconds)
         {
-            if (Sandbox || secondsAway < 60 || Economy.NetRate <= 0f) return 0;
+            float rate = OfflineRate;
+            if (Sandbox || secondsAway < 60 || rate <= 0f) return 0;
             double capped = Math.Min(secondsAway, Math.Max(0, capSeconds));
-            int amount = (int)(capped * Economy.NetRate * 0.3);
+            int amount = (int)(capped * rate * OfflineShare);
             if (amount <= 0) return 0;
             Economy.Earn(amount, Ledger.Other);
             return amount;
+        }
+
+        /// <summary>
+        /// Net income per in-game second that offline earnings are paid at: the smoothed rate, but never more than the
+        /// operating books show the resort made over the last day or so, nor more than its guests could be spending.
+        /// </summary>
+        public float OfflineRate
+        {
+            get
+            {
+                float rate = Economy.NetRate;
+                if (Economy.OperatingSeconds >= 60f) rate = Mathf.Min(rate, Economy.OperatingRate);
+                return Mathf.Max(0f, Mathf.Min(rate, GuestSpendCeiling()));
+            }
+        }
+
+        /// <summary>
+        /// The most the current guests could take in per in-game second: everyone of the richest species with a full
+        /// wallet, plus their fare, spread over the package's stay. Far above real takings; it only reins in a rate
+        /// restored from a save written before windfalls were kept out of it.
+        /// </summary>
+        public float GuestSpendCeiling()
+        {
+            PackageDef pkg = Package;
+            float species = 1f;
+            foreach (SpeciesDef sp in Data.Species) species = Mathf.Max(species, sp.wealth);
+            float wealth = pkg != null ? pkg.wealth : 1f, fare = pkg != null ? pkg.fare : 0f;
+            float stay = (pkg != null && pkg.stay > 0f ? pkg.stay : 1.5f) * GameClock.DayLength;
+            return Tourists.Population * (TouristSim.CashMax * wealth * species + fare) / stay;
         }
 
         // ------------------------------------------------------------------ persistence
@@ -375,7 +421,8 @@ namespace PlanetResort.Core
                 rating = Progress.Rating, ratingCount = Progress.RatingCount,
                 lifetimeGuests = Progress.LifetimeGuests, lifetimeIncome = Economy.LifetimeIncome,
                 package = Package != null ? Package.id : null, staffPolicy = Staff.Policy,
-                guests = Tourists.Population, netRate = Economy.NetRate
+                guests = Tourists.Population, netRate = Economy.NetRate,
+                recentStars = Progress.RecentStars(), books = Economy.SaveBooks(), objectivesDone = Progress.ObjectivesDone()
             };
             var items = new List<ItemSave>(World.Items.Count);
             foreach (Placed p in World.Items)
@@ -408,9 +455,11 @@ namespace PlanetResort.Core
             {
                 Economy.Money = s.money; Economy.LifetimeIncome = s.lifetimeIncome; Economy.NetRate = s.netRate;
                 Clock.Time = s.time;
-                Progress.Level = Mathf.Max(1, s.level); Progress.Xp = s.xp; Progress.ObjectiveIndex = s.objective;
+                Progress.Level = Mathf.Max(1, s.level); Progress.Xp = s.xp;
+                Progress.RestoreObjectives(SaveMigration.ObjectivesDone(s));
                 Progress.LifetimeGuests = s.lifetimeGuests;
-                Progress.RestoreRating(s.rating, s.ratingCount);
+                Progress.RestoreRating(s.rating, s.ratingCount, s.recentStars);
+                Economy.RestoreBooks(s.books);
                 if (s.reviews != null) foreach (Review r in s.reviews) if (r != null) Progress.Reviews.Add(r);
                 Staff.Policy = Mathf.Clamp(s.staffPolicy, 0, 2);
                 for (int i = 0; i < Data.Packages.Length; i++) if (Data.Packages[i].id == s.package) PackageIndex = i;
@@ -453,6 +502,9 @@ namespace PlanetResort.Core
                 Tourists.Repopulate(Mathf.Min(s.guests, Tourists.SimCap), () => PickSpecies(ref pickRng));
                 Tourists.AbstractGuests += Mathf.Max(0, s.guests - Tourists.Count);
                 rng = pickRng;
+                // Older saves could hold a rate inflated by windfalls; never resume above what the guests could spend.
+                if (float.IsNaN(Economy.NetRate) || float.IsInfinity(Economy.NetRate)) Economy.NetRate = 0f;
+                Economy.NetRate = Mathf.Min(Economy.NetRate, GuestSpendCeiling());
             }
             finally { restoring = false; }
         }

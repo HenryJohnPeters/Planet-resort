@@ -20,12 +20,14 @@ namespace PlanetResort.Game
         public static readonly int TimeId = Shader.PropertyToID("_PR_Time");
         public static readonly int Radius = Shader.PropertyToID("_PR_Radius");
         public static readonly int Rain = Shader.PropertyToID("_PR_Rain");
+        public static readonly int Sky = Shader.PropertyToID("_PR_Sky");
         public static readonly int ColorId = Shader.PropertyToID("_Color");
         public static readonly int TintId = Shader.PropertyToID("_Tint");
         public static readonly int MainTex = Shader.PropertyToID("_MainTex");
 
         static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
-        static Texture2D softDot, ring, glow;
+        static Texture2D softDot, ring, glow, softBox;
+        static Mesh groundQuad;
 
         public static Shader FindShader(string name)
         {
@@ -54,6 +56,7 @@ namespace PlanetResort.Game
         public static Material Ocean => Get("PR Ocean", "PlanetResort/Ocean", false);
         public static Material AtmosphereMat => Get("PR Atmosphere", "PlanetResort/Atmosphere", false);
         public static Material GhostMat => Get("PR Ghost", "PlanetResort/Ghost", false);
+        public static Material SkyMat => Get("PR Sky", "PlanetResort/Sky", false);
 
         /// <summary>Alpha-blended unlit material with a soft round dot texture (particles, markers).</summary>
         public static Material FxSoft => Get("PR Fx Soft", "PlanetResort/Fx", true, m => { m.SetTexture(MainTex, SoftDot); SetBlend(m, false, true); });
@@ -62,6 +65,37 @@ namespace PlanetResort.Game
         /// <summary>Flat unlit lines and rings that draw over the terrain (guides, footprints, selection).</summary>
         public static Material FxOverlay => Get("PR Fx Overlay", "PlanetResort/Fx", false, m => { SetBlend(m, false, false); m.renderQueue = (int)RenderQueue.Transparent + 30; });
         public static Material FxFlat => Get("PR Fx Flat", "PlanetResort/Fx", true, m => SetBlend(m, false, true));
+
+        /// <summary>
+        /// Soft contact shadow under placed things (there are no real-time shadows). Drawn after the sea and paths
+        /// (Path.shader is Transparent-15) so it darkens both, and before guests' and buildings' transparent
+        /// effects. Instanced, so every shadow on screen costs one or two draw calls in total.
+        /// </summary>
+        public static Material ContactShadow(bool round) => Get(round ? "PR Contact Shadow Round" : "PR Contact Shadow", "PlanetResort/Fx", true, m =>
+        {
+            m.SetTexture(MainTex, round ? SoftDot : SoftBox);
+            SetBlend(m, false, true);
+            m.SetColor(ColorId, new Color(0.05f, 0.07f, 0.16f, 0.5f));
+            m.renderQueue = (int)RenderQueue.Transparent - 14;
+        });
+
+        /// <summary>Unit quad lying in the XZ plane, facing +Y (a model's local up).</summary>
+        public static Mesh GroundQuad
+        {
+            get
+            {
+                if (groundQuad != null) return groundQuad;
+                groundQuad = new Mesh { name = "PR Ground Quad", hideFlags = HideFlags.DontSave };
+                groundQuad.SetVertices(new List<Vector3> { new Vector3(-0.5f, 0f, -0.5f), new Vector3(-0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, 0.5f), new Vector3(0.5f, 0f, -0.5f) });
+                groundQuad.SetNormals(new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up });
+                groundQuad.SetUVs(0, new List<Vector2> { new Vector2(0, 0), new Vector2(0, 1), new Vector2(1, 1), new Vector2(1, 0) });
+                var white = new Color32(255, 255, 255, 255);
+                groundQuad.SetColors(new List<Color32> { white, white, white, white });
+                groundQuad.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+                groundQuad.bounds = new Bounds(Vector3.zero, new Vector3(1f, 0.1f, 1f));
+                return groundQuad;
+            }
+        }
 
         public static void SetBlend(Material m, bool additive, bool depthTest)
         {
@@ -81,6 +115,31 @@ namespace PlanetResort.Game
         public static Texture2D SoftDot => softDot != null ? softDot : (softDot = Radial(64, (d) => Mathf.SmoothStep(1f, 0f, d)));
         public static Texture2D GlowTex => glow != null ? glow : (glow = Radial(64, (d) => { float f = Mathf.Clamp01(1f - d); return f * f * f; }));
         public static Texture2D RingTex => ring != null ? ring : (ring = Radial(128, (d) => Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(d - 0.86f) / 0.1f)));
+
+        /// <summary>Soft rounded square: solid in the middle, fading out over the outer part (rectangular shadows).</summary>
+        public static Texture2D SoftBox
+        {
+            get
+            {
+                if (softBox != null) return softBox;
+                const int size = 64;
+                softBox = new Texture2D(size, size, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+                var px = new Color32[size * size];
+                float c = (size - 1) * 0.5f;
+                for (int y = 0; y < size; y++)
+                    for (int x = 0; x < size; x++)
+                    {
+                        // Distance to a rounded box covering the inner 55%, normalised so the edge of the texture is 1.
+                        float qx = Mathf.Max(0f, Mathf.Abs(x - c) / c - 0.45f), qy = Mathf.Max(0f, Mathf.Abs(y - c) / c - 0.45f);
+                        float d = Mathf.Sqrt(qx * qx + qy * qy) / 0.55f;
+                        float a = Mathf.SmoothStep(1f, 0f, d);
+                        px[y * size + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
+                    }
+                softBox.SetPixels32(px);
+                softBox.Apply(true, true);
+                return softBox;
+            }
+        }
 
         public static Texture2D Radial(int size, System.Func<float, float> alpha)
         {

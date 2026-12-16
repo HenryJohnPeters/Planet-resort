@@ -87,11 +87,74 @@ app icon and launch logo.
 | Unity IAP 5 and AdMob (with UMP consent) adapters, compiled only when the packages are installed | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 95 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
+| 113 unit, content-validation, construction, navigation, soak, balance, regression and First Class tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |
 | Real AdMob ids, store products, consent messages and store listings (`docs/MONETISATION.md` checklist) | **Open** |
+
+## Polish pass (December 2026)
+
+Three audits (UI, graphics and performance, gameplay) were run over the written code. This pass fixed what they found.
+
+**UI and feel**
+- Buttons, toggles and long-press controls stopped answering after their first animation: they switched themselves
+  off to save frames, and uGUI does not deliver taps to disabled components. A separate `UIDriver` now runs their
+  animations.
+- Buttons have a spring press. A tap on a disabled button gives deny feedback with a reason, e.g. "You need X more
+  for this upgrade."
+- Whole-row slider hit areas, and a drag threshold that scales with screen density.
+- Toasts collapse smoothly instead of jumping. Settings writes are debounced.
+- Money, mood and guest counters keep a fixed width so they no longer jitter, and give coin-pop and spend-flash
+  feedback.
+- The XP ring eases. Build-menu cards stagger in, and their affordability updates live.
+- Count-ups on the level-up and welcome-back cards.
+- Undo and redo say what they changed and offer the way back.
+- Event choices drop the clock to normal speed while the card is up, with a visible countdown.
+- Thumbnail capture works with MSAA render targets.
+- Every motion effect respects Reduce Motion.
+
+**Camera and controls**
+- Two-finger pan works, and pinch zooms about the point between the fingers.
+- Edge auto-scroll while dragging runs the right way.
+- A drag that stops before lifting no longer flings the globe, and a touch catches a coasting globe.
+- The build ghost glides between snap points; its footprint outline stays exact.
+
+**Graphics**
+- Haze depends on distance, so near buildings stay crisp and only the horizon fades. A highlight shoulder stops noon
+  clipping.
+- A sky dome blends the horizon into haze and warms toward the sun at dusk.
+- Baked ground occlusion and soft contact shadows ground buildings; the shadows fade out from orbit.
+- Paths and boardwalks draw above the sea, and guests' and staff's feet sit on top of them.
+- The atmosphere shell fades out near the camera. Wind sway follows the ground on a sphere.
+- A soft moonlight fill keeps shapes readable on the night side.
+- `node render.mjs scene --game` previews all of this with the game's own shader code.
+
+**Gameplay and economy** (each fix has a regression test in `Tests/EditMode/GameplayFixTests.cs`)
+- Offline earnings could compound without limit. Windfalls fed the income rate, so each reload paid more: about
+  9.7k, then 321k, then 176k for a minute away. Offline pay now follows the operating rate (takings minus running
+  costs), capped by what the guests present could spend. Inflated rates in old saves are clamped on load. Time spent
+  in the background now earns the same as time with the app closed.
+- Event windfalls no longer count toward the income objective. Today's books are saved, so objective progress
+  survives a reload.
+- The rating no longer snaps on load: the reviews it averages are saved, and old saves rebuild an equivalent set.
+- The device's guest cap applies while a save loads, not only after.
+- Snapping never turns a valid spot into an invalid one; it falls back to the unsnapped pose.
+- Need alerts open a build tab that has something affordable and unlocked.
+- Undo works for two in-game minutes and is cleared at day end and when an objective completes, so it cannot farm
+  refunds or rewards. Money stays symmetric between undo and redo.
+- A night without a bed is penalised once, not on every attempt to find one.
+- Attractions and pools come earlier in the objectives, and Critically Acclaimed moves after Deliriously Happy.
+  Saves now record completed objectives by id, and old saves are mapped through the previous order.
+- All sixteen play-tests (both rounds) pass. In 12 days, CarefulBeginner, IgnoresEverything and PriceGouger complete 30 objectives instead of 23; the others are unchanged. Spendthrift still stalls on the path objective, because that persona never lays a path.
+
+**Performance** (details in `docs/PERFORMANCE.md`)
+- The flow-field cache thrash is fixed. It had kept a core busy and churned about 1 GB per 2 game-minutes at 4,000
+  guests.
+- Automatic quality no longer oscillates or shrinks the guest count.
+- MSAA is applied only to the world target.
+- Vegetation rebuilds only edited chunks and is frustum-culled. Paths are horizon-culled.
+- Uniform-scale instancing, and a dynamic near plane.
 
 ## Balance at a glance (from the automated balance report)
 
@@ -132,6 +195,9 @@ load mid-game, investment payback, a pre-filled 3,600-bed resort at each device 
   included). At the low tier, population is within 3% of a fully simulated resort (was 17% low).
 - **The last objectives are reachable.** "Practically Perfect" asked for 4.6 stars, which nobody reached in 40
   days, blocking the final three objectives; it is now 4.3. Two slow "guests served" objectives were shortened.
+- **Guests pick the quickest way home, not the nearest pad.** In big resorts the closest small pad was besieged
+  (233-second waits, players building 100+ pads) while spaceports idled. Guests now weigh the walk against
+  the queue and ship size; at 2,100 guests 15 ports suffice and the longest wait is about 20 seconds.
 - **The staff screen shows real wages** (it still used one wage per building) and explains the policies; the
   price buttons say what cheap and premium do.
 

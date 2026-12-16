@@ -129,10 +129,18 @@ namespace PlanetResort.Game
 
                     // Footing: resampled every few frames per member, which is plenty at strolling pace.
                     int slot = post.firstSlot + k;
-                    float raw = heights[slot];
-                    if (float.IsNaN(raw) || ((slot + frame) & 3) == 0) { raw = terrain.SampleHeight(dir, post.hint); heights[slot] = raw; }
-                    bool afloat = raw < -0.06f;
-                    float h = afloat ? 0f : Mathf.Max(0f, raw) + 0.02f;
+                    // Stored as the foot height, or -1 for "in the water".
+                    float foot = heights[slot];
+                    if (float.IsNaN(foot) || ((slot + frame) & 3) == 0)
+                    {
+                        float raw = terrain.SampleHeight(dir, post.hint);
+                        int node = terrain.Grid.Nearest(dir, post.hint);
+                        if (w.Nav.OnPath(node)) foot = Mathf.Max(raw, 0.1f) + CrowdRenderer.PathRise + 0.02f;
+                        else foot = raw < -0.06f ? -1f : Mathf.Max(0f, raw) + 0.02f;
+                        heights[slot] = foot;
+                    }
+                    bool afloat = foot < 0f;
+                    float h = afloat ? 0f : foot;
                     Vector3 pos = dir * (R + h);
 
                     float grow = CrowdRenderer.DistanceGrow(Vector3.Distance(pos, f.CamPos));

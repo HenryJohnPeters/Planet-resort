@@ -133,6 +133,13 @@ namespace PlanetResort.Core
         readonly ResortSim sim;
         readonly Dictionary<int, float> portCooldown = new Dictionary<int, float>();
         readonly Dictionary<int, int> waiting = new Dictionary<int, int>();
+        /// <summary>Guests waiting at or walking to each port (refreshed every second, topped up as guests choose).</summary>
+        readonly Dictionary<int, int> load = new Dictionary<int, int>();
+
+        public int LoadAt(int portUid) => load.TryGetValue(portUid, out int n) ? n : 0;
+
+        /// <summary>Counts a guest who has just chosen this port, so others deciding in the same second see the queue grow.</summary>
+        public void NoteHeading(int portUid) => load[portUid] = LoadAt(portUid) + 1;
         float scanTimer;
         int nextId = 1;
         Rng rng;
@@ -166,14 +173,20 @@ namespace PlanetResort.Core
             if (scanTimer <= 0f)
             {
                 scanTimer = 1f;
-                waiting.Clear();
+                waiting.Clear(); load.Clear();
                 float longest = 0f; int total = 0;
                 for (int i = 0; i < t.HighWater; i++)
                 {
-                    if (t.State[i] != TState.Wait) continue;
+                    byte st = t.State[i];
+                    if (st == TState.Leave && t.Dest[i] >= 0) load[t.Dest[i]] = (load.TryGetValue(t.Dest[i], out int l) ? l : 0) + 1;
+                    if (st != TState.Wait) continue;
                     total++;
                     if (t.Timer[i] > longest) longest = t.Timer[i];
-                    if (t.Dest[i] >= 0) waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                    if (t.Dest[i] >= 0)
+                    {
+                        waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                        load[t.Dest[i]] = (load.TryGetValue(t.Dest[i], out int l2) ? l2 : 0) + 1;
+                    }
                 }
                 LongestWait = longest; WaitingTotal = total;
             }

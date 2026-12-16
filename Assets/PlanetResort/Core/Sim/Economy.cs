@@ -56,6 +56,12 @@ namespace PlanetResort.Core
         public static readonly string[] IncomeNames = { "Arrival fares", "Accommodation", "Food & drink", "Attractions", "Spas & pools", "Shops", "Nightlife", "Events & other" };
         public static readonly string[] ExpenseNames = { "Construction", "Upkeep", "Wages", "Advertising", "Other" };
 
+        /// <summary>
+        /// Running costs: what it takes to keep the doors open. Construction is an investment and Misc holds one-offs
+        /// (event damage, buying a planet), so neither says anything about how well the resort trades.
+        /// </summary>
+        public static bool IsRunningCost(int expense) => expense == Upkeep || expense == Wages || expense == Advertising;
+
         public static int IncomeFor(string cat)
         {
             switch (cat)
@@ -81,8 +87,31 @@ namespace PlanetResort.Core
         public readonly float[] IncomeYesterday = new float[Ledger.IncomeCount];
         public readonly float[] ExpenseYesterday = new float[Ledger.ExpenseCount];
         public double LifetimeIncome;
-        /// <summary>Smoothed net income per in-game second, for the HUD trend arrow and offline earnings.</summary>
+        /// <summary>
+        /// Smoothed operating net income per in-game second (takings minus running costs), for the HUD trend arrow
+        /// and offline earnings. Windfalls, rewards, construction and one-off costs are left out.
+        /// </summary>
         public float NetRate;
+
+        /// <summary>
+        /// Operating books for today and yesterday: takings from guests, running costs, and the in-game seconds each
+        /// day's figures cover. Unlike the ledgers these leave out rewards and windfalls, so they say what the resort
+        /// actually earns while it runs.
+        /// </summary>
+        public float TakingsToday, TakingsYesterday, RunningCostToday, RunningCostYesterday, SecondsToday, SecondsYesterday;
+
+        /// <summary>In-game seconds of trading the operating books cover (up to two days).</summary>
+        public float OperatingSeconds => SecondsToday + SecondsYesterday;
+
+        /// <summary>Operating net per in-game second over today and yesterday; 0 until a minute of trading is on the books.</summary>
+        public float OperatingRate
+        {
+            get
+            {
+                float s = OperatingSeconds;
+                return s < 60f ? 0f : (TakingsToday + TakingsYesterday - RunningCostToday - RunningCostYesterday) / s;
+            }
+        }
 
         public event Action<float, Vector3, bool> Earned; // amount, where, hasLocation
         public event Action MoneyChanged;
@@ -91,12 +120,21 @@ namespace PlanetResort.Core
 
         public bool CanAfford(int cost) => Sandbox || cost <= 0 || Money >= cost;
 
+        /// <summary>Books income. Anything in <see cref="Ledger.Other"/> counts as a windfall (see the overload).</summary>
         public void Earn(float amount, int category, Vector3 at = default, bool located = false)
+            => Earn(amount, category, at, located, category != Ledger.Other);
+
+        /// <summary>
+        /// Books income. 'operating' marks takings from guests; one-off windfalls (rewards, event prizes, the offline
+        /// bonus) are paid and booked but kept out of the income rate and the operating books, so they can never
+        /// inflate the next offline payment or count as a day's takings.
+        /// </summary>
+        public void Earn(float amount, int category, Vector3 at, bool located, bool operating)
         {
             if (amount <= 0f) return;
             Money += amount; LifetimeIncome += amount;
             IncomeToday[category] += amount;
-            rateAccum += amount;
+            if (operating) { rateAccum += amount; TakingsToday += amount; }
             Earned?.Invoke(amount, at, located);
             MoneyChanged?.Invoke();
         }
@@ -107,12 +145,13 @@ namespace PlanetResort.Core
             if (amount == 0f) return;
             if (!Sandbox) Money -= amount;
             ExpenseToday[category] += amount;
-            if (category != Ledger.Construction) rateAccum -= amount;
+            if (Ledger.IsRunningCost(category)) { rateAccum -= amount; RunningCostToday += amount; }
             MoneyChanged?.Invoke();
         }
 
         public void Tick(float dt)
         {
+            SecondsToday += dt;
             rateTime += dt;
             if (rateTime >= 10f)
             {
@@ -128,6 +167,36 @@ namespace PlanetResort.Core
             Array.Copy(ExpenseToday, ExpenseYesterday, ExpenseToday.Length);
             Array.Clear(IncomeToday, 0, IncomeToday.Length);
             Array.Clear(ExpenseToday, 0, ExpenseToday.Length);
+            TakingsYesterday = TakingsToday; RunningCostYesterday = RunningCostToday; SecondsYesterday = SecondsToday;
+            TakingsToday = RunningCostToday = SecondsToday = 0f;
+        }
+
+        public BooksSave SaveBooks() => new BooksSave
+        {
+            incomeToday = (float[])IncomeToday.Clone(), expenseToday = (float[])ExpenseToday.Clone(),
+            incomeYesterday = (float[])IncomeYesterday.Clone(), expenseYesterday = (float[])ExpenseYesterday.Clone(),
+            takingsToday = TakingsToday, takingsYesterday = TakingsYesterday,
+            runningToday = RunningCostToday, runningYesterday = RunningCostYesterday,
+            secondsToday = SecondsToday, secondsYesterday = SecondsYesterday
+        };
+
+        /// <summary>Restores the books from a save. Saves from before the books were kept leave them empty.</summary>
+        public void RestoreBooks(BooksSave b)
+        {
+            if (b == null) return;
+            CopyInto(b.incomeToday, IncomeToday); CopyInto(b.expenseToday, ExpenseToday);
+            CopyInto(b.incomeYesterday, IncomeYesterday); CopyInto(b.expenseYesterday, ExpenseYesterday);
+            TakingsToday = Finite(b.takingsToday); TakingsYesterday = Finite(b.takingsYesterday);
+            RunningCostToday = Finite(b.runningToday); RunningCostYesterday = Finite(b.runningYesterday);
+            SecondsToday = Mathf.Max(0f, Finite(b.secondsToday)); SecondsYesterday = Mathf.Max(0f, Finite(b.secondsYesterday));
+        }
+
+        static float Finite(float v) => float.IsNaN(v) || float.IsInfinity(v) ? 0f : v;
+
+        static void CopyInto(float[] from, float[] to)
+        {
+            if (from == null) return;
+            for (int i = 0; i < to.Length && i < from.Length; i++) to[i] = Finite(from[i]);
         }
 
         public static float Sum(float[] a) { float s = 0f; for (int i = 0; i < a.Length; i++) s += a[i]; return s; }
@@ -163,6 +232,8 @@ namespace PlanetResort.Core
         public int LifetimeGuests;
         public readonly List<Review> Reviews = new List<Review>();
         public const int MaxReviews = 40;
+        /// <summary>The rating is the average of this many most recent reviews.</summary>
+        public const int RatingWindow = 60;
 
         public event Action<int> LevelUp;
         public event Action<ObjectiveDef> ObjectiveDone;
@@ -170,6 +241,8 @@ namespace PlanetResort.Core
 
         readonly GameData data;
         readonly Queue<int> recentStars = new Queue<int>();
+        /// <summary>Objectives already completed that sit later in the list (after content reorders them).</summary>
+        readonly HashSet<string> doneAhead = new HashSet<string>();
         int starSum;
 
         public Progression(GameData data) { this.data = data; }
@@ -202,7 +275,7 @@ namespace PlanetResort.Core
         public void AddReview(Review r)
         {
             recentStars.Enqueue(r.stars); starSum += r.stars;
-            while (recentStars.Count > 60) starSum -= recentStars.Dequeue();
+            while (recentStars.Count > RatingWindow) starSum -= recentStars.Dequeue();
             Rating = starSum / (float)recentStars.Count;
             RatingCount++;
             if (!string.IsNullOrEmpty(r.text))
@@ -213,13 +286,43 @@ namespace PlanetResort.Core
             }
         }
 
-        /// <summary>Restores rating state from a save.</summary>
-        public void RestoreRating(float rating, int count)
+        /// <summary>The reviews the rating currently averages, oldest first (for saving).</summary>
+        public int[] RecentStars() => recentStars.ToArray();
+
+        /// <summary>Restores rating state from a save that kept only the average.</summary>
+        public void RestoreRating(float rating, int count) => RestoreRating(rating, count, null);
+
+        /// <summary>
+        /// Restores rating state from a save. With the saved window of recent reviews the rating carries on exactly
+        /// where it was. Older saves kept only the average, so the window is rebuilt from whole stars, evenly mixed,
+        /// that average to it: the rating neither snaps to a whole star on load nor lurches with the next review.
+        /// </summary>
+        public void RestoreRating(float rating, int count, int[] recent)
         {
             recentStars.Clear(); starSum = 0;
-            int n = Mathf.Min(count, 30);
-            for (int i = 0; i < n; i++) { int s = Mathf.Clamp(Mathf.RoundToInt(rating), 1, 5); recentStars.Enqueue(s); starSum += s; }
-            Rating = rating; RatingCount = count;
+            RatingCount = Mathf.Max(0, count);
+            if (recent != null && recent.Length > 0)
+            {
+                for (int i = Mathf.Max(0, recent.Length - RatingWindow); i < recent.Length; i++)
+                {
+                    int s = Mathf.Clamp(recent[i], 1, 5);
+                    recentStars.Enqueue(s); starSum += s;
+                }
+                Rating = starSum / (float)recentStars.Count;
+                RatingCount = Mathf.Max(RatingCount, recentStars.Count);
+                return;
+            }
+            Rating = float.IsNaN(rating) || float.IsInfinity(rating) ? 0f : rating;
+            int n = Mathf.Min(RatingCount, RatingWindow);
+            if (n == 0 || Rating <= 0f) return;
+            Rating = Mathf.Clamp(Rating, 1f, 5f);
+            int lo = Mathf.Clamp(Mathf.FloorToInt(Rating), 1, 5);
+            int high = lo >= 5 ? 0 : Mathf.Clamp(Mathf.RoundToInt((Rating - lo) * n), 0, n);
+            for (int i = 0; i < n; i++)
+            {
+                int s = (i + 1) * high / n > i * high / n ? lo + 1 : lo;
+                recentStars.Enqueue(s); starSum += s;
+            }
         }
 
         public void CompleteObjective()
@@ -228,6 +331,36 @@ namespace PlanetResort.Core
             if (o == null) return;
             ObjectiveIndex++;
             ObjectiveDone?.Invoke(o);
+            SkipDone();
+        }
+
+        /// <summary>True if objective i has been completed (including ones done ahead of the current one).</summary>
+        public bool IsObjectiveDone(int i)
+            => i >= 0 && i < data.Objectives.Length && (i < ObjectiveIndex || doneAhead.Contains(data.Objectives[i].id));
+
+        /// <summary>Ids of every completed objective, for saving. Unlike an index this survives the list being reordered.</summary>
+        public string[] ObjectivesDone()
+        {
+            var ids = new List<string>();
+            for (int i = 0; i < data.Objectives.Length; i++) if (IsObjectiveDone(i)) ids.Add(data.Objectives[i].id);
+            return ids.ToArray();
+        }
+
+        /// <summary>
+        /// Restores objective progress from the ids completed. The current objective is the first one not done;
+        /// any done further down the list are passed over quietly when reached, so nothing is asked or paid twice.
+        /// Ids no longer in the content are ignored.
+        /// </summary>
+        public void RestoreObjectives(IEnumerable<string> done)
+        {
+            ObjectiveIndex = 0; doneAhead.Clear();
+            if (done != null) foreach (string id in done) if (!string.IsNullOrEmpty(id)) doneAhead.Add(id);
+            SkipDone();
+        }
+
+        void SkipDone()
+        {
+            while (CurrentObjective != null && doneAhead.Remove(CurrentObjective.id)) ObjectiveIndex++;
         }
     }
 

@@ -283,7 +283,7 @@ namespace PlanetResort.Game
             Text t = UI.Line(header, title, UITheme.H2, UITheme.Ink, true);
             t.rectTransform.Stretch(44f, 0f, 140f, 0f);
             UIButton close = UI.IconButton(header, "close", onClose, ButtonStyle.Ghost, 92f);
-            close.Background.color = UITheme.Sand;
+            close.SetBackground(UITheme.Sand);
             close.ClickSound = null; // the screen plays its own close sound
             ((RectTransform)close.transform).Pin(new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-24f, 0f), new Vector2(92f, 92f));
             Image line = UI.Image(card, "Divider", UISprites.White, UITheme.Sand);
@@ -336,7 +336,7 @@ namespace PlanetResort.Game
         public static UIButton SoftButton(Transform parent, string label, string icon, Action onClick, float height = UITheme.Touch)
         {
             UIButton b = UI.Button(parent, label, icon, ButtonStyle.Ghost, onClick, height);
-            b.Background.color = UITheme.Sand;
+            b.SetBackground(UITheme.Sand);
             return b;
         }
 

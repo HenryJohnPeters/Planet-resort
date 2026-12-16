@@ -19,6 +19,10 @@ namespace PlanetResort.Game
         readonly Dictionary<string, HudChip> tabs = new Dictionary<string, HudChip>();
         readonly Dictionary<string, GameObject> tabDots = new Dictionary<string, GameObject>();
         readonly List<BuildingDef> items = new List<BuildingDef>();
+        // Price labels on the cards, so affordability can follow the money while the menu is open.
+        readonly List<Text> costLabels = new List<Text>();
+        readonly List<int> costs = new List<int>();
+        float costTimer;
         HashSet<string> seen;
         string category, wanted;
         RectTransform gridContent;
@@ -192,6 +196,7 @@ namespace PlanetResort.Game
             gridScroll.StopMovement();
 
             items.Clear();
+            costLabels.Clear(); costs.Clear();
             foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == category && !d.wild) items.Add(d);
             items.Sort((a, b) => a.unlock != b.unlock ? a.unlock.CompareTo(b.unlock) : a.cost.CompareTo(b.cost));
 
@@ -207,7 +212,7 @@ namespace PlanetResort.Game
                         column = UI.VStack(gridContent, "Column", 12f, 0f, TextAnchor.UpperCenter);
                         column.Size(w, -1f);
                     }
-                    Card(column, sim, items[i], w, h);
+                    Appear(Card(column, sim, items[i], w, h), i);
                 }
             }
             else
@@ -218,12 +223,46 @@ namespace PlanetResort.Game
                 for (int i = 0; i < items.Count; i++)
                 {
                     if (i % perRow == 0) row = UI.HStack(gridContent, "Row", 12f, 0f, TextAnchor.UpperLeft);
-                    Card(row, sim, items[i], w, h);
+                    Appear(Card(row, sim, items[i], w, h), i);
                 }
             }
         }
 
-        void Card(Transform parent, ResortSim sim, BuildingDef def, float w, float h)
+        /// <summary>Cards arrive in a quick ripple when a category opens, instead of the grid blinking into place.</summary>
+        static void Appear(RectTransform card, int index)
+        {
+            if (App.Settings != null && App.Settings.ReduceMotion) return;
+            CanvasGroup g = card.Group();
+            g.alpha = 0f;
+            card.localScale = new Vector3(0.88f, 0.88f, 1f);
+            UITween.Run(0.26f, t =>
+            {
+                if (card == null) return;
+                float sc = Mathf.LerpUnclamped(0.88f, 1f, t);
+                card.localScale = new Vector3(sc, sc, 1f);
+                g.alpha = Mathf.Clamp01(t * 1.6f);
+            }, null, Ease.OutBack, Mathf.Min(index, 8) * 0.03f);
+        }
+
+        void Update()
+        {
+            // Money moves while the menu is open (guests keep paying): keep the red "can't afford" prices honest.
+            if (!IsOpen || costLabels.Count == 0) return;
+            costTimer -= Time.unscaledDeltaTime;
+            if (costTimer > 0f) return;
+            costTimer = 0.25f;
+            ResortSim sim = Sim;
+            if (sim == null || sim.Sandbox) return;
+            for (int i = 0; i < costLabels.Count; i++)
+            {
+                Text t = costLabels[i];
+                if (t == null) continue;
+                Color c = sim.Economy.CanAfford(costs[i]) ? UITheme.Ink : UITheme.CoralDark;
+                if (t.color != c) t.color = c;
+            }
+        }
+
+        RectTransform Card(Transform parent, ResortSim sim, BuildingDef def, float w, float h)
         {
             bool unlocked = sim.IsUnlocked(def);
             Color tint = UITheme.CategoryColor(def.cat);
@@ -255,7 +294,8 @@ namespace PlanetResort.Game
             else
             {
                 HudKit.Coin(cost, 28f);
-                UI.Line(cost, Economy.Format(def.cost), UITheme.Tiny, sim.Economy.CanAfford(def.cost) ? UITheme.Ink : UITheme.CoralDark, true);
+                costLabels.Add(UI.Line(cost, Economy.Format(def.cost), UITheme.Tiny, sim.Economy.CanAfford(def.cost) ? UITheme.Ink : UITheme.CoralDark, true));
+                costs.Add(def.cost);
             }
 
             if (!unlocked)
@@ -293,6 +333,7 @@ namespace PlanetResort.Game
             click.OnClick = () => { if (!hold.Consume()) Pick(def); };
 
             if (H != null) H.SetTarget("card." + def.id, card);
+            return card;
         }
 
         void OpenDetails(BuildingDef def)

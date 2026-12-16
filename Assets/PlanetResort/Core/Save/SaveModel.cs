@@ -10,6 +10,15 @@ namespace PlanetResort.Core
     [Serializable] public class PathSave { public int id, style; public float[] pts; }
     [Serializable] public class AdSave { public string id; public float left; }
 
+    /// <summary>Today's and yesterday's books (see <see cref="Economy"/>), so the finance tab, the income
+    /// objective and offline earnings carry on across a reload.</summary>
+    [Serializable]
+    public class BooksSave
+    {
+        public float[] incomeToday, expenseToday, incomeYesterday, expenseYesterday;
+        public float takingsToday, takingsYesterday, runningToday, runningYesterday, secondsToday, secondsYesterday;
+    }
+
     /// <summary>Everything needed to restore one planet.</summary>
     [Serializable]
     public class PlanetSave
@@ -34,6 +43,36 @@ namespace PlanetResort.Core
         public float[] camera; // dir xyz + distance
         public string[] seen;  // one-off radio/first-time flags
         public float netRate;
+        // Added after release: older saves load without them (null or empty) and fall back gracefully.
+        public int[] recentStars; // the reviews the rating averages, oldest first
+        public BooksSave books;
+        public string[] objectivesDone; // ids; 'objective' alone breaks when the list is reordered
+    }
+
+    /// <summary>What older saves need to be read correctly.</summary>
+    public static class SaveMigration
+    {
+        /// <summary>
+        /// The objective list as it stood when saves recorded only an index into it (before objectivesDone).
+        /// Never edit: it translates those indices into the objectives the player had actually completed.
+        /// </summary>
+        public static readonly string[] ObjectiveOrderV1 =
+        {
+            "o_port", "o_stay", "o_food", "o_path", "o_deco", "o_guests20", "o_shop", "o_pool", "o_level3", "o_ride",
+            "o_happy65", "o_served100", "o_rating35", "o_stay4", "o_income", "o_guests60", "o_deco30", "o_level5", "o_night", "o_path150",
+            "o_money", "o_spa", "o_guests150", "o_rating42", "o_level8", "o_landmark", "o_income2", "o_served2000", "o_guests400", "o_level11",
+            "o_future", "o_happy78", "o_deco120", "o_guests1000", "o_rating46", "o_level15", "o_guests2500", "o_level20"
+        };
+
+        /// <summary>Objectives a save has completed: its own list, or for older saves the first 'objective' of the old order.</summary>
+        public static string[] ObjectivesDone(PlanetSave s)
+        {
+            if (s.objectivesDone != null && s.objectivesDone.Length > 0) return s.objectivesDone;
+            int n = Math.Max(0, Math.Min(s.objective, ObjectiveOrderV1.Length));
+            var done = new string[n];
+            Array.Copy(ObjectiveOrderV1, done, n);
+            return done;
+        }
     }
 
     /// <summary>The whole save file: every planet plus account-wide progress.</summary>

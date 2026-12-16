@@ -100,8 +100,24 @@ static partial class Program
 
         // ------------------------------------------------------------------ export
         var buildings = new MeshData();
+        var shadows = new StringBuilder();
         foreach (Placed p in w.Items)
         {
+            {
+                // Contact shadow quad, as BuildingViews.AddContactShadow places it.
+                float sw = p.def.w, sd = p.def.IsCircle ? p.def.w : p.def.d;
+                if (Mathf.Max(sw, sd) >= 0.35f)
+                {
+                    float margin = Mathf.Clamp(Mathf.Min(sw, sd) * 0.22f, 0.1f, 0.5f);
+                    Vector3 u = p.dir, fw = SphereMath.Forward(u, p.yaw), r = Vector3.Cross(u, fw);
+                    Vector3 c = u * (w.Radius + p.baseHeight + 0.035f * p.scale);
+                    if (shadows.Length > 0) shadows.Append(',');
+                    shadows.Append(F(c.x)).Append(',').Append(F(c.y)).Append(',').Append(F(c.z)).Append(',')
+                        .Append(F(r.x)).Append(',').Append(F(r.y)).Append(',').Append(F(r.z)).Append(',')
+                        .Append(F(fw.x)).Append(',').Append(F(fw.y)).Append(',').Append(F(fw.z)).Append(',')
+                        .Append(F((sw + margin * 2f) * p.scale)).Append(',').Append(F((sd + margin * 2f) * p.scale)).Append(',').Append(p.def.IsCircle ? 1 : 0);
+                }
+            }
             VariantDef v = data.Variants.Length > 0 ? data.Variants[p.variant] : null;
             ThemeDef th = data.Themes.Length > 0 ? data.Themes[p.theme] : null;
             ModelData model = ModelBuilder.Build(p.def, v, th, p.level);
@@ -165,6 +181,7 @@ static partial class Program
                 sb.Append('[').Append(F(Vector3.Dot(off, f.east))).Append(',').Append(F(Vector3.Dot(off, f.north))).Append(',').Append(sh.phase).Append(']');
             }
             sb.Append(']');
+            sb.Append(",\"shadows\":[").Append(shadows).Append(']');
             sb.Append(",\"buildings\":"); WriteMesh(sb, buildings);
             sb.Append(",\"paths\":"); WriteMesh(sb, paths);
             sb.Append(",\"people\":"); WriteMesh(sb, guests);
@@ -244,12 +261,17 @@ static partial class Program
         D("palm_tree", -8.4f, -1.8f); D("palm_tree", -12.6f, -4.2f); D("palm_tree", -7.6f, -11.4f); D("palm_tree", 0.6f, -6.8f);
     }
 
+    /// <summary>Model-space height of each vertex of a merged mesh (what Lit.shader sees as v.vertex.y).</summary>
+    static readonly Dictionary<MeshData, List<float>> LocalHeights = new Dictionary<MeshData, List<float>>();
+
     static void AppendXf(MeshData dst, MeshData src, Vector3 offset, Vector3 right, Vector3 up, Vector3 fwd, Vector3 pos, float scale)
     {
         int b = dst.V.Count;
+        if (!LocalHeights.TryGetValue(dst, out List<float> heights)) LocalHeights[dst] = heights = new List<float>();
         for (int i = 0; i < src.V.Count; i++)
         {
             Vector3 l = (src.V[i] + offset) * scale, n = src.N[i];
+            heights.Add(l.y);
             dst.V.Add(pos + right * l.x + up * l.y + fwd * l.z);
             dst.N.Add((right * n.x + up * n.y + fwd * n.z).normalized);
             dst.C.Add(src.C[i]); dst.UV.Add(src.UV[i]);

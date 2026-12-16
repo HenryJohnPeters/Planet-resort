@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 using PlanetResort.Core;
 
@@ -8,6 +10,8 @@ namespace PlanetResort.Game
     /// <summary>
     /// Little 3D portraits of buildings for menus. Each is rendered once with a private off-screen camera,
     /// copied into a small texture and kept in an LRU cache. Work is spread out: at most two per frame.
+    /// The copy stays on the GPU where the device allows it (Graphics.CopyTexture); reading pixels back to the
+    /// CPU stalls the whole pipeline, which used to hitch the frame every time the build menu opened.
     ///
     /// The Lit shader lights by position on the planet ("up" is the direction from the origin, and it is
     /// day where that faces the sun), so the photo studio is parked far out along the current sun
@@ -89,6 +93,14 @@ namespace PlanetResort.Game
             if (!e.queued) { e.queued = true; pending.Enqueue(e); }
         }
 
+        /// <summary>A freshly rendered portrait fades in over its placeholder icon instead of swapping abruptly.</summary>
+        static void FadeIn(RawImage img)
+        {
+            Color c = img.color;
+            c.a = 0f; img.color = c;
+            UITween.Run(0.2f, t => { if (img != null) { Color k = img.color; k.a = t; img.color = k; } });
+        }
+
         static void Prune(List<RawImage> list)
         {
             for (int i = list.Count - 1; i >= 0; i--) if (list[i] == null) list.RemoveAt(i);
@@ -105,7 +117,7 @@ namespace PlanetResort.Game
                 Prune(e.users);
                 if (e.users.Count == 0) { e.placeholders.Clear(); continue; } // nobody is waiting any more
                 Render(e);
-                for (int i = 0; i < e.users.Count; i++) { e.users[i].texture = e.tex; e.users[i].enabled = true; }
+                for (int i = 0; i < e.users.Count; i++) { e.users[i].texture = e.tex; e.users[i].enabled = true; FadeIn(e.users[i]); }
                 for (int i = 0; i < e.placeholders.Count; i++) if (e.placeholders[i] != null) e.placeholders[i].SetActive(false);
                 e.placeholders.Clear();
             }
@@ -226,13 +238,28 @@ namespace PlanetResort.Game
             RenderTexture previous = RenderTexture.active;
             cam.targetTexture = rt;
             cam.Render();
-            RenderTexture.active = rt;
-            if (e.tex == null)
-                e.tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = "Thumb " + def.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
-            e.tex.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
-            e.tex.Apply(false, true);
-            RenderTexture.active = previous;
             cam.targetTexture = null;
+            if ((SystemInfo.copyTextureSupport & CopyTextureSupport.RTToTexture) != 0)
+            {
+                // GPU-only: resolve the anti-aliased render, then copy it into a texture of the identical format.
+                RenderTexture resolved = RenderTexture.GetTemporary(Size, Size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default, 1);
+                Graphics.Blit(rt, resolved);
+                if (e.tex != null && e.tex.graphicsFormat != resolved.graphicsFormat) { Object.Destroy(e.tex); e.tex = null; }
+                if (e.tex == null)
+                    e.tex = new Texture2D(Size, Size, resolved.graphicsFormat, TextureCreationFlags.None) { name = "Thumb " + def.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+                Graphics.CopyTexture(resolved, e.tex);
+                RenderTexture.active = previous; // Blit leaves its destination active
+                RenderTexture.ReleaseTemporary(resolved);
+            }
+            else
+            {
+                RenderTexture.active = rt;
+                if (e.tex == null)
+                    e.tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = "Thumb " + def.id, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave };
+                e.tex.ReadPixels(new Rect(0, 0, Size, Size), 0, 0);
+                e.tex.Apply(false, true);
+                RenderTexture.active = previous;
+            }
             RenderTexture.ReleaseTemporary(rt);
 
             for (int i = 0; i < used; i++) { slots[i].sharedMesh = null; slots[i].gameObject.SetActive(false); }

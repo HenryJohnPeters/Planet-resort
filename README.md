@@ -16,7 +16,7 @@ environment it was built in had no Editor. What is verified, and how:
 
 | | Verified by |
 | --- | --- |
-| Simulation, construction rules, navigation, economy, saves, content, First Class rules | 95 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Simulation, construction rules, navigation, economy, saves, content, First Class rules | 113 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
 | Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings; with `-p:Sdk=true` also the Unity IAP and AdMob adapters, against signature stand-ins for those SDKs |
 | Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
 | How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |

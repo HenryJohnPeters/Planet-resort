@@ -134,6 +134,7 @@ namespace PlanetResort.Game
             for (int i = v.model.childCount - 1; i >= 0; i--) Destroy(v.model.GetChild(i).gameObject);
             ModelCache.Entry e = Models.Get(p.def, p.variant, p.theme, p.level);
             Gfx.NewObject("Static", v.model, e.mesh, Gfx.Lit);
+            AddContactShadow(v.model, p.def);
             v.anims = e.anims;
             v.parts = new Transform[e.anims.Length];
             v.partBase = new Vector3[e.anims.Length];
@@ -144,6 +145,22 @@ namespace PlanetResort.Game
                 v.parts[i] = part.transform; v.partBase[i] = e.anims[i].pivot;
             }
             v.level = p.level; v.variant = p.variant; v.theme = p.theme;
+        }
+
+        /// <summary>
+        /// A soft shadow pooled on the ground around the footprint, so buildings and props sit on the planet
+        /// instead of floating over it. It lives under the model transform, so it grows with the placement bounce
+        /// and shrinks away on demolition. Tiny props (shells, flowers) skip it.
+        /// </summary>
+        static void AddContactShadow(Transform model, BuildingDef def)
+        {
+            float w = def.w, d = def.IsCircle ? def.w : def.d;
+            if (Mathf.Max(w, d) < 0.35f) return;
+            float margin = Mathf.Clamp(Mathf.Min(w, d) * 0.22f, 0.1f, 0.5f);
+            GameObject go = Gfx.NewObject("Contact Shadow", model, Gfx.GroundQuad, Gfx.ContactShadow(def.IsCircle));
+            Transform t = go.transform;
+            t.localPosition = new Vector3(0f, 0.035f, 0f);
+            t.localScale = new Vector3(w + margin * 2f, 1f, d + margin * 2f);
         }
 
         void Pose(View v)

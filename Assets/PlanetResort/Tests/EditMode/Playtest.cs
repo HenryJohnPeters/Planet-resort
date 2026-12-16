@@ -160,7 +160,8 @@ namespace PlanetResort.Tests
                 if (a.buildCat != null && sim.Economy.Money > 2000)
                 {
                     // The departures alert asks for "a bigger spaceport": take it at its word when affordable.
-                    BuildingDef d = a.id == "departures" && r.Priciest(a.buildCat) != null && sim.Economy.Money > r.Priciest(a.buildCat).cost + 500 ? r.Priciest(a.buildCat) : r.Cheapest(a.buildCat);
+                    // ...and otherwise save up for it rather than scattering small pads.
+                    BuildingDef d = a.id == "departures" ? r.Priciest(a.buildCat) : r.Cheapest(a.buildCat);
                     if (d != null && sim.Economy.Money > d.cost + 500) { r.Place(d, false); return; }
                 }
                 if (a.manage == "staff") sim.SetStaffPolicy(Mathf.Min(2, sim.Staff.Policy + 1));

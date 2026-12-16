@@ -29,9 +29,10 @@ namespace PlanetResort.Game
         Mesh[] chunkMeshes;
         MeshRenderer[] chunkRenderers;
         Vector3[] chunkCentres;
-        Mesh oceanMesh, atmoMesh, starMesh, sunMesh;
+        Mesh oceanMesh, atmoMesh, starMesh, sunMesh, skyMesh;
         MeshRenderer sunRenderer, starRenderer;
-        Transform sunTransform, starTransform;
+        Transform sunTransform, starTransform, skyTransform;
+        float contactAlpha = -1f;
         Material starMaterial, sunMaterial;
         float oceanDirtyTimer = -1f;
         int oceanTerrainVersion;
@@ -93,6 +94,16 @@ namespace PlanetResort.Game
 
         void BuildSky(PlanetDef def)
         {
+            // Gradient dome around the camera (Sky.shader). Its size does not matter, as the shader pins it to the
+            // far plane; it only needs to sit well outside the near plane and follow the camera.
+            GeoGrid dome = GeoGrid.Get(3);
+            scratch.Clear();
+            for (int i = 0; i < dome.VertexCount; i++) scratch.Add(dome.Verts[i] * 100f, -dome.Verts[i], new Color32(255, 255, 255, 255), Vector2.zero);
+            scratch.T.AddRange(dome.Tris);
+            skyMesh = Gfx.ToMesh(scratch, null, "Sky");
+            skyMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 200f);
+            skyTransform = Gfx.NewObject("Sky", transform, skyMesh, Gfx.SkyMat).transform;
+
             // Stars: tiny camera-facing-ish quads on a huge sphere, one mesh, additive.
             var rng = new Rng((uint)def.seed + 99u);
             var m = new MeshData();
@@ -116,13 +127,15 @@ namespace PlanetResort.Game
             starMesh = Gfx.ToMesh(m, null, "Stars");
             starMesh.bounds = new Bounds(Vector3.zero, Vector3.one * 2000f);
             starMaterial = Gfx.NewFx(Gfx.GlowTex, true);
-            starMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry - 100;
+            // After the sky dome (Geometry+499), which would otherwise paint over them; depth-tested, so the planet
+            // still hides the stars behind it.
+            starMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry + 500;
             GameObject stars = Gfx.NewObject("Stars", transform, starMesh, starMaterial);
             starRenderer = stars.GetComponent<MeshRenderer>();
             starTransform = stars.transform;
 
             sunMaterial = Gfx.NewFx(Gfx.GlowTex, true);
-            sunMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry - 90;
+            sunMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry + 501;
             sunMaterial.SetColor(Gfx.ColorId, Gfx.ToColor(def.sun, new Color(1f, 0.95f, 0.8f)));
             sunMesh = Gfx.Quad(1f);
             GameObject sun = Gfx.NewObject("Sun", transform, sunMesh, sunMaterial);
@@ -161,6 +174,17 @@ namespace PlanetResort.Game
             float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.2f, 0.25f, Vector3.Dot(CameraDir, SunDir)));
             Color sky = Color.Lerp(skyNight * 0.35f, Color.Lerp(skyNight, skyDay, day), low * 0.9f);
             cam.backgroundColor = sky;
+            Shader.SetGlobalColor(Gfx.Sky, new Color(sky.r, sky.g, sky.b, low));
+            if (skyTransform != null) skyTransform.position = cp;
+            // Contact shadows ground buildings up close; from high orbit they would only read as smudges.
+            float contact = 0.5f * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(60f, 140f, altitude)));
+            if (Mathf.Abs(contact - contactAlpha) > 0.004f)
+            {
+                contactAlpha = contact;
+                var shade = new Color(0.05f, 0.07f, 0.16f, contact);
+                Gfx.ContactShadow(false).SetColor(Gfx.ColorId, shade);
+                Gfx.ContactShadow(true).SetColor(Gfx.ColorId, shade);
+            }
             float haze = Mathf.Lerp(0.55f, 0.95f, low);
             Shader.SetGlobalColor(Gfx.Atmosphere, new Color(atmosphere.r, atmosphere.g, atmosphere.b, haze));
             float starFade = 1f - low * day;
@@ -288,6 +312,7 @@ namespace PlanetResort.Game
             if (atmoMesh != null) Destroy(atmoMesh);
             if (starMesh != null) Destroy(starMesh);
             if (sunMesh != null) Destroy(sunMesh);
+            if (skyMesh != null) Destroy(skyMesh);
             if (starMaterial != null) Destroy(starMaterial);
             if (sunMaterial != null) Destroy(sunMaterial);
         }

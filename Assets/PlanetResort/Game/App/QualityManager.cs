@@ -39,11 +39,19 @@ namespace PlanetResort.Game
         float dynamicScale = 1f;
         float batteryTimer;
         bool autoStarted;
+        QualityTier deviceTier;
+        // Back-off: an upgrade that has to be undone soon after makes the next attempt wait longer, so a phone
+        // sitting right at the threshold does not flip resolution back and forth every few seconds.
+        float fastNeeded = 12f, upgradedAt = -999f;
 
         public QualityManager(Settings settings)
         {
             this.settings = settings;
             QualitySettings.vSyncCount = 0;
+            // MSAA lives on the world render target only (WorldCompositor): the native-resolution screen carries
+            // just the UI, and changing the back buffer's MSAA at runtime can rebuild the display surface on
+            // Android (a hitch or a black flash) every time the tier moves.
+            QualitySettings.antiAliasing = 0;
             settings.Changed += Reconfigure;
             Reconfigure();
         }
@@ -62,9 +70,12 @@ namespace PlanetResort.Game
         {
             bool saver = settings.BatterySaver || BatterySaverActive;
             if (settings.Quality != QualityTier.Auto) { ActiveTier = settings.Quality; dynamicScale = 1f; }
-            else if (!autoStarted) { ActiveTier = GuessTier(); autoStarted = true; }
+            else if (!autoStarted) { ActiveTier = deviceTier = GuessTier(); autoStarted = true; }
             QualityTier tier = ActiveTier;
-            Profile p = tier == QualityTier.Low ? Low : tier == QualityTier.High ? High : Medium;
+            Profile p = For(tier);
+            // Simulated guest numbers are gameplay, not a graphics knob: automatic tuning (thermal throttling, a
+            // busy moment) must not quietly shrink the resort, so in Auto they follow the device, not the tier.
+            p.simCap = For(settings.Quality != QualityTier.Auto ? settings.Quality : deviceTier).simCap;
             if (saver)
             {
                 p.renderScale = Mathf.Min(p.renderScale, 0.75f);
@@ -75,9 +86,10 @@ namespace PlanetResort.Game
             Current = p;
             TargetFps = saver ? 30 : settings.TargetFps;
             Application.targetFrameRate = TargetFps;
-            QualitySettings.antiAliasing = p.msaa;
             Changed?.Invoke();
         }
+
+        static Profile For(QualityTier tier) => tier == QualityTier.Low ? Low : tier == QualityTier.High ? High : Medium;
 
         public void Tick(float unscaledDt)
         {
@@ -104,16 +116,18 @@ namespace PlanetResort.Game
             if (slowTime > 2.5f)
             {
                 slowTime = 0f;
+                if (Time.unscaledTime - upgradedAt < 30f) fastNeeded = Mathf.Min(fastNeeded * 2f, 240f);
                 // Resolution first; only then step the whole tier down.
                 if (dynamicScale > 0.72f) dynamicScale -= 0.08f;
                 else if (ActiveTier > QualityTier.Low) { ActiveTier--; dynamicScale = 0.92f; }
                 Reconfigure();
             }
-            else if (fastTime > 12f)
+            else if (fastTime > fastNeeded)
             {
                 fastTime = 0f;
-                if (dynamicScale < 1f) { dynamicScale = Mathf.Min(1f, dynamicScale + 0.08f); Reconfigure(); }
-                else if (ActiveTier < QualityTier.High && ActiveTier < GuessTier() + 1) { ActiveTier++; dynamicScale = 0.85f; Reconfigure(); }
+                if (dynamicScale < 1f) { dynamicScale = Mathf.Min(1f, dynamicScale + 0.08f); upgradedAt = Time.unscaledTime; Reconfigure(); }
+                else if (ActiveTier < QualityTier.High && ActiveTier < deviceTier + 1) { ActiveTier++; dynamicScale = 0.85f; upgradedAt = Time.unscaledTime; Reconfigure(); }
+                else fastNeeded = 12f; // at the ceiling and comfortable: a fresh start for the next slowdown
             }
         }
     }

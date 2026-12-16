@@ -240,7 +240,11 @@ namespace PlanetResort.Game
         public static Slider Slider(Transform parent, float min, float max, float value, Action<float> onChange, Color? fill = null)
         {
             RectTransform rt = Rect("Slider", parent);
-            rt.Size(-1f, 72f);
+            rt.Size(-1f, 88f);
+            // The whole row is the touch target: tapping the track jumps there and a drag anywhere on it moves
+            // the value. Only the small handle used to respond, and a drag on the track scrolled the list instead.
+            var hit = rt.gameObject.AddComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0f); hit.raycastTarget = true;
             Image track = Image(rt, "Track", UISprites.Rounded(10), UITheme.Sand);
             track.rectTransform.anchorMin = new Vector2(0f, 0.5f); track.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             track.rectTransform.sizeDelta = new Vector2(-40f, 20f);
@@ -337,10 +341,36 @@ namespace PlanetResort.Game
         }
     }
 
+    /// <summary>
+    /// Runs a per-frame step for a component that handles pointer events, and switches itself off when the step
+    /// reports it is finished. An event handler must never disable itself to save its Update: uGUI only sends
+    /// pointer events to enabled behaviours, so a button that switched itself off once its press animation had
+    /// settled (one frame after it was created) never heard another tap.
+    /// </summary>
+    public sealed class UIDriver : MonoBehaviour
+    {
+        Func<bool> step;
+
+        /// <summary>Adds a sleeping driver to the owner's GameObject. 'step' returns true while it wants more frames.</summary>
+        public static UIDriver For(Component owner, Func<bool> step)
+        {
+            var d = owner.gameObject.AddComponent<UIDriver>();
+            d.step = step;
+            d.enabled = false;
+            return d;
+        }
+
+        public void Wake() { if (!enabled) enabled = true; }
+
+        void Update() { if (step == null || !step()) enabled = false; }
+    }
+
     /// <summary>Button with a springy press, sound and haptic tick built in.</summary>
     public sealed class UIButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
     {
         public Action OnClick;
+        /// <summary>Called when a disabled button is tapped, e.g. to explain why (not enough money).</summary>
+        public Action OnDeniedClick;
         public Image Background { get; private set; }
         public Text LabelText { get; private set; }
         public Text IconText { get; private set; }
@@ -348,10 +378,14 @@ namespace PlanetResort.Game
         public Sfx? ClickSound = Sfx.Tap;
 
         bool interactable = true, pressed, selected;
-        float scale = 1f, target = 1f;
+        float scale = 1f, target = 1f, velocity, shake;
         ButtonStyle style;
         Color bg, fg;
         Image badge;
+        RectTransform row;
+        UIDriver driver;
+
+        static bool Calm => App.Settings != null && App.Settings.ReduceMotion;
 
         public bool Interactable
         {
@@ -374,7 +408,7 @@ namespace PlanetResort.Game
             Background.sprite = round ? UISprites.Circle : UISprites.Rounded(Mathf.Min(UITheme.Radius, height * 0.5f));
             if (!round) Background.type = Image.Type.Sliced;
             Background.raycastTarget = true;
-            RectTransform row = UI.HStack(transform, "Row", 12f, 0f, TextAnchor.MiddleCenter);
+            row = UI.HStack(transform, "Row", 12f, 0f, TextAnchor.MiddleCenter);
             row.Stretch(round ? 0f : 28f, 0f, round ? 0f : 28f, 0f);
             if (!string.IsNullOrEmpty(icon))
             {
@@ -389,6 +423,9 @@ namespace PlanetResort.Game
         public void SetIcon(string icon) { if (IconText != null) IconText.SetIcon(icon); }
 
         public void SetStyle(ButtonStyle s) { style = s; UI.ButtonColors(s, out bg, out fg); Paint(); }
+
+        /// <summary>Overrides the resting background colour, and keeps it through Interactable/Selected changes.</summary>
+        public void SetBackground(Color color) { bg = color; Paint(); }
 
         /// <summary>Small attention dot in the corner (new unlocks, pending alerts).</summary>
         public void SetBadge(bool on, Color? color = null)
@@ -408,31 +445,78 @@ namespace PlanetResort.Game
             Color b = bg, f = fg;
             if (selected) { b = UITheme.Ink; f = UITheme.White; }
             if (!interactable) { b = style == ButtonStyle.Ghost ? b : UITheme.Disabled; f = style == ButtonStyle.Ghost ? UITheme.Disabled : UITheme.Paper; }
+            else if (pressed)
+            {
+                // A visible press even for flat styles, where the scale alone barely registers.
+                if (b.a < 0.05f) b = UITheme.WithAlpha(UITheme.Sand, 0.9f);
+                else b = UITheme.Darken(b, 0.9f);
+            }
             Background.color = b;
             if (LabelText != null) LabelText.color = f;
             if (IconText != null) IconText.color = f;
         }
 
-        public void OnPointerDown(PointerEventData e) { if (!interactable) return; pressed = true; target = 0.93f; enabled = true; }
-        public void OnPointerUp(PointerEventData e) { pressed = false; target = 1f; enabled = true; }
-        public void OnPointerExit(PointerEventData e) { if (pressed) { pressed = false; target = 1f; enabled = true; } }
+        void Animate()
+        {
+            if (driver == null) driver = UIDriver.For(this, Step);
+            driver.Wake();
+        }
+
+        public void OnPointerDown(PointerEventData e)
+        {
+            if (!interactable) return;
+            pressed = true; Paint();
+            if (!Calm) { target = 0.94f; Animate(); }
+        }
+
+        public void OnPointerUp(PointerEventData e) { if (pressed) { pressed = false; Paint(); } target = 1f; Animate(); }
+        public void OnPointerExit(PointerEventData e) { if (pressed) { pressed = false; Paint(); target = 1f; Animate(); } }
 
         public void OnPointerClick(PointerEventData e)
         {
-            if (!interactable) { Audio.Play(Sfx.Deny, 0.6f); return; }
+            if (!interactable)
+            {
+                Audio.Play(Sfx.Deny, 0.6f);
+                Haptics.Warning();
+                // A short "no" shake of the contents (the button itself is placed by its layout).
+                if (!Calm && row != null) { shake = 1f; Animate(); }
+                OnDeniedClick?.Invoke();
+                return;
+            }
             if (ClickSound.HasValue) Audio.Play(ClickSound.Value);
             Haptics.Selection();
-            scale = 1.06f; target = 1f; enabled = true;
+            // Release with a springy overshoot rather than a one-frame jump.
+            if (!Calm) { velocity = 3.2f; target = 1f; Animate(); }
             OnClick?.Invoke();
         }
 
-        void OnDisable() { scale = target = 1f; transform.localScale = Vector3.one; pressed = false; }
-
-        void Update()
+        void OnDisable()
         {
-            scale = Mathf.Lerp(scale, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 26f));
+            scale = target = 1f; velocity = 0f; shake = 0f; pressed = false;
+            transform.localScale = Vector3.one;
+            if (row != null) row.anchoredPosition = new Vector2(0f, row.anchoredPosition.y);
+            if (driver != null) driver.enabled = false;
+            Paint();
+        }
+
+        bool Step()
+        {
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 1f / 20f);
+            // Critically-damped-ish spring toward the target scale.
+            float accel = (target - scale) * 520f - velocity * 34f;
+            velocity += accel * dt;
+            scale += velocity * dt;
+            bool settled = Mathf.Abs(scale - target) < 0.002f && Mathf.Abs(velocity) < 0.02f;
+            if (settled) { scale = target; velocity = 0f; }
             transform.localScale = new Vector3(scale, scale, 1f);
-            if (Mathf.Abs(scale - target) < 0.002f) { transform.localScale = new Vector3(target, target, 1f); scale = target; enabled = false; }
+
+            if (shake > 0f && row != null)
+            {
+                shake = Mathf.Max(0f, shake - dt * 4f);
+                float x = Mathf.Sin((1f - shake) * Mathf.PI * 6f) * 14f * shake;
+                row.anchoredPosition = new Vector2(x, row.anchoredPosition.y);
+            }
+            return !settled || shake > 0f;
         }
     }
 
@@ -442,6 +526,7 @@ namespace PlanetResort.Game
         Action<bool> onChange;
         Image track, knob;
         float pos, target;
+        UIDriver driver;
 
         public void Build(string label, bool value, Action<bool> onChange)
         {
@@ -455,12 +540,15 @@ namespace PlanetResort.Game
             knob = UI.Image(track.transform, "Knob", UISprites.Circle, UITheme.White);
             knob.rectTransform.Pin(new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(32f, 0f), new Vector2(52f, 52f));
             pos = target = value ? 1f : 0f;
+            driver = UIDriver.For(this, Step);
             Paint();
         }
 
         public void Set(bool value, bool notify = false)
         {
-            Value = value; target = value ? 1f : 0f; enabled = true;
+            Value = value; target = value ? 1f : 0f;
+            if (App.Settings != null && App.Settings.ReduceMotion) { pos = target; Paint(); }
+            else if (driver != null) driver.Wake();
             if (notify) onChange?.Invoke(value);
         }
 
@@ -470,17 +558,20 @@ namespace PlanetResort.Game
             Audio.Play(Sfx.Toggle); Haptics.Selection();
         }
 
+        void OnDisable() { pos = target; if (track != null) Paint(); }
+
         void Paint()
         {
             track.color = Color.Lerp(UITheme.Sand, UITheme.Teal, pos);
-            knob.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(32f, 92f, pos), 0f);
+            float eased = UITween.Evaluate(Ease.InOutCubic, pos);
+            knob.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(32f, 92f, eased), 0f);
         }
 
-        void Update()
+        bool Step()
         {
-            pos = Mathf.MoveTowards(pos, target, Time.unscaledDeltaTime * 8f);
+            pos = Mathf.MoveTowards(pos, target, Time.unscaledDeltaTime * 6f);
             Paint();
-            if (pos == target) enabled = false;
+            return pos != target;
         }
     }
 

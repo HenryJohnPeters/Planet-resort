@@ -148,18 +148,29 @@ namespace PlanetResort.Tests
         [Test]
         public void WelcomeBackEarningsCoverEightHoursWithFirstClass()
         {
-            using (var r = new TestResort())
+            // A real working resort: offline pay follows its operating rate and the guests' spending ceiling.
+            using (var r = new TestResort(level: 2))
             {
+                r.Build(14);
+                r.RunDays(1f);
                 ResortSim sim = r.Sim;
-                sim.Economy.NetRate = 10f;
                 double tenHours = 10 * 3600;
                 double before = sim.Economy.Money;
+
+                float rateFree = sim.OfflineRate;
+                Assert.Greater(rateFree, 0f, "a working resort earns while away");
                 int free = sim.ApplyOffline(tenHours, FirstClass.OfflineCapSeconds(Free()));
+                float ratePaid = sim.OfflineRate;
                 int paid = sim.ApplyOffline(tenHours, FirstClass.OfflineCapSeconds(Paid()));
-                Assert.AreEqual((int)(2 * 3600 * 10f * 0.3), free);
-                Assert.AreEqual((int)(8 * 3600 * 10f * 0.3), paid);
-                Assert.AreEqual(sim.ApplyOffline(tenHours), free, "the default cap is the free one");
-                Assert.AreEqual(before + free + paid + free, sim.Economy.Money, 1.0);
+                float rateDefault = sim.OfflineRate;
+                int byDefault = sim.ApplyOffline(tenHours);
+
+                Assert.AreEqual((int)(FirstClass.FreeOfflineHours * 3600.0 * rateFree * ResortSim.OfflineShare), free, 1);
+                Assert.AreEqual((int)(FirstClass.OfflineHours * 3600.0 * ratePaid * ResortSim.OfflineShare), paid, 1);
+                Assert.AreEqual((int)(FirstClass.FreeOfflineHours * 3600.0 * rateDefault * ResortSim.OfflineShare), byDefault, 1, "the default cap is the free one");
+                Assert.AreEqual(ResortSim.OfflineCapSeconds, FirstClass.FreeOfflineHours * 3600.0, "the two free caps agree");
+                Assert.Greater(paid, free * 3, "First Class banks four times the hours");
+                Assert.AreEqual(before + free + paid + byDefault, sim.Economy.Money, 1.0);
             }
         }
 

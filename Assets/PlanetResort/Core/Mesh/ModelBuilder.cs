@@ -112,7 +112,38 @@ namespace PlanetResort.Core
                 if (theme != null && theme.ornaments != null)
                     AddParts(model, groups, theme.ornaments, variant, theme, level, new Vector3(def.HalfW, h, def.HalfD), 1000);
             }
+            ApplyGroundOcclusion(model, h);
             return model;
+        }
+
+        /// <summary>Albedo multiplier at the very base of a model; 1 at and above the occlusion height.</summary>
+        public const float GroundOcclusion = 0.7f;
+
+        /// <summary>
+        /// Darkens each model gently toward its base, as sky light would be blocked near the ground. There are no
+        /// real-time shadows, and without this every building, tree and prop looked pasted onto the terrain.
+        /// Baked into vertex colour once per model, so it costs nothing at run time. The height of the falloff
+        /// follows the model's size, so a flower bed is not darkened as if it were the foot of a hotel.
+        /// Emissive vertices (alpha > 0) are left alone so night lights stay vivid.
+        /// </summary>
+        static void ApplyGroundOcclusion(ModelData model, float height)
+        {
+            float reach = Mathf.Clamp(height * 0.3f, 0.15f, 0.6f);
+            Occlude(model.mesh, 0f, reach);
+            foreach (AnimPart a in model.anims) Occlude(a.mesh, a.pivot.y, reach);
+        }
+
+        static void Occlude(MeshData m, float yOffset, float reach)
+        {
+            for (int i = 0; i < m.C.Count; i++)
+            {
+                Color32 c = m.C[i];
+                if (c.a != 0) continue;
+                float t = Mathf.Clamp01((m.V[i].y + yOffset) / reach);
+                float k = Mathf.Lerp(GroundOcclusion, 1f, t * t * (3f - 2f * t));
+                if (k >= 0.999f) continue;
+                m.C[i] = new Color32((byte)(c.r * k + 0.5f), (byte)(c.g * k + 0.5f), (byte)(c.b * k + 0.5f), c.a);
+            }
         }
 
         static void AddParts(ModelData model, Dictionary<int, AnimPart> groups, PartDef[] parts, VariantDef variant, ThemeDef theme, int level, Vector3 posScale, int groupOffset)

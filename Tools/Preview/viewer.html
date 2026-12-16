@@ -8,6 +8,7 @@
 <body>
 <script type="module">
 import * as THREE from '/node_modules/three/build/three.module.js';
+import * as GS from '/gameshading.js';
 
 // ---------------------------------------------------------------------------------------------
 // Unity → three.js. Unity is left-handed and front faces satisfy Cross(b-a, c-a) → viewer. three.js is
@@ -322,6 +323,7 @@ window.renderPlanet = async function (spec) {
 // ---------------------------------------------------------------------------------------------
 /** shot: { tx, tz, az, back, height, fov, night, orbit, w, h } — target in site units (x east, z north). */
 window.renderScene = async function (spec) {
+  if (spec.game) return renderSceneGame(spec);
   const p = await load('/out/data/scene_' + spec.id + '.json');
   const shot = spec.shot, night = !!shot.night;
   const W = shot.w || 1600, H = shot.h || 1000;
@@ -373,6 +375,76 @@ window.renderScene = async function (spec) {
   scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   return url;
 };
+
+/**
+ * The same framed shots with the game's own shaders (see gameshading.js): per-vertex lighting from
+ * PRCommon.cginc, no shadow maps, gamma-space colour. This is how the game itself will look.
+ */
+async function renderSceneGame(spec) {
+  const p = await load('/out/data/scene_' + spec.id + '.json');
+  await GS.loadCommon();
+  const shot = spec.shot, night = !!shot.night;
+  const W = shot.w || 1600, H = shot.h || 1000;
+  const r = getRenderer(W, H);
+  const R = p.radius;
+  const m = a => new THREE.Vector3(a[0], a[1], -a[2]);
+  const up0 = m(p.start).normalize(), east = m(p.scene.east).normalize(), north = m(p.scene.north).normalize();
+  if (shot.ship && p.scene.shipSpots.length) {
+    const spot = p.scene.shipSpots.find(v => v[2] === 1) || p.scene.shipSpots[0];
+    shot.tx = spot[0]; shot.tz = spot[1];
+  }
+  const target = up0.clone().multiplyScalar(R).addScaledVector(east, shot.tx || 0).addScaledVector(north, shot.tz || 0);
+  const up = target.clone().normalize();
+  const az = (shot.az || 0) * Math.PI / 180;
+  const back = north.clone().multiplyScalar(-Math.cos(az)).addScaledVector(east, -Math.sin(az));
+  const cam = new THREE.PerspectiveCamera(shot.fov || 34, W / H, 0.3, 2000);
+  cam.position.copy(target.clone().addScaledVector(up, shot.height).addScaledVector(back, shot.back));
+  cam.up.copy(up);
+  cam.lookAt(target.clone().addScaledVector(up, shot.lookUp || 0.5));
+  // Afternoon sun, or (night) a sun well below the local horizon with the terminator off to one side.
+  const sunDir = night
+    ? up.clone().multiplyScalar(-0.42).addScaledVector(east, 0.8).addScaledVector(north, -0.3).normalize()
+    : up.clone().multiplyScalar(1.0).addScaledVector(east, shot.sunEast ?? 0.7).addScaledVector(north, shot.sunNorth ?? -0.45).normalize();
+  const { uniforms: u, sky } = GS.globals(p.colors, R, cam.position, sunDir, shot.time ?? 12.0);
+
+  const scene = new THREE.Scene();
+  scene.background = sky;
+  const mesh = (data, kind, opt = {}) => {
+    const g = GS.addGameAttributes(geometry(data, opt), data);
+    const o = new THREE.Mesh(g, GS.material(kind, u, opt)); o.frustumCulled = false; scene.add(o); return o;
+  };
+  mesh(p.terrain, 'terrain', { noEmissive: true });
+  const ocean = new THREE.Mesh(GS.addGameAttributes(geometry(p.ocean), p.ocean), GS.oceanMaterial(u)); ocean.renderOrder = 2; ocean.frustumCulled = false; scene.add(ocean);
+  mesh(p.scene.paths, 'path', { decal: true, afterSea: true }).renderOrder = 3; // Path.shader queue Transparent-15, after the sea
+  if (p.scene.shadows && !shot.noShadows) scene.add(GS.contactShadows(p.scene.shadows)); // Transparent-14
+  mesh(p.scene.buildings, 'lit');
+  mesh(p.scene.people, 'lit');
+  mesh(p.scene.ships, 'lit');
+  // Vegetation, instanced like the game draws it.
+  const counts = p.vegDefs.map(() => 0);
+  for (let i = 0; i < p.veg.length; i += 13) counts[p.veg[i]]++;
+  const veg = p.vegDefs.map((d, k) => { const im = new THREE.InstancedMesh(GS.addGameAttributes(geometry(d.mesh), d.mesh), GS.material('lit', u), Math.max(1, counts[k])); im.count = 0; im.frustumCulled = false; scene.add(im); return im; });
+  const M = new THREE.Matrix4();
+  for (let i = 0; i < p.veg.length; i += 13) {
+    const v = p.veg, im = veg[v[i]];
+    M.set(v[i + 1], v[i + 4], -v[i + 7], v[i + 10], v[i + 2], v[i + 5], -v[i + 8], v[i + 11], -v[i + 3], -v[i + 6], v[i + 9], -v[i + 12], 0, 0, 0, 1);
+    im.setMatrixAt(im.count++, M);
+  }
+  veg.forEach(im => { im.instanceMatrix.needsUpdate = true; });
+  // Sky dome (Sky.shader, queue Geometry+499): follows the camera, drawn after the opaque world at the far plane.
+  const dome = new THREE.Mesh(new THREE.IcosahedronGeometry(100, 3), GS.skyMaterial(u));
+  dome.position.copy(cam.position); dome.renderOrder = 1; dome.frustumCulled = false; scene.add(dome);
+  if (shot.orbit) {
+    const shell = new THREE.Mesh(new THREE.IcosahedronGeometry(R * 1.075, 5), GS.atmosphereMaterial(u)); shell.renderOrder = 3; scene.add(shell);
+  }
+  const prevCs = r.outputColorSpace;
+  r.outputColorSpace = THREE.LinearSRGBColorSpace; // values are already gamma-space, like the game
+  r.render(scene, cam);
+  const url = r.domElement.toDataURL('image/png');
+  r.outputColorSpace = prevCs;
+  scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  return url;
+}
 
 window.listModels = async function () {
   const data = await load('/out/data/models.json');

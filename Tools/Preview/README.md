@@ -17,3 +17,14 @@ sandbox mode, runs the real simulation until guests have arrived and spread out,
 Then `node render.mjs scene --planet paradiso` renders seven framed shots (`out/resort_*.png`): overview, promenade,
 beach, rides, landing, night and from orbit. Guests are drawn as simple stand-in figures here; the game uses its own
 animated crowd meshes.
+
+### Game shading (`--game`)
+
+`node render.mjs scene --planet paradiso --game` renders the same shots with the game's own lighting instead of three.js
+lights and shadow maps (`out/game_*.png`). `gameshading.js` translates the real
+`Assets/PlanetResort/Resources/Shaders/PRCommon.cginc` to GLSL at load time (served at `/shaders/` by `render.mjs`), so
+changes to the game's lighting, haze or tone curve show up here without touching the preview. The vertex programs of
+Terrain, Lit, Path, Ocean, Atmosphere and Sky are short hand ports, and draw order follows the game's render queues (sky
+after the opaque world, paths after the sea, contact shadows after paths). Keep the ports in step when those shaders
+change. Globals are computed the way `PlanetView` sets them. Wind sway, guest animation, clouds and weather are not
+emulated. This is the closest look at the in-game image available without the Editor.
