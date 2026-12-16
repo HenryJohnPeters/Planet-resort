@@ -219,11 +219,15 @@ namespace PlanetResort.Game
             return rt;
         }
 
-        /// <summary>Creates a kit screen; modal ones are hosted in the shell's top layer so they also cover full-screen menus.</summary>
+        /// <summary>
+        /// Creates a kit screen. Modal and full-screen ones are hosted in the shell's top layer so they also cover the
+        /// main menu and the showcase / postcard overlays (which live in 'Under', above the kit's overlay layer);
+        /// within that layer, the most recently shown screen is on top.
+        /// </summary>
         public static T CreateScreen<T>(UIRoot root) where T : UIScreen
         {
             T s = UIScreen.Create<T>(root);
-            if (s.Kind == ScreenKind.Modal && ShellLayers.ModalHost != null) s.transform.SetParent(ShellLayers.ModalHost, false);
+            if (s.Kind != ScreenKind.Sheet && ShellLayers.ModalHost != null) s.transform.SetParent(ShellLayers.ModalHost, false);
             return s;
         }
 

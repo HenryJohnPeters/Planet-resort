@@ -767,7 +767,8 @@ namespace PlanetResort.Game
             {
                 if (Time.unscaledTime < camLookup) return;
                 camLookup = Time.unscaledTime + 1f;
-                cam = Camera.main;
+                // The world camera is deliberately not tagged MainCamera (see App), so Camera.main is normally null.
+                cam = App.WorldCamera != null ? App.WorldCamera : Camera.main;
                 if (cam == null) return;
             }
             Transform ct = cam.transform;

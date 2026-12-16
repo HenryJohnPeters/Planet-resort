@@ -29,7 +29,7 @@ namespace PlanetResort.Game
         Mesh[] chunkMeshes;
         MeshRenderer[] chunkRenderers;
         Vector3[] chunkCentres;
-        Mesh oceanMesh, atmoMesh, starMesh;
+        Mesh oceanMesh, atmoMesh, starMesh, sunMesh;
         MeshRenderer sunRenderer, starRenderer;
         Transform sunTransform, starTransform;
         Material starMaterial, sunMaterial;
@@ -124,7 +124,8 @@ namespace PlanetResort.Game
             sunMaterial = Gfx.NewFx(Gfx.GlowTex, true);
             sunMaterial.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Geometry - 90;
             sunMaterial.SetColor(Gfx.ColorId, Gfx.ToColor(def.sun, new Color(1f, 0.95f, 0.8f)));
-            GameObject sun = Gfx.NewObject("Sun", transform, Gfx.Quad(1f), sunMaterial);
+            sunMesh = Gfx.Quad(1f);
+            GameObject sun = Gfx.NewObject("Sun", transform, sunMesh, sunMaterial);
             sunRenderer = sun.GetComponent<MeshRenderer>();
             sunTransform = sun.transform;
             sunTransform.localScale = Vector3.one * 150f;
@@ -286,6 +287,7 @@ namespace PlanetResort.Game
             if (oceanMesh != null) Destroy(oceanMesh);
             if (atmoMesh != null) Destroy(atmoMesh);
             if (starMesh != null) Destroy(starMesh);
+            if (sunMesh != null) Destroy(sunMesh);
             if (starMaterial != null) Destroy(starMaterial);
             if (sunMaterial != null) Destroy(sunMaterial);
         }

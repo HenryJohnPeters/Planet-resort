@@ -26,7 +26,7 @@ namespace PlanetResort.Game
         GameObject model, overlay, handle;
         MeshFilter modelFilter;
         readonly List<GameObject> partObjects = new List<GameObject>();
-        Mesh overlayMesh;
+        Mesh overlayMesh, handleMesh;
         Material overlayMat, handleMat;
         readonly MeshData build = new MeshData(), scratch = new MeshData();
         readonly List<Vector3> pts = new List<Vector3>();
@@ -45,13 +45,15 @@ namespace PlanetResort.Game
             overlay = Gfx.NewObject("Overlay", transform, overlayMesh, overlayMat);
             handleMat = Gfx.NewFx(Gfx.RingTex, false, false);
             handleMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 45;
-            handle = Gfx.NewObject("Rotate handle", transform, Gfx.Quad(1f), handleMat);
+            handleMesh = Gfx.Quad(1f);
+            handle = Gfx.NewObject("Rotate handle", transform, handleMesh, handleMat);
             Hide();
         }
 
         void OnDestroy()
         {
             if (overlayMesh != null) Destroy(overlayMesh);
+            if (handleMesh != null) Destroy(handleMesh);
             if (overlayMat != null) Destroy(overlayMat);
             if (handleMat != null) Destroy(handleMat);
         }

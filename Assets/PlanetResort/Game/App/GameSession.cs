@@ -21,6 +21,8 @@ namespace PlanetResort.Game
         public Effects Fx { get; private set; }
         public LivingWorld Living { get; private set; }
         public bool Ready { get; private set; }
+        /// <summary>The save could not be restored and the planet was started afresh instead.</summary>
+        public bool RecoveredFresh { get; private set; }
         public bool Sandbox => Sim != null && Sim.Sandbox;
         /// <summary>Welcome-back money granted when this session was loaded (0 if none).</summary>
         public int OfflineEarnings { get; private set; }
@@ -38,6 +40,8 @@ namespace PlanetResort.Game
             {
                 Debug.LogException(task.Exception);
                 // A damaged planet save must never lock the player out: fall back to a fresh planet.
+                RecoveredFresh = save != null;
+                save = null;
                 task = Task.Run(() => new ResortSim(data, planet, null, sandbox, capacity));
                 while (!task.IsCompleted) yield return null;
                 if (task.IsFaulted) { Debug.LogException(task.Exception); yield break; }

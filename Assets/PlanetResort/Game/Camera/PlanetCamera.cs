@@ -8,7 +8,9 @@ namespace PlanetResort.Game
     /// Orbit camera for a small planet. Swipe to spin the world (the point under your finger stays under
     /// your finger), pinch to zoom, twist to turn. Zooming in tilts toward the horizon for a diorama view;
     /// zooming out pulls back to the whole globe. Also provides fly-to, follow and cinematic showcase modes.
+    /// Runs before every other LateUpdate so the planet view, vegetation and living world all read this frame's pose.
     /// </summary>
+    [DefaultExecutionOrder(-100)]
     public sealed class PlanetCamera : GestureHandler
     {
         public const float MinAltitude = 4.5f;

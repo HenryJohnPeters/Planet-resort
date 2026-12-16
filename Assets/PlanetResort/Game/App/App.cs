@@ -37,6 +37,13 @@ namespace PlanetResort.Game
 
         WorldCompositor compositor;
         bool loading;
+        static readonly System.Collections.Concurrent.ConcurrentQueue<Action> mainThread = new System.Collections.Concurrent.ConcurrentQueue<Action>();
+
+        /// <summary>
+        /// Runs an action on Unity's main thread at the next frame. For callbacks that platform code may raise
+        /// on its own threads (Android permission results, store and ad SDK callbacks).
+        /// </summary>
+        public static void RunOnMainThread(Action action) { if (action != null) mainThread.Enqueue(action); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -149,14 +156,42 @@ namespace PlanetResort.Game
             double away = save != null && firstBoot ? Saves.SecondsAway() : 0;
             var session = new GameObject("Session " + def.id).AddComponent<GameSession>();
             session.transform.SetParent(transform, false);
-            yield return session.Load(Data, def, save, sandbox, WorldCamera, away, p => LoadProgress = p);
+            bool recovered = false;
+            yield return RunGuarded(session.Load(Data, def, save, sandbox, WorldCamera, away, p => LoadProgress = p));
+            if (!session.Ready && save != null)
+            {
+                // The planet's save broke something on load. Keep it aside, then start the planet afresh rather
+                // than leaving the player stuck on a loading screen.
+                Debug.LogError("Planet failed to load from its save, starting it fresh: " + def.id);
+                Destroy(session.gameObject);
+                yield return null;
+                Saves.KeepBroken(save);
+                recovered = true;
+                session = new GameObject("Session " + def.id).AddComponent<GameSession>();
+                session.transform.SetParent(transform, false);
+                yield return RunGuarded(session.Load(Data, def, null, sandbox, WorldCamera, 0, p => LoadProgress = p));
+            }
+            if (!session.Ready && def != Data.Planets[0])
+            {
+                Debug.LogError("Planet failed to load, returning to the first planet: " + def.id);
+                Destroy(session.gameObject);
+                yield return null;
+                def = Data.Planets[0]; sandbox = false;
+                save = Saves.Game.Find(def.id, false);
+                session = new GameObject("Session " + def.id).AddComponent<GameSession>();
+                session.transform.SetParent(transform, false);
+                yield return RunGuarded(session.Load(Data, def, save, false, WorldCamera, 0, p => LoadProgress = p));
+            }
             if (!session.Ready)
             {
                 Debug.LogError("Planet failed to load: " + def.id);
                 Destroy(session.gameObject);
                 loading = false;
+                Dialogs.Info("Something went wrong", "Planet Resort could not load a planet. Please restart the app; your saves have been kept.", null, null, "error");
                 yield break;
             }
+            recovered |= session.RecoveredFresh;
+            if (session.RecoveredFresh && save != null) Saves.KeepBroken(save);
             Session = session;
             session.Camera.InputEnabled = true;
             Saves.Game.activePlanet = def.id; Saves.Game.activeSandbox = sandbox;
@@ -169,6 +204,31 @@ namespace PlanetResort.Game
                 if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
             }
             Enter(then);
+            if (recovered)
+                Dialogs.Info("A fresh start", "This planet's save could not be read, so it starts again from scratch. The damaged save was kept in case support can recover it.", null, null, "restart_alt");
+        }
+
+        /// <summary>
+        /// Steps a loading routine, catching exceptions so a failure is reported back here instead of silently
+        /// ending the whole loading coroutine (which would leave the splash on screen forever).
+        /// </summary>
+        static IEnumerator RunGuarded(IEnumerator routine)
+        {
+            while (true)
+            {
+                object current;
+                try
+                {
+                    if (!routine.MoveNext()) yield break;
+                    current = routine.Current;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                    yield break;
+                }
+                yield return current;
+            }
         }
 
         void Enter(AppState s)
@@ -275,6 +335,10 @@ namespace PlanetResort.Game
 
         void Update()
         {
+            while (mainThread.TryDequeue(out Action a))
+            {
+                try { a(); } catch (Exception e) { Debug.LogException(e); }
+            }
             float udt = Time.unscaledDeltaTime;
             Quality.Tick(udt);
             if (Session == null || !Session.Ready) return;
@@ -287,7 +351,8 @@ namespace PlanetResort.Game
 
         void OnApplicationPause(bool paused)
         {
-            Audio.Pause(paused);
+            // An ad keeps the game's audio paused until it closes, even if the app is resumed underneath it.
+            if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
             if (paused && Session != null && Session.Ready) Saves.Capture(Session);
         }
 

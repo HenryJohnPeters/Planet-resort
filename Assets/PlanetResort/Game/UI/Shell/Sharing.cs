@@ -62,10 +62,11 @@ namespace PlanetResort.Game
                 {
                     if (!mayAskPermission) { PermissionRefused(); return; }
                     var callbacks = new PermissionCallbacks();
-                    callbacks.PermissionGranted += _ => ShareOnAndroid(path, text, false);
-                    callbacks.PermissionDenied += _ => PermissionRefused();
+                    // Results can arrive on the Android UI thread; Unity UI and Java calls belong on the main thread.
+                    callbacks.PermissionGranted += _ => App.RunOnMainThread(() => ShareOnAndroid(path, text, false));
+                    callbacks.PermissionDenied += _ => App.RunOnMainThread(PermissionRefused);
 #pragma warning disable 618 // still the only signal for "denied for good" on the Unity versions that raise it
-                    callbacks.PermissionDeniedAndDontAskAgain += _ => PermissionRefused();
+                    callbacks.PermissionDeniedAndDontAskAgain += _ => App.RunOnMainThread(PermissionRefused);
 #pragma warning restore 618
                     Permission.RequestUserPermission(LegacyWritePermission, callbacks);
                     return;

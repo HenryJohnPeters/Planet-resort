@@ -47,6 +47,9 @@ namespace PlanetResort.Game
             new Product { id = "expansion_frontier", title = "Frontier Worlds", desc = "Unlocks extra planets to build on. Same game, new horizons.", icon = "public", grants = "frontier" },
         };
 
+        /// <summary>True while a rewarded ad is on screen.</summary>
+        public static bool AdShowing { get; private set; }
+
         public IAdProvider Ads { get; private set; }
         public IStoreProvider Store { get; private set; }
         public event Action Changed;
@@ -75,28 +78,30 @@ namespace PlanetResort.Game
         {
             if (AdsRemoved) { done?.Invoke(true); return; }
             if (Ads == null || !Ads.RewardedReady) { done?.Invoke(false); return; }
+            AdShowing = true;
             Audio.Pause(true);
-            Ads.ShowRewarded(ok => { Audio.Pause(false); done?.Invoke(ok); });
+            // SDKs may report back on their own thread: finish on the main thread.
+            Ads.ShowRewarded(ok => App.RunOnMainThread(() => { AdShowing = false; Audio.Pause(false); done?.Invoke(ok); }));
         }
 
         public void Purchase(Product p, Action<bool> done)
         {
             if (!StoreAvailable) { done?.Invoke(false); return; }
-            Store.Purchase(p.id, ok =>
+            Store.Purchase(p.id, ok => App.RunOnMainThread(() =>
             {
                 if (ok) Grant(p.id);
                 done?.Invoke(ok);
-            });
+            }));
         }
 
         public void RestorePurchases(Action done)
         {
             if (!StoreAvailable) { done?.Invoke(); return; }
-            Store.Restore(owned =>
+            Store.Restore(owned => App.RunOnMainThread(() =>
             {
                 if (owned != null) foreach (string id in owned) Grant(id);
                 done?.Invoke();
-            });
+            }));
         }
 
         void Grant(string productId)

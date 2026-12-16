@@ -88,6 +88,21 @@ namespace PlanetResort.Game
             Saved?.Invoke();
         }
 
+        /// <summary>
+        /// Copies a planet save that failed to load to its own file next to the save, so starting the planet
+        /// afresh (which will autosave over it) never destroys the only copy.
+        /// </summary>
+        public void KeepBroken(PlanetSave broken)
+        {
+            if (broken == null) return;
+            try
+            {
+                string file = path + "." + (broken.planetId ?? "planet") + (broken.sandbox ? ".sandbox" : "") + "." + DateTimeOffset.UtcNow.ToUnixTimeSeconds() + ".broken";
+                File.WriteAllText(file, JsonUtility.ToJson(broken));
+            }
+            catch (Exception e) { Debug.LogWarning("Could not keep the broken planet save: " + e.Message); }
+        }
+
         /// <summary>Deletes one planet's progress (used by "restart planet").</summary>
         public void Forget(string planetId, bool sandbox)
         {

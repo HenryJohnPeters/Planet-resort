@@ -4,7 +4,9 @@
 
 ```bash
 Tools/CompileCheck/restore.sh                      # once: fetch Unity reference assemblies from nuget.org
-cd Tools/CompileCheck && dotnet build              # type-check every script against the Unity API
+cd Tools/CompileCheck && dotnet build              # type-check every script against the Unity API (Editor + Android)
+dotnet build "-p:DefineConstants=\"UNITY_2021_3_OR_NEWER;UNITY_ANDROID;PLANETRESORT_COMPILECHECK\""  # as an Android player
+dotnet build "-p:DefineConstants=\"UNITY_2021_3_OR_NEWER;UNITY_IOS;PLANETRESORT_COMPILECHECK\""      # as an iOS player
 cd Tools/CoreTests && dotnet test                  # unit, content, construction, navigation and soak tests
 python3 Tools/ShaderCheck/check.py                 # type-check shader HLSL with glslang
 dotnet run --project Tools/AudioCheck              # numeric checks on synthesised audio, writes WAVs
