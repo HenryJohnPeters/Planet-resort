@@ -67,6 +67,88 @@
     },
     {
       "id": "starliner", "name": "Starliner Navy", "primary": "#FFFFFF", "secondary": "#1D3557", "roof": "#C1121F", "accent": "#E9C46A", "pack": "first_class"
+    },
+    {
+      "id": "brick", "name": "Brick & Ivy", "primary": "#F2E6D8", "secondary": "#4F7942", "roof": "#A0522D", "accent": "#F4C95D", "earn": "busy_builder"
+    },
+    {
+      "id": "garden", "name": "Garden Party", "primary": "#FFFDF5", "secondary": "#8BC48A", "roof": "#F49AC2", "accent": "#FFE27A", "earn": "green_fingers"
+    },
+    {
+      "id": "gilded", "name": "Gilded Age", "primary": "#FBF5E6", "secondary": "#1E3A5F", "roof": "#C9A227", "accent": "#E8D48B", "earn": "no_expense"
+    },
+    {
+      "id": "sherbet", "name": "Rainbow Sherbet", "primary": "#FFF4EC", "secondary": "#9FE2BF", "roof": "#FF9AA2", "accent": "#FFDAC1", "earn": "rave_reviews"
+    },
+    {
+      "id": "champagnetoast", "name": "Champagne Toast", "primary": "#FAF3E3", "secondary": "#B08D57", "roof": "#7A5C3E", "accent": "#E6BE8A",
+      "earn": "critics_darling"
+    },
+    {
+      "id": "sweetheart", "name": "Sweetheart", "primary": "#FFF0F3", "secondary": "#FF8FA3", "roof": "#C9184A", "accent": "#FFD6E0", "earn": "love_air"
+    },
+    {
+      "id": "redcarpet", "name": "Red Carpet", "primary": "#24232B", "secondary": "#D4AF37", "roof": "#A4161A", "accent": "#F5E6C4", "earn": "paparazzi"
+    },
+    {
+      "id": "bliss", "name": "Blissful Blue", "primary": "#F0F8FF", "secondary": "#FFCB77", "roof": "#17C3B2", "accent": "#FE6D73", "earn": "pure_bliss"
+    },
+    {
+      "id": "platinumclub", "name": "Platinum Club", "primary": "#E5E4E2", "secondary": "#2B2D42", "roof": "#8D99AE", "accent": "#EF233C", "earn": "magnate"
+    },
+    {
+      "id": "milkyway", "name": "Milky Way", "primary": "#2E2A4F", "secondary": "#B8B5FF", "roof": "#17153B", "accent": "#FFE66D", "earn": "legend"
+    },
+    {
+      "id": "retro", "name": "Retro Diner", "primary": "#FFF8E7", "secondary": "#E63946", "roof": "#2A9D8F", "accent": "#FFB703", "earn": "makeover"
+    },
+    {
+      "id": "prism", "name": "Prism Pop", "primary": "#FFFFFF", "secondary": "#7B2FF7", "roof": "#F107A3", "accent": "#00D4FF", "earn": "palette_prodigy"
+    },
+    {
+      "id": "patchwork", "name": "Patchwork Quilt", "primary": "#FDF6EC", "secondary": "#E07A5F", "roof": "#3D405B", "accent": "#81B29A", "earn": "eclectic"
+    },
+    {
+      "id": "fadedglory", "name": "Faded Glory", "primary": "#EFE6D5", "secondary": "#7A9E9F", "roof": "#B5654A", "accent": "#E9C46A", "earn": "old_hand"
+    },
+    {
+      "id": "stormchaser", "name": "Storm Chaser", "primary": "#DDE3EA", "secondary": "#F4D35E", "roof": "#3E4C5E", "accent": "#EE964B", "earn": "unflappable"
+    },
+    {
+      "id": "postcard", "name": "Picture Postcard", "primary": "#FFFBF0", "secondary": "#5DADE2", "roof": "#F5B041", "accent": "#EC7063", "earn": "wish_you"
+    },
+    {
+      "id": "seaglass", "name": "Sea Glass", "primary": "#F1F7F5", "secondary": "#A8D5BA", "roof": "#5E9EA0", "accent": "#F2A65A", "earn": "pen_pal"
+    },
+    {
+      "id": "solstice", "name": "Solstice", "primary": "#FFF6E0", "secondary": "#6C4AB6", "roof": "#FF7B54", "accent": "#FFD56F", "earn": "seven_days"
+    },
+    {
+      "id": "moneybags", "name": "Money Bags", "primary": "#F4F1E8", "secondary": "#2D6A4F", "roof": "#40916C", "accent": "#F2C94C", "earn": "millionaire"
+    },
+    {
+      "id": "cosmos", "name": "Cosmopolitan", "primary": "#FFF5F7", "secondary": "#5E548E", "roof": "#E56B6F", "accent": "#FFD6A5", "earn": "interplanetary"
+    },
+    {
+      "id": "heatwave", "name": "Heatwave", "primary": "#FFF3E0", "secondary": "#FF6F59", "roof": "#D7263D", "accent": "#FFD23F", "earn": "hotspot"
+    },
+    {
+      "id": "ivory", "name": "Five-Star Ivory", "primary": "#FFFEF8", "secondary": "#C5A572", "roof": "#2C3E50", "accent": "#F1C40F", "earn": "five_star"
+    },
+    {
+      "id": "airmail", "name": "Air Mail", "primary": "#FFFFFF", "secondary": "#D62828", "roof": "#003049", "accent": "#F77F00", "earn": "postmaster"
+    },
+    {
+      "id": "trophy", "name": "Trophy Gold", "primary": "#FFF6DA", "secondary": "#1F2A44", "roof": "#D4A017", "accent": "#FFFFFF", "earn": "award_winner"
+    },
+    {
+      "id": "walkoffame", "name": "Walk of Fame", "primary": "#FFFFFF", "secondary": "#B3132B", "roof": "#1A1A1A", "accent": "#F2C94C", "earn": "trophy_shelf"
+    },
+    {
+      "id": "stardust", "name": "Stardust", "primary": "#EEF1FF", "secondary": "#2B2F77", "roof": "#5B5FC7", "accent": "#FFD54A", "earn": "constellation"
+    },
+    {
+      "id": "champion", "name": "Champion", "primary": "#F8F4EC", "secondary": "#0E7C66", "roof": "#C8A951", "accent": "#E94F37", "earn": "overachiever"
     }
   ],
   "themes": [
@@ -170,6 +252,35 @@
         { "s": "cyl", "p": [0, 1.04, 0], "sc": [0.03, 0.46, 0.03], "c": "metal", "n": 4 },
         { "s": "torus", "p": [0, 1.06, 0], "sc": [0.62, 0.04, 0.62], "c": "light", "n": 12, "e": 0.9, "g": 1, "pv": [0, 1.06, 0], "anim": "spin", "sp": 12 }
       ]
+    },
+    {
+      "id": "candy", "name": "Candy Coast", "desc": "Gumdrops by the door and a cherry on top. Dentists are booked solid.", "unlock": 3,
+      "earn": "master_planner", "trim": "#FFF5FA", "wood": "#F7A8C9", "stone": "#FFE3EF", "metal": "#B9F3E4", "glass": "#FFC2E2", "light": "#FF7EB6",
+      "ornaments": [
+        { "s": "dome", "p": [0.78, 0, 0.66], "sc": [0.36, 0.3, 0.36], "c": "#FF8FB8", "n": 8 },
+        { "s": "dome", "p": [-0.78, 0, 0.66], "sc": [0.36, 0.3, 0.36], "c": "#7DE3D0", "n": 8 },
+        { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.1, 0.5, 0.1], "c": "trim", "n": 6 },
+        { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.1, 0.5, 0.1], "c": "trim", "n": 6 },
+        { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.08, 0.66, 0.08], "c": "#E63946", "n": 6 },
+        { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.08, 0.66, 0.08], "c": "#E63946", "n": 6 },
+        { "s": "sphere", "p": [0, 1, 0], "sc": [0.32, 0.32, 0.32], "c": "#E63946", "n": 8, "g": 1, "pv": [0, 1, 0], "anim": "bob", "sp": 0.4, "amp": 0.04 },
+        { "s": "cyl", "p": [0.03, 1, 0], "sc": [0.03, 0.48, 0.03], "c": "#3F8F6B", "n": 4, "r": [0, 0, -14], "g": 1, "pv": [0, 1, 0] }
+      ]
+    },
+    {
+      "id": "zen", "name": "Zen Garden", "desc": "Stone lanterns, dark timber and raked gravel. Very calm. Suspiciously calm.", "unlock": 6,
+      "earn": "town_planner", "trim": "#F4EFE6", "wood": "#5B3A29", "stone": "#B8B2A7", "metal": "#6B705C", "glass": "#F7E9C8", "light": "#FFD27A",
+      "ornaments": [
+        { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.24, 0.08, 0.24], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.24, 0.08, 0.24], "c": "stone", "n": 6 },
+        { "s": "box", "p": [0.78, 0, 0.66], "sc": [0.12, 0.5, 0.12], "c": "light", "e": 1 },
+        { "s": "box", "p": [-0.78, 0, 0.66], "sc": [0.12, 0.5, 0.12], "c": "light", "e": 1 },
+        { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.22, 0.36, 0.22], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.22, 0.36, 0.22], "c": "stone", "n": 6 },
+        { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.05, 0.64, 0.05], "c": "metal", "n": 4 },
+        { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.05, 0.64, 0.05], "c": "metal", "n": 4 },
+        { "s": "cone", "p": [0, 1, 0], "sc": [0.14, 0.42, 0.14], "c": "metal", "n": 6 }
+      ]
     }
   ],
   "paths": [
@@ -184,6 +295,24 @@
     },
     {
       "id": "neon", "name": "Glideway", "color": "#3A3F5C", "edge": "#7DF9FF", "width": 1, "unlock": 11, "cost": 16, "speed": 1.25
+    },
+    {
+      "id": "petals", "name": "Petal Path", "color": "#F9D5E5", "edge": "#E8A0BF", "width": 0.9, "unlock": 1, "cost": 8, "speed": 1.05, "earn": "botanical"
+    },
+    {
+      "id": "mosaic", "name": "Mosaic Walk", "color": "#E9F1F7", "edge": "#4C9F9B", "width": 0.9, "unlock": 1, "cost": 9, "speed": 1.1, "earn": "colour_riot"
+    },
+    {
+      "id": "starlight", "name": "Starlight Walk", "color": "#2E2A4F", "edge": "#FFE66D", "width": 1, "unlock": 1, "cost": 14, "speed": 1.2,
+      "earn": "all_roads"
+    },
+    {
+      "id": "golden", "name": "Golden Promenade", "color": "#F2D27A", "edge": "#C9A227", "width": 1.1, "unlock": 1, "cost": 20, "speed": 1.2,
+      "earn": "bumper_day"
+    },
+    {
+      "id": "candystripe", "name": "Candy Stripe", "color": "#FFE3EF", "edge": "#FF5DA2", "width": 0.9, "unlock": 1, "cost": 8, "speed": 1.1,
+      "earn": "task_master"
     }
   ]
 }

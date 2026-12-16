@@ -811,6 +811,41 @@
       "An unexpected envelope has arrived. It's not a bill. Probably.",
       "Lady Luck has popped by {planet}. Management, don't mess it up.",
       "A bit of good fortune! Decide what to do with it, management."
+    ] },
+    { "on": "star.earned", "lines": [
+      "A star for {planet}! '{0}' is in the bag. Somebody polish it.",
+      "'{0}': done, and that's a planet star. I'm welling up. It's the space dust.",
+      "Star earned! '{0}'. Frame it. Hang it. Point at it when guests walk past.",
+      "Another star on the planet card: '{0}'. The galaxy is taking notes.",
+      "Ladies, gentlemen and gelatinous cubes: '{0}' just earned {planet} a planet star!"
+    ] },
+    { "on": "challenge.accept", "lines": [
+      "Management has accepted the board's challenge: '{0}'. No pressure. Some pressure.",
+      "Challenge on! '{0}'. Everybody look busy.",
+      "We've taken on '{0}'. The board are watching. With biscuits.",
+      "The board set a challenge, '{0}', and management said yes before reading it. Classic.",
+      "'{0}' is go. I've put the kettle on. It's a long kettle."
+    ] },
+    { "on": "challenge.done", "lines": [
+      "Challenge complete: '{0}'! The board are delighted. They've sent a fruit basket. And money.",
+      "'{0}': smashed it. The bonus is in the bank.",
+      "We did it! '{0}'. Somebody tell the board. Loudly.",
+      "Mission accomplished: '{0}'. The board are doing a little dance. It's not good. But it's sincere.",
+      "'{0}', ticked off! Somebody fetch the board a chair, they've come over all emotional."
+    ] },
+    { "on": "awards.win", "lines": [
+      "It's awards night and {planet} is cleaning up! I may need a bigger mantelpiece.",
+      "Trophies! Actual trophies! Management, the speech, please. Keep it under an hour.",
+      "The Resort Awards are in and we won things. Plural. I'm framing my lanyard.",
+      "Awards night: done. Trophies: ours. Humility: optional.",
+      "The judges have spoken, and they said our name! Several times! Nobody else got a word in."
+    ] },
+    { "on": "awards.none", "lines": [
+      "Awards night came and went. We're 'honourably unmentioned'. Next season is ours.",
+      "No trophies tonight, folks. But the canapés were free and I took twelve.",
+      "Awards night update: the trophies went elsewhere. Our goodie bags, however, were excellent.",
+      "No awards this season. I've been told to say 'it's an honour to be nominated'. It is. Grumble.",
+      "Empty-handed at the Resort Awards. We'll be back. Possibly with a bigger buffet."
     ] }
   ]
 }

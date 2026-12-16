@@ -6,7 +6,13 @@ using UnityEngine;
 
 namespace PlanetResort.Core
 {
-    [Serializable] public class ItemSave { public int uid; public string id; public float x, y, z, yaw, h; public int variant, theme, level = 1, price = 1; }
+    [Serializable]
+    public class ItemSave
+    {
+        public int uid; public string id; public float x, y, z, yaw, h; public int variant, theme, level = 1, price = 1;
+        /// <summary>Colour scheme and theme ids (preferred over the indices, which content updates may shift).</summary>
+        public string vid, tid;
+    }
     [Serializable] public class PathSave { public int id, style; public float[] pts; }
     [Serializable] public class AdSave { public string id; public float left; }
 
@@ -47,6 +53,10 @@ namespace PlanetResort.Core
         public int[] recentStars; // the reviews the rating averages, oldest first
         public BooksSave books;
         public string[] objectivesDone; // ids; 'objective' alone breaks when the list is reordered
+        /// <summary>Planet stars earned (bit per goal), the season's awards tally and the board's challenge.</summary>
+        public int stars;
+        public AwardsSave awards;
+        public ChallengeSave challenge;
     }
 
     /// <summary>What older saves need to be read correctly.</summary>
@@ -98,6 +108,8 @@ namespace PlanetResort.Core
         // Interstitial pacing for the free game (see AdPacing), in seconds of play.
         public double lastAdPlaySeconds;
         public int interstitialsSeen;
+        /// <summary>Account-wide career: Passport stamps, statistics, daily postcards, Colour Studio designs.</summary>
+        public CareerSave career = new CareerSave();
 
         public PlanetSave Find(string planetId, bool sandbox)
         {
@@ -162,6 +174,7 @@ namespace PlanetResort.Core
             if (save.planets == null) save.planets = new PlanetSave[0];
             if (save.unlockedPlanets == null) save.unlockedPlanets = new string[0];
             if (save.ownedPacks == null) save.ownedPacks = new string[0];
+            if (save.career == null) save.career = new CareerSave();
             return true;
         }
 
@@ -172,9 +185,12 @@ namespace PlanetResort.Core
                 string dir = Path.GetDirectoryName(path);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 string tmp = path + ".tmp";
-                File.WriteAllText(tmp, Encode(save), Encoding.UTF8);
-                // Verify what actually reached the disk before trusting it.
-                if (!TryDecode(File.ReadAllText(tmp, Encoding.UTF8), out _)) { File.Delete(tmp); return false; }
+                string text = Encode(save);
+                File.WriteAllText(tmp, text, Encoding.UTF8);
+                // Verify what actually reached the disk before trusting it. Comparing it with what was written is
+                // as strict as decoding it again and far cheaper: no second JSON parse on the main thread at
+                // every autosave, which is a visible hitch on a phone once a resort is large.
+                if (!string.Equals(File.ReadAllText(tmp, Encoding.UTF8), text, StringComparison.Ordinal)) { File.Delete(tmp); return false; }
                 string b1 = path + ".bak1", b2 = path + ".bak2";
                 if (File.Exists(path))
                 {
@@ -210,16 +226,31 @@ namespace PlanetResort.Core
             return anyFile ? LoadResult.Corrupt : LoadResult.None;
         }
 
+        /// <summary>Standard CRC-32 (IEEE), table driven: about eight times faster than bit by bit on a large save.</summary>
         public static uint Crc32(string s)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(s);
+            uint[] table = CrcTable;
             uint crc = 0xFFFFFFFFu;
-            for (int i = 0; i < bytes.Length; i++)
-            {
-                crc ^= bytes[i];
-                for (int k = 0; k < 8; k++) crc = (crc & 1) != 0 ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
-            }
+            for (int i = 0; i < bytes.Length; i++) crc = table[(crc ^ bytes[i]) & 0xFF] ^ (crc >> 8);
             return ~crc;
+        }
+
+        static uint[] crcTable;
+        static uint[] CrcTable
+        {
+            get
+            {
+                if (crcTable != null) return crcTable;
+                var t = new uint[256];
+                for (uint n = 0; n < 256; n++)
+                {
+                    uint c = n;
+                    for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? (c >> 1) ^ 0xEDB88320u : c >> 1;
+                    t[n] = c;
+                }
+                return crcTable = t;
+            }
         }
     }
 }

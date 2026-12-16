@@ -1,4 +1,5 @@
 using System;
+using PlanetResort.Core;
 
 namespace PlanetResort.Game
 {
@@ -25,6 +26,18 @@ namespace PlanetResort.Game
         public static void OpenManage(string tab = null)
         {
             if (Hud.I != null) Hud.I.OpenManage(tab);
+        }
+
+        /// <summary>Opens the Resort Passport at a tab: today (daily postcard tasks), stamps or looks; optionally showing one stamp.</summary>
+        public static void OpenPassport(string tab = null, string stampId = null)
+        {
+            if (Hud.I != null) Hud.I.OpenPassport(tab, stampId);
+        }
+
+        /// <summary>Opens the Colour Studio, dressing a building in the design being edited (or none).</summary>
+        public static void OpenStudio(Placed building = null, int slot = -1)
+        {
+            if (Hud.I != null) Hud.I.OpenStudio(building, slot);
         }
 
         /// <summary>Shows a transient message, optionally with an icon and an action button (e.g. Undo).</summary>

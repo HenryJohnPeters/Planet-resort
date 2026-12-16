@@ -21,6 +21,8 @@ namespace PlanetResort.Game
         public static SaveService Saves { get; private set; }
         public static QualityManager Quality { get; private set; }
         public static Monetisation Store { get; private set; }
+        /// <summary>Account-wide progress: Passport stamps, daily postcards and Colour Studio designs.</summary>
+        public static Career Career { get; private set; }
         public static GameSession Session { get; private set; }
         public static AppState State { get; private set; } = AppState.Boot;
         /// <summary>0..1 while a planet is loading.</summary>
@@ -82,6 +84,10 @@ namespace PlanetResort.Game
             Saves = new SaveService();
             Saves.Load(Data);
             Store = new Monetisation(Saves);
+            Career = new Career(Data, Saves.Game.career);
+            Saves.Career = Career;
+            Career.SchemeChanged += OnSchemeChanged;
+            CountPlanets();
             if (FirstClass.Edition && FirstClass.Grant(Saves.Game)) Saves.SaveNow();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             // Simulated flows until a real adapter registers (see Game/Monetisation and docs/MONETISATION.md).
@@ -123,11 +129,31 @@ namespace PlanetResort.Game
             Quality.Changed += OnQualityChanged;
             Settings.Changed += OnSettingsChanged;
             OnQualityChanged();
+            ApplyRotation();
+            Application.lowMemory += OnLowMemory;
 
             UIRoot.Create(transform);
             SetState(AppState.Splash);
             StartCoroutine(LoadPlanet(Saves.Game.activePlanet, Saves.Game.activeSandbox, AppState.Menu, true));
         }
+
+        /// <summary>A Colour Studio design changed: repaint everything wearing it.</summary>
+        static void OnSchemeChanged(int slot)
+        {
+            if (Session != null && Session.Ready) Session.RepaintScheme(Data.CustomVariantIndex(slot));
+        }
+
+        /// <summary>Planets with a resort of their own (not sandbox) count towards the explorer stamps.</summary>
+        static void CountPlanets()
+        {
+            if (Career == null || Saves == null) return;
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (PlanetSave p in Saves.Game.planets) if (p != null && !p.sandbox && p.items != null && p.items.Length > 0) ids.Add(p.planetId);
+            if (Session != null && Session.Ready && !Session.Sandbox && Session.Sim.World.Items.Count > 0) ids.Add(Session.Sim.Planet.id);
+            Career.Peak(CareerStats.Planets, ids.Count);
+        }
+
+        float careerTimer;
 
         void OnQualityChanged()
         {
@@ -138,6 +164,56 @@ namespace PlanetResort.Game
         void OnSettingsChanged()
         {
             if (Session != null) Session.ApplyAccessibility();
+            if (Settings.Rotation != appliedRotation) ApplyRotation();
+        }
+
+        // ------------------------------------------------------------------ rotation, idle and battery
+
+        RotationLock appliedRotation = (RotationLock)(-1);
+        bool markInputNextFrame;
+        Coroutine rotationRoutine;
+        bool sleepAllowed;
+
+        /// <summary>Holds the screen to the orientations the player allows (Settings, Controls).</summary>
+        void ApplyRotation()
+        {
+            appliedRotation = Settings.Rotation;
+            if (!Application.isMobilePlatform) return;
+            if (rotationRoutine != null) { StopCoroutine(rotationRoutine); rotationRoutine = null; }
+            bool portrait = appliedRotation != RotationLock.Landscape, landscape = appliedRotation != RotationLock.Portrait;
+            Screen.autorotateToPortrait = portrait;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = landscape;
+            Screen.autorotateToLandscapeRight = landscape;
+            if (appliedRotation == RotationLock.Portrait) Screen.orientation = ScreenOrientation.Portrait;
+            else if (appliedRotation == RotationLock.Landscape && Screen.width < Screen.height)
+                rotationRoutine = StartCoroutine(TurnThenFollow(ScreenOrientation.LandscapeLeft));
+            else Screen.orientation = ScreenOrientation.AutoRotation;
+        }
+
+        /// <summary>Turns the screen now, then lets it follow the phone between the allowed sides.</summary>
+        IEnumerator TurnThenFollow(ScreenOrientation first)
+        {
+            Screen.orientation = first;
+            yield return null;
+            yield return null;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+            rotationRoutine = null;
+        }
+
+        /// <summary>
+        /// Rations frames when nobody is touching the screen, and after a long quiet spell lets the screen sleep
+        /// like any other app. Showcase and postcard modes are for watching, so they never count as idle.
+        /// </summary>
+        void UpdateIdle()
+        {
+            float quiet = Time.unscaledTime - TouchInput.LastInputTime;
+            bool watching = loading || State == AppState.Showcase || State == AppState.Photo || State == AppState.Splash || State == AppState.Loading;
+            Quality.SetIdle(Ergonomics.Idle(quiet, Settings.IdleSaver, watching));
+            bool sleep = Ergonomics.MaySleep(quiet, Settings.IdleSaver, watching);
+            if (sleep == sleepAllowed) return;
+            sleepAllowed = sleep;
+            Screen.sleepTimeout = sleep ? SleepTimeout.SystemSetting : SleepTimeout.NeverSleep;
         }
 
         static void SetState(AppState s)
@@ -161,6 +237,7 @@ namespace PlanetResort.Game
             {
                 Saves.Capture(Session);
                 SessionClosing?.Invoke();
+                Career.Detach();
                 Destroy(Session.gameObject);
                 Session = null;
                 yield return null;
@@ -210,6 +287,8 @@ namespace PlanetResort.Game
             session.Camera.InputEnabled = true;
             Saves.Game.activePlanet = def.id; Saves.Game.activeSandbox = sandbox;
             loading = false;
+            Career.Attach(session.Sim);
+            CountPlanets();
             SessionReady?.Invoke(session);
             if (firstBoot)
             {
@@ -372,6 +451,7 @@ namespace PlanetResort.Game
             if (Session == null || loading) return;
             string id = Session.Sim.Planet.id; bool sandbox = Session.Sandbox;
             SessionClosing?.Invoke();
+            Career.Detach();
             Destroy(Session.gameObject);
             Session = null;
             Saves.Forget(id, sandbox);
@@ -387,34 +467,94 @@ namespace PlanetResort.Game
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }
             float udt = Time.unscaledDeltaTime;
+            Settings.SaveIfDue();
+            if (markInputNextFrame)
+            {
+                // The first frame after a resume, once the clock has caught up with the time spent away.
+                markInputNextFrame = false;
+                TouchInput.MarkInput();
+            }
+            UpdateIdle();
             Quality.Tick(udt);
-            Settings.Tick(udt);
             if (Session == null || !Session.Ready) return;
             if (State == AppState.Menu || State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo)
             {
                 Session.Tick(Time.deltaTime);
                 if (State != AppState.Menu) Saves.Tick(udt, Session);
             }
+            careerTimer += udt;
+            if (careerTimer >= 0.5f)
+            {
+                careerTimer = 0f;
+                try
+                {
+                    Career.Tick(DailyPlan.Format(DateTime.Now));
+                    if (Career.Stat(CareerStats.Planets) < 1 && Session.Sim.World.Items.Count > 0) CountPlanets();
+                }
+                catch (Exception e) { Debug.LogException(e); }
+            }
         }
 
-        long pausedAtUnix;
+        /// <summary>Raised after a low-memory warning, once the game has saved and trimmed its own caches.</summary>
+        public static event Action MemoryWarning;
+        float lastMemoryWarning = -999f;
+
+        /// <summary>
+        /// iOS and Android warn before they close a game for memory. Save first, so the worst case is a quick
+        /// reload with nothing lost, then hand back everything that can be rebuilt when needed.
+        /// </summary>
+        void OnLowMemory()
+        {
+            if (Time.unscaledTime - lastMemoryWarning < 10f) return; // warnings come in bursts
+            lastMemoryWarning = Time.unscaledTime;
+            try
+            {
+                if (Session != null && Session.Ready && !loading)
+                {
+                    Saves.Capture(Session);
+                    Session.TrimMemory();
+                }
+                MemoryWarning?.Invoke();
+            }
+            catch (Exception e) { Debug.LogException(e); }
+            Resources.UnloadUnusedAssets();
+            GC.Collect();
+        }
+
+        /// <summary>When the app went into the background (Unix seconds), so takings can be paid on return. 0 = not away.</summary>
+        long backgroundedAt;
 
         void OnApplicationPause(bool paused)
         {
             // An ad keeps the game's audio paused until it closes, even if the app is resumed underneath it.
             if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
-            if (paused) Settings?.Flush();
-            if (paused && Session != null && Session.Ready) Saves.Capture(Session);
+            if (paused)
+            {
+                Settings.SaveNow();
+                if (Session != null && Session.Ready) Saves.Capture(Session);
+                // An advert or the share sheet also pauses the app; only a real trip away earns takings.
+                backgroundedAt = Monetisation.AdShowing ? 0 : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                return;
+            }
+            ReturnFromBackground();
+        }
 
-            // Time in the background earns like time with the app closed (an advert is not time away).
-            long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-            if (paused) { pausedAtUnix = Monetisation.AdShowing ? 0 : now; return; }
-            long away = pausedAtUnix > 0 ? now - pausedAtUnix : 0;
-            pausedAtUnix = 0;
-            bool inResort = State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo;
-            if (away < 60 || !inResort || Session == null) return;
-            int got = Session.CreditAway(away);
-            if (got > 0 && Hud.I != null) Hud.I.Feedback.WelcomeBack(away >= 300);
+        /// <summary>
+        /// Phones keep a backgrounded game in memory far more often than they close it, and nothing runs while
+        /// it waits. Pay the same takings a cold start would, show the welcome back card, and save at once so
+        /// a later cold start does not pay for the same hours again.
+        /// </summary>
+        void ReturnFromBackground()
+        {
+            long at = backgroundedAt;
+            backgroundedAt = 0;
+            // Coming back counts as attention: full frame rate, screen stays on. Marked again next frame, because
+            // the unscaled clock may only jump forward by the time away then, which would read as one long idle.
+            TouchInput.MarkInput();
+            markInputNextFrame = true;
+            if (at <= 0 || loading || Session == null || !Session.Ready) return;
+            double away = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - at;
+            if (Session.Resume(away) > 0) Saves.Capture(Session);
         }
 
         void OnApplicationFocus(bool focus)
@@ -424,7 +564,7 @@ namespace PlanetResort.Game
 
         void OnApplicationQuit()
         {
-            Settings?.Flush();
+            Settings.SaveNow();
             if (Session != null && Session.Ready) Saves.Capture(Session);
         }
     }

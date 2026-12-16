@@ -62,6 +62,14 @@ namespace PlanetResort.Core
         public ObjectiveDef[] Objectives;
         public EventDef[] Events;
         public RadioLine[] Radio;
+        public StampDef[] Stamps;
+        public DailyDef[] Daily;
+        public AwardDef[] Awards;
+        public string[] Rivals;
+        public ChallengeDef[] Challenges;
+        public PlanetGoals[] StarGoals;
+        /// <summary>Number of authored colour schemes; Colour Studio slots follow them in <see cref="Variants"/>.</summary>
+        public int AuthoredVariants { get; private set; }
 
         readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
         readonly Dictionary<string, int> thoughtById = new Dictionary<string, int>();
@@ -69,7 +77,7 @@ namespace PlanetResort.Core
 
         /// <summary>Names of the JSON documents under Resources/Data.</summary>
         public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature" };
-        public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events", ShipsFile = "ships";
+        public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events", ShipsFile = "ships", PassportFile = "passport", GoalsFile = "goals";
 
         /// <param name="read">Returns the JSON text for a document name, or null if missing.</param>
         public static GameData Load(Func<string, string> read)
@@ -109,6 +117,16 @@ namespace PlanetResort.Core
             d.Events = ev.events ?? new EventDef[0];
             d.Radio = ev.radio ?? new RadioLine[0];
 
+            var passport = Parse<PassportFile>(read(PassportFile)) ?? new PassportFile();
+            d.Stamps = passport.stamps ?? new StampDef[0];
+            d.Daily = passport.daily ?? new DailyDef[0];
+
+            var goals = Parse<GoalsFile>(read(GoalsFile)) ?? new GoalsFile();
+            d.Awards = goals.awards ?? new AwardDef[0];
+            d.Rivals = goals.rivals ?? new string[0];
+            d.Challenges = goals.challenges ?? new ChallengeDef[0];
+            d.StarGoals = goals.stars ?? new PlanetGoals[0];
+
             d.Index();
             return d;
         }
@@ -128,6 +146,7 @@ namespace PlanetResort.Core
                 if (b.parts == null) b.parts = new PartDef[0];
                 buildingById[b.id] = b;
             }
+            AuthoredVariants = Variants.Length;
             for (int i = 0; i < Thoughts.Length; i++) thoughtById[Thoughts[i].id] = i;
             foreach (RadioLine r in Radio) if (r != null && r.on != null) radioByKey[r.on] = r;
         }
@@ -135,9 +154,66 @@ namespace PlanetResort.Core
         public BuildingDef Building(string id) => id != null && buildingById.TryGetValue(id, out BuildingDef b) ? b : null;
         public int ThoughtIndex(string id) => thoughtById.TryGetValue(id, out int i) ? i : -1;
         public RadioLine RadioFor(string key) => radioByKey.TryGetValue(key, out RadioLine r) ? r : null;
+        /// <summary>A planet's star goals (empty if it has none).</summary>
+        public ObjectiveDef[] GoalsFor(string planetId)
+        {
+            foreach (PlanetGoals g in StarGoals) if (g != null && g.planet == planetId && g.goals != null) return g.goals;
+            return new ObjectiveDef[0];
+        }
+
         public PlanetDef Planet(string id) { foreach (PlanetDef p in Planets) if (p.id == id) return p; return Planets.Length > 0 ? Planets[0] : null; }
         public T Find<T>(T[] list, Func<T, bool> match) where T : class { foreach (T t in list) if (match(t)) return t; return null; }
         public int ThemeIndex(string id) { for (int i = 0; i < Themes.Length; i++) if (Themes[i].id == id) return i; return 0; }
+
+        /// <summary>Index of a colour scheme by id, or -1.</summary>
+        public int VariantIndex(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            for (int i = 0; i < Variants.Length; i++) if (Variants[i].id == id) return i;
+            return -1;
+        }
+
+        /// <summary>Index of a theme by id, or -1 (unlike <see cref="ThemeIndex"/>, which falls back to the first).</summary>
+        public int FindTheme(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return -1;
+            for (int i = 0; i < Themes.Length; i++) if (Themes[i].id == id) return i;
+            return -1;
+        }
+
+        public StampDef Stamp(string id) { if (id != null) foreach (StampDef s in Stamps) if (s.id == id) return s; return null; }
+
+        public const string CustomPrefix = "my";
+
+        /// <summary>
+        /// Appends the Colour Studio's slots after the authored colour schemes, once. Their colours are filled in
+        /// from the player's career (<see cref="CustomScheme"/>); a slot nobody has designed yet stays hidden.
+        /// Authored schemes keep their indices, so saves and the model cache are unaffected.
+        /// </summary>
+        public void InstallCustomVariants(int count)
+        {
+            int have = Variants.Length - AuthoredVariants;
+            if (have >= count) return;
+            var list = new List<VariantDef>(Variants);
+            for (int i = have; i < count; i++)
+            {
+                list.Add(new VariantDef
+                {
+                    id = CustomPrefix + (i + 1), name = "My colours " + (i + 1), custom = true, slot = i,
+                    primary = "#FFF7E8", secondary = "#5EC4C9", roof = "#FF7F66", accent = "#FFC94A"
+                });
+            }
+            Variants = list.ToArray();
+        }
+
+        /// <summary>The colour scheme for a Colour Studio slot (null before <see cref="InstallCustomVariants"/>).</summary>
+        public VariantDef CustomVariant(int slot)
+        {
+            int i = AuthoredVariants + slot;
+            return slot >= 0 && i < Variants.Length ? Variants[i] : null;
+        }
+
+        public int CustomVariantIndex(int slot) => AuthoredVariants + slot;
 
         /// <summary>XP needed to reach a level (1-based). Extends past the authored table so progression never stalls.</summary>
         public int XpForLevel(int level)

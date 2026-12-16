@@ -27,6 +27,8 @@ namespace PlanetResort.Game
         /// <summary>Welcome-back money granted when this session was loaded (0 if none).</summary>
         public int OfflineEarnings { get; private set; }
         public double SecondsAway { get; private set; }
+        /// <summary>The player came back to the app after it had been in the background (see <see cref="Resume"/>).</summary>
+        public event Action Returned;
 
         /// <summary>Builds the session over several frames so the splash screen keeps animating.</summary>
         public IEnumerator Load(GameData data, PlanetDef planet, PlanetSave save, bool sandbox, Camera cam, double secondsAway, Action<float> progress)
@@ -50,6 +52,9 @@ namespace PlanetResort.Game
                 if (task.IsFaulted) { Debug.LogException(task.Exception); yield break; }
             }
             Sim = task.Result;
+            // Buildings unlocked on any planet are unlocked here too (only the money has to be rebuilt).
+            if (App.Saves != null && App.Saves.Game != null) Sim.CarriedLevel = Mathf.Max(1, App.Saves.Game.bestLevel);
+            if (App.Settings != null) Sim.Challenges.Enabled = App.Settings.Challenges;
             progress?.Invoke(0.45f);
             yield return null;
 
@@ -105,17 +110,39 @@ namespace PlanetResort.Game
         }
 
         /// <summary>
-        /// Credits takings for time spent in the background: the simulation does not run there, so without this
-        /// switching apps for an hour earned nothing while closing the game for an hour earned plenty.
+        /// The app comes back from the background. Phones usually keep a game alive in memory rather than closing
+        /// it, and the simulation does not run meanwhile, so the takings a cold start would pay for the time away
+        /// are paid here too. Returns the amount (0 for a short absence).
         /// </summary>
-        public int CreditAway(double seconds)
+        public int Resume(double secondsAway)
         {
             if (!Ready || Sim == null) return 0;
-            int got = Sim.ApplyOffline(seconds, FirstClass.OfflineCapSeconds(App.Saves != null ? App.Saves.Game : null));
-            if (got <= 0) return 0;
-            SecondsAway = seconds;
-            OfflineEarnings = got;
-            return got;
+            int amount = Sim.ApplyOffline(secondsAway, FirstClass.OfflineCapSeconds(App.Saves != null ? App.Saves.Game : null));
+            if (amount <= 0) return 0;
+            SecondsAway = secondsAway;
+            OfflineEarnings = amount;
+            Returned?.Invoke();
+            return amount;
+        }
+
+        /// <summary>
+        /// The phone is short of memory: give back what can be rebuilt on demand. Path-finding fields are the
+        /// biggest such cache; the cap stays lower for the rest of the visit.
+        /// </summary>
+        public void TrimMemory()
+        {
+            if (Sim == null) return;
+            Sim.Flow.MaxFields = Mathf.Min(Sim.Flow.MaxFields, 96);
+            Sim.Flow.Trim(32);
+        }
+
+        /// <summary>A colour scheme's colours changed in place (a Colour Studio design): rebuild what wears it.</summary>
+        public void RepaintScheme(int variant)
+        {
+            if (Models == null) return;
+            Models.Invalidate(variant);
+            if (Buildings != null) Buildings.Repaint(variant);
+            if (Build != null) Build.RefreshGhost();
         }
 
         public void ApplyQuality()

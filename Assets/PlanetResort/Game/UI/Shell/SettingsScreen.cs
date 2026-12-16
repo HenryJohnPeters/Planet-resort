@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using PlanetResort.Core;
 
 namespace PlanetResort.Game
 {
@@ -18,8 +19,8 @@ namespace PlanetResort.Game
 
         Slider master, music, effects, ambience, textSize;
         Text masterValue, musicValue, effectsValue, ambienceValue, textValue;
-        ShellSegmented quality, frameRate;
-        UIToggle batterySaver, autoBattery, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions;
+        ShellSegmented quality, frameRate, rotation;
+        UIToggle batterySaver, autoBattery, idleSaver, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions, eventPopups, challenges;
         Text readout, saveStatus, saveWarning, playTime, purchaseStatus;
         UIButton firstClassButton, privacyButton;
         ScrollRect scroll;
@@ -58,7 +59,11 @@ namespace PlanetResort.Game
             });
             batterySaver = UI.Toggle(gfx, "Battery saver", s.BatterySaver, v => { App.Settings.BatterySaver = v; Commit(); });
             Hint(gfx, "30 fps and a slightly softer picture. Cooler phone, longer holiday.");
-            autoBattery = UI.Toggle(gfx, "Switch it on below 20% battery", s.AutoBatterySaver, v => { App.Settings.AutoBatterySaver = v; Commit(); });
+            autoBattery = UI.Toggle(gfx, "Switch it on when the phone saves power", s.AutoBatterySaver, v => { App.Settings.AutoBatterySaver = v; Commit(); });
+            Hint(gfx, "Below 20% battery, or while the phone's own power saver or Low Power Mode is on.");
+            idleSaver = UI.Toggle(gfx, "Rest when idle", s.IdleSaver, v => { App.Settings.IdleSaver = v; Commit(); });
+            Hint(gfx, "Nobody touching the screen? 30 fps after " + Mathf.RoundToInt(Ergonomics.IdleFpsAfter) + " seconds, and after "
+                + Mathf.RoundToInt(Ergonomics.IdleSleepAfter / 60f) + " minutes the screen may sleep as usual. One tap wakes everything.");
             RectTransform meter = UI.HStack(gfx, "Readout", 12f, 0f, TextAnchor.MiddleLeft);
             UI.Icon(meter, "speed", 36, UITheme.InkSoft).Size(36f, 36f);
             readout = UI.Line(meter, "", UITheme.Small, UITheme.InkSoft);
@@ -80,6 +85,21 @@ namespace PlanetResort.Game
                 if (v) Haptics.Light();
             });
             leftHanded = UI.Toggle(controls, "Left-handed layout", s.LeftHanded, v => { App.Settings.LeftHanded = v; Commit(); });
+            UI.Label(controls, "Screen rotation", UITheme.Body);
+            rotation = ShellSegmented.Create(controls, new[] { "Auto", "Portrait", "Landscape" }, (int)s.Rotation, i =>
+            {
+                App.Settings.Rotation = (RotationLock)Mathf.Clamp(i, 0, 2);
+                Commit();
+            });
+            Hint(controls, "Lock it to play lying down without the planet spinning round.");
+
+            // ---- Pace
+            ShellKit.SectionTitle(list, "Pace", "notifications");
+            RectTransform pace = ShellKit.Group(list);
+            eventPopups = UI.Toggle(pace, "Story events pop up", s.EventPopups, v => { App.Settings.EventPopups = v; Commit(); });
+            Hint(pace, "Off: events wait in a banner until you tap Decide. Ignored ones pass quietly.");
+            challenges = UI.Toggle(pace, "Board challenges", s.Challenges, v => { App.Settings.Challenges = v; Commit(); });
+            Hint(pace, "Optional timed goals for bonus cash. Turning them down never costs a thing.");
 
             // ---- Accessibility
             ShellKit.SectionTitle(list, "Accessibility", "accessibility_new");
@@ -91,11 +111,13 @@ namespace PlanetResort.Game
             textSize = UI.Slider(access, 0f, TextSteps, TextToStep(s.TextScale), v =>
             {
                 App.Settings.TextScale = TextMin + Mathf.RoundToInt(v) * TextStep;
+                App.Settings.TextScaleCustom = true;
                 textValue.text = Percent(App.Settings.TextScale);
                 Commit();
             }, UITheme.Coral);
             textSize.wholeNumbers = true;
             UI.Label(access, "The quick brown alien jumps over the lazy sun lounger.", UITheme.Body, UITheme.InkSoft);
+            Hint(access, "Starts at your phone's own text size, until you move the slider.");
             UI.Divider(access);
             colourBlind = UI.Toggle(access, "Colour-blind friendly build colours", s.ColourBlind, v => { App.Settings.ColourBlind = v; Commit(); });
             reduceMotion = UI.Toggle(access, "Reduce motion", s.ReduceMotion, v => { App.Settings.ReduceMotion = v; Commit(); });
@@ -181,11 +203,13 @@ namespace PlanetResort.Game
             SetVolume(ambience, ambienceValue, s.AmbienceVolume);
             quality.Set((int)s.Quality);
             frameRate.Set(s.TargetFps >= 60 ? 1 : 0);
-            batterySaver.Set(s.BatterySaver); autoBattery.Set(s.AutoBatterySaver);
+            batterySaver.Set(s.BatterySaver); autoBattery.Set(s.AutoBatterySaver); idleSaver.Set(s.IdleSaver);
+            rotation.Set((int)s.Rotation);
             snap.Set(s.SnapByDefault); confirmDemolish.Set(s.ConfirmDemolish); vibration.Set(s.Haptics); leftHanded.Set(s.LeftHanded);
             textSize.SetValueWithoutNotify(TextToStep(s.TextScale));
             textValue.text = Percent(s.TextScale);
             colourBlind.Set(s.ColourBlind); reduceMotion.Set(s.ReduceMotion); captions.Set(s.RadioCaptions);
+            eventPopups.Set(s.EventPopups); challenges.Set(s.Challenges);
             scroll.verticalNormalizedPosition = 1f;
             tick = 0f;
             RefreshPurchases();

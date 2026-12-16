@@ -16,7 +16,7 @@ environment it was built in had no Editor. What is verified, and how:
 
 | | Verified by |
 | --- | --- |
-| Simulation, construction rules, navigation, economy, saves, content, First Class rules | 113 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Simulation, construction rules, navigation, economy, saves, career and customisation, content, First Class rules, touch and screen-size rules | 159 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
 | Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings; with `-p:Sdk=true` also the Unity IAP and AdMob adapters, against signature stand-ins for those SDKs |
 | Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
 | How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |
@@ -57,13 +57,40 @@ dotnet run --project Tools/AudioCheck                                       # re
   undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.
   Raise, lower, smooth, flatten and paint the land.
 - **Content**: 38 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
-  and landmarks; 54 decorations; 22 colour schemes; 8 architectural themes with district bonuses; 4 ships;
-  7 species and 12 personalities of guest.
+  and landmarks; 54 decorations; 49 colour schemes; 10 architectural themes with district bonuses; 9 path
+  styles; 4 ships; 7 species and 12 personalities of guest.
+- **Make it yours**: a Colour Studio for designing your own colour schemes (walls, trim, roof, accent) with
+  hue/colour/light sliders, curated swatches and an "Inspire me" harmony generator; the building you start
+  from wears the design live as you tweak it, and every building wearing it follows. Designs travel to every
+  planet. Copy and paste a look, or match every building of a kind or a whole neighbourhood in one undo step.
+- **Reasons to come back**: the Resort Passport, 59 stamps across seven chapters (builder, host, tycoon,
+  designer, explorer, postcards, trophies), each unlocking colour schemes, themes, path styles, studio slots
+  or a gift; and three daily postcard tasks scaled to your level, with a streak bonus (one missed day never
+  breaks it) and one swap a day.
+- **Goals that last**: three optional star goals on every planet (30 in all); the Resort Awards at the end
+  of every five-day season, with rival resorts, prize money, trophies and the odd booby prize; optional board
+  challenges that scale with your resort and never punish a miss. Buildings unlocked on one planet are
+  unlocked on all of them. Story events and challenges never block the screen unless you want them to.
+  See `docs/GENRE_RESEARCH.md` for the research behind these.
 - **A living world**: guests with needs, money, moods, friendships, romances and rivalries; ships that land
   and take off; staff at work; birds, fish and critters; 28 events from celebrity visits to disastrous
   weddings and escaped animals; a radio DJ who comments on what is actually happening; written reviews.
 - **Management without micromanagement**: three price levels per building, holiday packages, advertising,
   one staffing policy, objectives, levels and alerts that each come with a one-tap fix. Sandbox mode.
+- **Made for phones**: every control takes taps over at least a 44 pt square, whatever size it is drawn,
+  and in tight rows of swatches each touch still goes to the one under the finger; tap and scroll thresholds
+  are a physical distance, not a pixel count; pinch zooms toward your fingers, two fingers pan, and lifting
+  one finger keeps panning; double tap and slide zooms with one thumb, and the camera menu has "Whole planet";
+  taps (and the bulldozer) pick the building drawn under the finger, roof included; sliders only slide
+  sideways, so lists still scroll over them; bottom sheets and the tall Office and Passport cards pull down to
+  close; hold the clock to pause. Cards that would run off a short landscape screen shrink to fit.
+  Tablets and unfolded foldables get a larger canvas instead of giant buttons, and the smallest text is about
+  10 pt, and text starts at the phone's own text size. Returning to the app pays the time-away takings just as
+  a cold start does (a quick look away gets a note, a proper break the welcome back card). The frame rate drops
+  to 30 when nobody is touching the screen, after ten idle minutes the screen may sleep as usual, and the
+  phone's own power saver or Low Power Mode switches on the battery saver. A low-memory warning saves the game
+  and frees what can be rebuilt. Rotation can be locked to portrait or landscape. On Android, Back at the title
+  screen asks before leaving; on iOS a drag from the bottom edge does not throw you to the home screen.
 - **Presentation**: splash and animated main menu over your own planet, tutorial that waits for real actions,
   cinematic showcase camera, follow-a-guest camera, postcard mode with sharing, adaptive quality,
   accessibility options (text size, colour-blind build colours, reduced motion, left-handed layout, captions).
@@ -82,4 +109,6 @@ dotnet run --project Tools/AudioCheck                                       # re
 | `docs/TESTING.md` | Automated checks and the manual Editor/device checklist |
 | `docs/CONTENT_GUIDE.md` | Adding buildings, planets, events and the rest |
 | `docs/MONETISATION.md` | Free vs First Class, store products, advert rules, SDK setup and the release checklist |
+| `docs/MONETISATION.md` | Design rules and how to bind an ads/store SDK |
+| `docs/GENRE_RESEARCH.md` | What players praise and criticise in Two Point Hospital and similar games, and what we did about it |
 | `THIRD_PARTY_NOTICES.md` | Bundled fonts and their licences |

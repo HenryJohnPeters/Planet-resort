@@ -23,6 +23,7 @@ namespace PlanetResort.Game
         public static readonly Color Sun = Hex("#FFC94A");          // highlights, money, stars
         public static readonly Color SunDark = Hex("#E5A91F");
         public static readonly Color Grape = Hex("#8B6FE0");        // rare / premium
+        public static readonly Color Trophy = Hex("#C9971C");       // awards, planet stars
         public static readonly Color Sky = Hex("#5AB8F0");          // info
         public static readonly Color Danger = Hex("#E5484D");
         public static readonly Color Success = Hex("#3FBF7F");
@@ -31,12 +32,19 @@ namespace PlanetResort.Game
         public static readonly Color White = Color.white;
         public static readonly Color Disabled = Hex("#B9B6AE");
 
-        // Type scale (reference resolution 1080 x 1920)
-        public const int Display = 96, H1 = 64, H2 = 48, H3 = 40, Body = 34, Small = 28, Tiny = 24;
+        // Type scale, in canvas units (1,080 across a phone's short side, so 1 unit is about 0.37 pt).
+        // Small and Tiny are the floor for anything a player has to read: about 11 pt and 10 pt on a phone.
+        public const int Display = 96, H1 = 64, H2 = 48, H3 = 40, Body = 34, Small = 30, Tiny = 27;
         // Spacing
         public const float U = 8f, Pad = 24f, PadSmall = 12f, PadLarge = 36f, Gap = 16f;
-        /// <summary>Minimum comfortable touch target.</summary>
+        /// <summary>Standard height of a control.</summary>
         public const float Touch = 104f;
+        /// <summary>
+        /// Smallest area a finger can hit reliably, in canvas units. On a phone the canvas is about 1,080 units
+        /// across, so 120 is roughly 44 pt (Apple) or 48 dp (Android). Controls drawn smaller than this get an
+        /// invisible margin that still takes the tap; see <see cref="HitArea"/>.
+        /// </summary>
+        public const float MinHit = PlanetResort.Core.Ergonomics.MinHit;
         public const float Radius = 36f, RadiusSmall = 20f;
 
         static Font regular, bold, icons;

@@ -21,8 +21,13 @@ namespace PlanetResort.Game
         HudCostButton upgrade;
         readonly HudChip[] priceChips = new HudChip[3];
         Action<int> selectVariant, selectTheme;
-        int lastGuests, lastQueue, lastVisits, lastIncome, lastTier;
+        HudChip pasteChip;
+        Image pasteDot;
+        int lastGuests, lastQueue, lastVisits, lastIncome, lastTier, lastPaste = -2;
         bool lastDistrict;
+
+        /// <summary>How far "Match nearby" reaches, in surface units (a building or two either side).</summary>
+        const float NearbyRadius = 10f;
 
         static Hud H => Hud.I;
 
@@ -30,6 +35,23 @@ namespace PlanetResort.Game
         {
             target = p;
             Show();
+        }
+
+        /// <summary>Steps aside for another sheet (the Colour Studio) without deselecting the building.</summary>
+        public void HandOff()
+        {
+            target = null; signature = null;
+            if (IsOpen) Hide();
+        }
+
+        /// <summary>Changes whenever the looks on offer change (a design made, a stamp earned), so the swatches are rebuilt.</summary>
+        static string LooksVersion()
+        {
+            Career c = App.Career;
+            if (c == null) return "";
+            int mask = 0;
+            for (int i = 0; i < Career.MaxStudioSlots; i++) if (c.SchemeReady(i)) mask |= 1 << i;
+            return c.StampCount + "." + mask;
         }
 
         protected override void Compose()
@@ -50,12 +72,13 @@ namespace PlanetResort.Game
         {
             Hud hud = H;
             if (target == null || hud == null || hud.Session == null || content == null) return;
-            string sig = target.uid + ":" + target.level + ":" + target.def.id;
+            string sig = target.uid + ":" + target.level + ":" + target.def.id + ":" + LooksVersion();
             if (sig != signature)
             {
                 signature = sig;
                 HudKit.Wipe(content);
                 selectVariant = selectTheme = null; upgrade = null; guests = queue = visits = income = upgradeNote = null;
+                pasteChip = null; pasteDot = null; lastPaste = -2;
                 clean = scenery = null; districtTag = null;
                 for (int i = 0; i < priceChips.Length; i++) priceChips[i] = null;
                 lastGuests = lastQueue = lastVisits = lastIncome = lastTier = int.MinValue;
@@ -102,11 +125,15 @@ namespace PlanetResort.Game
             HudToolButton.Create(row, "open_with", "Move", () => b.BeginMove(p), false).Button.ClickSound = null;
             HudToolButton.Create(row, "content_copy", "Duplicate", () => b.Duplicate(p), false).Button.ClickSound = null;
             HudToolButton.Create(row, "my_location", "Find", () => hud.Session.Camera.FlyTo(p.dir, p.def.IsDeco ? 10f : 16f, 0.8f), false);
+            // Removing sits apart from the everyday tools, at the far end, so a thumb reaching for Find cannot hit it.
+            RectTransform gap = UI.Rect("Gap", row);
+            LayoutElement gl = gap.Size(28f, -1f);
+            gl.flexibleWidth = 1f;
             string label = hud.Session.Sandbox ? removeWord : removeWord + " +" + Economy.Format(p.SellValue);
             HudToolButton remove = HudToolButton.Create(row, "delete", label, () => Demolish(hud, p), false);
             remove.Tint(UITheme.Danger);
             remove.Button.ClickSound = null;
-            if (hud.LeftHanded) remove.Rt.SetAsFirstSibling();
+            if (hud.LeftHanded) { remove.Rt.SetAsFirstSibling(); gap.SetSiblingIndex(1); }
             return row;
         }
 
@@ -233,16 +260,37 @@ namespace PlanetResort.Game
             {
                 RectTransform look = HudKit.VCard(list, "Look", UITheme.Paper, 16f, 0f);
                 HudKit.Header(look, "Restyle");
+                bool studio = App.Career != null;
                 if (sim.Data.Variants.Length > 1)
                 {
                     RectTransform swatches = HudStyle.Strip(look, "Colours", 2f);
-                    selectVariant = HudStyle.VariantRow(swatches, sim.Data, p.variant, false, i => b.Restyle(p, i, p.theme));
+                    selectVariant = HudStyle.VariantRow(swatches, sim.Data, p.variant, false, i => b.Restyle(p, i, p.theme), studio ? () => hud.OpenStudio(p) : (Action)null);
                 }
                 if (sim.Data.Themes.Length > 1)
                 {
                     RectTransform themes = HudStyle.Strip(look, "Themes", 8f);
                     selectTheme = HudStyle.ThemeRow(themes, sim, p.theme, false, i => b.Restyle(p, p.variant, i));
                 }
+
+                // Style tools: design a scheme, carry a look from one building to another, or tidy up a street.
+                RectTransform tools = HudStyle.Strip(look, "Tools", 8f);
+                if (studio)
+                {
+                    HudChip design = HudChip.Create(tools, "Colour Studio", "palette", () => hud.OpenStudio(p), false, UITheme.Grape);
+                    design.Button.ClickSound = Sfx.Open;
+                }
+                pasteChip = HudChip.Create(tools, "Paste look", "content_paste", () => b.PasteLook(p), false);
+                pasteChip.Button.ClickSound = null;
+                pasteDot = UI.Image(pasteChip.Rt, "Colour", UISprites.Circle, Color.white);
+                pasteDot.Size(34f, 34f);
+                pasteDot.transform.SetSiblingIndex(2);
+                HudChip copy = HudChip.Create(tools, "Copy look", "content_copy", () => b.CopyLook(p), false);
+                copy.Button.ClickSound = null;
+                HudChip every = HudChip.Create(tools, "Every " + def.name, "select_all", () => b.MatchLook(p, true), false);
+                every.Button.ClickSound = null;
+                HudChip near = HudChip.Create(tools, "Match nearby", "blur_on", () => b.MatchLook(p, false, NearbyRadius), false);
+                near.Button.ClickSound = null;
+                HudKit.Para(look, "Copy a look, then paste it onto other buildings. Every / Nearby give matching buildings this look in one go (and one Undo).", UITheme.Tiny, UITheme.InkSoft);
             }
 
             Actions(col, hud, p, "Demolish");
@@ -282,6 +330,20 @@ namespace PlanetResort.Game
                 for (int i = 0; i < priceChips.Length; i++) if (priceChips[i] != null) priceChips[i].Selected = i == p.priceTier;
             }
             if (upgrade != null) upgrade.Interactable = sim.Economy.CanAfford(p.UpgradeCost);
+            SyncPaste(hud.Session.Build, p, sim.Data);
+        }
+
+        /// <summary>"Paste look" only shows while there is a copied look that differs from this building's, with a dot in its colours.</summary>
+        void SyncPaste(BuildController b, Placed p, GameData data)
+        {
+            if (pasteChip == null) return;
+            bool show = b.HasCopiedLook && (b.CopiedVariant != p.variant || b.CopiedTheme != p.theme);
+            int key = show ? b.CopiedVariant * 64 + b.CopiedTheme : -1;
+            if (key == lastPaste) return;
+            lastPaste = key;
+            pasteChip.Rt.gameObject.SetActive(show);
+            if (show && b.CopiedVariant >= 0 && b.CopiedVariant < data.Variants.Length)
+                pasteDot.color = HudKit.ParseHex(data.Variants[b.CopiedVariant].primary, UITheme.Cream);
         }
     }
 

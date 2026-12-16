@@ -9,41 +9,101 @@ namespace PlanetResort.Game
     /// <summary>Colour-scheme swatches and theme chips, shared by the placement toolbar and the building inspector.</summary>
     public static class HudStyle
     {
-        /// <summary>Fills 'content' with one swatch per colour scheme. Returns a setter that moves the selection ring.</summary>
-        public static Action<int> VariantRow(RectTransform content, GameData data, int selected, bool onDark, Action<int> pick)
+        /// <summary>
+        /// Fills 'content' with one swatch per colour scheme: the player's own Colour Studio designs first, then
+        /// everything they can use, then the ones still to unlock (stamp or pack) as a teaser. 'create', if
+        /// given, adds a leading "design your own" cell. Returns a setter that moves the selection ring.
+        /// </summary>
+        public static Action<int> VariantRow(RectTransform content, GameData data, int selected, bool onDark, Action<int> pick, Action create = null)
         {
-            var rings = new List<GameObject>();
-            for (int i = 0; i < data.Variants.Length; i++)
+            var rings = new Dictionary<int, GameObject>();
+            Career career = App.Career;
+            if (create != null)
+            {
+                RectTransform cell = UI.Rect("Design", content);
+                cell.Size(96f, UITheme.Touch);
+                HudKit.Clickable(cell, create, Sfx.Open);
+                Image disc = UI.Image(cell, "Disc", UISprites.Circle, UITheme.Grape);
+                disc.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(80f, 80f));
+                Text brush = UI.Icon(cell, "brush", 40, UITheme.White);
+                brush.rectTransform.Pin(Mid, Mid, new Vector2(-4f, 2f), new Vector2(44f, 44f));
+                Image plus = UI.Image(cell, "Plus", UISprites.Circle, UITheme.Sun);
+                plus.rectTransform.Pin(Mid, Mid, new Vector2(26f, -26f), new Vector2(34f, 34f));
+                Text p = UI.Icon(plus.transform, "add", 28, UITheme.Ink);
+                p.rectTransform.Stretch();
+            }
+
+            var order = new List<int>();
+            for (int i = data.AuthoredVariants; i < data.Variants.Length; i++)
+            {
+                VariantDef v = data.Variants[i];
+                if (Looks.VariantLock(v) == Looks.Lock.None || i == selected) order.Add(i);
+            }
+            int authored = Mathf.Min(data.AuthoredVariants, data.Variants.Length);
+            for (int pass = 0; pass < 3; pass++)
+                for (int i = 0; i < authored; i++)
+                {
+                    Looks.Lock lk = Looks.VariantLock(data.Variants[i]);
+                    int rank = lk == Looks.Lock.None ? 0 : lk == Looks.Lock.Stamp ? 1 : 2;
+                    if (rank == pass) order.Add(i);
+                }
+
+            foreach (int i in order)
             {
                 VariantDef v = data.Variants[i];
                 int index = i;
-                bool owned = App.Store == null || App.Store.Owns(v.pack);
                 RectTransform cell = UI.Rect("Swatch " + v.id, content);
                 cell.Size(96f, UITheme.Touch);
-                HudKit.Clickable(cell, () =>
-                {
-                    if (App.Store != null && !App.Store.Owns(v.pack)) { OpenPack(v.pack, v.name); return; }
-                    pick(index);
-                });
                 Image ring = UI.Image(cell, "Ring", UISprites.Circle, onDark ? UITheme.White : UITheme.Ink);
                 ring.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(92f, 92f));
                 ring.gameObject.SetActive(i == selected);
-                rings.Add(ring.gameObject);
+                rings[i] = ring.gameObject;
                 Image roof = UI.Image(cell, "Roof", UISprites.Circle, HudKit.ParseHex(v.roof, UITheme.Coral));
                 roof.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(80f, 80f));
                 Image wall = UI.Image(cell, "Primary", UISprites.Circle, HudKit.ParseHex(v.primary, UITheme.Cream));
                 wall.rectTransform.Pin(Mid, Mid, new Vector2(0f, -7f), new Vector2(58f, 58f));
                 Image accent = UI.Image(cell, "Accent", UISprites.Circle, HudKit.ParseHex(v.accent, UITheme.Teal));
                 accent.rectTransform.Pin(Mid, Mid, new Vector2(22f, -22f), new Vector2(28f, 28f));
-                if (!owned)
+
+                Looks.Lock lk = Looks.VariantLock(v);
+                if (v.custom)
+                {
+                    // The player's own: a little brush badge.
+                    Image mark = UI.Image(cell, "Mine", UISprites.Circle, UITheme.Grape);
+                    mark.rectTransform.Pin(Mid, Mid, new Vector2(-28f, 28f), new Vector2(32f, 32f));
+                    Text m = UI.Icon(mark.transform, "brush", 22, UITheme.White);
+                    m.rectTransform.Stretch();
+                }
+                else if (lk != Looks.Lock.None)
                 {
                     Image veil = UI.Image(cell, "Locked", UISprites.Circle, UITheme.WithAlpha(UITheme.Night, 0.62f));
                     veil.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(80f, 80f));
-                    Text l = UI.Icon(cell, v.pack == FirstClass.Pack ? "workspace_premium" : "lock", 40, v.pack == FirstClass.Pack ? FirstClassUi.Gold : UITheme.White);
+                    bool firstClassOnly = lk == Looks.Lock.Pack && v.pack == FirstClass.Pack;
+                    Text l = UI.Icon(cell, lk == Looks.Lock.Stamp ? "local_activity" : firstClassOnly ? "workspace_premium" : "lock", 40, firstClassOnly ? FirstClassUi.Gold : UITheme.White);
                     l.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(40f, 40f));
                 }
+                GameObject dot = null;
+                if (Looks.IsNew(v))
+                {
+                    Image d = UI.Image(cell, "New", UISprites.Circle, UITheme.Coral);
+                    d.rectTransform.Pin(Mid, Mid, new Vector2(30f, 30f), new Vector2(22f, 22f));
+                    dot = d.gameObject;
+                }
+
+                HudKit.Clickable(cell, () =>
+                {
+                    switch (Looks.VariantLock(v))
+                    {
+                        case Looks.Lock.Pack: Looks.OpenPack(v.pack, v.name); return;
+                        case Looks.Lock.Stamp: Looks.ExplainStamp(v.earn, v.name + " colours"); return;
+                        case Looks.Lock.Empty: return;
+                    }
+                    if (career != null && !string.IsNullOrEmpty(v.earn)) career.MarkSeen(Looks.SeenKey(v));
+                    if (dot != null) dot.SetActive(false);
+                    pick(index);
+                });
             }
-            return sel => { for (int i = 0; i < rings.Count; i++) if (rings[i] != null) rings[i].SetActive(i == sel); };
+            return sel => { foreach (KeyValuePair<int, GameObject> kv in rings) if (kv.Value != null) kv.Value.SetActive(kv.Key == sel); };
         }
 
         /// <summary>Fills 'content' with one chip per architectural theme. Returns a setter for the selected chip.</summary>
@@ -51,36 +111,44 @@ namespace PlanetResort.Game
         {
             var chips = new List<HudChip>();
             ThemeDef[] themes = sim.Data.Themes;
+            Career career = App.Career;
             for (int i = 0; i < themes.Length; i++)
             {
                 ThemeDef t = themes[i];
                 int index = i;
-                bool needsPack = App.Store != null && !App.Store.Owns(t.pack);
-                bool needsLevel = !sim.Progress.Unlocked(t.unlock, sim.Sandbox);
-                string label = needsPack ? t.name + (t.pack == FirstClass.Pack ? "  ·  First Class" : "  ·  Pack") : needsLevel ? t.name + "  ·  Level " + t.unlock : t.name;
+                Looks.Lock lk = Looks.ThemeLock(t, sim);
+                string label = lk == Looks.Lock.Pack ? t.name + "  ·  " + Looks.PackWord(t.pack) : lk == Looks.Lock.Level ? t.name + "  ·  Level " + t.unlock : lk == Looks.Lock.Stamp ? t.name + "  ·  Stamp" : t.name;
+                GameObject dot = null;
                 HudChip chip = HudChip.Create(content, label, null, () =>
                 {
-                    if (App.Store != null && !App.Store.Owns(t.pack)) { OpenPack(t.pack, t.name); return; }
-                    if (!sim.Progress.Unlocked(t.unlock, sim.Sandbox))
+                    switch (Looks.ThemeLock(t, sim))
                     {
-                        Audio.Play(Sfx.Deny, 0.6f);
-                        HudUI.Toast(t.name + " unlocks at level " + t.unlock, "lock");
-                        return;
+                        case Looks.Lock.Pack: Looks.OpenPack(t.pack, t.name); return;
+                        case Looks.Lock.Level:
+                            Audio.Play(Sfx.Deny, 0.6f);
+                            HudUI.Toast(t.name + " unlocks at level " + t.unlock, "lock");
+                            return;
+                        case Looks.Lock.Stamp: Looks.ExplainStamp(t.earn, "the " + t.name + " theme"); return;
                     }
+                    if (career != null && !string.IsNullOrEmpty(t.earn)) career.MarkSeen(Looks.SeenKey(t));
+                    if (dot != null) dot.SetActive(false);
                     pick(index);
                 }, onDark, onDark ? UITheme.Sun : UITheme.Ink);
-                if (needsPack || needsLevel) chip.SetLocked(true);
+                if (lk != Looks.Lock.None) chip.SetLocked(true);
+                if (Looks.IsNew(t)) dot = NewDot(chip.Rt);
                 chip.Selected = i == selected;
                 chips.Add(chip);
             }
             return sel => { for (int i = 0; i < chips.Count; i++) if (chips[i].Rt != null) chips[i].Selected = i == sel; };
         }
 
-        /// <summary>A locked style was tapped: the First Class collection opens the First Class offer, any other pack the shop.</summary>
-        static void OpenPack(string pack, string styleName)
+        /// <summary>The little coral "new" dot on a chip's corner.</summary>
+        public static GameObject NewDot(RectTransform chip)
         {
-            if (pack == FirstClass.Pack) ShellUI.OpenFirstClass(styleName + " is part of the Grand Hotel collection, which comes only with First Class.", "palette");
-            else ShellUI.OpenShop();
+            Image d = UI.Image(chip, "New", UISprites.Circle, UITheme.Coral);
+            HudKit.Ignore(d);
+            d.rectTransform.Pin(new Vector2(1f, 1f), new Vector2(0.5f, 0.5f), new Vector2(-12f, -20f), new Vector2(22f, 22f));
+            return d.gameObject;
         }
 
         /// <summary>A horizontal scroller one touch-row tall.</summary>
@@ -101,9 +169,9 @@ namespace PlanetResort.Game
     public sealed class ToolBars : HudPart
     {
         static readonly Color Blocked = new Color(1f, 0.56f, 0.5f);
-        const string PlaceHint = "Drag the building  ·  drag the ring to turn it  ·  drag elsewhere to look around";
+        const string PlaceHint = "Drag it into place  ·  tap it to build  ·  drag the ring to turn it  ·  drag elsewhere to look around";
         const string DecoHint = "Tap the ground to plant one";
-        const string MoveHint = "Drag it to its new home  ·  drag the ring to turn it";
+        const string MoveHint = "Drag it to its new home  ·  tap it to set it down  ·  drag the ring to turn it";
 
         RectTransform stack;
         GameObject panel;
@@ -126,7 +194,7 @@ namespace PlanetResort.Game
         // Terrain
         readonly List<HudToolButton> brushButtons = new List<HudToolButton>();
         readonly List<GameObject> biomeRings = new List<GameObject>();
-        GameObject biomeRow;
+        GameObject biomeRow, sculptHint;
 
         static readonly BrushMode[] Brushes = { BrushMode.Raise, BrushMode.Lower, BrushMode.Smooth, BrushMode.Flatten, BrushMode.Paint, BrushMode.Erase };
         static readonly string[] BrushNames = { "Raise", "Lower", "Smooth", "Flatten", "Paint", "Erase" };
@@ -158,7 +226,7 @@ namespace PlanetResort.Game
             panel = null; key = null;
             status = null; confirm = null; snap = null; selectVariant = selectTheme = null;
             pathReadout = null; pathCoin = null; pathChips.Clear();
-            brushButtons.Clear(); biomeRings.Clear(); biomeRow = null;
+            brushButtons.Clear(); biomeRings.Clear(); biomeRow = null; sculptHint = null;
         }
 
         /// <summary>Shows the toolbar for the controller's current mode, rebuilding only when the tool or item changed.</summary>
@@ -361,23 +429,31 @@ namespace PlanetResort.Game
             {
                 PathStyleDef s = styles[i];
                 int index = i;
-                bool locked = !sim.Progress.Unlocked(s.unlock, sim.Sandbox);
-                HudChip chip = HudChip.Create(content, locked ? s.name + "  ·  Level " + s.unlock : s.name, null, () =>
+                Looks.Lock lk = Looks.PathLock(s, sim);
+                bool locked = lk != Looks.Lock.None;
+                string label = lk == Looks.Lock.Level ? s.name + "  ·  Level " + s.unlock : lk == Looks.Lock.Stamp ? s.name + "  ·  Stamp" : s.name;
+                GameObject dot = null;
+                HudChip chip = HudChip.Create(content, label, null, () =>
                 {
-                    if (!sim.Progress.Unlocked(s.unlock, sim.Sandbox))
+                    switch (Looks.PathLock(s, sim))
                     {
-                        Audio.Play(Sfx.Deny, 0.6f);
-                        HudUI.Toast(s.name + " unlocks at level " + s.unlock, "lock");
-                        return;
+                        case Looks.Lock.Level:
+                            Audio.Play(Sfx.Deny, 0.6f);
+                            HudUI.Toast(s.name + " unlocks at level " + s.unlock, "lock");
+                            return;
+                        case Looks.Lock.Stamp: Looks.ExplainStamp(s.earn, "the " + s.name); return;
                     }
+                    if (App.Career != null && !string.IsNullOrEmpty(s.earn)) App.Career.MarkSeen(Looks.SeenKey(s));
+                    if (dot != null) dot.SetActive(false);
                     b.BeginPath(index);
                 }, true, UITheme.Sun);
+                if (Looks.IsNew(s)) dot = HudStyle.NewDot(chip.Rt);
                 if (locked) chip.SetLocked(true);
                 else
                 {
-                    Image dot = UI.Image(chip.Rt, "Colour", UISprites.Circle, HudKit.ParseHex(s.color, UITheme.Sand));
-                    dot.Size(34f, 34f);
-                    dot.transform.SetSiblingIndex(1);
+                    Image swatch = UI.Image(chip.Rt, "Colour", UISprites.Circle, HudKit.ParseHex(s.color, UITheme.Sand));
+                    swatch.Size(34f, 34f);
+                    swatch.transform.SetSiblingIndex(1);
                 }
                 pathChips.Add(chip);
             }
@@ -422,6 +498,11 @@ namespace PlanetResort.Game
                 BrushMode mode = Brushes[i];
                 brushButtons.Add(HudToolButton.Create(brushes, BrushIcons[i], BrushNames[i], () => b.BeginSculpt(mode), true, 108f));
             }
+
+            // How to use it, in the space the biome swatches take while painting.
+            Text how = Hint(p, "Tap or drag across the land to shape it  ·  two fingers move the view");
+            how.Size(-1f, UITheme.Touch);
+            sculptHint = how.gameObject;
 
             RectTransform swatches = HudStyle.Strip(p, "Biomes", 2f);
             biomeRow = swatches.parent.parent.gameObject;
@@ -470,6 +551,7 @@ namespace PlanetResort.Game
             for (int i = 0; i < brushButtons.Count; i++) brushButtons[i].Selected = Brushes[i] == b.Brush;
             bool paint = b.Brush == BrushMode.Paint;
             if (biomeRow != null && biomeRow.activeSelf != paint) biomeRow.SetActive(paint);
+            if (sculptHint != null && sculptHint.activeSelf == paint) sculptHint.SetActive(!paint);
             for (int i = 0; i < biomeRings.Count; i++)
             {
                 bool on = Biomes[i] == b.PaintBiome;
@@ -487,7 +569,7 @@ namespace PlanetResort.Game
             LayoutElement il = info.Size(-1f, UITheme.Touch, 1f);
             il.minWidth = 0f; il.preferredWidth = 0f;
             HudKit.IconDisc(info, "delete", 64f, UITheme.Danger);
-            Text t = UI.Label(info, "Tap a building, path or plant to remove it", UITheme.Small, UITheme.White);
+            Text t = UI.Label(info, "Tap a building or path to remove it  ·  drag across plants to clear them", UITheme.Small, UITheme.White);
             t.BestFit(20);
             LayoutElement tl = t.Size(-1f, 84f, 1f);
             tl.minWidth = 0f; tl.preferredWidth = 0f;

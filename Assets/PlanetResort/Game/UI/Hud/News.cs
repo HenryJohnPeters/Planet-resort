@@ -266,10 +266,17 @@ namespace PlanetResort.Game
             HudKit.Kill(banner); banner = null; shown = null;
         }
 
+        /// <summary>Story events open their question at once unless the player asked for fewer pop-ups.</summary>
+        static bool Popups => App.Settings == null || App.Settings.EventPopups;
+
+        /// <summary>Events the player answers (as opposed to ones that play out live on the planet).</summary>
+        static bool IsChoice(EventDef d) =>
+            d != null && d.kind != "celebrity" && d.kind != "escape" && d.kind != "inspector" && d.kind != "meteor" && d.kind != "weather";
+
         void OnStarted(ActiveEvent a)
         {
             if (!hud.Playing) return;
-            if (a.awaitingChoice) QueueChoice(a);
+            if (a.awaitingChoice && Popups) QueueChoice(a);
             else { Audio.Play(Sfx.EventStart); Haptics.Light(); }
         }
 
@@ -287,6 +294,16 @@ namespace PlanetResort.Game
         {
             if (hud.EventChoice.IsOpen) hud.EventChoice.Hide();
             if (!hud.Playing || o == null || string.IsNullOrEmpty(o.text)) return;
+            // An answer gets its result card straight away. Anything the player did not ask about (an ignored
+            // question, or a live event with pop-ups off) arrives as a toast they can open if they are curious.
+            bool answered = !o.auto && IsChoice(o.def);
+            if (o.auto || (!answered && !Popups))
+            {
+                string money = o.money != 0 ? "  " + HudKit.Signed(o.money) : "";
+                string text = (o.auto ? "You let it pass: " : "") + (o.def != null ? o.def.title : "Event") + money;
+                HudUI.Toast(text, o.good ? "sentiment_satisfied" : "sentiment_dissatisfied", "Read", () => hud.EnqueueModal(() => hud.EventResult.Open(o)));
+                return;
+            }
             hud.EnqueueModal(() => hud.EventResult.Open(o));
         }
 
@@ -294,14 +311,15 @@ namespace PlanetResort.Game
         public void EnterPlay()
         {
             ActiveEvent a = sim.Events.Current;
-            if (a != null && a.awaitingChoice && !hud.EventChoice.IsOpen) QueueChoice(a);
+            if (a != null && a.awaitingChoice && Popups && !hud.EventChoice.IsOpen) QueueChoice(a);
         }
 
         public override void Tick()
         {
             if (parent == null) return;
             ActiveEvent a = sim.Events.Current;
-            if (a != null && a.awaitingChoice) a = null;
+            // A question waits in the banner whenever its card is not on screen (closed, queued or pop-ups off).
+            if (a != null && a.awaitingChoice && hud.EventChoice.IsOpen) a = null;
             if (a != shown)
             {
                 shown = a; lastKey = int.MinValue;
@@ -332,6 +350,17 @@ namespace PlanetResort.Game
         void UpdateBanner(ActiveEvent a)
         {
             int secs = Mathf.Max(0, Mathf.CeilToInt(a.timeLeft));
+            if (a.awaitingChoice)
+            {
+                int key = 1000000 + secs;
+                if (key == lastKey) return;
+                lastKey = key;
+                title.text = a.def.title;
+                detail.text = "Your call  ·  " + (secs / 60) + ":" + (secs % 60).ToString("00") + " before it passes";
+                detail.color = secs <= 10 ? UITheme.Coral : HudKit.WhiteSoft;
+                SetAction("Decide", true);
+                return;
+            }
             switch (a.def.kind)
             {
                 case "escape":
@@ -377,6 +406,11 @@ namespace PlanetResort.Game
         {
             ActiveEvent a = sim != null ? sim.Events.Current : null;
             if (a == null || !hud.Playing) return;
+            if (a.awaitingChoice)
+            {
+                if (!hud.EventChoice.IsOpen) hud.EventChoice.Open(sim, a);
+                return;
+            }
             if (a.def.kind == "celebrity")
             {
                 if (a.vip >= 0 && sim.Tourists.Alive(a.vip, a.vipId)) hud.FollowGuest(a.vip);
@@ -389,10 +423,12 @@ namespace PlanetResort.Game
         }
     }
 
-    /// <summary>"Something has happened, what do you do?" Must be answered (ignoring it counts as the last option).</summary>
+    /// <summary>
+    /// "Something has happened, what do you do?" Closing it is fine: the question waits in a banner until it
+    /// times out, and ignoring it counts as the last option.
+    /// </summary>
     public sealed class EventChoiceCard : HudModal
     {
-        public override bool Closable => false;
         ResortSim sim;
         ActiveEvent ev;
         UIBar timer;
@@ -419,6 +455,7 @@ namespace PlanetResort.Game
             RectTransform head = UI.HStack(card, "Head", 20f, 0f, TextAnchor.MiddleLeft);
             HudKit.IconDisc(head, Icons.Exists(ev.def.icon) ? ev.def.icon : "campaign", 112f, UITheme.Grape);
             HudKit.Title(head, ev.def.title, UITheme.H3, 112f);
+            UI.IconButton(head, "close", Hide, ButtonStyle.Ghost).ClickSound = Sfx.Back; // decide later, from the banner
             HudKit.Para(card, ev.def.text, UITheme.Body, UITheme.Ink);
             // The clock keeps running (at normal speed) while the card is up and silence picks the last answer, so show it.
             timerTotal = Mathf.Max(10f, ev.def.duration);
@@ -437,7 +474,7 @@ namespace PlanetResort.Game
                 HudKit.WrapLabel(b);
                 if (last) { b.SetBackground(UITheme.Sand); }
             }
-            UI.Label(card, "Time runs at normal speed while you decide. Silence counts as the last answer.", UITheme.Tiny, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
+            UI.Label(card, "Time runs on while you decide. Close this and it waits in the corner; silence counts as the last answer.", UITheme.Tiny, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
         }
 
         void Choose(int index)

@@ -33,8 +33,9 @@ count exceeds the draw budget, and then thinning is by stable hash, not by dista
 | Staggered AI | Decisions are rationed per tick; off-camera guests step at quarter rate; building upkeep and alerts run on 1–3 s timers. |
 | Abstract distant simulation | Off-camera quarter-rate stepping plus the statistical pool beyond the cap. |
 | Adaptive graphics | `QualityManager`: render scale is reduced first (UI stays native), then the tier drops; it climbs back when there is headroom. 30/60 fps option, manual tiers, battery saver (auto below 20 % charge). |
+| Memory pressure | On the OS low-memory warning the game saves, trims the path-finding cache to its 32 most recent fields (and caps it at 96 for the rest of the visit), frees building portraits when no screen shows them, then unloads unused assets. |
 | Memory | No per-frame allocations in the simulation or renderers by design; meshes for unused looks are never built; audio is generated at reduced sample rates within a fixed budget. |
-| Battery / thermal | 30 fps cap and reduced resolution in battery saver; accelerometer off; no real-time lights or shadows; all lighting per vertex so fill-rate cost is minimal. |
+| Battery / thermal | 30 fps cap and reduced resolution in battery saver; 30 fps after 40 s without a touch ("Rest when idle", on by default; Auto quality pauses its tuning meanwhile, so it neither mistakes this for slowness nor climbs tiers on frames that are easy only because they are rationed) and the screen allowed to sleep after ten idle minutes; accelerometer off; no real-time lights or shadows; all lighting per vertex so fill-rate cost is minimal. |
 
 ## Jobs, Burst and ECS — evaluation
 

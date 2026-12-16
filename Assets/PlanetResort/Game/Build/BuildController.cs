@@ -15,6 +15,8 @@ namespace PlanetResort.Game
     public sealed class BuildController : GestureHandler
     {
         public override int Priority => 10;
+        /// <summary>Tools read quick taps and strokes (tap to move the ghost, then drag it), so the one-thumb zoom waits until they close.</summary>
+        public override bool AllowsOneFingerZoom => Mode == BuildMode.None;
 
         public BuildMode Mode { get; private set; }
         public BuildingDef Def { get; private set; }
@@ -79,18 +81,79 @@ namespace PlanetResort.Game
             if (Moving == p) Cancel();
         }
 
-        /// <summary>A theme is usable once its level is reached and, for premium themes, its pack is owned.</summary>
+        /// <summary>A theme is usable once its level is reached and, for premium or Passport themes, its pack or stamp is owned.</summary>
         public bool ThemeAvailable(int theme)
         {
             if (theme < 0 || theme >= sim.Data.Themes.Length) return false;
-            ThemeDef t = sim.Data.Themes[theme];
-            return sim.Progress.Unlocked(t.unlock, sim.Sandbox) && (App.Store == null || App.Store.Owns(t.pack));
+            return Looks.ThemeLock(sim.Data.Themes[theme], sim) == Looks.Lock.None;
         }
 
         public bool VariantAvailable(int variant)
         {
             if (variant < 0 || variant >= sim.Data.Variants.Length) return false;
-            return App.Store == null || App.Store.Owns(sim.Data.Variants[variant].pack);
+            return Looks.VariantLock(sim.Data.Variants[variant]) == Looks.Lock.None;
+        }
+
+        public bool PathAvailable(int style)
+        {
+            if (style < 0 || style >= sim.Data.Paths.Length) return false;
+            return Looks.PathLock(sim.Data.Paths[style], sim) == Looks.Lock.None;
+        }
+
+        // ------------------------------------------------------------------ look tools
+
+        /// <summary>A look picked up with "Copy look", ready to paste onto other buildings.</summary>
+        public bool HasCopiedLook { get; private set; }
+        public int CopiedVariant { get; private set; }
+        public int CopiedTheme { get; private set; }
+
+        public void CopyLook(Placed p)
+        {
+            if (p == null || !p.def.tint) return;
+            HasCopiedLook = true; CopiedVariant = p.variant; CopiedTheme = p.theme;
+            Variant = p.variant; Theme = p.theme; // also the look for the next thing built
+            Audio.Play(Sfx.Toggle); Haptics.Selection();
+            // Not an undoable change, so a plain note rather than the Undo toast.
+            HudUI.Toast("Look copied. Open another building and tap Paste look", "content_copy");
+        }
+
+        public void PasteLook(Placed p)
+        {
+            if (p == null || !HasCopiedLook) return;
+            Restyle(p, CopiedVariant, CopiedTheme);
+        }
+
+        /// <summary>
+        /// Gives every building of the same kind ('sameKind') or every building within 'radius' units the look of
+        /// 'source'. One undo step. Returns how many buildings changed.
+        /// </summary>
+        public int MatchLook(Placed source, bool sameKind, float radius = 0f)
+        {
+            if (source == null || !source.def.tint) return 0;
+            var cmd = new RestyleManyCommand { toVariant = source.variant, toTheme = source.theme };
+            float R = planet.Radius;
+            foreach (Placed p in sim.World.Items)
+            {
+                if (p == source) continue;
+                if (sameKind ? p.def != source.def : SphereMath.Angle(p.dir, source.dir) * R > radius) continue;
+                cmd.Include(p);
+            }
+            if (cmd.Count == 0)
+            {
+                Deny(sameKind ? "Every " + source.def.name + " already looks like this" : "Everything nearby already looks like this");
+                return 0;
+            }
+            sim.Execute(cmd);
+            Audio.Play(Sfx.Recolor); Haptics.Success();
+            Did?.Invoke("Restyled " + cmd.Count + (cmd.Count == 1 ? " building" : " buildings"));
+            SelectionChanged?.Invoke();
+            return cmd.Count;
+        }
+
+        /// <summary>Redraws the placement ghost (its colour scheme was edited).</summary>
+        public void RefreshGhost()
+        {
+            if (Mode == BuildMode.Place || Mode == BuildMode.Move) Solve(true);
         }
 
         public Vector3 GhostDir => dir;
@@ -147,6 +210,7 @@ namespace PlanetResort.Game
         {
             EndMode();
             Mode = BuildMode.Path; PathStyle = Mathf.Clamp(style, 0, Mathf.Max(0, sim.Data.Paths.Length - 1));
+            if (!PathAvailable(PathStyle)) PathStyle = 0;
             Select(null);
             ModeChanged?.Invoke();
         }
@@ -408,7 +472,17 @@ namespace PlanetResort.Game
 
         public override bool OnTap(Vector2 pos)
         {
-            if (!planet.ScreenToSurface(pos, out Vector3 hit)) return false;
+            if (!planet.ScreenToSurface(pos, out Vector3 hit))
+            {
+                // Seen low across the planet, a tall roof stands against the sky: still pick what is drawn there.
+                if (Mode != BuildMode.None) return false;
+                Placed sky = PickOnScreen(pos);
+                if (sky == null) return false;
+                bool again = Selected == sky;
+                Select(sky);
+                if (!again) { Audio.Play(Sfx.Tap); Haptics.Selection(); }
+                return true;
+            }
             switch (Mode)
             {
                 case BuildMode.Place:
@@ -437,18 +511,18 @@ namespace PlanetResort.Game
                     return true;
 
                 case BuildMode.Bulldoze:
-                    BulldozeAt(hit);
+                    BulldozeAt(pos, hit);
                     return true;
 
                 case BuildMode.Path:
                     return true;
 
                 default:
-                    return TapSelect(hit);
+                    return TapSelect(pos, hit);
             }
         }
 
-        bool TapSelect(Vector3 hit)
+        bool TapSelect(Vector2 pos, Vector3 hit)
         {
             float alt = planet.CameraAltitude;
             // Runaway animals take priority: catching them is urgent and fun.
@@ -464,7 +538,7 @@ namespace PlanetResort.Game
                 int t = sim.Tourists.Pick(hit, Mathf.Clamp(alt * 0.035f, 0.3f, 1.2f));
                 if (t >= 0) { SelectTourist(t); Audio.Play(Sfx.Tap); Haptics.Selection(); return true; }
             }
-            Placed p = sim.World.Pick(hit, Mathf.Clamp(alt * 0.01f, 0.15f, 0.8f));
+            Placed p = PickOnScreen(pos) ?? sim.World.Pick(hit, Mathf.Clamp(alt * 0.01f, 0.15f, 0.8f));
             if (p != null)
             {
                 bool again = Selected == p;
@@ -478,11 +552,57 @@ namespace PlanetResort.Game
 
         public override bool OnLongPress(Vector2 pos)
         {
-            if (Mode != BuildMode.None || !planet.ScreenToSurface(pos, out Vector3 hit)) return false;
-            Placed p = sim.World.Pick(hit, 0.2f);
+            if (Mode != BuildMode.None) return false;
+            Placed p = PickOnScreen(pos);
+            if (p == null && planet.ScreenToSurface(pos, out Vector3 hit)) p = sim.World.Pick(hit, 0.2f);
             if (p == null) return false;
             BeginMove(p);
             return true;
+        }
+
+        /// <summary>
+        /// The building the finger is actually on, judged on screen. Each building nearby is treated as the
+        /// column it is drawn as (base to roof, footprint wide), so at a low, tilted camera a tall tower is
+        /// picked by its roof rather than by the ground behind it, and a tap a fingertip short of a small
+        /// prop still finds it. Where columns overlap, the one nearest the camera (drawn in front) wins.
+        /// 'strict' drops the fingertip of forgiveness, for taps that destroy rather than select.
+        /// </summary>
+        Placed PickOnScreen(Vector2 pos, bool strict = false)
+        {
+            Camera c = cam.Cam;
+            if (c == null) return null;
+            float finger = strict ? 0f : Mathf.Max(18f, TouchInput.Slop * 1.6f); // about 3 mm of forgiveness
+            Vector3 eye = c.transform.position, right = c.transform.right;
+            float R = planet.Radius;
+            Placed best = null; float bestScore = float.MaxValue;
+            List<Placed> items = sim.World.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                Placed p = items[i];
+                float baseR = R + p.baseHeight;
+                if (Vector3.Dot(p.dir, eye) <= baseR) continue; // over the horizon
+                Vector3 foot = p.dir * baseR;
+                Vector3 a = planet.WorldToScreen(foot);
+                if (a.z <= 0f) continue;
+                Vector3 b = planet.WorldToScreen(p.dir * (baseR + Mathf.Max(0.25f, p.def.modelHeight)));
+                if (b.z <= 0f) b = a;
+                Vector3 side = planet.WorldToScreen(foot + right * (p.def.BoundRadius * 0.75f));
+                float half = side.z > 0f ? Vector2.Distance(a, side) : 0f;
+                float d = DistanceToSegment(pos, a, b) - half;
+                if (d > finger) continue;
+                // Inside a column: nearest to the camera wins. Merely close: the closest edge wins.
+                float score = d <= 0f ? a.z : 1e6f + d;
+                if (score < bestScore) { bestScore = score; best = p; }
+            }
+            return best;
+        }
+
+        static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float len2 = ab.sqrMagnitude;
+            float t = len2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / len2) : 0f;
+            return Vector2.Distance(p, a + ab * t);
         }
 
         bool OnGhost(Vector2 screen)
@@ -678,9 +798,11 @@ namespace PlanetResort.Game
 
         // ------------------------------------------------------------------ bulldozer
 
-        void BulldozeAt(Vector3 hit)
+        void BulldozeAt(Vector2 pos, Vector3 hit)
         {
-            Placed p = sim.World.Pick(hit, 0.25f);
+            // What is drawn under the finger goes, so a tall tower at a low camera is cleared by tapping its
+            // roof. No near-miss forgiveness here: a tap on the path beside a building must not knock it down.
+            Placed p = PickOnScreen(pos, true) ?? sim.World.Pick(hit, 0.25f);
             if (p != null) { Demolish(p); return; }
             if (sim.World.Paths.Nearest(hit, 0.7f, out _, out PathEdge edge, out _))
             {

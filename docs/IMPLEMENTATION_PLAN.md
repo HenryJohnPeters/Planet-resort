@@ -76,6 +76,52 @@ inspectors, management screens, tutorial, settings and accessibility, showcase m
 postcards and sharing, procedural audio (sound effects, generative soundtrack, ambience, radio voice),
 app icon and launch logo.
 
+## Phase 5b — Customisation and retention (Done / Written)
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Career statistics, Passport stamps with cosmetic rewards, daily tasks with streaks and swaps | `Core/Career` | Done |
+| Player-designed colour schemes (8 slots), HSV maths, harmony generator, scheme names | `Core/Style`, `Core/Data/GameData.cs` | Done |
+| Saves keep look ids; batch restyle as one undo step | `Core/Sim/ResortSim.cs`, `Core/Build/Commands.cs` | Done |
+| 23 earnable colour schemes, 2 themes, 5 path styles, 50 stamps, 13 daily task templates | `Resources/Data` | Done |
+| Colour Studio sheet with live in-world preview; copy/paste look, match kind, match nearby | `Game/UI/Hud/Studio.cs`, `Inspectors.cs` | Written |
+| Resort Passport screen (today, stamps, looks), stamp celebration card, top-bar button | `Game/UI/Hud/Passport.cs` | Written |
+
+## Phase 5c — Lessons from the genre (Done / Written)
+
+Research into what players praise and criticise in Two Point Hospital and similar games is in
+`docs/GENRE_RESEARCH.md`. What came out of it:
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Planet star goals (3 per planet), Resort Awards every season, optional board challenges | `Core/Sim/Goals.cs`, `goals.json` | Done |
+| Unlocks carry over between planets; streaks forgive one missed day; ignored events resolve quietly | `Core/Sim/ResortSim.cs`, `Core/Career`, `Core/Sim/Events.cs` | Done |
+| Trophies Passport chapter (9 stamps, 4 colour schemes), challenge daily task, awards radio lines | `Resources/Data` | Done |
+| Awards ceremony card, star card, challenge banner, stars in the office and on planet cards | `Game/UI/Hud/Goals.cs`, `PlanetSelectScreen.cs` | Written |
+| Closable event questions with a Decide banner; Pace settings (event pop-ups, board challenges) | `Game/UI/Hud/News.cs`, `SettingsScreen.cs` | Written |
+
+## Phase 5d — Made for phones (Done / Written)
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Screen and touch rules in one engine-free place, with tests | `Core/Math/Ergonomics.cs`, `Tests/EditMode/MobileTests.cs` | Done |
+| 44 pt minimum touch areas on every button, toggle and slider; DPI-based tap slop for the world and the UI | `Game/UI/Kit/UI.cs`, `Game/Input/TouchInput.cs` | Written |
+| Sliders that let lists scroll over them; swipe-down-to-close bottom sheets with a grab bar | `Game/UI/Kit/UI.cs`, `Game/UI/Hud/HudKit.cs` | Written |
+| Pinch toward the fingers, two-finger pan, pan continues after a pinch, no tap/long-press dead zone | `Game/Camera/PlanetCamera.cs`, `Game/Input/TouchInput.cs` | Written |
+| Taps pick the building drawn under the finger (roofs of tall buildings at low angles) | `Game/Build/BuildController.cs` | Written |
+| Tablet and foldable canvas scaling; smallest text raised to about 10–11 pt | `Game/UI/Kit/UIRoot.cs`, `UITheme.cs` | Written |
+| Takings and welcome back on return from the background; idle 30 fps and screen sleep; rotation lock; Android Back at the title | `Game/App/App.cs`, `GameSession.cs`, `QualityManager.cs`, `SettingsScreen.cs`, `ShellUI.cs` | Written |
+| Phone power saver / Low Power Mode turns on the battery saver; text size starts at the phone's own | `Game/App/DeviceInfo.cs`, `Plugins/iOS/PRDevice.mm`, `Settings.cs` | Written |
+| Low-memory warning: save, trim path-finding fields and building portraits, unload | `Game/App/App.cs`, `Core/Nav/FlowField.cs`, `Hud.cs` | Written |
+| Player settings: Android frame pacing, resizable window, cut-out rendering; iOS deferred bottom-edge gesture, hidden status bar | `Editor/ProjectSetup.cs` | Written |
+| Finger-sized touch for chips, tool buttons and swatches (capped at half the gap in tight rows); wider Studio swatches | `Game/UI/Kit/UI.cs`, `HudKit.cs`, `Studio.cs`, `Passport.cs` | Written |
+| One-thumb zoom (double tap and slide) and a "Whole planet" camera button; bulldozer taps pick what is drawn | `Game/Input/TouchInput.cs`, `PlanetCamera.cs`, `BottomBar.cs`, `BuildController.cs` | Written |
+| Pull-down to close the Office and Passport cards; modal cards shrink to fit short screens; hold the clock to pause | `Manage.cs`, `Passport.cs`, `HudKit.cs`, `TopBar.cs` | Written |
+| Shrink-to-fit text follows the text-size setting; Passport explanations wrap instead of shrinking to 6 pt | `Game/UI/Kit/UI.cs`, `Passport.cs` | Written |
+| Mistap guards: skip tutorial asks first, Studio Revert can be undone, Demolish set apart from Find; tool hints for sculpt, bulldoze and tap-to-build | `Tutorial.cs`, `Studio.cs`, `Inspectors.cs`, `ToolBars.cs` | Written |
+| Settings sliders save once they settle and only a new text size rescans the UI; Studio repaints only the colour tracks a drag changes | `Settings.cs`, `App.cs`, `UIRoot.cs`, `Studio.cs` | Written |
+| Review fixes: Auto quality does not tune at the idle frame rate; the welcome back card keeps its own sum, so a second trip away cannot double a bonus twice; touch areas never overlap across rows of sliders; a tap that wobbles on a sheet button still clicks; a sheet reopened mid-close sits where it should; sideways strips pass up-and-down swipes to their list or sheet; roofs seen against the sky can be tapped; returning counts as attention once the clock has caught up | `QualityManager.cs`, `Feedback.cs`, `UI.cs`, `HudKit.cs`, `BuildController.cs`, `App.cs` | Written |
+
 ## Phase 6 — Production readiness (Done / Written / Open)
 
 | Item | Status |
@@ -87,7 +133,7 @@ app icon and launch logo.
 | Unity IAP 5 and AdMob (with UMP consent) adapters, compiled only when the packages are installed | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 113 unit, content-validation, construction, navigation, soak, balance, regression and First Class tests, plus a scripted player bot | Done |
+| 159 unit, content-validation, construction, navigation, soak, balance, regression, First Class, career, goals and mobile tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |

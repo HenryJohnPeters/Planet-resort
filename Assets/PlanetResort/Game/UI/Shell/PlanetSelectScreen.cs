@@ -162,6 +162,19 @@ namespace PlanetResort.Game
             UI.Label(info, def.name, UITheme.H3, UITheme.Ink, true);
             if (!string.IsNullOrEmpty(def.desc)) UI.Label(info, def.desc, UITheme.Small, UITheme.InkSoft);
             Chips(info, def);
+            if (!sandbox && unlocked)
+            {
+                // The planet's three optional star goals: a reason to come back to a world you have already built.
+                int total = App.Data.GoalsFor(def.id).Length;
+                if (total > 0)
+                {
+                    int stars = current ? session.Sim.Stars.Count : PlanetStars.CountIn(ps, total);
+                    RectTransform row = UI.HStack(info, "Stars", 10f, 0f, TextAnchor.MiddleLeft);
+                    row.Size(-1f, 48f);
+                    GoalsKit.StarRow(row, stars, total, 40);
+                    UI.Line(row, stars >= total ? "Every star earned" : stars + " of " + total + " stars", UITheme.Small, stars > 0 ? UITheme.Ink : UITheme.InkSoft, stars > 0);
+                }
+            }
 
             // Saved progress.
             string progress;

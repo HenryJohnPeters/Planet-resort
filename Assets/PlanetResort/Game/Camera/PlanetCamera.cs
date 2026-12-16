@@ -93,6 +93,14 @@ namespace PlanetResort.Game
 
         public void ZoomBy(float factor) { targetAltitude = Mathf.Clamp(targetAltitude * factor, MinAltitude, MaxAltitude); }
 
+        /// <summary>Glides out until the whole planet fits on screen: the one-tap way back from a close look.</summary>
+        public void ShowWholePlanet()
+        {
+            Interrupt();
+            StopFollow();
+            FlyTo(Focus, MaxAltitude, 0.8f);
+        }
+
         public void Follow(Func<Vector3> target, Func<bool> alive, float altitude = 9f)
         {
             followTarget = target; followAlive = alive;
@@ -217,36 +225,39 @@ namespace PlanetResort.Game
             heading = (heading - Focus * Vector3.Dot(heading, Focus)).normalized;
         }
 
+        /// <summary>The finger left on the glass after a pinch keeps panning, as in any maps app.</summary>
+        public override bool ContinuesAfterPinch => !Following;
+
+        /// <summary>
+        /// Two fingers: pinch to zoom, twist to turn, move both to pan. With real fingers the zoom is direct and
+        /// centred on the fingers, so the spot you pinch stays under them; the mouse wheel (editor) still
+        /// zooms smoothly about the middle of the screen.
+        /// </summary>
         public override bool OnTwoFinger(float pinch, float twistDegrees, Vector2 pan, Vector2 centre)
         {
             if (!Accepting) return false;
             Interrupt();
             spinSpeed = 0f;
-            if (Following && pan.sqrMagnitude > 0f) StopFollow();
-            // Two fingers sliding together drag the view, like one finger does.
-            if (pan.sqrMagnitude > 0f) Pan(pan);
+            bool fingers = TouchInput.AnyTouchDown;
+            bool anchor = fingers && !Following;
+            // The ground under the fingers' midpoint, before anything moves.
+            Vector3 under = Focus;
+            bool held = anchor && Planet.ScreenToSurface(centre - pan, out under);
+
             if (Mathf.Abs(pinch - 1f) > 1e-4f)
             {
-                float before = targetAltitude;
                 targetAltitude = Mathf.Clamp(targetAltitude / pinch, MinAltitude, MaxAltitude);
-                // Zoom about the point between the fingers (or under the mouse) rather than the screen centre:
-                // sliding the focus toward that point by the zoom ratio keeps it roughly where it was on screen.
-                if (!Following && Planet.ScreenToSurface(centre, out Vector3 anchor))
-                {
-                    float ratio = targetAltitude / Mathf.Max(before, 1e-3f);
-                    Vector3 axis = Vector3.Cross(anchor, Focus);
-                    float m = axis.magnitude;
-                    if (m > 1e-6f)
-                    {
-                        float ang = Mathf.Atan2(m, Vector3.Dot(anchor, Focus));
-                        float moved = Mathf.Clamp(ang * ratio, 0f, Mathf.PI * 0.5f) - ang;
-                        ApplyRotation(Quaternion.AngleAxis(moved * Mathf.Rad2Deg, axis / m));
-                    }
-                }
-                // Fingers on glass are direct manipulation: follow them exactly. The mouse wheel keeps its easing.
-                if (TouchInput.AnyTouchDown) Altitude = targetAltitude;
+                if (fingers) Altitude = targetAltitude; // direct manipulation: the zoom tracks the fingers exactly
             }
             if (Mathf.Abs(twistDegrees) > 0.01f) heading = Quaternion.AngleAxis(twistDegrees, Focus) * heading;
+
+            if (held)
+            {
+                // Put the ground that was under the fingers back under them (covers both pan and zoom-to-point).
+                Apply();
+                if (Planet.ScreenToSurface(centre, out Vector3 now)) RotateView(now, under);
+            }
+            else if (!fingers && pan.sqrMagnitude > 0.01f && !Following) Pan(-pan); // middle-drag in the editor
             Apply();
             return true;
         }

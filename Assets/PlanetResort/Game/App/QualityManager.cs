@@ -30,6 +30,10 @@ namespace PlanetResort.Game
         public Profile Current { get; private set; } = Medium;
         public QualityTier ActiveTier { get; private set; } = QualityTier.Medium;
         public int TargetFps { get; private set; } = 60;
+        /// <summary>Nobody has touched the screen for a while, so frames are rationed (see <see cref="Settings.IdleSaver"/>).</summary>
+        public bool Idle { get; private set; }
+        /// <summary>The frame rate actually asked for right now. Idle, a resort ticking along needs no more than 30.</summary>
+        public int FrameRate => PlanetResort.Core.Ergonomics.FrameRate(TargetFps, Idle);
         public float AverageFrameMs { get; private set; } = 16.6f;
         public bool BatterySaverActive { get; private set; }
         public event Action Changed;
@@ -85,11 +89,21 @@ namespace PlanetResort.Game
             p.renderScale = Mathf.Clamp(p.renderScale * dynamicScale, 0.55f, 1f);
             Current = p;
             TargetFps = saver ? 30 : settings.TargetFps;
-            Application.targetFrameRate = TargetFps;
+            Application.targetFrameRate = FrameRate;
             Changed?.Invoke();
         }
 
         static Profile For(QualityTier tier) => tier == QualityTier.Low ? Low : tier == QualityTier.High ? High : Medium;
+
+        /// <summary>Enters or leaves the idle frame rate. Timing history is reset so Auto quality does not mistake it for slowness.</summary>
+        public void SetIdle(bool idle)
+        {
+            if (idle == Idle) return;
+            Idle = idle;
+            Application.targetFrameRate = FrameRate;
+            AverageFrameMs = 1000f / FrameRate;
+            slowTime = fastTime = 0f;
+        }
 
         public void Tick(float unscaledDt)
         {
@@ -100,12 +114,17 @@ namespace PlanetResort.Game
             if (batteryTimer <= 0f)
             {
                 batteryTimer = 30f;
-                bool low = settings.AutoBatterySaver && SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0f && SystemInfo.batteryLevel < 0.2f;
+                bool lowBattery = SystemInfo.batteryStatus == BatteryStatus.Discharging && SystemInfo.batteryLevel >= 0f && SystemInfo.batteryLevel < 0.2f;
+                // The phone's own power saver is the player asking every app to go easy: honour it too.
+                bool low = settings.AutoBatterySaver && (lowBattery || DeviceInfo.PowerSaverOn());
                 if (low != BatterySaverActive) { BatterySaverActive = low; Reconfigure(); }
             }
 
             if (settings.Quality != QualityTier.Auto) return;
-            float target = 1000f / TargetFps;
+            // At the idle frame rate every phone looks fast: tuning now would climb tiers the device cannot
+            // hold, and the player would come back to stutter while Auto stepped down again.
+            if (Idle) { slowTime = fastTime = 0f; return; }
+            float target = 1000f / FrameRate;
             if (AverageFrameMs > target * 1.18f) { slowTime += unscaledDt; fastTime = 0f; }
             else if (AverageFrameMs < target * 1.03f) { fastTime += unscaledDt; slowTime = 0f; }
             else { slowTime = Mathf.Max(0f, slowTime - unscaledDt); fastTime = 0f; }

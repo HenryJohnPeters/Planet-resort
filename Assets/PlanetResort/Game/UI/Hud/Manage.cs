@@ -40,6 +40,8 @@ namespace PlanetResort.Game
             float height = Landscape ? Area.y - 60f : Mathf.Min(Area.y - 150f, 1760f);
             RectTransform card = HudKit.Surface(Safe, "Office", UITheme.Cream);
             card.Pin(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(cardWidth, height));
+            // A tall card's close button is a long reach for a thumb: pulling the card down also closes it.
+            SheetSwipe.Attach(card, Hide);
 
             RectTransform body = UI.VStack(card, "Body", 6f, 0f);
             body.Stretch(20f, 14f, 20f, 16f);
@@ -210,6 +212,9 @@ namespace PlanetResort.Game
                 HudKit.Stars(rrow, 0f, 48);
                 UI.Line(rrow, "No reviews yet. The galaxy holds its breath.", UITheme.Tiny, UITheme.InkSoft);
             }
+
+            // The planet's three star goals, the next Resort Awards and the board's tally.
+            GoalsKit.PlanetCard(list, sim, live);
 
             RectTransform guests = Card("Guests", 20f, 0f);
             Text now = HudKit.StatRow(guests, "groups", "Guests on the planet", "");

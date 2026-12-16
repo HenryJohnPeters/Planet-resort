@@ -40,6 +40,8 @@ namespace PlanetResort.Game
         public readonly ToastsUI Toasts = new ToastsUI();
         public readonly WorldLabels Labels = new WorldLabels();
         public readonly Thumbnails Thumbs = new Thumbnails();
+        public readonly PassportUI PassportButton = new PassportUI();
+        public readonly GoalsUI Goals = new GoalsUI();
         HudPart[] parts;
 
         // Screens.
@@ -54,6 +56,11 @@ namespace PlanetResort.Game
         public LevelUpCard LevelUp { get; private set; }
         public WelcomeBackCard Welcome { get; private set; }
         public HudConfirmCard Confirm { get; private set; }
+        public ColourStudioSheet Studio { get; private set; }
+        public PassportScreen Passport { get; private set; }
+        public StampCard StampCard { get; private set; }
+        public AwardsCard Awards { get; private set; }
+        public StarCard StarCard { get; private set; }
         HudSheet[] sheets;
         HudModal[] modals;
 
@@ -79,7 +86,7 @@ namespace PlanetResort.Game
         void Init(UIRoot root)
         {
             I = this; Root = root;
-            parts = new HudPart[] { Top, Objective, Radio, Alerts, Events, Bottom, Tools, Tutorial, Feedback, Toasts, Labels };
+            parts = new HudPart[] { Top, Objective, Radio, Alerts, Events, Bottom, Tools, Tutorial, Feedback, Toasts, Labels, PassportButton, Goals };
             foreach (HudPart p in parts) p.Attach(this);
 
             BuildMenu = UIScreen.Create<BuildMenuSheet>(root);
@@ -93,8 +100,14 @@ namespace PlanetResort.Game
             LevelUp = UIScreen.Create<LevelUpCard>(root);
             Welcome = UIScreen.Create<WelcomeBackCard>(root);
             Confirm = UIScreen.Create<HudConfirmCard>(root);
-            sheets = new HudSheet[] { BuildMenu, Inspector, Guest, CameraMenu };
-            modals = new HudModal[] { Manage, Details, EventChoice, EventResult, LevelUp, Welcome, Confirm };
+            Studio = UIScreen.Create<ColourStudioSheet>(root);
+            Passport = UIScreen.Create<PassportScreen>(root);
+            StampCard = UIScreen.Create<StampCard>(root);
+            Awards = UIScreen.Create<AwardsCard>(root);
+            StarCard = UIScreen.Create<StarCard>(root);
+            sheets = new HudSheet[] { BuildMenu, Inspector, Guest, CameraMenu, Studio };
+            modals = new HudModal[] { Manage, Details, EventChoice, EventResult, LevelUp, Welcome, Confirm, Passport, StampCard, Awards, StarCard };
+            PassportButton.Listen(App.Career);
 
             Labels.BuildView(root.WorldLayer);
             Toasts.BuildView(root.ToastLayer);
@@ -106,6 +119,7 @@ namespace PlanetResort.Game
             App.SessionReady += OnSessionReady;
             App.SessionClosing += OnSessionClosing;
             App.StateChanged += OnState;
+            App.MemoryWarning += OnMemoryWarning;
             if (App.Session != null && App.Session.Ready) OnSessionReady(App.Session);
         }
 
@@ -118,11 +132,22 @@ namespace PlanetResort.Game
             App.SessionReady -= OnSessionReady;
             App.SessionClosing -= OnSessionClosing;
             App.StateChanged -= OnState;
+            App.MemoryWarning -= OnMemoryWarning;
+            PassportButton.Stop();
             Thumbs.Dispose();
             if (I == this) I = null;
         }
 
         void MarkLayoutDirty() { layoutDirty = true; }
+
+        /// <summary>Building portraits are redrawn on demand, so free them when no sheet or card is showing one.</summary>
+        void OnMemoryWarning()
+        {
+            if (Session == null) return;
+            foreach (HudSheet s in sheets) if (s.IsOpen) return;
+            foreach (HudModal m in modals) if (m.IsOpen) return;
+            Thumbs.Bind(Session);
+        }
 
         /// <summary>
         /// Only handedness and text size change the HUD's layout. Sliders fire continuously while dragged,
@@ -167,17 +192,19 @@ namespace PlanetResort.Game
                 Top.BuildStatus(row1);
                 if (Landscape) Top.BuildClock(row1);
                 UI.Spacer(row1, 0f, 0f, true);
+                if (Landscape) PassportButton.BuildView(row1);
                 Top.BuildMenu(row1);
                 Objective.BuildView(row2, Landscape ? 660f : -1f);
-                if (!Landscape) Top.BuildClock(row2);
+                if (!Landscape) { PassportButton.BuildView(row2); Top.BuildClock(row2); }
             }
             else
             {
                 Top.BuildMenu(row1);
+                if (Landscape) PassportButton.BuildView(row1);
                 UI.Spacer(row1, 0f, 0f, true);
                 if (Landscape) Top.BuildClock(row1);
                 Top.BuildStatus(row1);
-                if (!Landscape) Top.BuildClock(row2);
+                if (!Landscape) { Top.BuildClock(row2); PassportButton.BuildView(row2); }
                 Objective.BuildView(row2, Landscape ? 660f : -1f);
             }
 
@@ -194,6 +221,7 @@ namespace PlanetResort.Game
             if (!LeftHanded) { news.SetParent(mid, false); gap.SetParent(mid, false); alerts.SetParent(mid, false); }
             else { alerts.SetParent(mid, false); gap.SetParent(mid, false); news.SetParent(mid, false); }
             Events.BuildView(news);
+            Goals.BuildView(news);
             Radio.BuildView(news);
             Alerts.BuildView(alerts);
 
@@ -284,6 +312,7 @@ namespace PlanetResort.Game
             {
                 if (BuildMenu.IsOpen) BuildMenu.Hide();
                 if (CameraMenu.IsOpen) CameraMenu.Hide();
+                if (Studio.IsOpen) Studio.Hide();
             }
         }
 
@@ -298,6 +327,13 @@ namespace PlanetResort.Game
         {
             BuildController b = Session.Build;
             bool playing = Playing;
+            if (Studio.IsOpen)
+            {
+                // The studio restyles its own building as the player designs (which lands here): leave it be.
+                // Picking anything else closes it and carries on as normal.
+                if (b.SelectedTourist < 0 && b.Selected == Studio.Target) return;
+                Studio.Hide();
+            }
             if (b.Selected != null && playing)
             {
                 if (BuildMenu.IsOpen) BuildMenu.Hide();
@@ -331,7 +367,9 @@ namespace PlanetResort.Game
             if (b.Mode != BuildMode.None) b.Cancel();
             b.Select(null);
             if (Manage.IsOpen) Manage.Hide();
+            if (Passport.IsOpen) Passport.Hide();
             if (CameraMenu.IsOpen) CameraMenu.Hide();
+            if (Studio.IsOpen) Studio.Hide();
             BuildMenu.Open(category ?? Tutorial.PreferredCategory);
         }
 
@@ -340,7 +378,43 @@ namespace PlanetResort.Game
             if (!Playing) return;
             if (BuildMenu.IsOpen) BuildMenu.Hide();
             if (CameraMenu.IsOpen) CameraMenu.Hide();
+            if (Passport.IsOpen) Passport.Hide();
             Manage.Open(tab);
+        }
+
+        /// <summary>Opens the Resort Passport at a tab (today, stamps, looks), optionally showing one stamp.</summary>
+        public void OpenPassport(string tab = null, string stampId = null)
+        {
+            if (!Playing || App.Career == null) return;
+            if (BuildMenu.IsOpen) BuildMenu.Hide();
+            if (CameraMenu.IsOpen) CameraMenu.Hide();
+            if (Manage.IsOpen) Manage.Hide();
+            Passport.Open(tab, stampId);
+        }
+
+        /// <summary>
+        /// Opens the Colour Studio, dressing 'building' (if any) in the design being edited. The building's
+        /// inspector steps aside for it and comes back when the studio closes.
+        /// </summary>
+        public void OpenStudio(Placed building, int slot = -1)
+        {
+            if (!Playing || App.Career == null) return;
+            BuildController b = Session.Build;
+            if (b.Mode != BuildMode.None) b.Cancel();
+            if (BuildMenu.IsOpen) BuildMenu.Hide();
+            if (CameraMenu.IsOpen) CameraMenu.Hide();
+            if (Manage.IsOpen) Manage.Hide();
+            if (Passport.IsOpen) Passport.Hide();
+            if (Guest.IsOpen) Guest.Hide();
+            // Only a building that takes colour schemes can wear the design; anything else just leaves the stage.
+            if (building != null && (!building.def.tint || building.def.IsDeco)) building = null;
+            if (building != null)
+            {
+                if (b.Selected != building) b.Select(building);
+                Inspector.HandOff();
+            }
+            else if (b.Selected != null || b.SelectedTourist >= 0) b.Select(null);
+            Studio.Open(building, slot);
         }
 
         /// <summary>Flies to a building and opens its inspector.</summary>
@@ -406,6 +480,7 @@ namespace PlanetResort.Game
                 if (Inspector.IsOpen) Inspector.Tick();
                 if (Guest.IsOpen) Guest.Tick();
                 if (Manage.IsOpen) Manage.Tick();
+                if (Passport.IsOpen) Passport.Tick();
             }
 
             // One celebration at a time, and never while a finger is busy on the planet.
@@ -430,7 +505,8 @@ namespace PlanetResort.Game
             ShellUI.OpenPause();
         }
 
-        float BottomInset()
+        /// <summary>How much of the bottom of the safe area the bars and any open sheet cover, in canvas units.</summary>
+        public float BottomInset()
         {
             if (Landscape || bottomStack == null) return 12f;
             float inset = Playing ? bottomStack.rect.height + 24f : 12f;

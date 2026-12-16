@@ -137,6 +137,12 @@ namespace PlanetResort.Core
         public string primary, secondary, roof, accent;
         /// <summary>Optional cosmetic pack id; empty = free for everyone.</summary>
         public string pack;
+        /// <summary>Optional Passport stamp id that unlocks this scheme; empty = no stamp needed.</summary>
+        public string earn;
+        /// <summary>A player-made scheme from the Colour Studio (one of the slots appended after the authored ones).</summary>
+        [NonSerialized] public bool custom;
+        /// <summary>Studio slot number (0-based) for custom schemes, -1 otherwise.</summary>
+        [NonSerialized] public int slot = -1;
     }
 
     /// <summary>An architectural theme: re-skins shared material slots and adds ornaments scaled to the footprint.</summary>
@@ -147,6 +153,8 @@ namespace PlanetResort.Core
         public int unlock = 1;
         /// <summary>Optional cosmetic pack id; empty = earned by levelling up.</summary>
         public string pack;
+        /// <summary>Optional Passport stamp id that unlocks this theme (on top of the level).</summary>
+        public string earn;
         public string trim, wood, stone, metal, glass, light;
         /// <summary>Ornament parts. p is in normalised footprint space: x,z in [-1,1], y in building heights.</summary>
         public PartDef[] ornaments;
@@ -300,6 +308,8 @@ namespace PlanetResort.Core
         public int unlock = 1;
         public int cost = 4; // per unit length
         public float speed = 1f;
+        /// <summary>Optional Passport stamp id that unlocks this path style (on top of the level).</summary>
+        public string earn;
     }
 
     [Serializable]
@@ -341,12 +351,100 @@ namespace PlanetResort.Core
         public float rainChance = 0.25f;
     }
 
+    /// <summary>
+    /// A Passport stamp: a lasting accomplishment across every planet. Earning one can pay a cash gift, add a
+    /// Colour Studio slot, and unlocks any colour scheme, theme or path style whose 'earn' names it.
+    /// </summary>
+    [Serializable]
+    public class StampDef
+    {
+        public string id, title, desc, icon;
+        /// <summary>builder | host | tycoon | designer | explorer | postcards</summary>
+        public string chapter;
+        /// <summary>Career statistic that must reach 'amount' (see CareerStats).</summary>
+        public string stat;
+        public double amount = 1;
+        /// <summary>Money paid into the resort being played when the stamp is earned.</summary>
+        public int cash;
+        /// <summary>Extra Colour Studio slots granted.</summary>
+        public int slots;
+        /// <summary>Hidden until earned: the card shows "???" and a hint instead.</summary>
+        public bool secret;
+        public string hint;
+    }
+
+    /// <summary>A template for one of the three daily postcard tasks.</summary>
+    [Serializable]
+    public class DailyDef
+    {
+        public string id, icon;
+        /// <summary>Task text; {0} is replaced by the amount.</summary>
+        public string text;
+        public string stat;
+        /// <summary>Target = amount + perLevel * level, rounded to a friendly number.</summary>
+        public float amount = 1f, perLevel;
+        public int minLevel = 1;
+        /// <summary>Relative chance of being picked.</summary>
+        public float weight = 1f;
+        /// <summary>Cash reward as a multiple of the level-scaled base reward.</summary>
+        public float reward = 1f;
+    }
+
     // Root containers (JsonUtility needs an object at the top level).
     [Serializable] public class BuildingFile { public BuildingDef[] buildings; }
     [Serializable] public class StyleFile { public VariantDef[] variants; public ThemeDef[] themes; public PathStyleDef[] paths; }
     [Serializable] public class PlanetFile { public PlanetDef[] planets; }
     [Serializable] public class PeopleFile { public SpeciesDef[] species; public TraitDef[] traits; public ThoughtDef[] thoughts; public ReviewTemplate[] reviews; }
+    /// <summary>One category at the end-of-season Resort Awards.</summary>
+    [Serializable]
+    public class AwardDef
+    {
+        public string id, title, icon;
+        /// <summary>rating | happy | served | profit | deco | events | improved | clean | queue | overall (see SeasonAwards).</summary>
+        public string stat;
+        /// <summary>Target = amount + perLevel * level^power, rounded to a friendly number (ratings and moods are not rounded).</summary>
+        public float amount, perLevel, power = 1f;
+        /// <summary>A joke prize: handed out (with no money) when the resort does badly, so nothing is ever lost by it.</summary>
+        public bool booby;
+        /// <summary>The prize goes to values at or below the target rather than at or above it.</summary>
+        public bool below;
+        /// <summary>Lines read out at the ceremony; {0} is a rival resort's name.</summary>
+        public string win, lose;
+        /// <summary>Prize money as a multiple of the level-scaled base prize.</summary>
+        public float cash = 1f;
+        public int xp = 40;
+        public int minLevel = 1;
+    }
+
+    /// <summary>An optional timed challenge the resort's board offers now and then. Accepting is always the player's call.</summary>
+    [Serializable]
+    public class ChallengeDef
+    {
+        public string id, title, icon;
+        /// <summary>Task text; {0} is replaced by the target.</summary>
+        public string text;
+        /// <summary>Any objective kind (see ResortSim.Measure), e.g. served, earned, deco, buildCat, happiness, rating.</summary>
+        public string kind;
+        public string target;
+        /// <summary>True: count what happens after accepting. False: reach the value (ratings, moods, crowds).</summary>
+        public bool gain = true;
+        /// <summary>Target = amount + perLevel * level^power (gains are rounded to a friendly number).</summary>
+        public float amount, perLevel, power = 1f;
+        /// <summary>In-game days allowed.</summary>
+        public float days = 1f;
+        public int minLevel = 3;
+        public float weight = 1f;
+        /// <summary>Cash reward as a multiple of the level-scaled base reward.</summary>
+        public float reward = 1f;
+    }
+
+    /// <summary>A planet's three optional star goals (shown on the planet card and in Manage).</summary>
+    [Serializable] public class PlanetGoals { public string planet; public ObjectiveDef[] goals; }
+
+    [Serializable] public class GoalsFile { public AwardDef[] awards; public string[] rivals; public ChallengeDef[] challenges; public PlanetGoals[] stars; }
+
     [Serializable] public class EconomyFile { public PackageDef[] packages; public AdDef[] ads; public LevelDef[] levels; public ObjectiveDef[] objectives; }
     [Serializable] public class ShipFile { public ShipDef[] ships; }
     [Serializable] public class EventFile { public EventDef[] events; public RadioLine[] radio; }
+    [Serializable] public class PassportFile { public StampDef[] stamps; public DailyDef[] daily; }
 }

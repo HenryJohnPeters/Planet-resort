@@ -3,13 +3,15 @@
 ```
 Assets/PlanetResort/
   Core/        PlanetResort.Core   — simulation and geometry. No scene, no MonoBehaviour, runs on plain .NET.
-    Math/      sphere maths, RNG, simplex noise
+    Math/      sphere maths, RNG, simplex noise, phone ergonomics (canvas size, touch areas, idle rules)
     Planet/    geodesic grid, terrain generation
     Mesh/      mesh buffers, primitive kit, data-driven modeller, terrain/ocean/path meshers
     Data/      content definitions and the JSON loader
     Build/     world registry, placement solver, paths, landscaping, vegetation, undo/redo commands
     Nav/       walking costs and flow fields
     Sim/       guests, ships, economy, progression, staff, weather, events, radio, alerts, ResortSim
+    Career/    account-wide progress: statistics, Passport stamps, daily postcard tasks
+    Style/     colour maths and the Colour Studio's palettes, swatches and scheme generator
     Save/      save model and crash-safe file store
   Game/        PlanetResort.Game   — everything Unity: rendering, input, audio, UI.
     App/       boot, session lifetime, settings, saves, adaptive quality, monetisation and First Class
@@ -35,6 +37,12 @@ There is nothing to set up in a scene. `App` is created by `RuntimeInitializeOnL
 `Resources/Data`, loads the save, builds the camera, UI and audio, then loads the active planet. Terrain
 generation and save restoration run on a worker thread (`ResortSim` is pure C#); views are created over a few
 frames while the splash animates. The main menu is an overlay on the player's own live planet.
+
+The numbers that make it comfortable in the hand (canvas units per screen size, the 44 pt touch minimum,
+tap slop, when a sheet closes, when the game rests) live in `Core/Math/Ergonomics.cs` so they are tested off
+engine. `UIRoot` sizes the canvas from them, `HitArea` grows small controls' raycast padding, `TouchInput`
+and the EventSystem share one physical slop, and `App` handles the idle saver, rotation lock and the takings
+paid when the app returns from the background.
 
 ## The planet as one grid
 
@@ -76,6 +84,29 @@ LRU. A guest's step is two array reads and a great-circle move.
 - Frustum culling cannot hide the far side of a sphere, so terrain chunks, buildings, vegetation and guests
   are additionally culled against the horizon.
 - The 3D view renders into a scaled buffer (`WorldCompositor`) and is presented behind a native-resolution UI.
+
+## Career and customisation
+
+`Career` (`Core/Career`) is the one account-wide object: it outlives planets, is saved inside `SaveGame`, and
+attaches to whichever `ResortSim` is loaded. It counts what the player does (from the command history and a
+few simulation events) into named statistics, earns Passport stamps when a statistic reaches a target, hands
+out three date-seeded daily tasks, and owns the Colour Studio designs. In sandbox it only tracks design work
+and never pays out.
+
+Colour Studio designs are ordinary colour schemes: `GameData.InstallCustomVariants` appends eight `VariantDef`s
+after the authored ones, and the career copies each design's colours into its slot. Editing a design
+invalidates that variant in the model cache and rebuilds every building wearing it. Saves store look ids
+(`vid`, `tid`) alongside the indexes, so content can be reordered without repainting anyone's resort.
+
+Longer-term goals live with each resort in `Core/Sim/Goals.cs`: `PlanetStars` (three goals from `goals.json`,
+a bit mask in the planet save), `SeasonAwards` (tallies the season from sim events and samples, judges it at
+the end of every fifth day, pays prizes) and `ChallengeBoard` (offers, accepts, times out on in-game time,
+pays on success, never charges for failure). All three share `ResortSim.Measure`, the same measuring stick
+as objectives, and switch off in sandbox. `ResortSim.CarriedLevel` (the best level on any planet) unlocks
+buildings across planets. The career counts trophies, stars (once per goal, ever) and challenges for stamps.
+
+`Game/Build/Looks.cs` answers "may the player use this look?" (pack, level, stamp, or an empty studio slot) for
+every picker, and `Game/UI/Hud/Studio.cs` and `Passport.cs` hold the screens.
 
 ## Saving
 

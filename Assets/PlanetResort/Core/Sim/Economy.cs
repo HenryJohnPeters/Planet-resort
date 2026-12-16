@@ -238,6 +238,8 @@ namespace PlanetResort.Core
         public event Action<int> LevelUp;
         public event Action<ObjectiveDef> ObjectiveDone;
         public event Action<Review> Reviewed;
+        /// <summary>Every departing guest's star rating, written review or not.</summary>
+        public event Action<int> Rated;
 
         readonly GameData data;
         readonly Queue<int> recentStars = new Queue<int>();
@@ -278,6 +280,7 @@ namespace PlanetResort.Core
             while (recentStars.Count > RatingWindow) starSum -= recentStars.Dequeue();
             Rating = starSum / (float)recentStars.Count;
             RatingCount++;
+            Rated?.Invoke(r.stars);
             if (!string.IsNullOrEmpty(r.text))
             {
                 Reviews.Insert(0, r);

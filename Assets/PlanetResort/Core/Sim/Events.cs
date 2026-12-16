@@ -31,6 +31,8 @@ namespace PlanetResort.Core
         public int money;
         public float rep, happy;
         public bool good;
+        /// <summary>Nobody answered in time, so the last ("ignore it") option was taken automatically.</summary>
+        public bool auto;
     }
 
     /// <summary>
@@ -47,6 +49,8 @@ namespace PlanetResort.Core
 
         public event Action<ActiveEvent> Started;
         public event Action<EventOutcome> Resolved;
+        /// <summary>The player caught one of the runaways.</summary>
+        public event Action AnimalCaught;
 
         readonly ResortSim sim;
         Rng rng;
@@ -154,7 +158,7 @@ namespace PlanetResort.Core
                     if (a.timeLeft <= 0f) { Current = null; }
                     break;
                 default:
-                    if (a.timeLeft <= 0f) Choose(a.def.choices.Length - 1); // ignoring it is always the last option
+                    if (a.timeLeft <= 0f) Resolve(a.def.choices.Length - 1, true); // ignoring it is always the last option
                     break;
             }
         }
@@ -176,21 +180,23 @@ namespace PlanetResort.Core
         }
 
         /// <summary>The player's answer to a choice event.</summary>
-        public void Choose(int index)
+        public void Choose(int index) => Resolve(index, false);
+
+        void Resolve(int index, bool auto)
         {
             ActiveEvent a = Current;
             if (a == null || a.def.choices == null || a.def.choices.Length == 0) { Current = null; return; }
-            Finish(a, Mathf.Clamp(index, 0, a.def.choices.Length - 1), true);
+            Finish(a, Mathf.Clamp(index, 0, a.def.choices.Length - 1), true, auto);
         }
 
-        void Finish(ActiveEvent a, int choice, bool allowRisk)
+        void Finish(ActiveEvent a, int choice, bool allowRisk, bool auto = false)
         {
             EventChoice c = a.def.choices[choice];
             bool backfired = allowRisk && c.risk > 0f && rng.Chance(c.risk);
-            Apply(a, c, backfired, !backfired && c.rep >= 0f && c.happy >= 0f);
+            Apply(a, c, backfired, !backfired && c.rep >= 0f && c.happy >= 0f, auto);
         }
 
-        void Apply(ActiveEvent a, EventChoice c, bool alt, bool good)
+        void Apply(ActiveEvent a, EventChoice c, bool alt, bool good, bool auto = false)
         {
             int money = alt ? c.altMoney : c.money;
             float rep = alt ? c.altRep : c.rep, happy = alt ? c.altHappy : c.happy;
@@ -210,7 +216,7 @@ namespace PlanetResort.Core
                     if (t.State[i] != TState.Free) t.Happy[i] = Mathf.Clamp(t.Happy[i] + happy, 0f, 100f);
             }
             Current = null;
-            Resolved?.Invoke(new EventOutcome { def = a.def, text = text, money = money, rep = rep, happy = happy, good = good && !alt });
+            Resolved?.Invoke(new EventOutcome { def = a.def, text = text, money = money, rep = rep, happy = happy, good = good && !alt, auto = auto });
         }
 
         // ------------------------------------------------------------------ escaped animals
@@ -272,6 +278,7 @@ namespace PlanetResort.Core
             if (pick == null) return false;
             pick.caught = true;
             if (EscapeesLeft == 0) Escapees.Clear();
+            AnimalCaught?.Invoke();
             return true;
         }
     }
