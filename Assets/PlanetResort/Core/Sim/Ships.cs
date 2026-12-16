@@ -84,7 +84,7 @@ namespace PlanetResort.Core
         public const int DayTrippers = 6;
 
         /// <summary>How many holidaymakers have heard of a resort of this level. Grows with every level-up.</summary>
-        public static float MarketSize(int level) => 14f + 16f * Mathf.Pow(Mathf.Max(1, level), 1.8f);
+        public static float MarketSize(int level) => 20f + 0.95f * Mathf.Pow(Mathf.Max(1, level), 2.6f);
 
         /// <summary>
         /// Guests who want to visit. An unreviewed resort trades on curiosity; after that one star keeps 40% of
@@ -103,11 +103,10 @@ namespace PlanetResort.Core
         }
 
         /// <summary>
-        /// Word gets around about prices: a cheap resort books up more easily (about twice the interest), a
-        /// premium one about half as easily. Bookings follow beds with diminishing returns, so this decides how
-        /// full the rooms are rather than multiplying income directly.
+        /// Word gets around about prices: a cheap resort draws about 1.7 times the interest, a premium one a little
+        /// over half. Premium therefore pays when a resort is clearly overbooked and hurts when it is not.
         /// </summary>
-        public static float PriceAppeal(float priceLevel) => Mathf.Pow(1f / Mathf.Clamp(priceLevel, 0.5f, 2f), 2f);
+        public static float PriceAppeal(float priceLevel) => Mathf.Pow(1f / Mathf.Clamp(priceLevel, 0.5f, 2f), 1.5f);
 
         public static float DemandFor(int level, float rating, float adBoost, float packageDemand, bool sandbox = false)
         {
@@ -116,12 +115,16 @@ namespace PlanetResort.Core
             return MarketSize(level) * reputation * (1f + Mathf.Max(0f, adBoost)) * Mathf.Max(0.1f, packageDemand);
         }
 
-        /// <summary>Beds that sell: nearly all of them while demand dwarfs supply, levelling off at the demand itself.</summary>
+        /// <summary>Beds that sell: nearly all of them while demand clearly exceeds supply, about the demand itself when it does not.</summary>
         public static int Bookings(int beds, float demand)
         {
             if (beds <= 0 || demand <= 0f) return 0;
-            float x = beds / demand;
-            return Mathf.Min(beds, Mathf.RoundToInt(x < 1e-3f ? beds : demand * (1f - Mathf.Exp(-x))));
+            // Smooth minimum of demand and beds: half the interest fills about half the rooms, matching interest
+            // fills about 80%, and double the interest all but fills the place. Sharp enough that advertising
+            // visibly fills spare rooms, soft enough that an overbuilt resort still has empty ones.
+            float d = demand / beds;
+            float occupancy = d / Mathf.Pow(1f + d * d * d, 1f / 3f);
+            return Mathf.Min(beds, Mathf.RoundToInt(beds * occupancy));
         }
 
         public event Action<Ship> Arriving, Landed, Departing, Gone;
@@ -130,6 +133,13 @@ namespace PlanetResort.Core
         readonly ResortSim sim;
         readonly Dictionary<int, float> portCooldown = new Dictionary<int, float>();
         readonly Dictionary<int, int> waiting = new Dictionary<int, int>();
+        /// <summary>Guests waiting at or walking to each port (refreshed every second, topped up as guests choose).</summary>
+        readonly Dictionary<int, int> load = new Dictionary<int, int>();
+
+        public int LoadAt(int portUid) => load.TryGetValue(portUid, out int n) ? n : 0;
+
+        /// <summary>Counts a guest who has just chosen this port, so others deciding in the same second see the queue grow.</summary>
+        public void NoteHeading(int portUid) => load[portUid] = LoadAt(portUid) + 1;
         float scanTimer;
         int nextId = 1;
         Rng rng;
@@ -163,14 +173,20 @@ namespace PlanetResort.Core
             if (scanTimer <= 0f)
             {
                 scanTimer = 1f;
-                waiting.Clear();
+                waiting.Clear(); load.Clear();
                 float longest = 0f; int total = 0;
                 for (int i = 0; i < t.HighWater; i++)
                 {
-                    if (t.State[i] != TState.Wait) continue;
+                    byte st = t.State[i];
+                    if (st == TState.Leave && t.Dest[i] >= 0) load[t.Dest[i]] = (load.TryGetValue(t.Dest[i], out int l) ? l : 0) + 1;
+                    if (st != TState.Wait) continue;
                     total++;
                     if (t.Timer[i] > longest) longest = t.Timer[i];
-                    if (t.Dest[i] >= 0) waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                    if (t.Dest[i] >= 0)
+                    {
+                        waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                        load[t.Dest[i]] = (load.TryGetValue(t.Dest[i], out int l2) ? l2 : 0) + 1;
+                    }
                 }
                 LongestWait = longest; WaitingTotal = total;
             }

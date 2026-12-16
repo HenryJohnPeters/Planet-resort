@@ -52,14 +52,15 @@ namespace PlanetResort.Core
         bool wasNight;
         static readonly int[] Milestones = { 10, 25, 50, 100, 200, 350, 500, 750, 1000, 1500, 2000, 3000, 5000 };
 
+        /// <param name="seedSalt">Varies the simulation's randomness (guests, ships, events) without changing the planet; 0 = default.</param>
         /// <param name="simCap">
         /// Guests the device can afford to simulate individually (0 = agentCapacity). Applied before the save is
         /// restored, so a big resort loads straight into the statistical pool instead of overloading a slow phone.
         /// </param>
-        public ResortSim(GameData data, PlanetDef planet, PlanetSave save = null, bool sandbox = false, int agentCapacity = 4096, int simCap = 0)
+        public ResortSim(GameData data, PlanetDef planet, PlanetSave save = null, bool sandbox = false, int agentCapacity = 4096, uint seedSalt = 0, int simCap = 0)
         {
             Data = data; Planet = planet;
-            uint seed = (uint)planet.seed * 7919u + 13u;
+            uint seed = (uint)planet.seed * 7919u + 13u + seedSalt * 2654435761u;
             rng = new Rng(seed);
             Terrain = new PlanetTerrain(planet);
             World = new World(data, Terrain);

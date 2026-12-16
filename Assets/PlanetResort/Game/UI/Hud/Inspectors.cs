@@ -195,6 +195,7 @@ namespace PlanetResort.Game
                     HudKit.SetPadding(chip.Rt, 8, 8, 0, 0);
                     priceChips[i] = chip;
                 }
+                HudKit.Para(price, "Cheap fills rooms and pleases everyone. Premium earns more per visit, but stings in an ordinary place and puts off bookings.", UITheme.Tiny);
             }
 
             // Upgrade

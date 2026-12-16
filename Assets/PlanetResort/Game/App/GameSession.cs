@@ -37,7 +37,7 @@ namespace PlanetResort.Game
             // an individual agent on a phone that can only afford to simulate half of them.
             int simCap = App.Quality != null ? App.Quality.Current.simCap : 0;
             // Terrain generation and save restoration are pure C#: do them off the main thread.
-            Task<ResortSim> task = Task.Run(() => new ResortSim(data, planet, save, sandbox, capacity, simCap));
+            Task<ResortSim> task = Task.Run(() => new ResortSim(data, planet, save, sandbox, capacity, simCap: simCap));
             while (!task.IsCompleted) yield return null;
             if (task.IsFaulted)
             {
@@ -45,7 +45,7 @@ namespace PlanetResort.Game
                 // A damaged planet save must never lock the player out: fall back to a fresh planet.
                 RecoveredFresh = save != null;
                 save = null;
-                task = Task.Run(() => new ResortSim(data, planet, null, sandbox, capacity, simCap));
+                task = Task.Run(() => new ResortSim(data, planet, null, sandbox, capacity, simCap: simCap));
                 while (!task.IsCompleted) yield return null;
                 if (task.IsFaulted) { Debug.LogException(task.Exception); yield break; }
             }

@@ -487,7 +487,7 @@ namespace PlanetResort.Game
         void Staff(ResortSim sim)
         {
             StaffManager staff = sim.Staff;
-            HudKit.Para(list, "Staff hire, rota and sack themselves. All you choose is how many hands are on deck.", UITheme.Tiny);
+            HudKit.Para(list, "Staff hire, rota and sack themselves, and the rota follows the crowd: a quiet resort pays a small wage bill. All you choose is how many hands each guest gets.", UITheme.Tiny);
 
             RectTransform sum = Card("Payroll", 20f, 0f);
             Text employed = HudKit.StatRow(sum, "badge", "On the payroll", "");
@@ -513,8 +513,7 @@ namespace PlanetResort.Game
                 CardHead(card, icons[i], current ? UITheme.Teal : UITheme.InkSoft, StaffManager.PolicyNames[i], out RectTransform right);
                 if (current) Tag(right, "Current", UITheme.Teal);
                 HudKit.Para(card, StaffManager.PolicyDesc[i], UITheme.Tiny);
-                float mult = i == 0 ? 0.65f : i == 1 ? 1f : 1.4f;
-                int would = staff.Required == 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(staff.Required * mult));
+                int would = staff.EmployedFor(i);
                 RectTransform facts = Facts(card);
                 Fact(facts, "badge", would + " staff");
                 Fact(facts, null, Economy.Format(would * StaffManager.WagePerStaffDay) + " a day");

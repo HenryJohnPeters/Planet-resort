@@ -145,7 +145,7 @@ Three audits (UI, graphics and performance, gameplay) were run over the written 
 - A night without a bed is penalised once, not on every attempt to find one.
 - Attractions and pools come earlier in the objectives, and Critically Acclaimed moves after Deliriously Happy.
   Saves now record completed objectives by id, and old saves are mapped through the previous order.
-- All eight play-test personas still pass. In 12 days, four of them complete three to six more objectives than before, and one completes one more.
+- All sixteen play-tests (both rounds) pass. In 12 days, CarefulBeginner, IgnoresEverything and PriceGouger complete 30 objectives instead of 23; the others are unchanged. Spendthrift still stalls on the path objective, because that persona never lays a path.
 
 **Performance** (details in `docs/PERFORMANCE.md`)
 - The flow-field cache thrash is fixed. It had kept a core busy and churned about 1 GB per 2 game-minutes at 4,000
@@ -181,6 +181,24 @@ stars) plus a controlled price-by-staffing grid, and reports anything a tester w
   guests who still have money left, so following its advice no longer hurts.
 - **New alert for departure queues**, pointing at building another landing pad.
 - **Debt advice** now explains that demolishing refunds part of the price.
+
+Round two (`Tests/EditMode/PlaytestRound2.cs`) covered every planet, every package, a 40-day campaign, save and
+load mid-game, investment payback, a pre-filled 3,600-bed resort at each device tier, and five random seeds:
+
+- **Demand now matters.** Interest in a resort was 3–4× its beds, so rooms were always full and reputation,
+  prices, packages and adverts changed nothing. The market is now sized so a growing resort sits around
+  1.3–1.5× its beds, and bookings follow a sharper curve, so adverts fill spare rooms and pricing is a choice.
+- **Start sites** are chosen for the most buildable ground with some coast in view (40–75% buildable within
+  15 units, up from 21–50%).
+- **The statistical crowd leaves at the measured rate** of the simulated crowd (walk to the pad and the wait
+  included). At the low tier, population is within 3% of a fully simulated resort (was 17% low).
+- **The last objectives are reachable.** "Practically Perfect" asked for 4.6 stars, which nobody reached in 40
+  days, blocking the final three objectives; it is now 4.3. Two slow "guests served" objectives were shortened.
+- **Guests pick the quickest way home, not the nearest pad.** In big resorts the closest small pad was besieged
+  (233-second waits, players building 100+ pads) while spaceports idled. Guests now weigh the walk against
+  the queue and ship size; at 2,100 guests 15 ports suffice and the longest wait is about 20 seconds.
+- **The staff screen shows real wages** (it still used one wage per building) and explains the policies; the
+  price buttons say what cheap and premium do.
 
 ## What "Open" means in practice
 

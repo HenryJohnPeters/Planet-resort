@@ -16,6 +16,12 @@ cd Tools/CoreTests && dotnet test --filter "Name=CarefulBeginner|Name=PriceGouge
 
 The same test sources live in `Assets/PlanetResort/Tests/EditMode` and appear in Unity's Test Runner.
 
+Automated play tests (`Tests/EditMode/Playtest.cs`, `PlaytestRound2.cs`) are explicit, so they only run when
+named. Round one: `CarefulBeginner`, `TutorialThenIdle`, `Overbuilder`, `PriceGouger`, `Spendthrift`,
+`IgnoresEverything`, `ChasesFiveStars`, `PricingAndStaffingGrid`. Round two: `EveryPlanet`, `EveryPackage`,
+`LongCampaign` (40 in-game days, about 20 minutes), `SaveLoadContinuity`, `InvestmentPayback`,
+`ThousandsOfGuests`, `MixedPortsShareTheLoad`, `SeedVariance`. Set `PR_CAMPAIGN_DAYS` to shorten the campaign. Each prints a report of what a tester would flag.
+
 What these do and do not prove:
 
 - **CoreTests** execute the real simulation: maths, grid, mesh winding for every model, content validation,

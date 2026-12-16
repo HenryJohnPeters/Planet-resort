@@ -16,11 +16,11 @@ namespace PlanetResort.Tests
     /// This tests rules and pacing only; it cannot judge how the game looks, sounds or feels in the hand.
     /// </summary>
     [Explicit, Category("Playtest")]
-    public class Playtest
+    public partial class Playtest
     {
         const float Days = 12f;
 
-        sealed class Observer
+        internal sealed class Observer
         {
             readonly ResortSim sim;
             readonly string persona;
@@ -145,7 +145,7 @@ namespace PlanetResort.Tests
         // ------------------------------------------------------------------ player behaviours
 
         /// <summary>What an attentive player does with the HUD: answer events, chase runaways, tap alert fixes.</summary>
-        static void Attentive(TestResort r, Rng rng, bool answersEvents = true, bool fixesAlerts = true)
+        internal static void Attentive(TestResort r, Rng rng, bool answersEvents = true, bool fixesAlerts = true)
         {
             ResortSim sim = r.Sim;
             ActiveEvent ev = sim.Events.Current;
@@ -157,50 +157,79 @@ namespace PlanetResort.Tests
             if (!fixesAlerts) return;
             foreach (Alert a in new List<Alert>(sim.Alerts.Active))
             {
-                if (a.buildCat != null && sim.Economy.Money > 2000) { BuildingDef d = r.Cheapest(a.buildCat); if (d != null && sim.Economy.Money > d.cost + 500) { r.Place(d, false); return; } }
+                if (a.buildCat != null && sim.Economy.Money > 2000)
+                {
+                    // The departures alert asks for "a bigger spaceport": take it at its word when affordable.
+                    // ...and otherwise save up for it rather than scattering small pads.
+                    BuildingDef d = a.id == "departures" ? r.Priciest(a.buildCat) : r.Cheapest(a.buildCat);
+                    if (d != null && sim.Economy.Money > d.cost + 500) { r.Place(d, false); return; }
+                }
                 if (a.manage == "staff") sim.SetStaffPolicy(Mathf.Min(2, sim.Staff.Policy + 1));
                 if (a.manage == "prices") foreach (Placed p in sim.World.Items) if (p.priceTier > 0) sim.SetPrice(p, p.priceTier - 1);
                 if (a.manage == "ads" && sim.Ads.Count == 0) foreach (AdDef ad in sim.Data.Ads) if (sim.StartAd(ad)) break;
             }
         }
 
-        static string Play(string persona, Action<TestResort, Observer, Rng> setup, Action<TestResort, Rng, int> everyTwentySeconds, float days = Days)
+        /// <summary>The numbers a run ended on, for tables that compare runs.</summary>
+        internal sealed class Summary
         {
-            using (var r = new TestResort())
+            public string Persona, Text;
+            public int Level, Guests, Objectives, Built, Skipped, StuckWalkers, StuckWaiters;
+            public float Happy, MinHappy, Rating, NetPerDay, LongestNegativeDays, LongestObjectiveDays;
+            public double Money;
+            public List<string> Findings;
+        }
+
+        /// <param name="step">Called every 20 simulated seconds with one bot player that lives for the whole game.</param>
+        internal static Summary PlayRun(string persona, Action<TestResort, Observer, Rng> setup, Action<TestResort, PlayerBot, Rng, int> step, float days = Days,
+            Func<TestResort> make = null, uint rngSeed = 1234u, bool samples = false)
+        {
+            using (TestResort r = make != null ? make() : new TestResort())
             {
                 var obs = new Observer(r.Sim, persona);
-                var rng = new Rng(1234u);
+                var rng = new Rng(rngSeed);
+                var bot = new PlayerBot(r);
                 setup?.Invoke(r, obs, rng);
                 int tick = 0;
-                float acc = 0f;
                 r.RunDays(days, () =>
                 {
                     obs.Minute();
-                    for (int k = 0; k < 3; k++) everyTwentySeconds?.Invoke(r, rng, tick++);
-                    acc += 60f;
+                    for (int k = 0; k < 3; k++) step?.Invoke(r, bot, rng, tick++);
                 });
                 var sb = new StringBuilder();
                 obs.Finish(sb);
-                if (persona.StartsWith("Careful"))
+                if (samples)
                 {
                     sb.AppendLine("  sample of the radio:");
                     foreach (string l in obs.Radio.Where((x, i) => i % Math.Max(1, obs.Radio.Count / 12) == 0).Take(12)) sb.AppendLine("    > " + l);
                     sb.AppendLine("  sample of written reviews:");
                     foreach (Review rv in obs.Reviews.Where(x => x.text != null).Take(8)) sb.AppendLine($"    {rv.stars}* {rv.author}: {rv.text}");
                 }
-                return sb.ToString();
+                Economy e = r.Sim.Economy;
+                return new Summary
+                {
+                    Persona = persona, Text = sb.ToString(), Level = r.Sim.Progress.Level, Guests = r.Tourists.Population,
+                    Objectives = r.Sim.Progress.ObjectiveIndex, Built = r.World.Items.Count, Skipped = bot.Skipped,
+                    StuckWalkers = obs.StuckWalkers, StuckWaiters = obs.StuckWaiters, Happy = r.Tourists.AvgHappy, MinHappy = obs.MinHappy,
+                    Rating = r.Sim.Progress.Rating, Money = e.Money, Findings = obs.Findings,
+                    NetPerDay = Economy.Sum(e.IncomeYesterday) - (Economy.Sum(e.ExpenseYesterday) - e.ExpenseYesterday[Ledger.Construction]),
+                    LongestNegativeDays = obs.LongestNegative / GameClock.DayLength, LongestObjectiveDays = obs.LongestObjectiveWait / GameClock.DayLength
+                };
             }
         }
 
-        static void Report(string text) { Console.WriteLine(text); TestContext.Progress.WriteLine(text); }
+        static string Play(string persona, Action<TestResort, Observer, Rng> setup, Action<TestResort, PlayerBot, Rng, int> step, float days = Days)
+            => PlayRun(persona, setup, step, days, null, 1234u, persona.StartsWith("Careful")).Text;
+
+        internal static void Report(string text) { Console.WriteLine(text); TestContext.Progress.WriteLine(text); }
 
         [Test]
         public void CarefulBeginner()
         {
-            Report(Play("Careful beginner: follows objectives, answers events, fixes alerts", null, (r, rng, tick) =>
+            Report(Play("Careful beginner: follows objectives, answers events, fixes alerts", null, (r, bot, rng, tick) =>
             {
-                if (tick % 1 == 0) Attentive(r, rng);
-                new PlayerBot(r).Step();
+                Attentive(r, rng);
+                bot.Step();
             }));
         }
 
@@ -224,15 +253,15 @@ namespace PlanetResort.Tests
             {
                 r.Place(r.Cheapest("port"), false);
                 while (r.Sim.Economy.Money > r.Cheapest("stay").cost) if (r.Place(r.Cheapest("stay"), false) == null) break;
-            }, (r, rng, tick) => { if (r.Sim.Clock.Time > GameClock.DayLength * 3f) Attentive(r, rng); }));
+            }, (r, bot, rng, tick) => { if (r.Sim.Clock.Time > GameClock.DayLength * 3f) Attentive(r, rng); }));
         }
 
         [Test]
         public void PriceGouger()
         {
-            Report(Play("Price gouger: careful build, every price Premium and a skeleton crew; switches back on day 6", null, (r, rng, tick) =>
+            Report(Play("Price gouger: careful build, every price Premium and a skeleton crew; switches back on day 6", null, (r, bot, rng, tick) =>
             {
-                new PlayerBot(r).Step();
+                bot.Step();
                 bool gouging = r.Sim.Clock.Time < GameClock.DayLength * 6f;
                 if (gouging)
                 {
@@ -253,7 +282,7 @@ namespace PlanetResort.Tests
                 r.Place(r.AvailableForNeed(Need.Food)[0], false);
                 var decos = r.Data.Buildings.Where(d => d.IsDeco && !d.wild && d.unlock <= 1).OrderByDescending(d => d.cost).ToList();
                 for (int i = 0; r.Sim.Economy.Money > 50 && i < 400; i++) r.Place(decos[i % decos.Count], false);
-            }, (r, rng, tick) => { if (r.Sim.Economy.Money > 1500) new PlayerBot(r).Step(); Attentive(r, rng); }));
+            }, (r, bot, rng, tick) => { if (r.Sim.Economy.Money > 900) bot.Step(); Attentive(r, rng); }));
         }
 
         /// <summary>
@@ -270,9 +299,10 @@ namespace PlanetResort.Tests
                     using (var r = new TestResort())
                     {
                         float clean = 0f; int samples = 0;
+                        var bot = new PlayerBot(r);
                         r.RunDays(10f, () =>
                         {
-                            for (int k = 0; k < 3; k++) new PlayerBot(r).Step();
+                            for (int k = 0; k < 3; k++) bot.Step();
                             r.Sim.SetStaffPolicy(staff);
                             foreach (Placed p in r.World.Items) if (p.def.price > 0 && p.priceTier != price) r.Sim.SetPrice(p, price);
                             foreach (Placed p in r.World.Items) if (!p.def.IsDeco && p.def.capacity > 0) { clean += p.cleanliness; samples++; }
@@ -291,24 +321,26 @@ namespace PlanetResort.Tests
         [Test]
         public void ChasesFiveStars()
         {
-            Report(Play("Chases five stars: careful build, then from day 5 upgrades, decorates, cheap prices and generous staff", null, (r, rng, tick) =>
+            float best = 0f;
+            Report(Play("Chases five stars: careful build, then from day 5 upgrades, decorates, cheap prices and generous staff (16 days)", null, (r, bot, rng, tick) =>
             {
                 ResortSim sim = r.Sim;
-                if (sim.Clock.Time < GameClock.DayLength * 5f) { new PlayerBot(r).Step(); Attentive(r, rng); return; }
+                if (sim.Clock.Time < GameClock.DayLength * 5f) { bot.Step(); Attentive(r, rng); return; }
                 sim.SetStaffPolicy(2);
                 foreach (Placed p in r.World.Items) if (p.def.price > 0 && p.priceTier != 0) sim.SetPrice(p, 0);
                 foreach (Placed p in new List<Placed>(r.World.Items))
                     if (!p.def.IsDeco && p.level < Placed.MaxLevel && sim.Economy.Money > p.UpgradeCost + 3000) { sim.Upgrade(p); return; }
                 if (sim.Economy.Money > 4000 && tick % 2 == 0) r.Decorate(2);
-                else new PlayerBot(r).Step();
+                else bot.Step();
                 Attentive(r, rng);
-            }));
+                if (sim.Clock.Time > GameClock.DayLength * 8f) best = Mathf.Max(best, sim.Progress.Rating);
+            }, 16f) + $"  best rating after day 8: {best:F2}\n");
         }
 
         [Test]
         public void IgnoresEverything()
         {
-            Report(Play("Ignores events and alerts: careful build but never answers anything", null, (r, rng, tick) => new PlayerBot(r).Step()));
+            Report(Play("Ignores events and alerts: careful build but never answers anything", null, (r, bot, rng, tick) => bot.Step()));
         }
     }
 }

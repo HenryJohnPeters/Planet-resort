@@ -211,7 +211,7 @@ namespace PlanetResort.Tests
             using (var r = new TestResort(level: 3)) { r.Build(30); r.Run(5f); s = r.Sim.ToSave(); }
             s.guests = 2500;
             GameData data = TestData.Data;
-            var sim = new ResortSim(data, data.Planets[0], Reload(s), false, 4096, 1200);
+            var sim = new ResortSim(data, data.Planets[0], Reload(s), false, 4096, simCap: 1200);
             try
             {
                 Assert.AreEqual(1200, sim.Tourists.SimCap);

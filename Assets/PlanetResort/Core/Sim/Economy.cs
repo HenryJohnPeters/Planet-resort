@@ -373,9 +373,9 @@ namespace PlanetResort.Core
         public static readonly string[] PolicyNames = { "Skeleton Crew", "Balanced", "Five-Star Service" };
         public static readonly string[] PolicyDesc =
         {
-            "Cheap. Things get grubby and guests notice.",
-            "Enough hands to keep everything ticking over.",
-            "Staff everywhere. Spotless, cheerful and pricey."
+            "One pair of hands per nine guests. Cheap, but service is slow, floors get grubby and guests notice.",
+            "One pair of hands per six guests. Everything ticks over nicely.",
+            "One pair of hands per four guests. Quick, spotless and cheerful, and the wage bill shows it."
         };
         public const float WagePerStaffDay = 120f;
 
@@ -399,6 +399,15 @@ namespace PlanetResort.Core
         /// A quiet resort pays a small wage bill however much has been built, so building ahead of demand never
         /// traps a player in debt; the staffing policy sets how many hands each guest gets.
         /// </summary>
+        /// <summary>How many staff a policy would employ for the current crowd and buildings (for the staff screen).</summary>
+        public int EmployedFor(int policy)
+        {
+            if (Required == 0) return 0;
+            float mult = policy <= 0 ? 0.65f : policy == 1 ? 1f : 1.4f;
+            int positions = Mathf.Max(1, Mathf.RoundToInt(Required * mult));
+            return Mathf.Clamp(Mathf.CeilToInt(Population / (6f / mult)), 1, positions);
+        }
+
         public void Recount(World w)
         {
             int need = 0;
