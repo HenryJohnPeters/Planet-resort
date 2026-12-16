@@ -53,3 +53,23 @@ Scale: a guest is 0.22 units tall, a storey is about 0.7, a small building is ab
 Thought ids referenced by code must stay within the first 32 entries of `thoughts` (reviews use a bit mask).
 Radio keys are listed by searching the code for `Radio.Say(`. Icons are Material Icons names
 (`Resources/Fonts/MaterialIconsRound.codepoints.txt`).
+
+## Planet identities
+
+Every planet owns its sky colour and its sea colour, and has signature plants no other planet uses (rocks,
+pebbles, shells and wildflowers are shared scenery). A new planet needs its own place on all three, or it reads as
+a recolour of an existing one. Check with the preview renders
+(`node render.mjs planets`) side by side before settling a palette.
+
+| Planet | Sky | Sea | Land | Signature plants |
+| --- | --- | --- | --- | --- |
+| Paradiso Prime | azure | bright cyan | lush green, golden sand | palms, puffball and umbrella trees |
+| Glacia Minor | pale ice | icy cyan | snow, sage | ice spikes, frostberries |
+| Scorchio | orange haze | jade over dark green | black sand, red rock | cacti, dragon trees, lava rock, emberthorn |
+| Candyfloss IV | pink | lilac | pink, mint | candyfloss trees, lollistalks, gumdrops |
+| Umbra Atoll | violet | electric blue over indigo | teal, purple | duskwood, glow reeds, glowcaps |
+| Mossmoor | mint | swamp green | olive moss, purple fungal glades | giant puffcaps, willows, bulrushes |
+| Aurum Vale | cornflower | slate teal | gold, crimson | amberleaf, crimson maples, golden grass |
+| Petalia | lemon | cobalt | lime, white petals | pink and white blossom, tulips, bamboo |
+| Coralline Reach | aqua | aqua over deep cyan | coral, peach, cream | branch coral, sea fans, anemones, brain coral |
+| Selenia | steel grey | ink | grey regolith, gold stardust | moonflowers, silverbark, stardust crystals |

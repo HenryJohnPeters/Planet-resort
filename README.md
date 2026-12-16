@@ -50,7 +50,8 @@ dotnet run --project Tools/AudioCheck                                       # re
 ## What is in the game
 
 - **The planet**: a seamless geodesic sphere with continents, beaches, mountains, forests, ice caps, a living
-  sea with shore foam, atmosphere, local day/night, drifting weather and seven planets to unlock.
+  sea with shore foam, atmosphere, local day/night, drifting weather and ten planets to unlock (five of them
+  in the optional Frontier Worlds expansion).
 - **Construction**: drag to place, a handle for free 360° rotation, optional snapping that aligns to
   neighbours and faces paths, automatic ground levelling, move, duplicate, recolour, retheme, upgrade, and
   undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.

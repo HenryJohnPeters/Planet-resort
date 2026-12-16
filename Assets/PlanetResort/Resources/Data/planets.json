@@ -20,7 +20,7 @@
       "unlock": 6, "cost": 30000, "seed": 23, "radius": 40, "sea": 0, "continentFreq": 1.3, "mountain": 3.6, "roughness": 1.2, "snowLat": 0.42,
       "dryness": 0.18, "exoticAmount": 0, "startMoney": 20000, "rainChance": 0.35, "deep": "#2C6A8C", "shallow": "#BFD6DC", "beach": "#DCE4E6",
       "meadow": "#9CCFB4", "forest": "#5E9F92", "dry": "#C3CBB0", "rock": "#8E97A6", "snow": "#F7FBFF", "exotic": "#B8E0FF", "water": "#9BEAF0",
-      "waterDeep": "#2B7CA6", "foam": "#FFFFFF", "atmosphere": "#BFE9FF", "skyDay": "#9BD3F2", "skyNight": "#0A1230", "sun": "#F4F8FF", "cloud": "#FFFFFF",
+      "waterDeep": "#2B7CA6", "foam": "#FFFFFF", "atmosphere": "#BFE9FF", "skyDay": "#B6DEF2", "skyNight": "#0A1230", "sun": "#F4F8FF", "cloud": "#FFFFFF",
       "vegetation": [
         { "biome": "beach", "items": ["wild_pebbles", "wild_snow_rock", "wild_dead_tree"], "density": 0.05 },
         { "biome": "meadow", "items": ["wild_pine", "wild_snow_bush", "wild_flowers_blue", "wild_rock", "wild_pine_snowy", "wild_pine"], "density": 0.18 },
@@ -33,13 +33,13 @@
     {
       "id": "scorchio", "name": "Scorchio", "desc": "Black sand, red dunes and the occasional volcano. Factor 5000 recommended.", "unlock": 10, "cost": 70000,
       "seed": 41, "radius": 40, "sea": -0.03, "continentFreq": 1, "mountain": 4.2, "roughness": 1.3, "snowLat": 1, "dryness": 0.52, "exoticAmount": 0.4,
-      "startMoney": 30000, "rainChance": 0.06, "deep": "#17586E", "shallow": "#5FA39B", "beach": "#4E4850", "meadow": "#C6B76C", "forest": "#86AA5C",
-      "dry": "#E0A25C", "rock": "#6B4A44", "snow": "#3A3038", "exotic": "#D9512E", "water": "#3FD6C6", "waterDeep": "#17607A", "foam": "#F4FFFA",
+      "startMoney": 30000, "rainChance": 0.06, "deep": "#124E4C", "shallow": "#4FA088", "beach": "#4E4850", "meadow": "#C6B76C", "forest": "#86AA5C",
+      "dry": "#E0A25C", "rock": "#6B4A44", "snow": "#3A3038", "exotic": "#D9512E", "water": "#1FAE7A", "waterDeep": "#0F5C5A", "foam": "#F4FFFA",
       "atmosphere": "#FFC89A", "skyDay": "#F2B880", "skyNight": "#1A0B14", "sun": "#FFE0B0", "cloud": "#FFE9D6",
       "vegetation": [
-        { "biome": "beach", "items": ["wild_lava_rock", "wild_pebbles", "wild_palm_short"], "density": 0.05 },
-        { "biome": "meadow", "items": ["wild_cactus", "wild_tumbleweed", "wild_palm_short", "wild_cactus_ball", "wild_bush"], "density": 0.14 },
-        { "biome": "forest", "items": ["wild_palm", "wild_palm_short", "wild_bush", "wild_broadleaf"], "density": 0.22 },
+        { "biome": "beach", "items": ["wild_lava_rock", "wild_pebbles", "wild_cactus_ball"], "density": 0.05 },
+        { "biome": "meadow", "items": ["wild_cactus", "wild_tumbleweed", "wild_dragon_tree", "wild_cactus_ball", "wild_tumbleweed"], "density": 0.14 },
+        { "biome": "forest", "items": ["wild_dragon_tree", "wild_dragon_tree", "wild_cactus", "wild_ember_bush"], "density": 0.22 },
         { "biome": "dry", "items": ["wild_cactus", "wild_cactus_ball", "wild_mesa_rock", "wild_tumbleweed", "wild_dead_tree"], "density": 0.13 },
         { "biome": "rock", "items": ["wild_lava_rock", "wild_mesa_rock", "wild_boulder"], "density": 0.14 },
         { "biome": "snow", "items": ["wild_lava_rock", "wild_ember_bush"], "density": 0.12 },
@@ -53,43 +53,43 @@
       "meadow": "#A8E6C4", "forest": "#62C7B0", "dry": "#FFD9A0", "rock": "#B79BC8", "snow": "#FFFFFF", "exotic": "#FF9ECB", "water": "#B9A6FF",
       "waterDeep": "#6453C9", "foam": "#FFFFFF", "atmosphere": "#FFC4EC", "skyDay": "#F7B6E0", "skyNight": "#1B0F33", "sun": "#FFF0F8", "cloud": "#FFF6FB",
       "vegetation": [
-        { "biome": "beach", "items": ["wild_shell", "wild_starfish", "wild_swirl_tree", "wild_palm_short"], "density": 0.06 },
-        { "biome": "meadow", "items": ["wild_swirl_tree", "wild_tentacle", "wild_flowers", "wild_mushroom", "wild_fern"], "density": 0.13 },
-        { "biome": "forest", "items": ["wild_tentacle", "wild_glowshroom", "wild_tree", "wild_mushroom"], "density": 0.3 },
-        { "biome": "dry", "items": ["wild_swirl_tree", "wild_cactus_ball", "wild_pebbles"], "density": 0.1 },
+        { "biome": "beach", "items": ["wild_shell", "wild_starfish", "wild_swirl_tree", "wild_gumdrop"], "density": 0.06 },
+        { "biome": "meadow", "items": ["wild_swirl_tree", "wild_gumdrop", "wild_flowers", "wild_mushroom", "wild_candy_tree"], "density": 0.13 },
+        { "biome": "forest", "items": ["wild_candy_tree", "wild_swirl_tree", "wild_mushroom", "wild_candy_tree"], "density": 0.3 },
+        { "biome": "dry", "items": ["wild_swirl_tree", "wild_cactus_ball", "wild_gumdrop"], "density": 0.1 },
         { "biome": "rock", "items": ["wild_crystal", "wild_boulder", "wild_crystal"], "density": 0.14 },
-        { "biome": "snow", "items": ["wild_crystal", "wild_ice_spike"], "density": 0.08 },
+        { "biome": "snow", "items": ["wild_crystal", "wild_gumdrop"], "density": 0.08 },
         { "biome": "exotic", "items": ["wild_candy_tree", "wild_candy_tree", "wild_bulb", "wild_swirl_tree", "wild_mushroom", "wild_flowers"], "density": 0.26 }
       ]
     },
     {
       "id": "umbra", "name": "Umbra Atoll", "desc": "A thousand islands under a permanent sunset. Everything glows. Nobody knows why. Nobody is asking.",
       "unlock": 18, "cost": 280000, "seed": 77, "radius": 40, "sea": 0.09, "continentFreq": 1.7, "mountain": 1.2, "roughness": 0.5, "snowLat": 1,
-      "dryness": 0.3, "exoticAmount": 0.45, "startMoney": 60000, "rainChance": 0.3, "deep": "#1B1F5E", "shallow": "#3FA7B5", "beach": "#DCCBE6",
-      "meadow": "#4FB8A0", "forest": "#2F8F8A", "dry": "#B7A7D9", "rock": "#6E6A8C", "snow": "#E8E4FF", "exotic": "#8D6BE0", "water": "#3FE0D0",
-      "waterDeep": "#2A2F86", "foam": "#D9FFFA", "atmosphere": "#C49BFF", "skyDay": "#7A63C9", "skyNight": "#090721", "sun": "#FFC9A8", "cloud": "#E3C9FF",
+      "dryness": 0.3, "exoticAmount": 0.45, "startMoney": 60000, "rainChance": 0.3, "deep": "#1B1F5E", "shallow": "#3F86C9", "beach": "#DCCBE6",
+      "meadow": "#4FB8A0", "forest": "#2F8F8A", "dry": "#B7A7D9", "rock": "#6E6A8C", "snow": "#E8E4FF", "exotic": "#8D6BE0", "water": "#2FA8FF",
+      "waterDeep": "#2A2F86", "foam": "#DDF0FF", "atmosphere": "#C49BFF", "skyDay": "#7A63C9", "skyNight": "#090721", "sun": "#FFC9A8", "cloud": "#E3C9FF",
       "vegetation": [
         { "biome": "beach", "items": ["wild_glow_reed", "wild_shell", "wild_starfish", "wild_glow_reed", "wild_pebbles"], "density": 0.1 },
-        { "biome": "meadow", "items": ["wild_night_tree", "wild_glow_reed", "wild_fern", "wild_tentacle", "wild_flowers_blue"], "density": 0.18 },
+        { "biome": "meadow", "items": ["wild_night_tree", "wild_glow_reed", "wild_fern", "wild_bulb", "wild_flowers_blue"], "density": 0.18 },
         { "biome": "forest", "items": ["wild_night_tree", "wild_night_tree", "wild_glowshroom", "wild_fern"], "density": 0.32 },
         { "biome": "dry", "items": ["wild_glow_reed", "wild_pebbles", "wild_crystal"], "density": 0.1 },
         { "biome": "rock", "items": ["wild_crystal", "wild_boulder", "wild_rock"], "density": 0.14 },
-        { "biome": "exotic", "items": ["wild_glowshroom", "wild_bulb", "wild_crystal", "wild_night_tree", "wild_tentacle"], "density": 0.26 }
+        { "biome": "exotic", "items": ["wild_glowshroom", "wild_bulb", "wild_crystal", "wild_night_tree", "wild_glow_reed"], "density": 0.26 }
       ]
     },
     {
       "id": "mossmoor", "name": "Mossmoor", "desc": "Warm mist, giant mushrooms and a suspicious amount of squelching. The spa crowd adore it.",
       "pack": "frontier", "unlock": 4, "cost": 20000, "seed": 91, "radius": 40, "sea": 0, "continentFreq": 1.45, "mountain": 1.8, "roughness": 1.1,
-      "snowLat": 1, "dryness": 0.24, "exoticAmount": 0.42, "startMoney": 18000, "rainChance": 0.5, "deep": "#235652", "shallow": "#86BFA0", "beach": "#CFC494",
-      "meadow": "#86C45C", "forest": "#3F9150", "dry": "#B9B56C", "rock": "#7F8C7A", "snow": "#EAF2E2", "exotic": "#B86AD0", "water": "#72DDB6",
-      "waterDeep": "#2C7A6E", "foam": "#F2FFF6", "atmosphere": "#BFF0C8", "skyDay": "#A6DDB6", "skyNight": "#0A1A14", "sun": "#F4FFD8", "cloud": "#F2FFF2",
+      "snowLat": 1, "dryness": 0.24, "exoticAmount": 0.42, "startMoney": 18000, "rainChance": 0.5, "deep": "#235652", "shallow": "#86BFA0", "beach": "#BDB487",
+      "meadow": "#8FA94E", "forest": "#4E7D3E", "dry": "#A8A465", "rock": "#76806E", "snow": "#EAF2E2", "exotic": "#B86AD0", "water": "#86D69A",
+      "waterDeep": "#2F6E4E", "foam": "#F2FFF6", "atmosphere": "#BFF0C8", "skyDay": "#A6DDB6", "skyNight": "#0A1A14", "sun": "#F4FFD8", "cloud": "#F2FFF2",
       "vegetation": [
-        { "biome": "beach", "items": ["wild_fern", "wild_pebbles", "wild_mushroom", "wild_palm_short"], "density": 0.08 },
-        { "biome": "meadow", "items": ["wild_mushroom", "wild_fern", "wild_broadleaf", "wild_bush", "wild_flowers"], "density": 0.16 },
-        { "biome": "forest", "items": ["wild_broadleaf", "wild_tree", "wild_fern", "wild_glowshroom"], "density": 0.36 },
-        { "biome": "dry", "items": ["wild_bush", "wild_rock", "wild_fern"], "density": 0.1 },
+        { "biome": "beach", "items": ["wild_cattail", "wild_cattail", "wild_pebbles", "wild_mushroom"], "density": 0.08 },
+        { "biome": "meadow", "items": ["wild_mushroom", "wild_fern", "wild_cattail", "wild_tentacle", "wild_giant_mushroom"], "density": 0.16 },
+        { "biome": "forest", "items": ["wild_willow", "wild_willow", "wild_giant_mushroom", "wild_fern", "wild_tentacle"], "density": 0.34 },
+        { "biome": "dry", "items": ["wild_fern", "wild_rock", "wild_mushroom"], "density": 0.1 },
         { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_mushroom"], "density": 0.14 },
-        { "biome": "exotic", "items": ["wild_glowshroom", "wild_glowshroom", "wild_tentacle", "wild_mushroom", "wild_bulb"], "density": 0.24 }
+        { "biome": "exotic", "items": ["wild_giant_mushroom", "wild_giant_mushroom", "wild_mushroom", "wild_tentacle", "wild_cattail"], "density": 0.24 }
       ]
     },
     {
@@ -97,7 +97,7 @@
       "pack": "frontier", "unlock": 9, "cost": 55000, "seed": 113, "radius": 40, "sea": 0.02, "continentFreq": 1.1, "mountain": 3.4, "roughness": 1,
       "snowLat": 0.82, "dryness": 0.36, "exoticAmount": 0.36, "startMoney": 28000, "rainChance": 0.2, "deep": "#28557A", "shallow": "#DCCB9A",
       "beach": "#F2E2B8", "meadow": "#E6B840", "forest": "#D8662E", "dry": "#CDAE70", "rock": "#8C7B75", "snow": "#FFF8EE", "exotic": "#B0506A",
-      "water": "#55BDE0", "waterDeep": "#22648F", "foam": "#FFFFFF", "atmosphere": "#FFD9A8", "skyDay": "#F6C68F", "skyNight": "#140C1E", "sun": "#FFE7B8",
+      "water": "#5F9DAA", "waterDeep": "#2A4F66", "foam": "#FFFFFF", "atmosphere": "#FFD9A8", "skyDay": "#86A6E2", "skyNight": "#140C1E", "sun": "#FFE7B8",
       "cloud": "#FFF3E0",
       "vegetation": [
         { "biome": "beach", "items": ["wild_pebbles", "wild_shell", "wild_golden_grass"], "density": 0.06 },
@@ -107,6 +107,56 @@
         { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_pebbles"], "density": 0.12 },
         { "biome": "snow", "items": ["wild_pine_snowy", "wild_snow_rock"], "density": 0.08 },
         { "biome": "exotic", "items": ["wild_maple", "wild_maple", "wild_autumn_tree", "wild_golden_grass"], "density": 0.34 }
+      ]
+    },
+    {
+      "id": "petalia", "name": "Petalia",
+      "desc": "Eternal spring under a lemon sky: blossom on the breeze, tulips by the mile and a pollen count best described as heroic.", "pack": "frontier",
+      "unlock": 7, "cost": 40000, "seed": 131, "radius": 40, "sea": 0.03, "continentFreq": 1.2, "mountain": 3, "roughness": 0.9, "snowLat": 0.86,
+      "dryness": 0.22, "exoticAmount": 0.38, "startMoney": 22000, "rainChance": 0.32, "deep": "#1F2A72", "shallow": "#D7DCF5", "beach": "#F8F2DE",
+      "meadow": "#BEDD5C", "forest": "#9CC94A", "dry": "#DCDC98", "rock": "#A8A0A8", "snow": "#FFFFFF", "exotic": "#FAD6E6", "water": "#5C82F0",
+      "waterDeep": "#25339A", "foam": "#FFFFFF", "atmosphere": "#FFF2C4", "skyDay": "#F3E9AE", "skyNight": "#0E1230", "sun": "#FFF4D6", "cloud": "#FFFBEA",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_pebbles", "wild_flowers", "wild_shell"], "density": 0.07 },
+        { "biome": "meadow", "items": ["wild_tulips", "wild_tulips", "wild_flowers", "wild_blossom", "wild_blossom_white", "wild_flowers_blue"], "density": 0.16 },
+        { "biome": "forest", "items": ["wild_blossom", "wild_blossom_white", "wild_bamboo", "wild_blossom", "wild_bamboo"], "density": 0.33 },
+        { "biome": "dry", "items": ["wild_flowers", "wild_pebbles", "wild_rock"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_rock", "wild_boulder", "wild_pebbles"], "density": 0.12 },
+        { "biome": "snow", "items": ["wild_pine_snowy", "wild_snow_rock"], "density": 0.06 },
+        { "biome": "exotic", "items": ["wild_blossom", "wild_blossom_white", "wild_blossom", "wild_tulips", "wild_blossom_white"], "density": 0.27 }
+      ]
+    },
+    {
+      "id": "coralline", "name": "Coralline Reach",
+      "desc": "An ancient reef that drifted up out of the sea. The trees are coral, the lagoons are warm and the starfish have opinions.", "pack": "frontier",
+      "unlock": 12, "cost": 100000, "seed": 151, "radius": 40, "sea": 0.08, "continentFreq": 1.55, "mountain": 1.4, "roughness": 0.6, "snowLat": 1,
+      "dryness": 0.32, "exoticAmount": 0.4, "startMoney": 38000, "rainChance": 0.18, "deep": "#0F4F8A", "shallow": "#7FE8DA", "beach": "#FFF2E4",
+      "meadow": "#F7C3A6", "forest": "#EE7F86", "dry": "#F5E3CF", "rock": "#C47F72", "snow": "#FFF4EE", "exotic": "#FF6FAE", "water": "#4FF2E4",
+      "waterDeep": "#08869A", "foam": "#F4FFFF", "atmosphere": "#B5FFF0", "skyDay": "#7FE3DA", "skyNight": "#071631", "sun": "#FFF4DA", "cloud": "#FFFFFF",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_shell", "wild_starfish", "wild_anemone", "wild_shell", "wild_brain_coral"], "density": 0.12 },
+        { "biome": "meadow", "items": ["wild_sea_fan", "wild_anemone", "wild_brain_coral", "wild_coral", "wild_anemone"], "density": 0.16 },
+        { "biome": "forest", "items": ["wild_coral", "wild_coral", "wild_sea_fan", "wild_sea_fan", "wild_anemone"], "density": 0.34 },
+        { "biome": "dry", "items": ["wild_pebbles", "wild_shell", "wild_brain_coral", "wild_starfish"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_brain_coral", "wild_coral", "wild_boulder"], "density": 0.14 },
+        { "biome": "exotic", "items": ["wild_coral", "wild_sea_fan", "wild_anemone", "wild_sea_fan", "wild_brain_coral"], "density": 0.28 }
+      ]
+    },
+    {
+      "id": "selenia", "name": "Selenia",
+      "desc": "Silver dust, ink-dark seas and golden stardust that glows after sunset. The view of the galaxy is included in the price.", "pack": "frontier",
+      "unlock": 16, "cost": 200000, "seed": 167, "radius": 40, "sea": 0.04, "continentFreq": 1.35, "mountain": 2.4, "roughness": 1.4, "snowLat": 0.88,
+      "dryness": 0.45, "exoticAmount": 0.3, "startMoney": 52000, "rainChance": 0.08, "deep": "#12162E", "shallow": "#5A6488", "beach": "#CBC8C2",
+      "meadow": "#A2A2A8", "forest": "#80838F", "dry": "#B8B5AE", "rock": "#55545E", "snow": "#ECEFF4", "exotic": "#E2C46E", "water": "#3E4A78",
+      "waterDeep": "#141933", "foam": "#E6EAF5", "atmosphere": "#D6DCEE", "skyDay": "#7D87A8", "skyNight": "#03030C", "sun": "#FFFFFF", "cloud": "#DCE0EA",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_moon_rock", "wild_pebbles", "wild_stardust"], "density": 0.06 },
+        { "biome": "meadow", "items": ["wild_moonflower", "wild_silver_tree", "wild_moon_rock", "wild_moonflower", "wild_stardust"], "density": 0.14 },
+        { "biome": "forest", "items": ["wild_silver_tree", "wild_silver_tree", "wild_moonflower"], "density": 0.32 },
+        { "biome": "dry", "items": ["wild_moon_rock", "wild_pebbles", "wild_stardust"], "density": 0.09 },
+        { "biome": "rock", "items": ["wild_moon_rock", "wild_boulder", "wild_stardust"], "density": 0.14 },
+        { "biome": "snow", "items": ["wild_moon_rock"], "density": 0.08 },
+        { "biome": "exotic", "items": ["wild_stardust", "wild_moonflower", "wild_stardust", "wild_silver_tree", "wild_moonflower"], "density": 0.26 }
       ]
     }
   ]

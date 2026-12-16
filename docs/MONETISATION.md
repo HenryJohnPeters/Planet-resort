@@ -9,7 +9,7 @@ prices straight from the store, and Restore purchases in the shop, the First Cla
 
 | | Free | First Class |
 |---|---|---|
-| Planets | Paradiso Prime, Glacia Minor, Scorchio (career) | All 7: also Candyfloss IV, Umbra Atoll and the Frontier expansion (Mossmoor, Aurum Vale) |
+| Planets | Paradiso Prime, Glacia Minor, Scorchio (career) | All 10: also Candyfloss IV, Umbra Atoll and the Frontier expansion (Mossmoor, Aurum Vale, Petalia, Coralline Reach, Selenia) |
 | Sandbox mode | — | Unlimited money, everything unlocked, on any planet |
 | Adverts | Occasional interstitial at a natural break; optional rewarded adverts | None. Rewards arrive without watching |
 | Game speed | Up to 3× | Up to 5× |
@@ -40,13 +40,18 @@ Create these in Google Play Console and App Store Connect with exactly these ids
 **non-consumable** (Google Play "one-time products"). Prices come from the store; nothing in the game
 hard-codes them.
 
+`expansion_frontier` grants the `frontier` pack: the planets Mossmoor, Aurum Vale, Petalia, Coralline Reach
+and Selenia. Each still needs its level and is bought with resort money like any other planet; the expansion only
+makes them available. Purchases are cached in the save so owned content keeps working offline; `RestorePurchases`
+re-grants from the store.
+
 | Id | Suggested price | Grants |
 |---|---|---|
 | `first_class` | £5.99 / $5.99 | The full game (table above), including everything below |
 | `remove_ads` | £2.99 / $2.99 | Supporter Pass: no adverts, rewards without watching |
 | `pack_neon_nights` | £1.99 / $1.99 | Neon Nights theme and colour schemes |
 | `pack_crystal_coast` | £1.99 / $1.99 | Crystal Coast theme and colour schemes |
-| `expansion_frontier` | £2.99 / $2.99 | Mossmoor and Aurum Vale |
+| `expansion_frontier` | £2.99 / $2.99 | Mossmoor, Aurum Vale, Petalia, Coralline Reach and Selenia |
 
 The "costs x% less" line only appears when the store reports real prices for First Class and all four
 items it contains in one currency.
