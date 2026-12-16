@@ -1,0 +1,607 @@
+{
+  "stamps": [
+    {
+      "id": "grand_opening",
+      "chapter": "builder",
+      "title": "Grand Opening",
+      "desc": "Open your very first building.",
+      "icon": "storefront",
+      "stat": "built",
+      "amount": 1,
+      "cash": 500
+    },
+    {
+      "id": "busy_builder",
+      "chapter": "builder",
+      "title": "Busy Builder",
+      "desc": "Open 10 buildings.",
+      "icon": "construction",
+      "stat": "built",
+      "amount": 10
+    },
+    {
+      "id": "skyline",
+      "chapter": "builder",
+      "title": "Skyline Maker",
+      "desc": "Open 40 buildings.",
+      "icon": "location_city",
+      "stat": "built",
+      "amount": 40,
+      "slots": 1
+    },
+    {
+      "id": "master_planner",
+      "chapter": "builder",
+      "title": "Master Planner",
+      "desc": "Open 100 buildings.",
+      "icon": "apartment",
+      "stat": "built",
+      "amount": 100
+    },
+    {
+      "id": "green_fingers",
+      "chapter": "builder",
+      "title": "Green Fingers",
+      "desc": "Plant 25 decorations.",
+      "icon": "local_florist",
+      "stat": "deco",
+      "amount": 25
+    },
+    {
+      "id": "botanical",
+      "chapter": "builder",
+      "title": "Botanical Bonanza",
+      "desc": "Plant 150 decorations.",
+      "icon": "park",
+      "stat": "deco",
+      "amount": 150
+    },
+    {
+      "id": "trailblazer",
+      "chapter": "builder",
+      "title": "Trailblazer",
+      "desc": "Lay 100 m of path.",
+      "icon": "route",
+      "stat": "paths",
+      "amount": 100,
+      "cash": 1000
+    },
+    {
+      "id": "all_roads",
+      "chapter": "builder",
+      "title": "All Roads Lead Here",
+      "desc": "Lay 600 m of path.",
+      "icon": "add_road",
+      "stat": "paths",
+      "amount": 600
+    },
+    {
+      "id": "glow_up",
+      "chapter": "builder",
+      "title": "Glow-Up",
+      "desc": "Upgrade buildings 5 times.",
+      "icon": "upgrade",
+      "stat": "upgrades",
+      "amount": 5,
+      "cash": 1500
+    },
+    {
+      "id": "no_expense",
+      "chapter": "builder",
+      "title": "Spare No Expense",
+      "desc": "Upgrade 5 buildings all the way to three stars.",
+      "icon": "workspace_premium",
+      "stat": "maxed",
+      "amount": 5
+    },
+    {
+      "id": "land_artist",
+      "chapter": "builder",
+      "title": "Land Artist",
+      "desc": "Reshape the land 50 times.",
+      "icon": "landscape",
+      "stat": "sculpt",
+      "amount": 50,
+      "cash": 1200
+    },
+    {
+      "id": "hello",
+      "chapter": "host",
+      "title": "Hello, Holidaymakers",
+      "desc": "Wave off 100 guests.",
+      "icon": "waving_hand",
+      "stat": "served",
+      "amount": 100,
+      "cash": 1000
+    },
+    {
+      "id": "frequent_flyers",
+      "chapter": "host",
+      "title": "Frequent Flyers",
+      "desc": "Wave off 1,000 guests.",
+      "icon": "flight_land",
+      "stat": "served",
+      "amount": 1000,
+      "slots": 1
+    },
+    {
+      "id": "hotspot",
+      "chapter": "host",
+      "title": "Galactic Hotspot",
+      "desc": "Wave off 10,000 guests.",
+      "icon": "public",
+      "stat": "served",
+      "amount": 10000,
+      "cash": 10000
+    },
+    {
+      "id": "rave_reviews",
+      "chapter": "host",
+      "title": "Rave Reviews",
+      "desc": "Collect 25 five-star reviews.",
+      "icon": "star_rate",
+      "stat": "fiveStar",
+      "amount": 25
+    },
+    {
+      "id": "critics_darling",
+      "chapter": "host",
+      "title": "Critics' Darling",
+      "desc": "Collect 250 five-star reviews.",
+      "icon": "reviews",
+      "stat": "fiveStar",
+      "amount": 250
+    },
+    {
+      "id": "love_air",
+      "chapter": "host",
+      "title": "Love Is in the Air",
+      "desc": "Watch 10 holiday romances blossom.",
+      "icon": "favorite",
+      "stat": "romances",
+      "amount": 10
+    },
+    {
+      "id": "paparazzi",
+      "chapter": "host",
+      "title": "Paparazzi Magnet",
+      "desc": "Host 3 celebrity visits.",
+      "icon": "camera_alt",
+      "stat": "celebs",
+      "amount": 3
+    },
+    {
+      "id": "wedding_planner",
+      "chapter": "host",
+      "title": "Wedding Planner",
+      "desc": "See 2 resort weddings through, for better or worse.",
+      "icon": "cake",
+      "stat": "weddings",
+      "amount": 2,
+      "cash": 2000
+    },
+    {
+      "id": "zookeeper",
+      "chapter": "host",
+      "title": "Zookeeper",
+      "desc": "Catch 5 escaped animals.",
+      "icon": "pets",
+      "stat": "caught",
+      "amount": 5,
+      "cash": 1500,
+      "secret": true,
+      "hint": "Some visitors are wilder than others."
+    },
+    {
+      "id": "pure_bliss",
+      "chapter": "host",
+      "title": "Pure Bliss",
+      "desc": "Keep 20 or more guests at 85% happiness.",
+      "icon": "sentiment_very_satisfied",
+      "stat": "peakHappy",
+      "amount": 85
+    },
+    {
+      "id": "packed_house",
+      "chapter": "host",
+      "title": "Packed House",
+      "desc": "Have 250 guests on holiday at once.",
+      "icon": "groups",
+      "stat": "peakGuests",
+      "amount": 250,
+      "cash": 5000
+    },
+    {
+      "id": "in_the_black",
+      "chapter": "tycoon",
+      "title": "In the Black",
+      "desc": "Take 50K in total.",
+      "icon": "payments",
+      "stat": "earned",
+      "amount": 50000,
+      "cash": 2500
+    },
+    {
+      "id": "millionaire",
+      "chapter": "tycoon",
+      "title": "Millionaire",
+      "desc": "Take 1M in total.",
+      "icon": "savings",
+      "stat": "earned",
+      "amount": 1000000
+    },
+    {
+      "id": "magnate",
+      "chapter": "tycoon",
+      "title": "Galactic Magnate",
+      "desc": "Take 25M in total.",
+      "icon": "diamond",
+      "stat": "earned",
+      "amount": 25000000
+    },
+    {
+      "id": "bumper_day",
+      "chapter": "tycoon",
+      "title": "Bumper Day",
+      "desc": "Take 20K in a single day.",
+      "icon": "trending_up",
+      "stat": "peakIncome",
+      "amount": 20000
+    },
+    {
+      "id": "ad_astra",
+      "chapter": "tycoon",
+      "title": "Ad Astra",
+      "desc": "Run 5 advertising campaigns.",
+      "icon": "campaign",
+      "stat": "ads",
+      "amount": 5,
+      "cash": 2000
+    },
+    {
+      "id": "rising_star",
+      "chapter": "tycoon",
+      "title": "Rising Star",
+      "desc": "Reach resort level 10.",
+      "icon": "leaderboard",
+      "stat": "peakLevel",
+      "amount": 10,
+      "slots": 1
+    },
+    {
+      "id": "legend",
+      "chapter": "tycoon",
+      "title": "Galactic Legend",
+      "desc": "Reach resort level 18.",
+      "icon": "emoji_events",
+      "stat": "peakLevel",
+      "amount": 18
+    },
+    {
+      "id": "five_star",
+      "chapter": "tycoon",
+      "title": "Five-Star Resort",
+      "desc": "Hold a 4.5-star rating over 20 or more reviews.",
+      "icon": "stars",
+      "stat": "peakRating",
+      "amount": 45
+    },
+    {
+      "id": "makeover",
+      "chapter": "designer",
+      "title": "Makeover Montage",
+      "desc": "Restyle 10 buildings.",
+      "icon": "format_paint",
+      "stat": "restyles",
+      "amount": 10
+    },
+    {
+      "id": "style_icon",
+      "chapter": "designer",
+      "title": "Style Icon",
+      "desc": "Restyle 100 buildings.",
+      "icon": "style",
+      "stat": "restyles",
+      "amount": 100,
+      "slots": 1
+    },
+    {
+      "id": "colour_me",
+      "chapter": "designer",
+      "title": "Colour Me Happy",
+      "desc": "Design your first colour scheme in the Colour Studio.",
+      "icon": "palette",
+      "stat": "schemes",
+      "amount": 1,
+      "cash": 1000
+    },
+    {
+      "id": "palette_prodigy",
+      "chapter": "designer",
+      "title": "Palette Prodigy",
+      "desc": "Design 5 colour schemes.",
+      "icon": "color_lens",
+      "stat": "schemes",
+      "amount": 5
+    },
+    {
+      "id": "signature",
+      "chapter": "designer",
+      "title": "Signature Style",
+      "desc": "Wear 3 of your own colour schemes in one resort.",
+      "icon": "brush",
+      "stat": "customUsed",
+      "amount": 3,
+      "cash": 2000
+    },
+    {
+      "id": "eclectic",
+      "chapter": "designer",
+      "title": "Eclectic Taste",
+      "desc": "Use 4 different themes in one resort.",
+      "icon": "interests",
+      "stat": "themesUsed",
+      "amount": 4
+    },
+    {
+      "id": "colour_riot",
+      "chapter": "designer",
+      "title": "Colour Riot",
+      "desc": "Use 10 different colour schemes in one resort.",
+      "icon": "gradient",
+      "stat": "schemesUsed",
+      "amount": 10
+    },
+    {
+      "id": "town_planner",
+      "chapter": "designer",
+      "title": "Town Planner",
+      "desc": "Have 12 buildings enjoying a district bonus at once.",
+      "icon": "holiday_village",
+      "stat": "districts",
+      "amount": 12
+    },
+    {
+      "id": "lush_life",
+      "chapter": "designer",
+      "title": "Lush Life",
+      "desc": "Have 100 decorations in one resort.",
+      "icon": "forest",
+      "stat": "decoNow",
+      "amount": 100,
+      "cash": 2500
+    },
+    {
+      "id": "settling_in",
+      "chapter": "explorer",
+      "title": "Settling In",
+      "desc": "Run your resorts for 10 days.",
+      "icon": "calendar_month",
+      "stat": "days",
+      "amount": 10,
+      "cash": 1500
+    },
+    {
+      "id": "old_hand",
+      "chapter": "explorer",
+      "title": "Old Hand",
+      "desc": "Run your resorts for 50 days.",
+      "icon": "history_edu",
+      "stat": "days",
+      "amount": 50
+    },
+    {
+      "id": "unflappable",
+      "chapter": "explorer",
+      "title": "Unflappable",
+      "desc": "Handle 20 resort events.",
+      "icon": "thunderstorm",
+      "stat": "events",
+      "amount": 20
+    },
+    {
+      "id": "planet_hopper",
+      "chapter": "explorer",
+      "title": "Planet Hopper",
+      "desc": "Open a resort on a second planet.",
+      "icon": "rocket_launch",
+      "stat": "planets",
+      "amount": 2,
+      "cash": 3000
+    },
+    {
+      "id": "interplanetary",
+      "chapter": "explorer",
+      "title": "Interplanetary",
+      "desc": "Open resorts on 4 planets.",
+      "icon": "travel_explore",
+      "stat": "planets",
+      "amount": 4
+    },
+    {
+      "id": "wish_you",
+      "chapter": "postcards",
+      "title": "Wish You Were Here",
+      "desc": "Complete a day's three postcard tasks.",
+      "icon": "mail",
+      "stat": "postcards",
+      "amount": 1
+    },
+    {
+      "id": "pen_pal",
+      "chapter": "postcards",
+      "title": "Pen Pal",
+      "desc": "Complete 7 days of postcard tasks.",
+      "icon": "markunread_mailbox",
+      "stat": "postcards",
+      "amount": 7
+    },
+    {
+      "id": "postmaster",
+      "chapter": "postcards",
+      "title": "Postmaster General",
+      "desc": "Complete 30 days of postcard tasks.",
+      "icon": "local_post_office",
+      "stat": "postcards",
+      "amount": 30
+    },
+    {
+      "id": "on_a_roll",
+      "chapter": "postcards",
+      "title": "On a Roll",
+      "desc": "Complete postcard tasks 3 days in a row.",
+      "icon": "local_fire_department",
+      "stat": "bestStreak",
+      "amount": 3,
+      "slots": 1
+    },
+    {
+      "id": "seven_days",
+      "chapter": "postcards",
+      "title": "Seven Sunny Days",
+      "desc": "Complete postcard tasks 7 days in a row.",
+      "icon": "whatshot",
+      "stat": "bestStreak",
+      "amount": 7
+    },
+    {
+      "id": "task_master",
+      "chapter": "postcards",
+      "title": "Task Master",
+      "desc": "Finish 50 daily tasks.",
+      "icon": "task_alt",
+      "stat": "dailies",
+      "amount": 50,
+      "cash": 5000
+    }
+  ],
+  "daily": [
+    {
+      "id": "serve",
+      "icon": "waving_hand",
+      "text": "Wave off {0} happy holidaymakers",
+      "stat": "served",
+      "amount": 6,
+      "perLevel": 5,
+      "weight": 1.4
+    },
+    {
+      "id": "earn",
+      "icon": "payments",
+      "text": "Take {0} in takings",
+      "stat": "earned",
+      "amount": 1500,
+      "perLevel": 1600,
+      "weight": 1.4
+    },
+    {
+      "id": "five_star",
+      "icon": "star_rate",
+      "text": "Collect {0} five-star reviews",
+      "stat": "fiveStar",
+      "amount": 2,
+      "perLevel": 0.7,
+      "minLevel": 2,
+      "weight": 1.1
+    },
+    {
+      "id": "plant",
+      "icon": "local_florist",
+      "text": "Plant {0} decorations",
+      "stat": "deco",
+      "amount": 5,
+      "perLevel": 0.6,
+      "weight": 1.1,
+      "reward": 0.8
+    },
+    {
+      "id": "open",
+      "icon": "storefront",
+      "text": "Open {0} new buildings",
+      "stat": "built",
+      "amount": 1,
+      "perLevel": 0.12,
+      "reward": 1.2
+    },
+    {
+      "id": "makeover",
+      "icon": "format_paint",
+      "text": "Give {0} buildings a makeover",
+      "stat": "restyles",
+      "amount": 3,
+      "perLevel": 0.15,
+      "weight": 0.9,
+      "reward": 0.7
+    },
+    {
+      "id": "paths",
+      "icon": "route",
+      "text": "Lay {0} m of path",
+      "stat": "paths",
+      "amount": 15,
+      "perLevel": 1.5,
+      "weight": 0.8,
+      "reward": 0.8
+    },
+    {
+      "id": "upgrade",
+      "icon": "upgrade",
+      "text": "Upgrade {0} buildings",
+      "stat": "upgrades",
+      "amount": 1,
+      "perLevel": 0.1,
+      "minLevel": 3,
+      "weight": 0.9,
+      "reward": 1.2
+    },
+    {
+      "id": "events",
+      "icon": "theater_comedy",
+      "text": "Handle {0} resort events",
+      "stat": "events",
+      "amount": 1,
+      "perLevel": 0.08,
+      "minLevel": 2,
+      "weight": 0.8
+    },
+    {
+      "id": "romance",
+      "icon": "favorite",
+      "text": "Spark {0} holiday romances",
+      "stat": "romances",
+      "amount": 1,
+      "perLevel": 0.15,
+      "minLevel": 3,
+      "weight": 0.7
+    },
+    {
+      "id": "advert",
+      "icon": "campaign",
+      "text": "Run {0} advertising campaign",
+      "stat": "ads",
+      "amount": 1,
+      "minLevel": 4,
+      "weight": 0.5,
+      "reward": 0.9
+    },
+    {
+      "id": "sculpt",
+      "icon": "terrain",
+      "text": "Reshape the land {0} times",
+      "stat": "sculpt",
+      "amount": 6,
+      "perLevel": 0.3,
+      "weight": 0.5,
+      "reward": 0.6
+    },
+    {
+      "id": "days",
+      "icon": "calendar_month",
+      "text": "Keep the resort running for {0} full day",
+      "stat": "days",
+      "amount": 1,
+      "weight": 0.6,
+      "reward": 1.1
+    }
+  ]
+}

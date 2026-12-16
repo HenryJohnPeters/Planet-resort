@@ -76,6 +76,17 @@ inspectors, management screens, tutorial, settings and accessibility, showcase m
 postcards and sharing, procedural audio (sound effects, generative soundtrack, ambience, radio voice),
 app icon and launch logo.
 
+## Phase 5b — Customisation and retention (Done / Written)
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Career statistics, Passport stamps with cosmetic rewards, daily tasks with streaks and swaps | `Core/Career` | Done |
+| Player-designed colour schemes (8 slots), HSV maths, harmony generator, scheme names | `Core/Style`, `Core/Data/GameData.cs` | Done |
+| Saves keep look ids; batch restyle as one undo step | `Core/Sim/ResortSim.cs`, `Core/Build/Commands.cs` | Done |
+| 23 earnable colour schemes, 2 themes, 5 path styles, 50 stamps, 13 daily task templates | `Resources/Data` | Done |
+| Colour Studio sheet with live in-world preview; copy/paste look, match kind, match nearby | `Game/UI/Hud/Studio.cs`, `Inspectors.cs` | Written |
+| Resort Passport screen (today, stamps, looks), stamp celebration card, top-bar button | `Game/UI/Hud/Passport.cs` | Written |
+
 ## Phase 6 — Production readiness (Done / Written / Open)
 
 | Item | Status |
@@ -86,7 +97,7 @@ app icon and launch logo.
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 80 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
+| 99 unit, content-validation, construction, navigation, soak, balance and career tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |

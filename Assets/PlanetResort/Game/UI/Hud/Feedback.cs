@@ -344,9 +344,9 @@ namespace PlanetResort.Game
                 rows.Add(p => Unlock(p, UITheme.CategoryIcon(def.cat), UITheme.CategoryColor(def.cat), def.name, UITheme.CategoryName(def.cat)));
             }
             foreach (ThemeDef t in data.Themes)
-                if (t.unlock > from && t.unlock <= to && string.IsNullOrEmpty(t.pack)) { ThemeDef th = t; rows.Add(p => Unlock(p, "palette", UITheme.Grape, th.name, "Building theme")); }
+                if (t.unlock > from && t.unlock <= to && string.IsNullOrEmpty(t.pack) && Earned(t.earn)) { ThemeDef th = t; rows.Add(p => Unlock(p, "palette", UITheme.Grape, th.name, "Building theme")); }
             foreach (PathStyleDef s in data.Paths)
-                if (s.unlock > from && s.unlock <= to) { PathStyleDef ps = s; rows.Add(p => Unlock(p, "route", UITheme.Hex("#C9A26B"), ps.name, "Path")); }
+                if (s.unlock > from && s.unlock <= to && Earned(s.earn)) { PathStyleDef ps = s; rows.Add(p => Unlock(p, "route", UITheme.Hex("#C9A26B"), ps.name, "Path")); }
             foreach (PackageDef k in data.Packages)
                 if (k.unlock > from && k.unlock <= to) { PackageDef pk = k; rows.Add(p => Unlock(p, "luggage", UITheme.Coral, pk.name, "Holiday package")); }
             foreach (AdDef a in data.Ads)
@@ -387,6 +387,9 @@ namespace PlanetResort.Game
                 if (Hud.I != null && Hud.I.LeftHanded) ok.transform.SetAsLastSibling();
             }
         }
+
+        /// <summary>Looks that also need a Passport stamp are only news once the stamp is in.</summary>
+        static bool Earned(string earn) => App.Career == null || App.Career.Unlocked(earn);
 
         static void Unlock(Transform parent, string icon, Color color, string name, string kind)
         {

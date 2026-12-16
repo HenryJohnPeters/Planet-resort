@@ -13,6 +13,8 @@ namespace PlanetResort.Game
         public bool LastWriteFailed { get; private set; }
         public float SecondsSinceSave { get; private set; }
         public event Action Saved;
+        /// <summary>Written into every save (account-wide progress lives outside the planets).</summary>
+        public Career Career;
 
         public const float AutosaveInterval = 45f;
         readonly string path;
@@ -83,6 +85,7 @@ namespace PlanetResort.Game
             Game.playSeconds += now - sessionStart; sessionStart = now;
             Game.savedAtUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             Game.version = SaveGame.CurrentVersion;
+            if (Career != null) Game.career = Career.ToSave();
             LastWriteFailed = !SaveStore.Write(path, Game);
             SecondsSinceSave = 0f;
             Saved?.Invoke();

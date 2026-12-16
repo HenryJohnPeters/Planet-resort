@@ -47,6 +47,8 @@ namespace PlanetResort.Core
 
         public event Action<ActiveEvent> Started;
         public event Action<EventOutcome> Resolved;
+        /// <summary>The player caught one of the runaways.</summary>
+        public event Action AnimalCaught;
 
         readonly ResortSim sim;
         Rng rng;
@@ -272,6 +274,7 @@ namespace PlanetResort.Core
             if (pick == null) return false;
             pick.caught = true;
             if (EscapeesLeft == 0) Escapees.Clear();
+            AnimalCaught?.Invoke();
             return true;
         }
     }

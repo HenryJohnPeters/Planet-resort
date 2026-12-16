@@ -101,6 +101,15 @@ namespace PlanetResort.Game
             progress?.Invoke(1f);
         }
 
+        /// <summary>A colour scheme's colours changed in place (a Colour Studio design): rebuild what wears it.</summary>
+        public void RepaintScheme(int variant)
+        {
+            if (Models == null) return;
+            Models.Invalidate(variant);
+            if (Buildings != null) Buildings.Repaint(variant);
+            if (Build != null) Build.RefreshGhost();
+        }
+
         public void ApplyQuality()
         {
             if (Sim == null) return;

@@ -137,6 +137,12 @@ namespace PlanetResort.Core
         public string primary, secondary, roof, accent;
         /// <summary>Optional cosmetic pack id; empty = free for everyone.</summary>
         public string pack;
+        /// <summary>Optional Passport stamp id that unlocks this scheme; empty = no stamp needed.</summary>
+        public string earn;
+        /// <summary>A player-made scheme from the Colour Studio (one of the slots appended after the authored ones).</summary>
+        [NonSerialized] public bool custom;
+        /// <summary>Studio slot number (0-based) for custom schemes, -1 otherwise.</summary>
+        [NonSerialized] public int slot = -1;
     }
 
     /// <summary>An architectural theme: re-skins shared material slots and adds ornaments scaled to the footprint.</summary>
@@ -147,6 +153,8 @@ namespace PlanetResort.Core
         public int unlock = 1;
         /// <summary>Optional cosmetic pack id; empty = earned by levelling up.</summary>
         public string pack;
+        /// <summary>Optional Passport stamp id that unlocks this theme (on top of the level).</summary>
+        public string earn;
         public string trim, wood, stone, metal, glass, light;
         /// <summary>Ornament parts. p is in normalised footprint space: x,z in [-1,1], y in building heights.</summary>
         public PartDef[] ornaments;
@@ -300,6 +308,8 @@ namespace PlanetResort.Core
         public int unlock = 1;
         public int cost = 4; // per unit length
         public float speed = 1f;
+        /// <summary>Optional Passport stamp id that unlocks this path style (on top of the level).</summary>
+        public string earn;
     }
 
     [Serializable]
@@ -341,6 +351,45 @@ namespace PlanetResort.Core
         public float rainChance = 0.25f;
     }
 
+    /// <summary>
+    /// A Passport stamp: a lasting accomplishment across every planet. Earning one can pay a cash gift, add a
+    /// Colour Studio slot, and unlocks any colour scheme, theme or path style whose 'earn' names it.
+    /// </summary>
+    [Serializable]
+    public class StampDef
+    {
+        public string id, title, desc, icon;
+        /// <summary>builder | host | tycoon | designer | explorer | postcards</summary>
+        public string chapter;
+        /// <summary>Career statistic that must reach 'amount' (see CareerStats).</summary>
+        public string stat;
+        public double amount = 1;
+        /// <summary>Money paid into the resort being played when the stamp is earned.</summary>
+        public int cash;
+        /// <summary>Extra Colour Studio slots granted.</summary>
+        public int slots;
+        /// <summary>Hidden until earned: the card shows "???" and a hint instead.</summary>
+        public bool secret;
+        public string hint;
+    }
+
+    /// <summary>A template for one of the three daily postcard tasks.</summary>
+    [Serializable]
+    public class DailyDef
+    {
+        public string id, icon;
+        /// <summary>Task text; {0} is replaced by the amount.</summary>
+        public string text;
+        public string stat;
+        /// <summary>Target = amount + perLevel * level, rounded to a friendly number.</summary>
+        public float amount = 1f, perLevel;
+        public int minLevel = 1;
+        /// <summary>Relative chance of being picked.</summary>
+        public float weight = 1f;
+        /// <summary>Cash reward as a multiple of the level-scaled base reward.</summary>
+        public float reward = 1f;
+    }
+
     // Root containers (JsonUtility needs an object at the top level).
     [Serializable] public class BuildingFile { public BuildingDef[] buildings; }
     [Serializable] public class StyleFile { public VariantDef[] variants; public ThemeDef[] themes; public PathStyleDef[] paths; }
@@ -349,4 +398,5 @@ namespace PlanetResort.Core
     [Serializable] public class EconomyFile { public PackageDef[] packages; public AdDef[] ads; public LevelDef[] levels; public ObjectiveDef[] objectives; }
     [Serializable] public class ShipFile { public ShipDef[] ships; }
     [Serializable] public class EventFile { public EventDef[] events; public RadioLine[] radio; }
+    [Serializable] public class PassportFile { public StampDef[] stamps; public DailyDef[] daily; }
 }

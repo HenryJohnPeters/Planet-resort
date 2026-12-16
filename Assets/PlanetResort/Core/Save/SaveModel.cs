@@ -6,7 +6,13 @@ using UnityEngine;
 
 namespace PlanetResort.Core
 {
-    [Serializable] public class ItemSave { public int uid; public string id; public float x, y, z, yaw, h; public int variant, theme, level = 1, price = 1; }
+    [Serializable]
+    public class ItemSave
+    {
+        public int uid; public string id; public float x, y, z, yaw, h; public int variant, theme, level = 1, price = 1;
+        /// <summary>Colour scheme and theme ids (preferred over the indices, which content updates may shift).</summary>
+        public string vid, tid;
+    }
     [Serializable] public class PathSave { public int id, style; public float[] pts; }
     [Serializable] public class AdSave { public string id; public float left; }
 
@@ -54,6 +60,8 @@ namespace PlanetResort.Core
         // Purchases (restored from the store when available; cached here for offline play).
         public bool adsRemoved;
         public string[] ownedPacks = new string[0];
+        /// <summary>Account-wide career: Passport stamps, statistics, daily postcards, Colour Studio designs.</summary>
+        public CareerSave career = new CareerSave();
 
         public PlanetSave Find(string planetId, bool sandbox)
         {
@@ -118,6 +126,7 @@ namespace PlanetResort.Core
             if (save.planets == null) save.planets = new PlanetSave[0];
             if (save.unlockedPlanets == null) save.unlockedPlanets = new string[0];
             if (save.ownedPacks == null) save.ownedPacks = new string[0];
+            if (save.career == null) save.career = new CareerSave();
             return true;
         }
 

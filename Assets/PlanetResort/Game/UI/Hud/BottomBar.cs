@@ -71,8 +71,7 @@ namespace PlanetResort.Game
         {
             if (session == null) return;
             int style = session.Build.PathStyle;
-            PathStyleDef[] styles = sim.Data.Paths;
-            if (style < 0 || style >= styles.Length || !sim.Progress.Unlocked(styles[style].unlock, sim.Sandbox)) style = 0;
+            if (!session.Build.PathAvailable(style)) style = 0;
             session.Build.BeginPath(style);
         }
 

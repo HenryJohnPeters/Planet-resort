@@ -119,6 +119,45 @@ namespace PlanetResort.Core
         }
     }
 
+    /// <summary>One look applied to many buildings at once ("match all", "match the neighbourhood"); one undo step.</summary>
+    public sealed class RestyleManyCommand : BuildCommand
+    {
+        public int toVariant, toTheme;
+        public readonly List<int> uids = new List<int>();
+        public readonly List<int> fromVariants = new List<int>();
+        public readonly List<int> fromThemes = new List<int>();
+        public int Count => uids.Count;
+        public override string Label => "Restyle " + uids.Count;
+
+        /// <summary>Adds a building unless it already wears the look. Returns true if it was added.</summary>
+        public bool Include(Placed p, bool keepTheme = false, bool keepVariant = false)
+        {
+            if (p == null || !p.def.tint || p.def.IsDeco) return false;
+            if (p.variant == (keepVariant ? p.variant : toVariant) && p.theme == (keepTheme ? p.theme : toTheme)) return false;
+            if (uids.Contains(p.uid)) return false;
+            uids.Add(p.uid); fromVariants.Add(p.variant); fromThemes.Add(p.theme);
+            return true;
+        }
+
+        public override void Do(World w) => Apply(w, false);
+        public override void Undo(World w) => Apply(w, true);
+
+        void Apply(World w, bool undo)
+        {
+            var changed = new List<Placed>(uids.Count);
+            for (int i = 0; i < uids.Count; i++)
+            {
+                Placed p = w.Get(uids[i]);
+                if (p == null) continue;
+                p.variant = undo ? fromVariants[i] : toVariant;
+                p.theme = undo ? fromThemes[i] : toTheme;
+                changed.Add(p);
+            }
+            if (changed.Count > 0) focus = changed[0].dir;
+            w.NotifyChanged(changed);
+        }
+    }
+
     public sealed class UpgradeCommand : BuildCommand
     {
         public int uid;

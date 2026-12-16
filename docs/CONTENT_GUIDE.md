@@ -44,11 +44,37 @@ Scale: a guest is 0.22 units tall, a storey is about 0.7, a small building is ab
 | --- | --- |
 | `buildings.json`, `decorations.json`, `nature.json` | Placeables; `nature.json` holds `wild` scatter items |
 | `styles.json` | Colour schemes, architectural themes (with footprint-relative ornaments), path styles |
+| `passport.json` | Passport stamps (`stamps`) and the daily postcard task templates (`daily`) |
 | `planets.json` | Terrain parameters, palettes, vegetation rules per biome |
 | `ships.json` | Ship models and seat counts |
 | `people.json` | Species, personality traits, thoughts, review templates |
 | `economy.json` | Holiday packages, adverts, level curve, objectives |
 | `events.json` | Events and every radio line |
+
+## Looks you earn: the Passport
+
+Any colour scheme, theme or path style can carry `"earn": "<stamp id>"`; it is then locked (with a stamp icon
+and a "how do I get this?" shortcut) until that Passport stamp is earned. Themes and paths still need their
+`unlock` level as well. Saves remember looks by id, so schemes and themes can be added or reordered freely.
+
+A stamp in `passport.json`:
+
+```json
+{ "id": "skyline", "chapter": "builder", "title": "Skyline", "desc": "Build 40 buildings.",
+  "icon": "location_city", "stat": "built", "amount": 40, "slots": 1 }
+```
+
+- `chapter`: `builder`, `host`, `tycoon`, `designer`, `explorer` or `postcards` (the Passport's sections).
+- `stat` and `amount`: earned when the career statistic reaches `amount`. Statistics are listed in
+  `CareerStats` (`Core/Career/Career.cs`): running totals such as `served`, `earned`, `built`, `restyles`,
+  `postcards`, and records such as `peakLevel`, `peakRating` (stars x10), `planets`, `bestStreak`.
+- Rewards: anything in `styles.json` whose `earn` names the stamp, plus optional `cash` (paid into the
+  current resort) and `slots` (extra Colour Studio slots, up to 8 in all). Every stamp should reward something.
+- `secret: true` hides the title and description until earned; `hint` is shown instead.
+
+A daily task template: `{ "id", "icon", "text" (with {0} for the target), "stat", "amount", "perLevel",
+"minLevel", "weight", "reward" }`. The target is `amount + perLevel x level`, rounded to a friendly number;
+`weight` is how often it is picked and `reward` scales its cash.
 
 Thought ids referenced by code must stay within the first 32 entries of `thoughts` (reviews use a bit mask).
 Radio keys are listed by searching the code for `Radio.Say(`. Icons are Material Icons names

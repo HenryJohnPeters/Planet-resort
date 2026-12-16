@@ -77,18 +77,79 @@ namespace PlanetResort.Game
             if (Moving == p) Cancel();
         }
 
-        /// <summary>A theme is usable once its level is reached and, for premium themes, its pack is owned.</summary>
+        /// <summary>A theme is usable once its level is reached and, for premium or Passport themes, its pack or stamp is owned.</summary>
         public bool ThemeAvailable(int theme)
         {
             if (theme < 0 || theme >= sim.Data.Themes.Length) return false;
-            ThemeDef t = sim.Data.Themes[theme];
-            return sim.Progress.Unlocked(t.unlock, sim.Sandbox) && (App.Store == null || App.Store.Owns(t.pack));
+            return Looks.ThemeLock(sim.Data.Themes[theme], sim) == Looks.Lock.None;
         }
 
         public bool VariantAvailable(int variant)
         {
             if (variant < 0 || variant >= sim.Data.Variants.Length) return false;
-            return App.Store == null || App.Store.Owns(sim.Data.Variants[variant].pack);
+            return Looks.VariantLock(sim.Data.Variants[variant]) == Looks.Lock.None;
+        }
+
+        public bool PathAvailable(int style)
+        {
+            if (style < 0 || style >= sim.Data.Paths.Length) return false;
+            return Looks.PathLock(sim.Data.Paths[style], sim) == Looks.Lock.None;
+        }
+
+        // ------------------------------------------------------------------ look tools
+
+        /// <summary>A look picked up with "Copy look", ready to paste onto other buildings.</summary>
+        public bool HasCopiedLook { get; private set; }
+        public int CopiedVariant { get; private set; }
+        public int CopiedTheme { get; private set; }
+
+        public void CopyLook(Placed p)
+        {
+            if (p == null || !p.def.tint) return;
+            HasCopiedLook = true; CopiedVariant = p.variant; CopiedTheme = p.theme;
+            Variant = p.variant; Theme = p.theme; // also the look for the next thing built
+            Audio.Play(Sfx.Toggle); Haptics.Selection();
+            // Not an undoable change, so a plain note rather than the Undo toast.
+            HudUI.Toast("Look copied. Open another building and tap Paste look", "content_copy");
+        }
+
+        public void PasteLook(Placed p)
+        {
+            if (p == null || !HasCopiedLook) return;
+            Restyle(p, CopiedVariant, CopiedTheme);
+        }
+
+        /// <summary>
+        /// Gives every building of the same kind ('sameKind') or every building within 'radius' units the look of
+        /// 'source'. One undo step. Returns how many buildings changed.
+        /// </summary>
+        public int MatchLook(Placed source, bool sameKind, float radius = 0f)
+        {
+            if (source == null || !source.def.tint) return 0;
+            var cmd = new RestyleManyCommand { toVariant = source.variant, toTheme = source.theme };
+            float R = planet.Radius;
+            foreach (Placed p in sim.World.Items)
+            {
+                if (p == source) continue;
+                if (sameKind ? p.def != source.def : SphereMath.Angle(p.dir, source.dir) * R > radius) continue;
+                cmd.Include(p);
+            }
+            if (cmd.Count == 0)
+            {
+                Deny(sameKind ? "Every " + source.def.name + " already looks like this" : "Everything nearby already looks like this");
+                return 0;
+            }
+            sim.Execute(cmd);
+            Audio.Play(Sfx.Recolor); Haptics.Success();
+            Did?.Invoke("Restyled " + cmd.Count + (cmd.Count == 1 ? " building" : " buildings"));
+            SelectionChanged?.Invoke();
+            return cmd.Count;
+        }
+
+        /// <summary>Redraws the placement ghost (its colour scheme was edited).</summary>
+        public void RefreshGhost()
+        {
+            if (Mode == BuildMode.Place || Mode == BuildMode.Move) Solve(true);
         }
 
         public Vector3 GhostDir => dir;
@@ -145,6 +206,7 @@ namespace PlanetResort.Game
         {
             EndMode();
             Mode = BuildMode.Path; PathStyle = Mathf.Clamp(style, 0, Mathf.Max(0, sim.Data.Paths.Length - 1));
+            if (!PathAvailable(PathStyle)) PathStyle = 0;
             Select(null);
             ModeChanged?.Invoke();
         }

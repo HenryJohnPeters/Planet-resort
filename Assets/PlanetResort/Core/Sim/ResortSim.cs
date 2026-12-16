@@ -45,6 +45,7 @@ namespace PlanetResort.Core
         public event Action<ObjectiveDef> ObjectiveDone;
         public event Action DayEnded;
         public event Action<string> Toast;
+        public event Action<AdDef> AdStarted;
 
         Rng rng;
         float slowTimer, buildingTimer;
@@ -269,6 +270,7 @@ namespace PlanetResort.Core
             Economy.Spend(ad.cost, Ledger.Advertising);
             Ads.Add(new ActiveAd { def = ad, left = ad.days * GameClock.DayLength });
             Radio.Say("ad.start", ad.name, null, 5f);
+            AdStarted?.Invoke(ad);
             return true;
         }
 
@@ -378,7 +380,12 @@ namespace PlanetResort.Core
             };
             var items = new List<ItemSave>(World.Items.Count);
             foreach (Placed p in World.Items)
-                items.Add(new ItemSave { uid = p.uid, id = p.def.id, x = p.dir.x, y = p.dir.y, z = p.dir.z, yaw = p.yaw, h = p.baseHeight, variant = p.variant, theme = p.theme, level = p.level, price = p.priceTier });
+                items.Add(new ItemSave
+                {
+                    uid = p.uid, id = p.def.id, x = p.dir.x, y = p.dir.y, z = p.dir.z, yaw = p.yaw, h = p.baseHeight, variant = p.variant, theme = p.theme, level = p.level, price = p.priceTier,
+                    vid = p.variant >= 0 && p.variant < Data.Variants.Length ? Data.Variants[p.variant].id : null,
+                    tid = p.theme >= 0 && p.theme < Data.Themes.Length ? Data.Themes[p.theme].id : null
+                });
             s.items = items.ToArray();
             var paths = new List<PathSave>(World.Paths.Edges.Count);
             foreach (PathEdge e in World.Paths.Edges)
@@ -425,8 +432,12 @@ namespace PlanetResort.Core
                     {
                         BuildingDef def = Data.Building(it.id);
                         if (def == null) continue; // content removed in an update: skip rather than fail the load
-                        Placed p = World.Add(def, new Vector3(it.x, it.y, it.z), it.yaw,
-                            Mathf.Clamp(it.variant, 0, Mathf.Max(0, Data.Variants.Length - 1)), Mathf.Clamp(it.theme, 0, Mathf.Max(0, Data.Themes.Length - 1)), it.level, it.uid, it.h);
+                        // Looks are restored by id, so adding or reordering colour schemes and themes in an update
+                        // never repaints a resort; saves from before ids were stored fall back to the index.
+                        int variant = Data.VariantIndex(it.vid), theme = Data.FindTheme(it.tid);
+                        if (variant < 0) variant = string.IsNullOrEmpty(it.vid) ? Mathf.Clamp(it.variant, 0, Mathf.Max(0, Data.AuthoredVariants - 1)) : 0;
+                        if (theme < 0) theme = string.IsNullOrEmpty(it.tid) ? Mathf.Clamp(it.theme, 0, Mathf.Max(0, Data.Themes.Length - 1)) : 0;
+                        Placed p = World.Add(def, new Vector3(it.x, it.y, it.z), it.yaw, variant, theme, it.level, it.uid, it.h);
                         p.priceTier = Mathf.Clamp(it.price, 0, 2);
                     }
                 }

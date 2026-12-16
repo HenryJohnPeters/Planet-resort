@@ -10,6 +10,8 @@ Assets/PlanetResort/
     Build/     world registry, placement solver, paths, landscaping, vegetation, undo/redo commands
     Nav/       walking costs and flow fields
     Sim/       guests, ships, economy, progression, staff, weather, events, radio, alerts, ResortSim
+    Career/    account-wide progress: statistics, Passport stamps, daily postcard tasks
+    Style/     colour maths and the Colour Studio's palettes, swatches and scheme generator
     Save/      save model and crash-safe file store
   Game/        PlanetResort.Game   — everything Unity: rendering, input, audio, UI.
     App/       boot, session lifetime, settings, saves, adaptive quality, monetisation interfaces
@@ -75,6 +77,22 @@ LRU. A guest's step is two array reads and a great-circle move.
 - Frustum culling cannot hide the far side of a sphere, so terrain chunks, buildings, vegetation and guests
   are additionally culled against the horizon.
 - The 3D view renders into a scaled buffer (`WorldCompositor`) and is presented behind a native-resolution UI.
+
+## Career and customisation
+
+`Career` (`Core/Career`) is the one account-wide object: it outlives planets, is saved inside `SaveGame`, and
+attaches to whichever `ResortSim` is loaded. It counts what the player does (from the command history and a
+few simulation events) into named statistics, earns Passport stamps when a statistic reaches a target, hands
+out three date-seeded daily tasks, and owns the Colour Studio designs. In sandbox it only tracks design work
+and never pays out.
+
+Colour Studio designs are ordinary colour schemes: `GameData.InstallCustomVariants` appends eight `VariantDef`s
+after the authored ones, and the career copies each design's colours into its slot. Editing a design
+invalidates that variant in the model cache and rebuilds every building wearing it. Saves store look ids
+(`vid`, `tid`) alongside the indexes, so content can be reordered without repainting anyone's resort.
+
+`Game/Build/Looks.cs` answers "may the player use this look?" (pack, level, stamp, or an empty studio slot) for
+every picker, and `Game/UI/Hud/Studio.cs` and `Passport.cs` hold the screens.
 
 ## Saving
 

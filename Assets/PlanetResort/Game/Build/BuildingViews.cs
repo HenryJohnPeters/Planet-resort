@@ -35,6 +35,25 @@ namespace PlanetResort.Game
             return e;
         }
 
+        /// <summary>Forgets every model built with one colour scheme (its colours were edited).</summary>
+        public void Invalidate(int variant)
+        {
+            var drop = new List<long>();
+            foreach (KeyValuePair<long, Entry> kv in entries)
+            {
+                if (kv.Key < 0 || ((kv.Key >> 16) & 0xFF) != (variant & 0xFF)) continue;
+                drop.Add(kv.Key);
+            }
+            foreach (long k in drop)
+            {
+                Entry e = entries[k];
+                entries.Remove(k);
+                // Views still show these meshes until they are rebuilt this frame; destroy at the end of it.
+                if (e.mesh != null) Object.Destroy(e.mesh);
+                foreach (Mesh m in e.animMeshes) if (m != null) Object.Destroy(m);
+            }
+        }
+
         public Mesh ShipMesh(ShipDef def, out float height)
         {
             long key = -1L - System.Array.IndexOf(data.Ships, def);
@@ -151,6 +170,12 @@ namespace PlanetResort.Game
             Placed p = v.placed;
             v.root.transform.SetPositionAndRotation(p.dir * (planet.Radius + p.baseHeight), Gfx.SurfaceRotation(p.dir, p.yaw));
             v.root.transform.localScale = Vector3.one * p.scale;
+        }
+
+        /// <summary>Rebuilds every building wearing a colour scheme whose colours changed (no hop: it is a live edit).</summary>
+        public void Repaint(int variant)
+        {
+            foreach (View v in list) if (v.placed.def.tint && v.placed.variant == variant) Rebuild(v);
         }
 
         void OnChanged(Placed p)

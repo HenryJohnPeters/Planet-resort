@@ -21,6 +21,8 @@ namespace PlanetResort.Game
         public static SaveService Saves { get; private set; }
         public static QualityManager Quality { get; private set; }
         public static Monetisation Store { get; private set; }
+        /// <summary>Account-wide progress: Passport stamps, daily postcards and Colour Studio designs.</summary>
+        public static Career Career { get; private set; }
         public static GameSession Session { get; private set; }
         public static AppState State { get; private set; } = AppState.Boot;
         /// <summary>0..1 while a planet is loading.</summary>
@@ -79,6 +81,10 @@ namespace PlanetResort.Game
             Saves = new SaveService();
             Saves.Load(Data);
             Store = new Monetisation(Saves);
+            Career = new Career(Data, Saves.Game.career);
+            Saves.Career = Career;
+            Career.SchemeChanged += OnSchemeChanged;
+            CountPlanets();
 
             if (EventSystem.current == null)
             {
@@ -115,6 +121,24 @@ namespace PlanetResort.Game
             StartCoroutine(LoadPlanet(Saves.Game.activePlanet, Saves.Game.activeSandbox, AppState.Menu, true));
         }
 
+        /// <summary>A Colour Studio design changed: repaint everything wearing it.</summary>
+        static void OnSchemeChanged(int slot)
+        {
+            if (Session != null && Session.Ready) Session.RepaintScheme(Data.CustomVariantIndex(slot));
+        }
+
+        /// <summary>Planets with a resort of their own (not sandbox) count towards the explorer stamps.</summary>
+        static void CountPlanets()
+        {
+            if (Career == null || Saves == null) return;
+            var ids = new System.Collections.Generic.HashSet<string>();
+            foreach (PlanetSave p in Saves.Game.planets) if (p != null && !p.sandbox && p.items != null && p.items.Length > 0) ids.Add(p.planetId);
+            if (Session != null && Session.Ready && !Session.Sandbox && Session.Sim.World.Items.Count > 0) ids.Add(Session.Sim.Planet.id);
+            Career.Peak(CareerStats.Planets, ids.Count);
+        }
+
+        float careerTimer;
+
         void OnQualityChanged()
         {
             compositor.SetScale(Quality.Current.renderScale);
@@ -147,6 +171,7 @@ namespace PlanetResort.Game
             {
                 Saves.Capture(Session);
                 SessionClosing?.Invoke();
+                Career.Detach();
                 Destroy(Session.gameObject);
                 Session = null;
                 yield return null;
@@ -196,6 +221,8 @@ namespace PlanetResort.Game
             session.Camera.InputEnabled = true;
             Saves.Game.activePlanet = def.id; Saves.Game.activeSandbox = sandbox;
             loading = false;
+            Career.Attach(session.Sim);
+            CountPlanets();
             SessionReady?.Invoke(session);
             if (firstBoot)
             {
@@ -325,6 +352,7 @@ namespace PlanetResort.Game
             if (Session == null || loading) return;
             string id = Session.Sim.Planet.id; bool sandbox = Session.Sandbox;
             SessionClosing?.Invoke();
+            Career.Detach();
             Destroy(Session.gameObject);
             Session = null;
             Saves.Forget(id, sandbox);
@@ -346,6 +374,17 @@ namespace PlanetResort.Game
             {
                 Session.Tick(Time.deltaTime);
                 if (State != AppState.Menu) Saves.Tick(udt, Session);
+            }
+            careerTimer += udt;
+            if (careerTimer >= 0.5f)
+            {
+                careerTimer = 0f;
+                try
+                {
+                    Career.Tick(DailyPlan.Format(DateTime.Now));
+                    if (Career.Stat(CareerStats.Planets) < 1 && Session.Sim.World.Items.Count > 0) CountPlanets();
+                }
+                catch (Exception e) { Debug.LogException(e); }
             }
         }
 

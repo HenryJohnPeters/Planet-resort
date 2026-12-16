@@ -126,6 +126,14 @@ namespace PlanetResort.Core
             Changed?.Invoke(p);
         }
 
+        /// <summary>As <see cref="NotifyChanged(Placed)"/> for a batch, recomputing districts once.</summary>
+        public void NotifyChanged(List<Placed> items)
+        {
+            if (items == null || items.Count == 0) return;
+            UpdateDistricts();
+            foreach (Placed p in items) Changed?.Invoke(p);
+        }
+
         public float GroundHeightFor(BuildingDef def, Vector3 dir)
         {
             if (def.water) return 0f;
