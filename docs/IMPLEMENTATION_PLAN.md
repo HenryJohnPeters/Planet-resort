@@ -65,7 +65,7 @@ type-checked against Unity reference assemblies, but not yet run inside the Unit
 
 ## Phase 4 — Economy and progression (Done)
 
-Money and daily ledger, three-tier pricing per building, holiday packages, advertising campaigns, one-knob
+Demand that grows with resort level and reputation, money and daily ledger, three-tier pricing per building, holiday packages, advertising campaigns, one-knob
 staffing policy, scenic appeal from decoration, themed districts, levels, objectives, alerts with one-tap
 fixes, extra planets, sandbox mode, capped welcome-back earnings. All in `Core/Sim`.
 
@@ -85,11 +85,24 @@ app icon and launch logo.
 | Adaptive quality: render scale first, then density, tiers, 30/60 fps, battery saver | Written |
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
-| Unit, content-validation, construction, navigation and soak tests | Done |
+| Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
+| 80 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |
 | Ads / store SDK integration and store listings | **Open** |
+
+## Balance at a glance (from the automated balance report)
+
+| Resort | Level | Guests | Happiness | Rating | Net per in-game day |
+| --- | --- | --- | --- | --- | --- |
+| Starter | 2 | 14 | 79 | 3.97 | +869 (a new building pays back in ~1.5 days) |
+| Starter with no food | 2 | 13 | 44 | 1.79 | −440 |
+| Mid-game | 8 | 131 | 82 | 3.96 | +20,530 |
+| Late-game | 16 | 582 | 77 | 4.13 | +112,565 |
+
+The scripted player reaches level 5 after about 10 real minutes at 1× speed, level 10 after 35 and level 15
+after 80. These come from simulation, not from people; real play-testing will move them.
 
 ## What "Open" means in practice
 

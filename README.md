@@ -1,0 +1,81 @@
+# Planet Resort
+
+A cheerful 3D management game for phones: turn an empty little planet into an intergalactic holiday
+destination. Build on a real, seamless sphere; draw curving paths; shape the land; watch spaceships land and
+hundreds of humans and aliens swim, eat, dance, fall in love, complain and write reviews about it.
+
+Unity, C#, portrait-first, fully offline. No texture, model or audio assets: buildings are data-defined
+low-poly models, the planet is generated from a seed, and all sound and music is synthesised at run time.
+
+<p align="center"><img src="Assets/PlanetResort/Branding/AppIcon.png" width="160" alt="Planet Resort app icon"></p>
+
+## Status — read this first
+
+All code is written and integrated, but **it has never been run in the Unity Editor or on a device**. The
+environment it was built in had no Editor. What is verified, and how:
+
+| | Verified by |
+| --- | --- |
+| Simulation, construction rules, navigation, economy, saves, content | 80 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings |
+| Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
+| How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |
+| Audio levels, clipping, loop seams | Numeric checks on the synthesised audio (`Tools/AudioCheck`) |
+| Gameplay pacing and balance | A scripted player bot plus a balance report over several resort sizes |
+
+Not verified: Unity's own shader compilation on each graphics API, anything about how the game looks or feels
+in motion, touch handling, layouts on real screens, frame rate, memory, battery and heat, and whether the music
+is pleasant. Expect a round of fixes on first import. `docs/TESTING.md` has the checklist.
+
+## Getting started
+
+1. Open the folder with **Unity 6 LTS** (or 2022.3 LTS). Packages resolve from `Packages/manifest.json`.
+2. On first load an Editor script applies player settings, app icon, splash logo and creates
+   `Assets/Scenes/Main.unity`. Re-run it any time from **Planet Resort → Apply Project Setup**.
+3. Press **Play** in any scene. The game boots itself; nothing needs to be placed in a scene.
+4. Builds: **Planet Resort → Build → Android App Bundle / Android APK (development) / iOS Xcode Project**,
+   or headless: `Unity -batchmode -quit -projectPath . -executeMethod PlanetResort.EditorTools.ProjectSetup.BuildAndroid`.
+
+Off-engine tools (need the .NET 8 SDK; Python 3 and glslang for shaders; Node and Playwright for previews):
+
+```bash
+Tools/CompileCheck/restore.sh && (cd Tools/CompileCheck && dotnet build)   # type-check against Unity
+(cd Tools/CoreTests && dotnet test)                                         # run the test suite
+python3 Tools/ShaderCheck/check.py                                          # check shader HLSL
+dotnet run --project Tools/AudioCheck                                       # render + check all audio to WAV
+# models and planets: see Tools/Preview/README.md
+```
+
+## What is in the game
+
+- **The planet**: a seamless geodesic sphere with continents, beaches, mountains, forests, ice caps, a living
+  sea with shore foam, atmosphere, local day/night, drifting weather and seven planets to unlock.
+- **Construction**: drag to place, a handle for free 360° rotation, optional snapping that aligns to
+  neighbours and faces paths, automatic ground levelling, move, duplicate, recolour, retheme, upgrade, and
+  undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.
+  Raise, lower, smooth, flatten and paint the land.
+- **Content**: 38 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
+  and landmarks; 54 decorations; 18 colour schemes; 7 architectural themes with district bonuses; 4 ships;
+  7 species and 12 personalities of guest.
+- **A living world**: guests with needs, money, moods, friendships, romances and rivalries; ships that land
+  and take off; staff at work; birds, fish and critters; 28 events from celebrity visits to disastrous
+  weddings and escaped animals; a radio DJ who comments on what is actually happening; written reviews.
+- **Management without micromanagement**: three price levels per building, holiday packages, advertising,
+  one staffing policy, objectives, levels and alerts that each come with a one-tap fix. Sandbox mode.
+- **Presentation**: splash and animated main menu over your own planet, tutorial that waits for real actions,
+  cinematic showcase camera, follow-a-guest camera, postcard mode with sharing, adaptive quality,
+  accessibility options (text size, colour-blind build colours, reduced motion, left-handed layout, captions).
+- **Monetisation hooks** (no SDK bound): optional rewarded ads, ad-free purchase, cosmetic packs, an
+  expansion. See `docs/MONETISATION.md`.
+
+## Documentation
+
+| | |
+| --- | --- |
+| `docs/IMPLEMENTATION_PLAN.md` | Phased plan and what is done, written or still open |
+| `docs/ARCHITECTURE.md` | How the code is organised and why |
+| `docs/PERFORMANCE.md` | Budgets per device tier, optimisation techniques, Jobs/Burst/ECS evaluation, profiling protocol |
+| `docs/TESTING.md` | Automated checks and the manual Editor/device checklist |
+| `docs/CONTENT_GUIDE.md` | Adding buildings, planets, events and the rest |
+| `docs/MONETISATION.md` | Design rules and how to bind an ads/store SDK |
+| `THIRD_PARTY_NOTICES.md` | Bundled fonts and their licences |
