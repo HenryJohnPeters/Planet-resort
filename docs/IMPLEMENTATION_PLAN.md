@@ -131,6 +131,9 @@ load mid-game, investment payback, a pre-filled 3,600-bed resort at each device 
   included). At the low tier, population is within 3% of a fully simulated resort (was 17% low).
 - **The last objectives are reachable.** "Practically Perfect" asked for 4.6 stars, which nobody reached in 40
   days, blocking the final three objectives; it is now 4.3. Two slow "guests served" objectives were shortened.
+- **Guests pick the quickest way home, not the nearest pad.** In big resorts the closest small pad was besieged
+  (233-second waits, players building 100+ pads) while spaceports idled. Guests now weigh the walk against
+  the queue and ship size; at 2,100 guests 15 ports suffice and the longest wait is about 20 seconds.
 - **The staff screen shows real wages** (it still used one wage per building) and explains the policies; the
   price buttons say what cheap and premium do.
 

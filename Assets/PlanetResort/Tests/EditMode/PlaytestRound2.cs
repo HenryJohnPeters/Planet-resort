@@ -89,6 +89,9 @@ namespace PlanetResort.Tests
         /// A committed player over 40 in-game days (about five hours at normal speed): builds with the bot, answers
         /// everything, and spends spare money the way the objectives and alerts suggest.
         /// </summary>
+        /// <summary>Campaign length in in-game days; override with the PR_CAMPAIGN_DAYS environment variable.</summary>
+        static float LongDays => float.TryParse(Environment.GetEnvironmentVariable("PR_CAMPAIGN_DAYS"), out float d) && d > 0f ? d : 40f;
+
         [Test]
         public void LongCampaign()
         {
@@ -96,7 +99,8 @@ namespace PlanetResort.Tests
             var objectiveDay = new List<string>();
             int lastObjective = 0;
             double peakMoney = 0;
-            var sb = new StringBuilder("=== Long campaign: committed player for 40 in-game days\n");
+            var sb = new StringBuilder($"=== Long campaign: committed player for {LongDays} in-game days\n");
+            var portLog = new StringBuilder(); double lastPortReport = 0;
             Summary s = PlayRun("Long campaign", null, (r, bot, rng, tick) =>
             {
                 ResortSim sim = r.Sim;
@@ -125,8 +129,23 @@ namespace PlanetResort.Tests
                     foreach (Placed p in r.World.Items) if (!p.def.IsDeco && p.level < Placed.MaxLevel && (best == null || p.visitsTotal > best.visitsTotal)) best = p;
                     if (best != null && sim.Economy.Money > best.UpgradeCost + 15000) sim.Upgrade(best);
                 }
-            }, 40f);
+                if (tick % 3 == 0 && sim.Clock.Time > lastPortReport + GameClock.DayLength * 2.5f)
+                {
+                    lastPortReport = sim.Clock.Time;
+                    var waitAt = new Dictionary<int, int>();
+                    TouristSim t = r.Tourists; int walkingHome = 0;
+                    for (int i = 0; i < t.HighWater; i++)
+                    {
+                        if (t.State[i] == TState.Wait) waitAt[t.Dest[i]] = (waitAt.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                        if (t.State[i] == TState.Leave) walkingHome++;
+                    }
+                    var ports = string.Join(", ", r.World.Ports.GroupBy(p => p.def.name).Select(g => $"{g.Count()}x {g.Key}"));
+                    int worst = waitAt.Count == 0 ? 0 : waitAt.Values.Max();
+                    portLog.AppendLine($"    day {day,4:F1}: {t.Population} guests ({t.AbstractGuests} statistical), ports {ports}; waiting {sim.Ships.WaitingTotal} (longest {sim.Ships.LongestWait:F0}s, worst pad {worst}), walking home {walkingHome}, ships flying {sim.Ships.Ships.Count}, arrivals queued {sim.Ships.Pending:F0}");
+                }
+            }, LongDays);
             sb.Append(s.Text);
+            sb.AppendLine("  ports and departures:"); sb.Append(portLog);
             sb.AppendLine("  level reached on day: " + string.Join("  ", levelDay.Select(kv => $"L{kv.Key} {kv.Value:F1}")));
             sb.AppendLine($"  peak money {peakMoney:F0}");
             sb.AppendLine("  objectives completed (day, #, title):");
@@ -280,6 +299,28 @@ namespace PlanetResort.Tests
                     var tail = new StringBuilder(); obs.Finish(tail);
                     foreach (string f in obs.Findings) sb.AppendLine("    - " + f);
                 }
+            }
+            Report(sb.ToString());
+        }
+
+        /// <summary>A big resort with small landing pads and big spaceports: do guests spread out to the ports that can take them?</summary>
+        [Test]
+        public void MixedPortsShareTheLoad()
+        {
+            var sb = new StringBuilder("=== Mixed ports: 3 small landing pads and 2 spaceports serving ~2,000 guests (1 day)\n");
+            using (var r = new TestResort(level: 20, sandbox: true))
+            {
+                r.Place(r.Cheapest("port")); r.Place(r.Priciest("port")); r.Place(r.Cheapest("port")); r.Place(r.Priciest("port")); r.Place(r.Cheapest("port"));
+                r.Build(beds: 2100, pads: 0, decorations: 20, newest: true, paths: 6);
+                r.Seed(2000);
+                float longest = 0f; int peakWaiting = 0;
+                r.RunDays(1f, () => { longest = Mathf.Max(longest, r.Sim.Ships.LongestWait); peakWaiting = Math.Max(peakWaiting, r.Sim.Ships.WaitingTotal); });
+                TouristSim t = r.Tourists;
+                var byPort = new Dictionary<int, int>();
+                foreach (Placed p in r.World.Ports) byPort[p.uid] = 0;
+                for (int i = 0; i < t.HighWater; i++) if (t.State[i] == TState.Wait && byPort.ContainsKey(t.Dest[i])) byPort[t.Dest[i]]++;
+                sb.AppendLine($"  guests {t.Population}, peak waiting {peakWaiting}, longest wait {longest:F0}s");
+                foreach (Placed p in r.World.Ports) sb.AppendLine($"    {p.def.name,-16} seats {p.Capacity,3}: waiting now {byPort[p.uid],4}");
             }
             Report(sb.ToString());
         }

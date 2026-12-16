@@ -54,6 +54,12 @@ namespace PlanetResort.Core
         /// <summary>Recent "I wanted X but there was nowhere to get it" pressure per need; decays over time.</summary>
         public readonly float[] Missing = new float[Need.Count];
         public float QueuePressure, PricePressure;
+        /// <summary>
+        /// A ship round trip (about 40 s) in walking distance (about 1.15 units a second): how far a guest would rather
+        /// walk than wait one extra ship at a pad.
+        /// </summary>
+        const float PortCycleWalk = 46f;
+
         /// <summary>How much a building's cleanliness drops per visit; staff clean it back (see ResortSim).</summary>
         public const float DirtPerVisit = 0.03f;
         public int Sleeping, Swimming, Walking;
@@ -539,12 +545,18 @@ namespace PlanetResort.Core
 
         void GoHome(int i)
         {
+            // Nearest isn't always quickest: weigh the walk against the queue already at (or heading to) each port and
+            // the size of the ships it takes, so a crowd spreads over the pads instead of besieging the closest one.
             Placed port = null; float best = float.MaxValue;
             for (int k = 0; k < world.Ports.Count; k++)
             {
-                float a = SphereMath.Angle(Pos[i], world.Ports[k].dir);
-                if (a < best) { best = a; port = world.Ports[k]; }
+                Placed p = world.Ports[k];
+                float walk = SphereMath.Angle(Pos[i], p.dir) * world.Radius;
+                float queue = (sim.Ships.LoadAt(p.uid) + 1f) / Mathf.Max(4, p.Capacity);
+                float cost = walk + queue * PortCycleWalk;
+                if (cost < best) { best = cost; port = p; }
             }
+            if (port != null) sim.Ships.NoteHeading(port.uid);
             if (port == null) { State[i] = TState.Wait; Timer[i] = 0f; Anim[i] = TAnim.Idle; Dest[i] = -1; return; }
             Dest[i] = port.uid; destNode[i] = port.entranceNode; destDir[i] = port.entranceDir;
             State[i] = TState.Leave; Anim[i] = TAnim.Walk;

@@ -20,7 +20,7 @@ Automated play tests (`Tests/EditMode/Playtest.cs`, `PlaytestRound2.cs`) are exp
 named. Round one: `CarefulBeginner`, `TutorialThenIdle`, `Overbuilder`, `PriceGouger`, `Spendthrift`,
 `IgnoresEverything`, `ChasesFiveStars`, `PricingAndStaffingGrid`. Round two: `EveryPlanet`, `EveryPackage`,
 `LongCampaign` (40 in-game days, about 20 minutes), `SaveLoadContinuity`, `InvestmentPayback`,
-`ThousandsOfGuests`, `SeedVariance`. Each prints a report of what a tester would flag.
+`ThousandsOfGuests`, `MixedPortsShareTheLoad`, `SeedVariance`. Set `PR_CAMPAIGN_DAYS` to shorten the campaign. Each prints a report of what a tester would flag.
 
 What these do and do not prove:
 
