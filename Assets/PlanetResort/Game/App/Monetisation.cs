@@ -44,7 +44,7 @@ namespace PlanetResort.Game
             new Product { id = RemoveAds, title = "Supporter Pass", desc = "Removes every ad offer and grants the rewards automatically. Thank you!", icon = "favorite" },
             new Product { id = "pack_neon_nights", title = "Neon Nights Pack", desc = "A cosmetic theme and colour schemes for the brightest strip in the galaxy.", icon = "nightlife", grants = "neon_nights" },
             new Product { id = "pack_crystal_coast", title = "Crystal Coast Pack", desc = "Glittering cosmetic styles for the discerning resort magnate.", icon = "diamond", grants = "crystal_coast" },
-            new Product { id = "expansion_frontier", title = "Frontier Worlds", desc = "Unlocks extra planets to build on. Same game, new horizons.", icon = "public", grants = "frontier" },
+            new Product { id = "expansion_frontier", title = "Frontier Worlds", desc = "Five extra planets to build on, from misty swamps to a silver moon. Same game, new horizons.", icon = "public", grants = "frontier" },
         };
 
         /// <summary>True while a rewarded ad is on screen.</summary>

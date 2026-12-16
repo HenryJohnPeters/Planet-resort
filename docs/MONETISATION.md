@@ -28,8 +28,10 @@ App.Store.Register(new MyAdsAdapter(), new MyIapAdapter());
 ```
 
 Product ids are listed in `Monetisation.Catalogue` (`remove_ads`, `pack_neon_nights`, `pack_crystal_coast`,
-`expansion_frontier`). Create matching products in the store consoles. Purchases are cached in the save so
-owned content keeps working offline; `RestorePurchases` re-grants from the store.
+`expansion_frontier`). Create matching products in the store consoles. `expansion_frontier` grants the `frontier`
+pack: the planets Mossmoor, Aurum Vale, Petalia, Coralline Reach and Selenia. Each still needs its level and is
+bought with resort money like any other planet; the expansion only makes them available. Purchases are cached in
+the save so owned content keeps working offline; `RestorePurchases` re-grants from the store.
 
 Where rewarded offers appear: doubling the welcome-back bonus. Add more by calling
 `App.Store.ShowRewarded(ok => …)` behind a check of `App.Store.RewardedOffered`.
