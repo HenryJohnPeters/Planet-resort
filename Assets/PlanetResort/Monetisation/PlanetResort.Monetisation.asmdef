@@ -1,0 +1,17 @@
+{
+  "name": "PlanetResort.Monetisation",
+  "rootNamespace": "PlanetResort.Platform",
+  "references": ["PlanetResort.Core", "PlanetResort.Game", "Unity.Purchasing", "Unity.Purchasing.Stores"],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [
+    { "name": "com.unity.purchasing", "expression": "5.0.0", "define": "PLANETRESORT_UNITY_IAP" },
+    { "name": "com.google.ads.mobile", "expression": "11.0.0", "define": "PLANETRESORT_ADMOB" }
+  ],
+  "noEngineReferences": false
+}

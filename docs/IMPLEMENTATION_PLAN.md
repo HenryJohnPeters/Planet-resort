@@ -83,14 +83,15 @@ app icon and launch logo.
 | Checksummed saves, temp-file writes, two rotating backups, recovery path | Done |
 | Autosave on a timer and on pause / focus loss / quit | Written |
 | Adaptive quality: render scale first, then density, tiers, 30/60 fps, battery saver | Written |
-| Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
+| First Class (one-off full-game unlock) rules in Core with tests; offer screens and upsells | Written |
+| Unity IAP 5 and AdMob (with UMP consent) adapters, compiled only when the packages are installed | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 80 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
+| 95 unit, content-validation, construction, navigation, soak and balance tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |
-| Ads / store SDK integration and store listings | **Open** |
+| Real AdMob ids, store products, consent messages and store listings (`docs/MONETISATION.md` checklist) | **Open** |
 
 ## Balance at a glance (from the automated balance report)
 

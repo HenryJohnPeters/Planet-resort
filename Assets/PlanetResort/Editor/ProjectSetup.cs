@@ -37,6 +37,7 @@ namespace PlanetResort.EditorTools
             EnsureScene();
             ApplyPlayerSettings();
             ApplyBranding();
+            MonetisationSetup.ApplyAdMobAppIds();
             AssetDatabase.SaveAssets();
             Debug.Log("[Planet Resort] Project setup applied. Press Play in any scene: the game boots itself.");
         }
@@ -87,7 +88,8 @@ namespace PlanetResort.EditorTools
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
             if ((int)PlayerSettings.Android.minSdkVersion < 24) PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)24;
-            PlayerSettings.Android.forceInternetPermission = false; // fully offline game
+            // The game itself never needs the network; the billing and advert libraries declare their own permissions.
+            PlayerSettings.Android.forceInternetPermission = false;
             PlayerSettings.Android.forceSDCardPermission = false;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.iOS, ScriptingImplementation.IL2CPP);
             PlayerSettings.iOS.targetOSVersionString = "13.0";
@@ -170,10 +172,48 @@ namespace PlanetResort.EditorTools
             Build(BuildTarget.iOS, "Builds/iOS");
         }
 
-        static void Build(BuildTarget target, string path, BuildOptions options = BuildOptions.None)
+        // The paid "Premium Edition": the same game with First Class from the first launch and no advert code,
+        // published as its own store listing. Most games only need the free build with the First Class purchase.
+        public const string PremiumBundleId = BundleId + ".firstclass";
+        public const string PremiumDefine = "PLANETRESORT_PREMIUM_EDITION";
+
+        [MenuItem("Planet Resort/Build/Premium Edition/Android App Bundle")]
+        public static void BuildAndroidPremium()
+        {
+            Apply();
+            EditorUserBuildSettings.buildAppBundle = true;
+            BuildPremium(BuildTarget.Android, BuildTargetGroup.Android, "Builds/Android/PlanetResort-FirstClass.aab");
+        }
+
+        [MenuItem("Planet Resort/Build/Premium Edition/iOS Xcode Project")]
+        public static void BuildIOSPremium()
+        {
+            Apply();
+            BuildPremium(BuildTarget.iOS, BuildTargetGroup.iOS, "Builds/iOS-FirstClass");
+        }
+
+        static void BuildPremium(BuildTarget target, BuildTargetGroup group, string path)
+        {
+            string id = PlayerSettings.GetApplicationIdentifier(group), name = PlayerSettings.productName;
+            try
+            {
+                MonetisationSetup.PremiumEditionBuild = true;
+                PlayerSettings.SetApplicationIdentifier(group, PremiumBundleId);
+                PlayerSettings.productName = "Planet Resort First Class";
+                Build(target, path, BuildOptions.None, new[] { PremiumDefine });
+            }
+            finally
+            {
+                MonetisationSetup.PremiumEditionBuild = false;
+                PlayerSettings.SetApplicationIdentifier(group, id);
+                PlayerSettings.productName = name;
+            }
+        }
+
+        static void Build(BuildTarget target, string path, BuildOptions options = BuildOptions.None, string[] defines = null)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path) ?? "Builds");
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = path, target = target, options = options });
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = path, target = target, options = options, extraScriptingDefines = defines });
             Debug.Log("[Planet Resort] Build " + report.summary.result + ": " + path + " (" + (report.summary.totalSize / (1024 * 1024)) + " MB)");
             if (Application.isBatchMode && report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1);
         }

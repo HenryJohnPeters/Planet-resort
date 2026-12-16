@@ -176,7 +176,7 @@ namespace PlanetResort.Game
                 SetBusy(false);
                 if (!ok)
                 {
-                    ShellToast.Show("That did not go through. You have not been charged.", "info", 3.5f);
+                    ShellToast.Show(store.LastPurchaseDeferred ? "Waiting for the payment to be approved. It will arrive by itself." : "That did not go through. You have not been charged.", "info", 3.5f);
                     if (this != null && IsOpen) Rebuild();
                     return;
                 }

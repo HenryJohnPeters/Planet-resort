@@ -12,7 +12,7 @@ Assets/PlanetResort/
     Sim/       guests, ships, economy, progression, staff, weather, events, radio, alerts, ResortSim
     Save/      save model and crash-safe file store
   Game/        PlanetResort.Game   — everything Unity: rendering, input, audio, UI.
-    App/       boot, session lifetime, settings, saves, adaptive quality, monetisation interfaces
+    App/       boot, session lifetime, settings, saves, adaptive quality, monetisation and First Class
     Planet/    terrain/sea/sky rendering, paths, instanced vegetation, shared materials
     Camera/    orbit camera
     Input/     gesture recognition and routing
@@ -22,6 +22,7 @@ Assets/PlanetResort/
     UI/Kit     theme, procedural sprites, widget factory, screen base class
     UI/Hud     in-game interface
     UI/Shell   splash, menus, settings, shop, postcards
+  Monetisation/ PlanetResort.Monetisation — Unity IAP and AdMob adapters, compiled only when those packages are installed
   Editor/      project setup and build menu
   Resources/   Data (JSON), Shaders, Fonts
   Tests/       EditMode tests (also run off-engine by Tools/CoreTests)

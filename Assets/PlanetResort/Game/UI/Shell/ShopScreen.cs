@@ -190,7 +190,7 @@ namespace PlanetResort.Game
                     // First Class announces itself (and pays its gift) from App.OnFirstClassGranted.
                     if (p.id != FirstClass.ProductId) ShellToast.Show(p.title + " is yours. Thank you!", "favorite", 3.5f);
                 }
-                else ShellToast.Show("That did not go through. You have not been charged.", "info", 3.5f);
+                else ShellToast.Show(store.LastPurchaseDeferred ? "Waiting for the payment to be approved. It will arrive by itself." : "That did not go through. You have not been charged.", "info", 3.5f);
                 if (this != null && IsOpen) Rebuild();
             });
         }

@@ -109,6 +109,17 @@ namespace PlanetResort.Game
 
         public Monetisation(SaveService saves) { this.saves = saves; }
 
+        /// <summary>For adapters: the store connected or dropped, or prices arrived.</summary>
+        public void NotifyChanged() => Changed?.Invoke();
+
+        /// <summary>
+        /// Set by a store adapter just before it reports a purchase as not completed because the payment is waiting
+        /// (Ask to Buy, a pending cash payment). The item arrives by itself through Grant once it clears.
+        /// Cleared by the next Purchase call.
+        /// </summary>
+        public bool LastPurchaseDeferred { get; private set; }
+        public void MarkPurchaseDeferred() => LastPurchaseDeferred = true;
+
         /// <summary>Called by SDK adapters at startup (see docs/MONETISATION.md). A real adapter replaces the simulated one.</summary>
         public void Register(IAdProvider ads, IStoreProvider store)
         {
@@ -197,6 +208,7 @@ namespace PlanetResort.Game
 
         public void Purchase(Product p, Action<bool> done)
         {
+            LastPurchaseDeferred = false;
             if (!StoreAvailable) { done?.Invoke(false); return; }
             // Every product is non-consumable: never charge twice for something already owned.
             if (OwnsProduct(p) && !IncludedInFirstClass(p)) { Changed?.Invoke(); done?.Invoke(true); return; }
