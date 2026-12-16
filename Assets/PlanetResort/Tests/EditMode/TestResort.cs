@@ -48,11 +48,12 @@ namespace PlanetResort.Tests
         readonly List<byte> landFails = new List<byte>(), waterFails = new List<byte>(), decoFails = new List<byte>();
         int landCursor, waterCursor, decoCursor, xpAtDayStart;
 
-        public TestResort(int level = 1, int agentCapacity = 4096, GameData data = null, PlanetSave save = null, bool sandbox = false)
+        public TestResort(int level = 1, int agentCapacity = 4096, GameData data = null, PlanetSave save = null, bool sandbox = false, PlanetDef planet = null, uint seedSalt = 0)
         {
             data = data ?? TestData.Data;
             Assert.Greater(data.Planets.Length, 0, "no planets in content");
-            Sim = new ResortSim(data, data.Planets[0], save, sandbox, agentCapacity);
+            planet = planet ?? (save != null ? data.Planet(save.planetId) : data.Planets[0]);
+            Sim = new ResortSim(data, planet, save, sandbox, agentCapacity, seedSalt);
             if (save == null && level > 1) Sim.Progress.Level = level;
             SphereMath.Basis(Sim.StartSite, out east, out north);
             xpAtDayStart = Sim.Progress.Xp;

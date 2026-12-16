@@ -245,19 +245,50 @@ namespace PlanetResort.Core
         }
 
         /// <summary>Picks a pleasant coastal spot to start the camera on: flat land near a beach.</summary>
+        /// <summary>
+        /// Where the camera opens on a new planet: the most room to build, with some coast in view. Shortlists
+        /// gentle, low, flat-ish spots first, then compares how much buildable ground surrounds each.
+        /// </summary>
         public Vector3 FindStartSite()
         {
-            int best = 0; float bestScore = float.NegativeInfinity;
+            const int Shortlist = 48;
+            var candidates = new List<KeyValuePair<float, int>>();
             for (int v = 0; v < Height.Length; v += 3)
             {
                 float h = Height[v];
                 if (h < 0.15f || h > 0.9f) continue;
                 Vector3 d = Grid.Verts[v];
-                float score = -Mathf.Abs(d.y) * 2f - Slope(v) * 6f - Mathf.Abs(h - 0.4f);
-                // Reward a decent amount of flat land around.
+                if (Mathf.Abs(d.y) > 0.75f) continue; // keep clear of the poles and their ice
+                float score = -Mathf.Abs(d.y) * 0.8f - Slope(v) * 6f - Mathf.Abs(h - 0.4f);
                 int o = v * GeoGrid.MaxNeighbours; int land = 0;
                 for (int i = 0; i < GeoGrid.MaxNeighbours; i++) { int nb = Grid.Nb[o + i]; if (nb >= 0 && Height[nb] > 0.1f && Height[nb] < 1f) land++; }
                 score += land * 0.3f + Rng.Hash01(v, seed) * 0.2f;
+                candidates.Add(new KeyValuePair<float, int>(score, v));
+            }
+            if (candidates.Count == 0) return Grid.Verts[0];
+            candidates.Sort((x, y) => y.Key.CompareTo(x.Key));
+            // Spread the shortlist across the planet rather than taking 48 neighbours of the same hillside.
+            var picked = new List<int>();
+            foreach (var c in candidates)
+            {
+                bool close = false;
+                foreach (int p in picked) if (Vector3.Dot(Grid.Verts[p], Grid.Verts[c.Value]) > 0.985f) { close = true; break; }
+                if (close) continue;
+                picked.Add(c.Value);
+                if (picked.Count >= Shortlist) break;
+            }
+            var near = new List<int>(); var far = new List<int>();
+            int best = picked[0]; float bestScore = float.NegativeInfinity;
+            foreach (int v in picked)
+            {
+                Grid.Within(Grid.Verts[v], 12f / Radius, near, v);
+                int good = 0;
+                foreach (int u in near) if (Height[u] > 0.08f && Height[u] < 1.2f && Slope(u) < 0.25f) good++;
+                Grid.Within(Grid.Verts[v], 22f / Radius, far, v);
+                int sea = 0;
+                foreach (int u in far) if (Height[u] < -0.1f) sea++;
+                float buildable = good / (float)Mathf.Max(1, near.Count), seaShare = sea / (float)Mathf.Max(1, far.Count);
+                float score = buildable * 6f - Mathf.Abs(seaShare - 0.3f) * 2f - Mathf.Abs(Grid.Verts[v].y) * 0.8f;
                 if (score > bestScore) { bestScore = score; best = v; }
             }
             return Grid.Verts[best];

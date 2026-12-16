@@ -85,8 +85,17 @@ namespace PlanetResort.Tests
             return centre;
         }
 
-        /// <summary>A flat building site 14 units in radius at the planet's start location.</summary>
-        public static Vector3 Site(World w) => Level(w, w.Terrain.FindStartSite(), 14f, 0.5f);
+        /// <summary>
+        /// A flat building site 14 units in radius on the equator, below the planet's start location. The geometry
+        /// tests compare footprints placed with the same yaw; local north only points the same way at two nearby
+        /// spots on the equator (elsewhere meridians converge), so the site is kept there.
+        /// </summary>
+        public static Vector3 Site(World w)
+        {
+            Vector3 start = w.Terrain.FindStartSite();
+            var onEquator = new Vector3(start.x, 0f, start.z);
+            return Level(w, onEquator.sqrMagnitude > 1e-6f ? onEquator.normalized : Vector3.right, 14f, 0.5f);
+        }
 
         /// <summary>A direction over open sea of the wanted depth near 'around' (negative heights), or the zero vector.</summary>
         public static Vector3 FindWater(World w, Vector3 around, float minDepth, float maxDepth, float searchUnits = 60f)

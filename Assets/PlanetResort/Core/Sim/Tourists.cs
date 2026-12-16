@@ -70,7 +70,9 @@ namespace PlanetResort.Core
         Rng rng;
         int nextId = 1, frame;
         float spendAccum, spendTime, abstractOut, abstractOwed, abstractPayTimer, abstractVisits;
-        int servedAccum;
+        int servedAccum, departAccum;
+        /// <summary>Share of the simulated crowd that leaves per second, walking to the pad and waiting included.</summary>
+        public float DepartRate;
         /// <summary>Facility visits per simulated guest per second; the statistical pool earns experience at the same rate.</summary>
         public float VisitRate = 0.015f;
         readonly float[] spendByLedger = new float[Ledger.IncomeCount], ledgerShare = new float[Ledger.IncomeCount];
@@ -193,6 +195,7 @@ namespace PlanetResort.Core
         {
             if (State[i] == TState.Free) return;
             Think(i, Happy[i] >= 55f ? thHappyBye : thSadBye);
+            departAccum++;
             Review r = Reviews.Write(sim, this, i, rng.Chance(Mathf.Max(0.12f, 12f / Mathf.Max(12, Population))), ref rng);
             Departed?.Invoke(i, r);
             sim.OnGuestDeparted(r, Spent[i]);
@@ -344,11 +347,13 @@ namespace PlanetResort.Core
                 {
                     SpendRate = Mathf.Lerp(SpendRate, spendAccum / spendTime / Count, 0.35f);
                     VisitRate = Mathf.Lerp(VisitRate, servedAccum / spendTime / Count, 0.35f);
+                    float measured = departAccum / spendTime / Count;
+                    DepartRate = DepartRate <= 0f ? measured : Mathf.Lerp(DepartRate, measured, 0.2f);
                     // Remember where the simulated crowd's money went so the pool's spending lands in the same books.
                     if (spendAccum > 0f)
                         for (int k = 0; k < ledgerShare.Length; k++) ledgerShare[k] = Mathf.Lerp(ledgerShare[k], spendByLedger[k] / spendAccum, 0.35f);
                 }
-                spendAccum = 0f; spendTime = 0f; servedAccum = 0;
+                spendAccum = 0f; spendTime = 0f; servedAccum = 0; departAccum = 0;
                 Array.Clear(spendByLedger, 0, spendByLedger.Length);
             }
             if (AbstractGuests <= 0) { abstractOwed = 0f; abstractVisits = 0f; return; }
@@ -367,8 +372,12 @@ namespace PlanetResort.Core
                 else for (int k = 0; k < ledgerShare.Length; k++) if (ledgerShare[k] > 0f) sim.Economy.Earn(abstractOwed * ledgerShare[k] / shares, k);
                 abstractOwed = 0f;
             }
+            // Leave at the rate the simulated crowd actually does (their holiday plus the walk to the pad and the wait
+            // for a ship), so head-count and takings match a fully simulated resort. Until there is enough of a crowd
+            // to measure, assume the nominal holiday plus a little travelling time.
             float stay = (sim.Package != null ? sim.Package.stay : 1.5f) * GameClock.DayLength;
-            abstractOut += AbstractGuests * dt / stay;
+            float rate = DepartRate > 0f ? DepartRate : 1f / (stay * 1.1f);
+            abstractOut += AbstractGuests * dt * rate;
             while (abstractOut >= 1f && AbstractGuests > 0)
             {
                 abstractOut -= 1f; AbstractGuests--;

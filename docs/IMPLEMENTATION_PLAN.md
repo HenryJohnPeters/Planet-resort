@@ -119,6 +119,21 @@ stars) plus a controlled price-by-staffing grid, and reports anything a tester w
 - **New alert for departure queues**, pointing at building another landing pad.
 - **Debt advice** now explains that demolishing refunds part of the price.
 
+Round two (`Tests/EditMode/PlaytestRound2.cs`) covered every planet, every package, a 40-day campaign, save and
+load mid-game, investment payback, a pre-filled 3,600-bed resort at each device tier, and five random seeds:
+
+- **Demand now matters.** Interest in a resort was 3–4× its beds, so rooms were always full and reputation,
+  prices, packages and adverts changed nothing. The market is now sized so a growing resort sits around
+  1.3–1.5× its beds, and bookings follow a sharper curve, so adverts fill spare rooms and pricing is a choice.
+- **Start sites** are chosen for the most buildable ground with some coast in view (40–75% buildable within
+  15 units, up from 21–50%).
+- **The statistical crowd leaves at the measured rate** of the simulated crowd (walk to the pad and the wait
+  included). At the low tier, population is within 3% of a fully simulated resort (was 17% low).
+- **The last objectives are reachable.** "Practically Perfect" asked for 4.6 stars, which nobody reached in 40
+  days, blocking the final three objectives; it is now 4.3. Two slow "guests served" objectives were shortened.
+- **The staff screen shows real wages** (it still used one wage per building) and explains the policies; the
+  price buttons say what cheap and premium do.
+
 ## What "Open" means in practice
 
 No Unity Editor was available where this was written. C# is checked against the real Unity API surface and
