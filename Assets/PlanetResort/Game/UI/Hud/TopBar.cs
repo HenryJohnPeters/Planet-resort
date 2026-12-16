@@ -14,6 +14,7 @@ namespace PlanetResort.Game
         GameObject coin;
         int lastTrend = -9, lastFace = -9, lastHappy = -9, lastRating = -9, lastLevel = -9, lastClock = -9, lastDay = -9, lastSpeed = -9;
         float lastXp = -1f;
+        static bool turboHinted;
 
         public void BuildStatus(RectTransform row)
         {
@@ -94,8 +95,16 @@ namespace PlanetResort.Game
         void CycleSpeed()
         {
             if (sim == null) return;
-            sim.Clock.Speed = (sim.Clock.Speed + 1) % 4;
+            SaveGame save = App.Saves != null ? App.Saves.Game : null;
+            int before = sim.Clock.Speed;
+            sim.Clock.Speed = FirstClass.NextSpeed(before, save);
             if (sim.Clock.Speed == 0) Haptics.Light();
+            // Once per run, a free player topping out at 3x hears that First Class goes to 5x.
+            if (before == FirstClass.FreeMaxSpeed && sim.Clock.Speed == 0 && !FirstClass.Has(save) && !turboHinted && App.Store != null && App.Store.StoreAvailable)
+            {
+                turboHinted = true;
+                HudUI.Toast(FirstClass.MaxSpeed + "× speed comes with First Class.", "fast_forward", "See", () => ShellUI.OpenFirstClass("Watch your resort boom at " + FirstClass.MaxSpeed + "× speed with First Class.", "fast_forward"));
+            }
             RefreshClock();
         }
 
@@ -182,9 +191,9 @@ namespace PlanetResort.Game
             if (s != lastSpeed)
             {
                 lastSpeed = s;
-                speedIcon.SetIcon(s == 0 ? "pause" : s == 1 ? "play_arrow" : "fast_forward");
-                speedLabel.text = s == 0 ? "Paused" : s == 1 ? "1×" : s == 2 ? "2×" : "3×";
-                speedBody.color = s == 0 ? UITheme.Sun : s >= 2 ? UITheme.WithAlpha(UITheme.Teal, 0.9f) : HudKit.WhiteFaint;
+                speedIcon.SetIcon(s == 0 ? "pause" : s == 1 ? "play_arrow" : s > FirstClass.FreeMaxSpeed ? "keyboard_double_arrow_right" : "fast_forward");
+                speedLabel.text = s == 0 ? "Paused" : s + "×";
+                speedBody.color = s == 0 ? UITheme.Sun : s > FirstClass.FreeMaxSpeed ? UITheme.WithAlpha(FirstClassUi.Gold, 0.95f) : s >= 2 ? UITheme.WithAlpha(UITheme.Teal, 0.9f) : HudKit.WhiteFaint;
                 speedIcon.color = speedLabel.color = s == 0 ? UITheme.Ink : UITheme.White;
             }
         }

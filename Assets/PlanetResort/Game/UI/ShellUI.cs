@@ -24,6 +24,11 @@ namespace PlanetResort.Game
         public static void OpenPause() { if (controller != null) controller.OpenPause(); }
         public static void OpenSettings() { if (controller != null) controller.OpenSettings(); }
         public static void OpenShop() { if (controller != null) controller.OpenShop(); }
+        /// <summary>
+        /// The First Class offer. 'reason' is a headline about what the player just tried to use; 'then' runs if
+        /// they buy (or restore) it from this screen, e.g. to open the planet they tapped.
+        /// </summary>
+        public static void OpenFirstClass(string reason = null, string icon = null, System.Action then = null) { if (controller != null) controller.OpenFirstClass(reason, icon, then); }
         /// <summary>Planet select on the Career tab.</summary>
         public static void OpenPlanets() { if (controller != null) controller.OpenPlanets(false); }
         /// <summary>Planet select on the Sandbox tab.</summary>
@@ -51,6 +56,7 @@ namespace PlanetResort.Game
         PauseScreen pause;
         SettingsScreen settings;
         ShopScreen shop;
+        FirstClassScreen firstClass;
         PlanetSelectScreen planets;
         PostcardGallery gallery;
         PostcardViewer viewer;
@@ -94,7 +100,7 @@ namespace PlanetResort.Game
             if (state == AppState.Loading)
             {
                 // Switching planets: nothing of the old one should stay on screen.
-                Close(pause); Close(planets); Close(settings); Close(shop); Close(viewer); Close(gallery); Close(document);
+                Close(pause); Close(planets); Close(settings); Close(shop); Close(firstClass); Close(viewer); Close(gallery); Close(document);
                 Dialogs.CloseAll();
             }
             if (state != AppState.Playing) Close(pause);
@@ -161,6 +167,8 @@ namespace PlanetResort.Game
         public void OpenSettings() { Get(ref settings).Show(); }
 
         public void OpenShop() { Get(ref shop).Show(); }
+
+        public void OpenFirstClass(string reason, string icon, System.Action then) { Get(ref firstClass).Open(reason, icon, then); }
 
         public void OpenPlanets(bool sandboxTab)
         {

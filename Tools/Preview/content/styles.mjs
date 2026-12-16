@@ -21,6 +21,11 @@ const variants = [
   { id: 'amethyst', name: 'Amethyst Frost', primary: '#F3EEFF', secondary: '#B79CF2', roof: '#7A5CC9', accent: '#9BF6FF', pack: 'crystal_coast' },
   { id: 'aurora', name: 'Aurora Ice', primary: '#EEFBFF', secondary: '#7DE3D0', roof: '#5AA9E6', accent: '#F7AEF8', pack: 'crystal_coast' },
   { id: 'rosequartz', name: 'Rose Quartz', primary: '#FFF4F7', secondary: '#F4A6C0', roof: '#D98BB0', accent: '#C3B3FF', pack: 'crystal_coast' },
+  // The First Class collection (Core/Save/FirstClass.cs): only with the full game.
+  { id: 'champagne', name: 'Champagne Gold', primary: '#FFF8E8', secondary: '#B8892B', roof: '#D4AF37', accent: '#FFFDF5', pack: 'first_class' },
+  { id: 'platinum', name: 'Platinum Lounge', primary: '#F2F4F7', secondary: '#AEB7C4', roof: '#3C4658', accent: '#E8C36A', pack: 'first_class' },
+  { id: 'velvet', name: 'Velvet Rope', primary: '#FFF1F1', secondary: '#C9A227', roof: '#7B1E3A', accent: '#F7D774', pack: 'first_class' },
+  { id: 'starliner', name: 'Starliner Navy', primary: '#FFFFFF', secondary: '#1D3557', roof: '#C1121F', accent: '#E9C46A', pack: 'first_class' },
 ];
 
 // Ornament positions are normalised by ModelBuilder: x,z in [-1,1] of the half-footprint and y in BUILDING
@@ -58,6 +63,13 @@ const themes = [
     trim: '#F4FBFF', wood: '#BFE3EC', stone: '#DCEFF5', metal: '#CFE0F2', glass: '#8EF0C8', light: '#C9A7FF',
     ornaments: flat(mirror(cyl(FX, 0, FZ, 0.14, 0.76, 0.14, 'glass', { n: 6, taper: 0.6, e: 0.9 }), sphere(FX, 0, FZ, 0.3, 0.2, 0.3, 'trim', { n: 6 })),
       grp(1, [0, 1.08, 0], { anim: 'bob', sp: 0.25, amp: 0.06 }, sphere(0, 1.08, 0, 0.3, 0.3, 0.3, 'glass', { n: 6, e: 1 }), torus(0, 1.08, 0, 0.56, 0.05, 0.56, 'light', { n: 10, e: 1, r: [20, 0, 0] }))) },
+  // First Class: marble columns with gilt finials and lamps, a gold dome and a slow ring of lights on the roof.
+  { id: 'grand', name: 'Grand Hotel', desc: 'Marble, gilt and a doorman who remembers your name. Tipping is mandatory.', unlock: 1, pack: 'first_class',
+    trim: '#FFF8EC', wood: '#6B2E3A', stone: '#EFE6D2', metal: '#D4AF37', glass: '#FFE9A8', light: '#FFD27A',
+    ornaments: flat(mirror(cyl(FX, 0, FZ, 0.3, 0.1, 0.3, 'stone', { n: 8 }), cyl(FX, 0, FZ, 0.15, 0.68, 0.15, 'trim', { n: 8 }),
+      cyl(FX, 0, FZ, 0.12, 0.8, 0.12, 'metal', { n: 8, taper: 0.5 }), sphere(FX, 0, FZ, 0.09, 0.9, 0.09, 'light', { n: 6, e: 1 })),
+      sphere(0, 1.04, 0, 0.36, 0.24, 0.36, 'metal', { n: 8 }), cyl(0, 1.04, 0, 0.03, 0.46, 0.03, 'metal', { n: 4 }),
+      grp(1, [0, 1.06, 0], { anim: 'spin', sp: 12 }, torus(0, 1.06, 0, 0.62, 0.04, 0.62, 'light', { n: 12, e: 0.9 }))) },
 ];
 
 const paths = [

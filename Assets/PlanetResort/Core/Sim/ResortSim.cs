@@ -350,11 +350,12 @@ namespace PlanetResort.Core
 
         /// <summary>
         /// A modest welcome-back bonus for time spent away (capped, no timers to wait on). Returns the amount paid.
+        /// The cap is two hours in the free game and eight with First Class (FirstClass.OfflineCapSeconds).
         /// </summary>
-        public int ApplyOffline(double secondsAway)
+        public int ApplyOffline(double secondsAway, double capSeconds = FirstClass.FreeOfflineHours * 3600.0)
         {
             if (Sandbox || secondsAway < 60 || Economy.NetRate <= 0f) return 0;
-            double capped = Math.Min(secondsAway, 2 * 3600);
+            double capped = Math.Min(secondsAway, Math.Max(0, capSeconds));
             int amount = (int)(capped * Economy.NetRate * 0.3);
             if (amount <= 0) return 0;
             Economy.Earn(amount, Ledger.Other);

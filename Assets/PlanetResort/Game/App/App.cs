@@ -57,6 +57,9 @@ namespace PlanetResort.Game
         void Awake()
         {
             Instance = this;
+#if PLANETRESORT_PREMIUM_EDITION
+            FirstClass.Edition = true; // the paid edition: First Class from the first launch, no advert SDK
+#endif
             Application.runInBackground = false;
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Input.multiTouchEnabled = true;
@@ -79,6 +82,13 @@ namespace PlanetResort.Game
             Saves = new SaveService();
             Saves.Load(Data);
             Store = new Monetisation(Saves);
+            if (FirstClass.Edition && FirstClass.Grant(Saves.Game)) Saves.SaveNow();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            // Simulated flows until a real adapter registers (see Game/Monetisation and docs/MONETISATION.md).
+            Store.Register(new SimulatedAds(), new SimulatedStore());
+#endif
+            Store.FirstClassGranted += OnFirstClassGranted;
+            Store.InterstitialNudge += () => ShellToast.Show("Fly First Class and the adverts stop for good.", "workspace_premium", 3.5f);
 
             if (EventSystem.current == null)
             {
@@ -204,6 +214,7 @@ namespace PlanetResort.Game
                 if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
             }
             Enter(then);
+            PayFirstClassGift();
             if (recovered)
                 Dialogs.Info("A fresh start", "This planet's save could not be read, so it starts again from scratch. The damaged save was kept in case support can recover it.", null, null, "restart_alt");
         }
@@ -274,6 +285,28 @@ namespace PlanetResort.Game
             if (Session == null || loading) return;
             Saves.Capture(Session);
             Enter(AppState.Menu);
+            Store.MaybeInterstitial(null);
+        }
+
+        // ------------------------------------------------------------------ First Class
+
+        void OnFirstClassGranted()
+        {
+            if (!PayFirstClassGift())
+                ShellToast.Show("Welcome to First Class! Every planet, sandbox and style is yours.", "workspace_premium", 4f);
+        }
+
+        /// <summary>Pays the one-time grand-opening gift into the career resort that is open, if one is. Returns true when paid.</summary>
+        bool PayFirstClassGift()
+        {
+            if (Session == null || Session.Sim == null) return false;
+            int gift = FirstClass.TakeGift(Saves.Game, Session.Sandbox);
+            if (gift <= 0) return false;
+            Session.Sim.Economy.Earn(gift, Ledger.Other);
+            Saves.Capture(Session);
+            Audio.Play(Sfx.CoinBig);
+            ShellToast.Show("First Class grand-opening gift: " + Economy.Format(gift) + " for " + Session.Sim.Planet.name + "!", "redeem", 4f);
+            return true;
         }
 
         public void SetShowcase(bool on)
@@ -291,7 +324,11 @@ namespace PlanetResort.Game
         public bool PlanetAvailable(PlanetDef def, out string reason)
         {
             reason = null;
-            if (!Store.Owns(def.pack)) { reason = "Part of an expansion"; return false; }
+            switch (FirstClass.Gate(Saves.Game, def))
+            {
+                case PlanetGate.FirstClass: reason = "First Class"; return false;
+                case PlanetGate.Expansion: reason = "Part of an expansion"; return false;
+            }
             if (Saves.Game.PlanetUnlocked(def.id)) return true;
             if (Saves.Game.bestLevel < def.unlock) { reason = "Reach level " + def.unlock; return false; }
             reason = "Costs " + Economy.Format(def.cost);
@@ -302,7 +339,7 @@ namespace PlanetResort.Game
         public bool UnlockPlanet(PlanetDef def)
         {
             if (Saves.Game.PlanetUnlocked(def.id)) return true;
-            if (!Store.Owns(def.pack) || Saves.Game.bestLevel < def.unlock || Session == null) return false;
+            if (FirstClass.Gate(Saves.Game, def) != PlanetGate.Open || Saves.Game.bestLevel < def.unlock || Session == null) return false;
             if (Session.Sandbox) return false; // sandbox money is unlimited and must not buy career unlocks
             if (!Session.Sim.Economy.CanAfford(def.cost)) return false;
             Session.Sim.Economy.Spend(def.cost, Ledger.Misc);
@@ -316,7 +353,13 @@ namespace PlanetResort.Game
         {
             if (loading) return;
             if (Session != null && Session.Sim.Planet.id == planetId && Session.Sandbox == sandbox) { if (startPlaying) Play(); return; }
-            StartCoroutine(LoadPlanet(planetId, sandbox, startPlaying ? AppState.Playing : AppState.Menu, false));
+            PlanetDef def = Data.Planet(planetId);
+            if (sandbox ? !FirstClass.SandboxPlanetOpen(Saves.Game, def) : FirstClass.Gate(Saves.Game, def) != PlanetGate.Open) return;
+            // Switching planets is a natural break: the free game may show an advert first (see AdPacing).
+            Store.MaybeInterstitial(() =>
+            {
+                if (!loading) StartCoroutine(LoadPlanet(planetId, sandbox, startPlaying ? AppState.Playing : AppState.Menu, false));
+            });
         }
 
         /// <summary>Wipes the current planet and starts it afresh.</summary>

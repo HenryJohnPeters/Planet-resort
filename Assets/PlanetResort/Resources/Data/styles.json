@@ -55,6 +55,18 @@
     },
     {
       "id": "rosequartz", "name": "Rose Quartz", "primary": "#FFF4F7", "secondary": "#F4A6C0", "roof": "#D98BB0", "accent": "#C3B3FF", "pack": "crystal_coast"
+    },
+    {
+      "id": "champagne", "name": "Champagne Gold", "primary": "#FFF8E8", "secondary": "#B8892B", "roof": "#D4AF37", "accent": "#FFFDF5", "pack": "first_class"
+    },
+    {
+      "id": "platinum", "name": "Platinum Lounge", "primary": "#F2F4F7", "secondary": "#AEB7C4", "roof": "#3C4658", "accent": "#E8C36A", "pack": "first_class"
+    },
+    {
+      "id": "velvet", "name": "Velvet Rope", "primary": "#FFF1F1", "secondary": "#C9A227", "roof": "#7B1E3A", "accent": "#F7D774", "pack": "first_class"
+    },
+    {
+      "id": "starliner", "name": "Starliner Navy", "primary": "#FFFFFF", "secondary": "#1D3557", "roof": "#C1121F", "accent": "#E9C46A", "pack": "first_class"
     }
   ],
   "themes": [
@@ -140,6 +152,23 @@
         { "s": "sphere", "p": [-0.76, 0, 0.64], "sc": [0.3, 0.2, 0.3], "c": "trim", "n": 6 },
         { "s": "sphere", "p": [0, 1.08, 0], "sc": [0.3, 0.3, 0.3], "c": "glass", "n": 6, "e": 1, "g": 1, "pv": [0, 1.08, 0], "anim": "bob", "sp": 0.25, "amp": 0.06 },
         { "s": "torus", "p": [0, 1.08, 0], "sc": [0.56, 0.05, 0.56], "c": "light", "n": 10, "e": 1, "r": [20, 0, 0], "g": 1, "pv": [0, 1.08, 0] }
+      ]
+    },
+    {
+      "id": "grand", "name": "Grand Hotel", "desc": "Marble, gilt and a doorman who remembers your name. Tipping is mandatory.", "unlock": 1,
+      "pack": "first_class", "trim": "#FFF8EC", "wood": "#6B2E3A", "stone": "#EFE6D2", "metal": "#D4AF37", "glass": "#FFE9A8", "light": "#FFD27A",
+      "ornaments": [
+        { "s": "cyl", "p": [0.76, 0, 0.64], "sc": [0.3, 0.1, 0.3], "c": "stone", "n": 8 },
+        { "s": "cyl", "p": [-0.76, 0, 0.64], "sc": [0.3, 0.1, 0.3], "c": "stone", "n": 8 },
+        { "s": "cyl", "p": [0.76, 0, 0.64], "sc": [0.15, 0.68, 0.15], "c": "trim", "n": 8 },
+        { "s": "cyl", "p": [-0.76, 0, 0.64], "sc": [0.15, 0.68, 0.15], "c": "trim", "n": 8 },
+        { "s": "cyl", "p": [0.76, 0, 0.64], "sc": [0.12, 0.8, 0.12], "c": "metal", "n": 8, "taper": 0.5 },
+        { "s": "cyl", "p": [-0.76, 0, 0.64], "sc": [0.12, 0.8, 0.12], "c": "metal", "n": 8, "taper": 0.5 },
+        { "s": "sphere", "p": [0.76, 0, 0.64], "sc": [0.09, 0.9, 0.09], "c": "light", "n": 6, "e": 1 },
+        { "s": "sphere", "p": [-0.76, 0, 0.64], "sc": [0.09, 0.9, 0.09], "c": "light", "n": 6, "e": 1 },
+        { "s": "sphere", "p": [0, 1.04, 0], "sc": [0.36, 0.24, 0.36], "c": "metal", "n": 8 },
+        { "s": "cyl", "p": [0, 1.04, 0], "sc": [0.03, 0.46, 0.03], "c": "metal", "n": 4 },
+        { "s": "torus", "p": [0, 1.06, 0], "sc": [0.62, 0.04, 0.62], "c": "light", "n": 12, "e": 0.9, "g": 1, "pv": [0, 1.06, 0], "anim": "spin", "sp": 12 }
       ]
     }
   ],
