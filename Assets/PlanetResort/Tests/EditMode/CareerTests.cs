@@ -12,7 +12,7 @@ namespace PlanetResort.Tests
     /// </summary>
     public class CareerTests
     {
-        static readonly string[] Chapters = { "builder", "host", "tycoon", "designer", "explorer", "postcards" };
+        static readonly string[] Chapters = { "builder", "host", "tycoon", "designer", "explorer", "postcards", "trophies" };
 
         // ------------------------------------------------------------------ colours
 
@@ -387,7 +387,7 @@ namespace PlanetResort.Tests
             {
                 career.Attach(r.Sim);
                 string[] days = { "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-18" };
-                int[] expectStreak = { 1, 2, 3, 1 };
+                int[] expectStreak = { 1, 2, 3, 4 }; // the 17th was missed: one day of grace keeps it going
                 for (int d = 0; d < days.Length; d++)
                 {
                     career.Tick(days[d]);
@@ -419,12 +419,15 @@ namespace PlanetResort.Tests
                     career.TaskReady -= onReady;
                 }
                 Assert.AreEqual(4.0, career.Stat(CareerStats.Postcards));
-                Assert.AreEqual(3.0, career.Stat(CareerStats.BestStreak));
+                Assert.AreEqual(4.0, career.Stat(CareerStats.BestStreak));
                 Assert.IsTrue(career.Has("wish_you"));
                 Assert.IsTrue(career.Has("on_a_roll"));
                 Assert.Greater(career.StreakBonus, 1f);
 
-                // A missed day resets the streak when the next day's tasks are handed out.
+                // One missed day is forgiven; two in a row reset the streak when the next tasks are handed out.
+                career.Tick("2026-12-20");
+                Assert.AreEqual(4, career.Daily.streak);
+                Assert.IsTrue(career.StreakOnGrace("2026-12-20"));
                 career.Tick("2026-12-21");
                 Assert.AreEqual(0, career.Daily.streak);
             }

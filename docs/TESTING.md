@@ -27,7 +27,9 @@ What these do and do not prove:
 - **CoreTests** execute the real simulation: maths, grid, mesh winding for every model, content validation,
   placement and snapping, undo/redo round trips, flow fields, multi-day resort simulations at several sizes,
   save/load and corruption recovery, events, alerts, career statistics, Passport stamps, daily tasks and
-  Colour Studio schemes (including saves that survive reordered content). This is genuine coverage of gameplay and economy logic.
+  Colour Studio schemes (including saves that survive reordered content), planet stars, the Resort Awards
+  judging and season rollover, board challenges (accept, complete, fail, decline, expire, save), unlock
+  carry-over and streak grace. This is genuine coverage of gameplay and economy logic.
 - **CompileCheck** proves the Unity-facing code is consistent with the Unity 2021.3 API. It cannot detect
   behaviour differences in newer versions, serialisation issues, or anything about how it looks or feels.
 - **ShaderCheck** proves the HLSL is syntactically and type correct under a stub of Unity's includes. Unity's
@@ -54,6 +56,11 @@ Gameplay pass (new save, no sandbox):
 - [ ] Passport: today's three tasks progress, Claim pays and the last one sends the postcard (streak +1, also
       the next day); Swap works once a day; stamps celebrate once (batched), stamp-locked looks explain
       themselves and unlock when earned; the Looks tab's "new" dots clear.
+- [ ] Goals: a planet star shows its card once and appears on the planet card and in the office; the Resort
+      Awards card reveals each category in turn (also with Reduce Motion) and scrolls in landscape; a board
+      challenge offer can be accepted, declined and ignored, its strip counts up and Give up asks first; with
+      "Story events pop up" off, questions wait in the banner and Decide opens them; closing a question card
+      leaves the banner; an ignored question becomes a toast with Read.
 - [ ] Paths: curves, junctions, boardwalks over lagoons, bulldozing, guests visibly preferring paths.
 - [ ] Landscaping: all brushes; buildings and paths stay grounded afterwards.
 - [ ] Ships land, unload, load and leave; guests walk, queue, swim, eat, dance, sleep, leave reviews.

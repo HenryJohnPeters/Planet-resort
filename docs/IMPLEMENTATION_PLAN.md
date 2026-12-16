@@ -87,6 +87,19 @@ app icon and launch logo.
 | Colour Studio sheet with live in-world preview; copy/paste look, match kind, match nearby | `Game/UI/Hud/Studio.cs`, `Inspectors.cs` | Written |
 | Resort Passport screen (today, stamps, looks), stamp celebration card, top-bar button | `Game/UI/Hud/Passport.cs` | Written |
 
+## Phase 5c — Lessons from the genre (Done / Written)
+
+Research into what players praise and criticise in Two Point Hospital and similar games is in
+`docs/GENRE_RESEARCH.md`. What came out of it:
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Planet star goals (3 per planet), Resort Awards every season, optional board challenges | `Core/Sim/Goals.cs`, `goals.json` | Done |
+| Unlocks carry over between planets; streaks forgive one missed day; ignored events resolve quietly | `Core/Sim/ResortSim.cs`, `Core/Career`, `Core/Sim/Events.cs` | Done |
+| Trophies Passport chapter (9 stamps, 4 colour schemes), challenge daily task, awards radio lines | `Resources/Data` | Done |
+| Awards ceremony card, star card, challenge banner, stars in the office and on planet cards | `Game/UI/Hud/Goals.cs`, `PlanetSelectScreen.cs` | Written |
+| Closable event questions with a Decide banner; Pace settings (event pop-ups, board challenges) | `Game/UI/Hud/News.cs`, `SettingsScreen.cs` | Written |
+
 ## Phase 6 — Production readiness (Done / Written / Open)
 
 | Item | Status |
@@ -97,7 +110,7 @@ app icon and launch logo.
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 99 unit, content-validation, construction, navigation, soak, balance and career tests, plus a scripted player bot | Done |
+| 114 unit, content-validation, construction, navigation, soak, balance, career and goals tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |

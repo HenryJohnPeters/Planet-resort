@@ -101,9 +101,22 @@ namespace PlanetResort.Tests
             double peakMoney = 0;
             var sb = new StringBuilder($"=== Long campaign: committed player for {LongDays} in-game days\n");
             var portLog = new StringBuilder(); double lastPortReport = 0;
+            // The longer-term goals: this player takes every challenge the board offers.
+            var goalsLog = new StringBuilder(); ResortSim hooked = null;
             Summary s = PlayRun("Long campaign", null, (r, bot, rng, tick) =>
             {
                 ResortSim sim = r.Sim;
+                if (hooked != sim)
+                {
+                    hooked = sim;
+                    float Day() => (float)(sim.Clock.Time / GameClock.DayLength);
+                    sim.Awards.Ceremony += c => goalsLog.AppendLine($"    day {Day(),4:F1}: awards season {c.season}: {c.wins} won, +{c.cash} cash, +{c.xp} xp | " +
+                        string.Join(", ", c.results.Select(x => $"{x.def.id} {(x.won ? "WON" : "lost")} ({x.ValueText} vs {x.TargetText})")));
+                    sim.Challenges.Offered += d => { sim.Challenges.Accept(); goalsLog.AppendLine($"    day {Day(),4:F1}: challenge '{d.title}': {sim.Challenges.Text}"); };
+                    sim.Challenges.Done += (d, cash, xp) => goalsLog.AppendLine($"    day {Day(),4:F1}: challenge '{d.title}' done, +{cash} cash");
+                    sim.Challenges.Failed += d => goalsLog.AppendLine($"    day {Day(),4:F1}: challenge '{d.title}' missed");
+                    sim.Stars.Earned += (i, g) => goalsLog.AppendLine($"    day {Day(),4:F1}: planet star {i + 1} '{g.title}'");
+                }
                 float day = (float)(sim.Clock.Time / GameClock.DayLength);
                 if (!levelDay.ContainsKey(sim.Progress.Level)) levelDay[sim.Progress.Level] = day;
                 while (lastObjective < sim.Progress.ObjectiveIndex)
@@ -146,6 +159,7 @@ namespace PlanetResort.Tests
             }, LongDays);
             sb.Append(s.Text);
             sb.AppendLine("  ports and departures:"); sb.Append(portLog);
+            sb.AppendLine("  stars, awards and challenges:"); sb.Append(goalsLog);
             sb.AppendLine("  level reached on day: " + string.Join("  ", levelDay.Select(kv => $"L{kv.Key} {kv.Value:F1}")));
             sb.AppendLine($"  peak money {peakMoney:F0}");
             sb.AppendLine("  objectives completed (day, #, title):");

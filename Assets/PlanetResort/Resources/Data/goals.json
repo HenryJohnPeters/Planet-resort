@@ -1,0 +1,88 @@
+{
+  "awards": [
+    { "id": "starfish", "title": "The Golden Starfish", "icon": "star", "stat": "rating", "amount": 40,
+      "win": "Best reviewed resort in the sector. {0} is demanding a recount. Again.",
+      "lose": "{0} pipped us on reviews. Rumour has it they write their own." },
+    { "id": "big_grin", "title": "The Big Grin Award", "icon": "sentiment_very_satisfied", "stat": "happy", "amount": 76,
+      "win": "Happiest holidaymakers in the galaxy. The judges could hear the giggling from orbit.",
+      "lose": "{0}'s guests were happier. They hand out free hugs. Suspicious." },
+    { "id": "revolving_door", "title": "The Revolving Door", "icon": "waving_hand", "stat": "served", "amount": 20, "perLevel": 18, "power": 1.6,
+      "win": "Busiest resort of the season. The landing pads have never been so warm.",
+      "lose": "{0} waved off more guests. Mostly because they keep losing them." },
+    { "id": "fat_wallet", "title": "The Fat Wallet", "icon": "payments", "stat": "profit", "amount": 2000, "perLevel": 600, "power": 2.3, "minLevel": 3,
+      "win": "Most profitable resort in the sector. The accountant has taken up interpretive dance.",
+      "lose": "{0} made more money. They charge for oxygen. We have standards." },
+    { "id": "green_thumb", "title": "The Green Thumb Globe", "icon": "local_florist", "stat": "deco", "amount": 10, "perLevel": 6,
+      "win": "Prettiest grounds in the galaxy. Even the judges' hover-drone stopped to smell the flowers.",
+      "lose": "{0} won on looks. They glued plastic palms to everything." },
+    { "id": "cool_head", "title": "The Cool Head Award", "icon": "self_improvement", "stat": "events", "amount": 3, "minLevel": 3,
+      "win": "Calmest crisis management in the sector. Nothing fazes this place. Not even the llamas.",
+      "lose": "{0} handled more drama. They do cause most of it." },
+    { "id": "elevator", "title": "Most Improved Resort", "icon": "trending_up", "stat": "improved", "amount": 2, "minLevel": 4,
+      "win": "Up, up and away: our reviews climbed further than anyone's this season.",
+      "lose": "{0} improved more. Starting from 'crater' helps." },
+    { "id": "golden_mop", "title": "The Golden Mop", "icon": "cleaning_services", "stat": "clean", "amount": 40, "below": true, "booby": true, "minLevel": 3,
+      "win": "Stickiest floors in the galaxy. The mop is gold. The floors are... also gold-ish. Try generous staffing." },
+    { "id": "eternal_queue", "title": "The Eternal Queue Trophy", "icon": "hourglass_bottom", "stat": "queue", "amount": 8, "booby": true, "minLevel": 3,
+      "win": "Longest queues of the season. Some guests have started families in them. More venues, please." },
+    { "id": "resort_of_season", "title": "Resort of the Season", "icon": "emoji_events", "stat": "overall", "amount": 75, "cash": 2, "xp": 80,
+      "win": "The big one! {1} is Resort of the Season. Somebody fetch a bigger shelf.",
+      "lose": "Resort of the Season goes to {0}. Next season. Next season." }
+  ],
+  "rivals": [
+    "Club Meteor", "The Black Hole Inn", "Hotel Supernova", "Nebula Nights", "Crater Lodge", "The Orbiting Olive",
+    "Asteroid Acres", "Comet Cabanas", "The Gravity Well Spa", "Wormhole Waterpark", "Saturn Sands", "Moonbeam Motel"
+  ],
+  "challenges": [
+    { "id": "wave_off", "title": "Wave Them Off", "icon": "waving_hand", "text": "Wave off {0} happy holidaymakers by this time tomorrow",
+      "kind": "served", "amount": 5, "perLevel": 3, "power": 1.8, "days": 1, "minLevel": 3, "weight": 1.4 },
+    { "id": "cash_rush", "title": "Cash Rush", "icon": "payments", "text": "Take {0} in takings by this time tomorrow",
+      "kind": "earned", "amount": 800, "perLevel": 240, "power": 2.2, "days": 1, "minLevel": 3, "weight": 1.4 },
+    { "id": "spruce_up", "title": "Spruce It Up", "icon": "local_florist", "text": "Plant {0} decorations before tomorrow",
+      "kind": "deco", "amount": 6, "perLevel": 1, "days": 1, "minLevel": 3, "weight": 1, "reward": 0.8 },
+    { "id": "more_food", "title": "Feeding Frenzy", "icon": "restaurant", "text": "Open {0} new places to eat within a day and a half",
+      "kind": "buildCat", "target": "food", "amount": 2, "perLevel": 0.1, "days": 1.5, "minLevel": 3, "weight": 0.8 },
+    { "id": "thrills", "title": "Thrill Seekers", "icon": "attractions", "text": "Open {0} new rides within two days",
+      "kind": "buildCat", "target": "ride", "amount": 1, "perLevel": 0.1, "days": 2, "minLevel": 4, "weight": 0.7, "reward": 1.2 },
+    { "id": "night_owls", "title": "Night Owls", "icon": "nightlife", "text": "Open {0} new nightlife venues within two days",
+      "kind": "buildCat", "target": "night", "amount": 1, "perLevel": 0.08, "days": 2, "minLevel": 5, "weight": 0.6, "reward": 1.1 },
+    { "id": "full_house", "title": "Full House", "icon": "groups", "text": "Have {0} guests on the planet at once within a day and a half",
+      "kind": "guests", "gain": false, "amount": 10, "perLevel": 4, "power": 1.75, "days": 1.5, "minLevel": 4, "weight": 0.9, "reward": 1.2 },
+    { "id": "all_smiles", "title": "All Smiles", "icon": "sentiment_very_satisfied", "text": "Lift guest happiness to {0}% within a day",
+      "kind": "happiness", "gain": false, "amount": 82, "days": 1, "minLevel": 4, "weight": 0.8, "reward": 1.3 },
+    { "id": "rave_reviews", "title": "Rave Reviews", "icon": "star", "text": "Get the rating up to {0} stars within two days",
+      "kind": "rating", "gain": false, "amount": 42, "days": 2, "minLevel": 5, "weight": 0.5, "reward": 1.5 },
+    { "id": "path_finder", "title": "Scenic Routes", "icon": "route", "text": "Lay {0} metres of new path before tomorrow",
+      "kind": "paths", "amount": 40, "perLevel": 3, "days": 1, "minLevel": 3, "weight": 0.5, "reward": 0.7 }
+  ],
+  "stars": [
+    { "planet": "paradiso", "goals": [
+      { "id": "paradiso_1", "title": "Beach Party", "desc": "Have 100 guests on Paradiso Prime at once.", "kind": "guests", "amount": 100, "reward": 5000, "xp": 150 },
+      { "id": "paradiso_2", "title": "Sand and Stars", "desc": "Reach a 4.2-star rating.", "kind": "rating", "amount": 42, "reward": 15000, "xp": 300 },
+      { "id": "paradiso_3", "title": "Paradise Found", "desc": "Take 120,000 in a single day.", "kind": "income", "amount": 120000, "reward": 40000, "xp": 600 } ] },
+    { "planet": "mossmoor", "goals": [
+      { "id": "mossmoor_1", "title": "Steam Dream", "desc": "Open 4 spas.", "kind": "buildCat", "target": "spa", "amount": 4, "reward": 6000, "xp": 150 },
+      { "id": "mossmoor_2", "title": "Squelch Appeal", "desc": "Wave off 4,000 guests.", "kind": "served", "amount": 4000, "reward": 18000, "xp": 300 },
+      { "id": "mossmoor_3", "title": "Utterly Unwound", "desc": "Lift guest happiness to 80% with at least 5 guests.", "kind": "happiness", "amount": 80, "reward": 45000, "xp": 600 } ] },
+    { "planet": "glacia", "goals": [
+      { "id": "glacia_1", "title": "Hot Chocolate Economy", "desc": "Open 8 places to eat.", "kind": "buildCat", "target": "food", "amount": 8, "reward": 7000, "xp": 150 },
+      { "id": "glacia_2", "title": "Snowed In", "desc": "Have 350 guests on Glacia Minor at once.", "kind": "guests", "amount": 350, "reward": 20000, "xp": 300 },
+      { "id": "glacia_3", "title": "Ice Cold Reviews", "desc": "Reach a 4.3-star rating.", "kind": "rating", "amount": 43, "reward": 50000, "xp": 600 } ] },
+    { "planet": "aurum", "goals": [
+      { "id": "aurum_1", "title": "Autumn Gardens", "desc": "Place 120 decorations.", "kind": "deco", "amount": 120, "reward": 8000, "xp": 150 },
+      { "id": "aurum_2", "title": "Golden Harvest", "desc": "Take 150,000 in a single day.", "kind": "income", "amount": 150000, "reward": 25000, "xp": 300 },
+      { "id": "aurum_3", "title": "Gilded Legend", "desc": "Reach resort level 18 on Aurum Vale.", "kind": "level", "amount": 18, "reward": 60000, "xp": 600 } ] },
+    { "planet": "scorchio", "goals": [
+      { "id": "scorchio_1", "title": "Hot Nights", "desc": "Open 5 nightlife venues.", "kind": "buildCat", "target": "night", "amount": 5, "reward": 8000, "xp": 150 },
+      { "id": "scorchio_2", "title": "Lava Lovers", "desc": "Have 500 guests on Scorchio at once.", "kind": "guests", "amount": 500, "reward": 25000, "xp": 300 },
+      { "id": "scorchio_3", "title": "Volcanic Takings", "desc": "Take 250,000 in a single day.", "kind": "income", "amount": 250000, "reward": 70000, "xp": 600 } ] },
+    { "planet": "candyfloss", "goals": [
+      { "id": "candyfloss_1", "title": "Sweet Shop Street", "desc": "Open 8 shops.", "kind": "buildCat", "target": "shop", "amount": 8, "reward": 9000, "xp": 150 },
+      { "id": "candyfloss_2", "title": "Sugar Rush", "desc": "Wave off 12,000 guests.", "kind": "served", "amount": 12000, "reward": 30000, "xp": 300 },
+      { "id": "candyfloss_3", "title": "Pink and Perfect", "desc": "Lift guest happiness to 82% with at least 5 guests.", "kind": "happiness", "amount": 82, "reward": 80000, "xp": 600 } ] },
+    { "planet": "umbra", "goals": [
+      { "id": "umbra_1", "title": "Afterglow", "desc": "Open 6 nightlife venues.", "kind": "buildCat", "target": "night", "amount": 6, "reward": 10000, "xp": 150 },
+      { "id": "umbra_2", "title": "A Thousand Islands", "desc": "Have 700 guests on Umbra Atoll at once.", "kind": "guests", "amount": 700, "reward": 35000, "xp": 300 },
+      { "id": "umbra_3", "title": "Eternal Sunset", "desc": "Reach a 4.4-star rating.", "kind": "rating", "amount": 44, "reward": 100000, "xp": 600 } ] }
+  ]
+}

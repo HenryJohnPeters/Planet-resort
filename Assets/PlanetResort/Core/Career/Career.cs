@@ -11,14 +11,15 @@ namespace PlanetResort.Core
         public const string Served = "served", FiveStar = "fiveStar", Earned = "earned", Built = "built", Deco = "deco",
             Upgrades = "upgrades", Maxed = "maxed", Restyles = "restyles", Paths = "paths", Sculpt = "sculpt",
             Events = "events", Celebs = "celebs", Weddings = "weddings", Romances = "romances", Caught = "caught",
-            Ads = "ads", Days = "days", Schemes = "schemes", Postcards = "postcards", Dailies = "dailies";
+            Ads = "ads", Days = "days", Schemes = "schemes", Postcards = "postcards", Dailies = "dailies",
+            Trophies = "trophies", Stars = "stars", Challenges = "challenges";
 
         // Best-ever values (the highest seen in any resort).
         public const string PeakGuests = "peakGuests", PeakLevel = "peakLevel", PeakRating = "peakRating", PeakHappy = "peakHappy",
             PeakIncome = "peakIncome", Districts = "districts", ThemesUsed = "themesUsed", SchemesUsed = "schemesUsed",
             CustomUsed = "customUsed", Planets = "planets", BestStreak = "bestStreak", DecoNow = "decoNow";
 
-        public static readonly string[] Totals = { Served, FiveStar, Earned, Built, Deco, Upgrades, Maxed, Restyles, Paths, Sculpt, Events, Celebs, Weddings, Romances, Caught, Ads, Days, Schemes, Postcards, Dailies };
+        public static readonly string[] Totals = { Served, FiveStar, Earned, Built, Deco, Upgrades, Maxed, Restyles, Paths, Sculpt, Events, Celebs, Weddings, Romances, Caught, Ads, Days, Schemes, Postcards, Dailies, Trophies, Stars, Challenges };
         public static readonly string[] Peaks = { PeakGuests, PeakLevel, PeakRating, PeakHappy, PeakIncome, Districts, ThemesUsed, SchemesUsed, CustomUsed, Planets, BestStreak, DecoNow };
 
         /// <summary>Statistics that still count in sandbox mode (pure design, nothing money can buy).</summary>
@@ -63,6 +64,8 @@ namespace PlanetResort.Core
         public DailySave daily = new DailySave();
         /// <summary>Rewards the player has already looked at (anything else shows a "new" dot).</summary>
         public string[] seen = new string[0];
+        /// <summary>Planet star goals ever earned, so starting a planet over cannot count a star twice.</summary>
+        public string[] starGoals = new string[0];
     }
 
     /// <summary>
@@ -79,6 +82,7 @@ namespace PlanetResort.Core
         readonly HashSet<string> earned = new HashSet<string>();
         readonly List<string> earnedOrder = new List<string>();
         readonly HashSet<string> seen = new HashSet<string>();
+        readonly HashSet<string> starGoals = new HashSet<string>();
         public readonly CustomScheme[] Schemes = new CustomScheme[MaxStudioSlots];
         public readonly DailySave Daily;
 
@@ -266,6 +270,9 @@ namespace PlanetResort.Core
                 s.Progress.Rated += OnRated;
                 s.AdStarted += OnAd;
                 s.DayEnded += OnDay;
+                s.Awards.Ceremony += OnCeremony;
+                s.Stars.Earned += OnStar;
+                s.Challenges.Done += OnChallenge;
             }
             for (int i = 0; i < readyAnnounced.Length; i++) readyAnnounced[i] = TaskDone(i);
         }
@@ -281,6 +288,9 @@ namespace PlanetResort.Core
             sim.Progress.Rated -= OnRated;
             sim.AdStarted -= OnAd;
             sim.DayEnded -= OnDay;
+            sim.Awards.Ceremony -= OnCeremony;
+            sim.Stars.Earned -= OnStar;
+            sim.Challenges.Done -= OnChallenge;
             sim = null; tracking = false;
         }
 
@@ -327,6 +337,9 @@ namespace PlanetResort.Core
         void OnDay() => Add(CareerStats.Days, 1);
         void OnRated(int stars) { if (stars >= 5) Add(CareerStats.FiveStar, 1); }
         void OnBonded(int a, int b, byte bond) { if (bond == TBond.Love) Add(CareerStats.Romances, 1); }
+        void OnCeremony(AwardCeremony c) { if (c.wins > 0) Add(CareerStats.Trophies, c.wins); }
+        void OnStar(int index, ObjectiveDef goal) { if (goal != null && starGoals.Add(goal.id)) Add(CareerStats.Stars, 1); }
+        void OnChallenge(ChallengeDef d, int cash, int xp) => Add(CareerStats.Challenges, 1);
 
         void OnResolved(EventOutcome o)
         {
@@ -399,8 +412,8 @@ namespace PlanetResort.Core
         public bool RefreshDaily(string today, int level)
         {
             if (Daily.date == today && Daily.tasks != null && Daily.tasks.Length == TasksPerDay) return false;
-            // A streak survives until the end of the day after it was last extended.
-            if (!string.IsNullOrEmpty(Daily.lastComplete) && Daily.lastComplete != today && Daily.lastComplete != DailyPlan.Yesterday(today)) Daily.streak = 0;
+            // A streak forgives one day off: it only ends after two days in a row without a postcard.
+            if (!string.IsNullOrEmpty(Daily.lastComplete) && !StreakAlive(Daily.lastComplete, today)) Daily.streak = 0;
             Daily.date = today;
             Daily.swaps = 1;
             Daily.posted = false;
@@ -438,6 +451,20 @@ namespace PlanetResort.Core
             }
         }
 
+        /// <summary>Days of grace a streak allows: miss one day and it carries on; miss two and it starts again.</summary>
+        public const int StreakGraceDays = 1;
+
+        /// <summary>True if a streak last extended on 'last' can still be extended on 'today'.</summary>
+        public static bool StreakAlive(string last, string today)
+        {
+            int gap = DailyPlan.DaysBetween(last, today);
+            return gap >= 0 && gap <= 1 + StreakGraceDays;
+        }
+
+        /// <summary>True if the streak is only alive thanks to the day of grace (yesterday was missed).</summary>
+        public bool StreakOnGrace(string today) =>
+            Daily.streak > 0 && !string.IsNullOrEmpty(Daily.lastComplete) && DailyPlan.DaysBetween(Daily.lastComplete, today) == 1 + StreakGraceDays;
+
         /// <summary>Streak bonus on daily rewards: +10% per day of streak, up to +50%.</summary>
         public float StreakBonus => 1f + 0.1f * Mathf.Min(5, Daily.streak);
 
@@ -470,7 +497,7 @@ namespace PlanetResort.Core
             {
                 Daily.posted = true;
                 postcard = true;
-                Daily.streak = Daily.lastComplete == DailyPlan.Yesterday(Daily.date) ? Daily.streak + 1 : 1;
+                Daily.streak = !string.IsNullOrEmpty(Daily.lastComplete) && StreakAlive(Daily.lastComplete, Daily.date) && Daily.lastComplete != Daily.date ? Daily.streak + 1 : 1;
                 Daily.lastComplete = Daily.date;
                 Add(CareerStats.Postcards, 1);
                 Peak(CareerStats.BestStreak, Daily.streak);
@@ -509,12 +536,20 @@ namespace PlanetResort.Core
             return new CareerSave
             {
                 statKeys = keys.ToArray(), statValues = values, stamps = earnedOrder.ToArray(), schemes = schemes,
-                daily = Daily, seen = seenList.ToArray()
+                daily = Daily, seen = seenList.ToArray(), starGoals = SortedArray(starGoals)
             };
+        }
+
+        static string[] SortedArray(HashSet<string> set)
+        {
+            var list = new List<string>(set);
+            list.Sort(StringComparer.Ordinal);
+            return list.ToArray();
         }
 
         void Restore(CareerSave s)
         {
+            if (s.starGoals != null) foreach (string g in s.starGoals) if (!string.IsNullOrEmpty(g)) starGoals.Add(g);
             if (s.statKeys != null && s.statValues != null)
                 for (int i = 0; i < s.statKeys.Length && i < s.statValues.Length; i++)
                     if (!string.IsNullOrEmpty(s.statKeys[i]) && !double.IsNaN(s.statValues[i]) && !double.IsInfinity(s.statValues[i])) stats[s.statKeys[i]] = Math.Max(0.0, s.statValues[i]);

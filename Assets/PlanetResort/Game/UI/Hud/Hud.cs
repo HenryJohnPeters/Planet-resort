@@ -41,6 +41,7 @@ namespace PlanetResort.Game
         public readonly WorldLabels Labels = new WorldLabels();
         public readonly Thumbnails Thumbs = new Thumbnails();
         public readonly PassportUI PassportButton = new PassportUI();
+        public readonly GoalsUI Goals = new GoalsUI();
         HudPart[] parts;
 
         // Screens.
@@ -58,6 +59,8 @@ namespace PlanetResort.Game
         public ColourStudioSheet Studio { get; private set; }
         public PassportScreen Passport { get; private set; }
         public StampCard StampCard { get; private set; }
+        public AwardsCard Awards { get; private set; }
+        public StarCard StarCard { get; private set; }
         HudSheet[] sheets;
         HudModal[] modals;
 
@@ -83,7 +86,7 @@ namespace PlanetResort.Game
         void Init(UIRoot root)
         {
             I = this; Root = root;
-            parts = new HudPart[] { Top, Objective, Radio, Alerts, Events, Bottom, Tools, Tutorial, Feedback, Toasts, Labels, PassportButton };
+            parts = new HudPart[] { Top, Objective, Radio, Alerts, Events, Bottom, Tools, Tutorial, Feedback, Toasts, Labels, PassportButton, Goals };
             foreach (HudPart p in parts) p.Attach(this);
 
             BuildMenu = UIScreen.Create<BuildMenuSheet>(root);
@@ -100,8 +103,10 @@ namespace PlanetResort.Game
             Studio = UIScreen.Create<ColourStudioSheet>(root);
             Passport = UIScreen.Create<PassportScreen>(root);
             StampCard = UIScreen.Create<StampCard>(root);
+            Awards = UIScreen.Create<AwardsCard>(root);
+            StarCard = UIScreen.Create<StarCard>(root);
             sheets = new HudSheet[] { BuildMenu, Inspector, Guest, CameraMenu, Studio };
-            modals = new HudModal[] { Manage, Details, EventChoice, EventResult, LevelUp, Welcome, Confirm, Passport, StampCard };
+            modals = new HudModal[] { Manage, Details, EventChoice, EventResult, LevelUp, Welcome, Confirm, Passport, StampCard, Awards, StarCard };
             PassportButton.Listen(App.Career);
 
             Labels.BuildView(root.WorldLayer);
@@ -205,6 +210,7 @@ namespace PlanetResort.Game
             if (!LeftHanded) { news.SetParent(mid, false); gap.SetParent(mid, false); alerts.SetParent(mid, false); }
             else { alerts.SetParent(mid, false); gap.SetParent(mid, false); news.SetParent(mid, false); }
             Events.BuildView(news);
+            Goals.BuildView(news);
             Radio.BuildView(news);
             Alerts.BuildView(alerts);
 

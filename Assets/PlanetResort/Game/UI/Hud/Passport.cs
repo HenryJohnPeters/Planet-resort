@@ -9,9 +9,9 @@ namespace PlanetResort.Game
     /// <summary>Little pieces the Passport screen, the stamp card and the HUD button share.</summary>
     public static class PassportKit
     {
-        public static readonly string[] Chapters = { "builder", "host", "tycoon", "designer", "explorer", "postcards" };
-        static readonly string[] ChapterNames = { "Builder", "Host", "Tycoon", "Designer", "Explorer", "Postcards" };
-        static readonly string[] ChapterIcons = { "construction", "room_service", "payments", "palette", "travel_explore", "mail" };
+        public static readonly string[] Chapters = { "builder", "host", "tycoon", "designer", "explorer", "postcards", "trophies" };
+        static readonly string[] ChapterNames = { "Builder", "Host", "Tycoon", "Designer", "Explorer", "Postcards", "Trophies" };
+        static readonly string[] ChapterIcons = { "construction", "room_service", "payments", "palette", "travel_explore", "mail", "emoji_events" };
 
         public static string ChapterName(string chapter)
         {
@@ -35,6 +35,7 @@ namespace PlanetResort.Game
                 case "designer": return UITheme.Grape;
                 case "explorer": return UITheme.Teal;
                 case "postcards": return UITheme.CoralDark;
+                case "trophies": return UITheme.Trophy;
                 default: return UITheme.InkSoft;
             }
         }
@@ -296,7 +297,10 @@ namespace PlanetResort.Game
             Text st = UI.Line(col, c.Daily.streak > 0 ? c.Daily.streak + "-day streak" : "Start a streak", UITheme.Body, UITheme.Ink, true);
             st.Size(-1f, 50f);
             int bonus = Mathf.RoundToInt((c.StreakBonus - 1f) * 100f);
-            Text sub = UI.Label(col, bonus > 0 ? "Task rewards +" + bonus + "% while it lasts." : "Finish all three tasks on consecutive days for up to +50% rewards.", UITheme.Tiny, UITheme.InkSoft);
+            string subText = c.StreakOnGrace(c.Daily.date) ? "You missed yesterday, so today keeps the streak alive. One day off is always fine."
+                : bonus > 0 ? "Task rewards +" + bonus + "% while it lasts. Missing one day won't break it."
+                : "Finish all three tasks on most days for up to +50% rewards. One day off never breaks a streak.";
+            Text sub = UI.Label(col, subText, UITheme.Tiny, UITheme.InkSoft);
             sub.BestFit(16);
             sub.Size(-1f, 64f);
             RectTransform clock = UI.VStack(head, "Clock", 0f, 0f, TextAnchor.MiddleRight);

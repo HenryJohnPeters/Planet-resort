@@ -16,7 +16,7 @@ environment it was built in had no Editor. What is verified, and how:
 
 | | Verified by |
 | --- | --- |
-| Simulation, construction rules, navigation, economy, saves, career and customisation, content | 99 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Simulation, construction rules, navigation, economy, saves, career and customisation, content | 114 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
 | Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings |
 | Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
 | How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |
@@ -55,15 +55,21 @@ dotnet run --project Tools/AudioCheck                                       # re
   undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.
   Raise, lower, smooth, flatten and paint the land.
 - **Content**: 38 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
-  and landmarks; 54 decorations; 41 colour schemes; 9 architectural themes with district bonuses; 9 path
+  and landmarks; 54 decorations; 45 colour schemes; 9 architectural themes with district bonuses; 9 path
   styles; 4 ships; 7 species and 12 personalities of guest.
 - **Make it yours**: a Colour Studio for designing your own colour schemes (walls, trim, roof, accent) with
   hue/colour/light sliders, curated swatches and an "Inspire me" harmony generator; the building you start
   from wears the design live as you tweak it, and every building wearing it follows. Designs travel to every
   planet. Copy and paste a look, or match every building of a kind or a whole neighbourhood in one undo step.
-- **Reasons to come back**: the Resort Passport, 50 stamps across six chapters (builder, host, tycoon,
-  designer, explorer, postcards), each unlocking colour schemes, themes, path styles, studio slots or a
-  gift; and three daily postcard tasks scaled to your level, with a streak bonus and one swap a day.
+- **Reasons to come back**: the Resort Passport, 59 stamps across seven chapters (builder, host, tycoon,
+  designer, explorer, postcards, trophies), each unlocking colour schemes, themes, path styles, studio slots
+  or a gift; and three daily postcard tasks scaled to your level, with a streak bonus (one missed day never
+  breaks it) and one swap a day.
+- **Goals that last**: three optional star goals on every planet (21 in all); the Resort Awards at the end
+  of every five-day season, with rival resorts, prize money, trophies and the odd booby prize; optional board
+  challenges that scale with your resort and never punish a miss. Buildings unlocked on one planet are
+  unlocked on all of them. Story events and challenges never block the screen unless you want them to.
+  See `docs/GENRE_RESEARCH.md` for the research behind these.
 - **A living world**: guests with needs, money, moods, friendships, romances and rivalries; ships that land
   and take off; staff at work; birds, fish and critters; 28 events from celebrity visits to disastrous
   weddings and escaped animals; a radio DJ who comments on what is actually happening; written reviews.
@@ -85,4 +91,5 @@ dotnet run --project Tools/AudioCheck                                       # re
 | `docs/TESTING.md` | Automated checks and the manual Editor/device checklist |
 | `docs/CONTENT_GUIDE.md` | Adding buildings, planets, events and the rest |
 | `docs/MONETISATION.md` | Design rules and how to bind an ads/store SDK |
+| `docs/GENRE_RESEARCH.md` | What players praise and criticise in Two Point Hospital and similar games, and what we did about it |
 | `THIRD_PARTY_NOTICES.md` | Bundled fonts and their licences |

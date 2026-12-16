@@ -28,12 +28,20 @@ namespace PlanetResort.Core
         public readonly EventDirector Events;
         public readonly RadioDJ Radio;
         public readonly AlertCenter Alerts = new AlertCenter();
+        public readonly SeasonAwards Awards;
+        public readonly PlanetStars Stars;
+        public readonly ChallengeBoard Challenges;
         public readonly List<ActiveAd> Ads = new List<ActiveAd>();
         public readonly HashSet<string> Seen = new HashSet<string>();
 
         public int PackageIndex;
         public PackageDef Package => Data.Packages.Length == 0 ? null : Data.Packages[Mathf.Clamp(PackageIndex, 0, Data.Packages.Length - 1)];
         public bool Sandbox => Economy.Sandbox;
+        /// <summary>
+        /// The best level the player has reached on any planet. Buildings unlocked there are unlocked here too, so a
+        /// new planet never means earning the basics all over again; money is the only thing that has to be rebuilt.
+        /// </summary>
+        public int CarriedLevel;
         public float AdBoost { get; private set; }
         /// <summary>Roughly where the resort is: the first port, else the generated start site.</summary>
         public Vector3 ResortCentre { get; private set; }
@@ -71,6 +79,9 @@ namespace PlanetResort.Core
             Ships = new ShipSim(this, seed + 3);
             Events = new EventDirector(this, seed + 4);
             Radio = new RadioDJ(this, seed + 5);
+            Awards = new SeasonAwards(this);
+            Stars = new PlanetStars(this);
+            Challenges = new ChallengeBoard(this, seed + 6);
             StartSite = Terrain.FindStartSite();
             ResortCentre = StartSite;
 
@@ -91,6 +102,7 @@ namespace PlanetResort.Core
             World.Paths.Added += e => { if (Seen.Add("path")) Radio.Say("build.path"); };
 
             if (save != null) Restore(save);
+            if (!Awards.State.started) Awards.Begin();
             Staff.Recount(World);
             lastDay = Clock.Day;
             wasNight = Clock.IsNight(ResortCentre);
@@ -120,6 +132,7 @@ namespace PlanetResort.Core
             Ships.Tick(dt);
             Tourists.Tick(dt);
             Events.Tick(dt);
+            Challenges.Tick(dt);
             Radio.Tick(dt);
             Alerts.Tick(this, dt);
             Economy.Tick(dt);
@@ -149,6 +162,7 @@ namespace PlanetResort.Core
                 lastDay = Clock.Day;
                 Economy.EndDay();
                 foreach (Placed p in World.Items) { p.incomeToday = 0f; p.visitsToday = 0; }
+                Awards.DayEnded();
                 DayEnded?.Invoke();
             }
         }
@@ -173,6 +187,8 @@ namespace PlanetResort.Core
             Staff.Population = Tourists.Population;
             Staff.Recount(World);
             CheckObjectives();
+            Stars.Check();
+            Awards.Sample();
             int pop = Tourists.Population;
             if (lastMilestone < Milestones.Length && pop >= Milestones[lastMilestone])
             {
@@ -239,7 +255,10 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ player actions
 
-        public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox);
+        public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel;
+
+        /// <summary>Unlocked only because another planet got there first (for "carried over" labels).</summary>
+        public bool IsCarried(BuildingDef d) => !Progress.Unlocked(d.unlock, Sandbox) && d.unlock <= CarriedLevel;
 
         /// <summary>Runs a build command if the player can pay for it. Returns false (and leaves the world untouched) otherwise.</summary>
         public bool Execute(BuildCommand cmd)
@@ -313,24 +332,40 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ objectives
 
+        /// <summary>
+        /// The current value of something objectives, star goals and challenges are measured on:
+        /// build (by id), buildCat, guests, money, rating (stars x 10), happiness, paths (metres), deco, level,
+        /// income (best of today and yesterday), served (guests waved off) and earned (lifetime takings).
+        /// </summary>
+        public double Measure(string kind, string target)
+        {
+            switch (kind)
+            {
+                case "build": return World.CountOfId(target);
+                case "buildCat": return World.CountOf(target);
+                case "guests": return Tourists.Population;
+                case "money": return Math.Max(0.0, Economy.Money);
+                case "rating": return Mathf.RoundToInt(Progress.Rating * 10f);
+                case "happiness": return Tourists.Population >= 5 ? Mathf.RoundToInt(Tourists.AvgHappy) : 0;
+                case "paths": return Mathf.RoundToInt(World.Paths.TotalLength);
+                case "deco": return World.DecoCount;
+                case "level": return Progress.Level;
+                case "income": return Mathf.RoundToInt(Mathf.Max(Economy.Sum(Economy.IncomeToday), Economy.Sum(Economy.IncomeYesterday)));
+                case "served": return Progress.LifetimeGuests;
+                case "earned": return Economy.LifetimeIncome;
+            }
+            return 0.0;
+        }
+
+        public static bool IsMeasure(string kind) =>
+            kind == "build" || kind == "buildCat" || kind == "guests" || kind == "money" || kind == "rating" || kind == "happiness" ||
+            kind == "paths" || kind == "deco" || kind == "level" || kind == "income" || kind == "served" || kind == "earned";
+
         public float ObjectiveProgress(ObjectiveDef o, out int current)
         {
             current = 0;
             if (o == null) return 0f;
-            switch (o.kind)
-            {
-                case "build": current = World.CountOfId(o.target); break;
-                case "buildCat": current = World.CountOf(o.target); break;
-                case "guests": current = Tourists.Population; break;
-                case "money": current = (int)Math.Min(int.MaxValue, Math.Max(0, Economy.Money)); break;
-                case "rating": current = Mathf.RoundToInt(Progress.Rating * 10f); break;
-                case "happiness": current = Tourists.Population >= 5 ? Mathf.RoundToInt(Tourists.AvgHappy) : 0; break;
-                case "paths": current = Mathf.RoundToInt(World.Paths.TotalLength); break;
-                case "deco": current = World.DecoCount; break;
-                case "level": current = Progress.Level; break;
-                case "income": current = Mathf.RoundToInt(Mathf.Max(Economy.Sum(Economy.IncomeToday), Economy.Sum(Economy.IncomeYesterday))); break;
-                case "served": current = Progress.LifetimeGuests; break;
-            }
+            current = (int)Math.Min(int.MaxValue, Measure(o.kind, o.target));
             return Mathf.Clamp01(current / (float)Mathf.Max(1, o.amount));
         }
 
@@ -376,7 +411,8 @@ namespace PlanetResort.Core
                 rating = Progress.Rating, ratingCount = Progress.RatingCount,
                 lifetimeGuests = Progress.LifetimeGuests, lifetimeIncome = Economy.LifetimeIncome,
                 package = Package != null ? Package.id : null, staffPolicy = Staff.Policy,
-                guests = Tourists.Population, netRate = Economy.NetRate
+                guests = Tourists.Population, netRate = Economy.NetRate,
+                stars = Stars.Mask, awards = Awards.State.Clone(), challenge = Challenges.ToSave()
             };
             var items = new List<ItemSave>(World.Items.Count);
             foreach (Placed p in World.Items)
@@ -421,6 +457,9 @@ namespace PlanetResort.Core
                 Staff.Policy = Mathf.Clamp(s.staffPolicy, 0, 2);
                 for (int i = 0; i < Data.Packages.Length; i++) if (Data.Packages[i].id == s.package) PackageIndex = i;
                 if (s.seen != null) foreach (string k in s.seen) Seen.Add(k);
+                Stars.Mask = s.stars;
+                if (s.awards != null && s.awards.started) Awards.State = s.awards.Clone();
+                Challenges.Restore(s.challenge);
 
                 Terrain.ApplySculpt(s.sculptV, s.sculptH, s.paintV, s.paintB);
                 World.Nav.RecomputeAll();

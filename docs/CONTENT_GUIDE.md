@@ -45,6 +45,7 @@ Scale: a guest is 0.22 units tall, a storey is about 0.7, a small building is ab
 | `buildings.json`, `decorations.json`, `nature.json` | Placeables; `nature.json` holds `wild` scatter items |
 | `styles.json` | Colour schemes, architectural themes (with footprint-relative ornaments), path styles |
 | `passport.json` | Passport stamps (`stamps`) and the daily postcard task templates (`daily`) |
+| `goals.json` | Resort Awards categories (`awards`), rival resort names (`rivals`), board challenges (`challenges`), planet star goals (`stars`) |
 | `planets.json` | Terrain parameters, palettes, vegetation rules per biome |
 | `ships.json` | Ship models and seat counts |
 | `people.json` | Species, personality traits, thoughts, review templates |
@@ -64,7 +65,7 @@ A stamp in `passport.json`:
   "icon": "location_city", "stat": "built", "amount": 40, "slots": 1 }
 ```
 
-- `chapter`: `builder`, `host`, `tycoon`, `designer`, `explorer` or `postcards` (the Passport's sections).
+- `chapter`: `builder`, `host`, `tycoon`, `designer`, `explorer`, `postcards` or `trophies` (the Passport's sections).
 - `stat` and `amount`: earned when the career statistic reaches `amount`. Statistics are listed in
   `CareerStats` (`Core/Career/Career.cs`): running totals such as `served`, `earned`, `built`, `restyles`,
   `postcards`, and records such as `peakLevel`, `peakRating` (stars x10), `planets`, `bestStreak`.
@@ -75,6 +76,24 @@ A stamp in `passport.json`:
 A daily task template: `{ "id", "icon", "text" (with {0} for the target), "stat", "amount", "perLevel",
 "minLevel", "weight", "reward" }`. The target is `amount + perLevel x level`, rounded to a friendly number;
 `weight` is how often it is picked and `reward` scales its cash.
+
+## Goals: stars, awards and challenges (`goals.json`)
+
+**Planet stars**: `{ "planet": "<planet id>", "goals": [three objectives] }`. Each goal is an objective
+(`id`, `title`, `desc`, `kind`, `target`, `amount`, `reward`, `xp`) with any kind `ResortSim.Measure` knows:
+`build`, `buildCat`, `guests`, `money`, `rating` (stars x10), `happiness`, `paths`, `deco`, `level`, `income`
+(best day), `served`, `earned`. Order them easy to hard; rewards must climb. Every planet needs three.
+
+**Award categories**: `{ "id", "title", "icon", "stat", "amount", "perLevel", "power", "win", "lose",
+"cash", "xp", "minLevel", "booby", "below" }`. `stat` is one of `rating`, `happy`, `served`, `profit`,
+`deco`, `events`, `improved`, `clean`, `queue` or `overall`; the target is `amount + perLevel x level^power`.
+Each ceremony reads out up to four categories, at most one booby prize (`booby: true`, never pays or costs),
+then the `overall` category. `{0}` in a line is a rival resort, `{1}` the player's planet.
+
+**Challenges**: `{ "id", "title", "icon", "text" ({0} = target), "kind", "target", "gain", "amount",
+"perLevel", "power", "days", "minLevel", "weight", "reward" }`. `gain: true` counts what happens after the
+player accepts; `false` asks them to reach a value (crowd, mood, rating). `days` are in-game days. Keep
+`minLevel` at 3 or above so the tutorial stays uncluttered.
 
 Thought ids referenced by code must stay within the first 32 entries of `thoughts` (reviews use a bit mask).
 Radio keys are listed by searching the code for `Radio.Say(`. Icons are Material Icons names

@@ -34,9 +34,10 @@ namespace PlanetResort.Tests
         static readonly string[] RadioNoArgs =
         {
             "idle", "idle.empty", "idle.rain", "idle.unhappy", "idle.night", "idle.swim", "idle.happy", "build.path", "deco.lots", "weather.rain", "weather.clear",
-            "dusk", "dawn", "missing.food", "missing.fun", "missing.rest", "missing.relax", "missing.shop", "queue.long", "money.low"
+            "dusk", "dawn", "missing.food", "missing.fun", "missing.rest", "missing.relax", "missing.shop", "queue.long", "money.low",
+            "awards.win", "awards.none"
         };
-        static readonly string[] RadioOneArg = { "guests.milestone", "objective.done", "ad.start", "package.change" };
+        static readonly string[] RadioOneArg = { "guests.milestone", "objective.done", "ad.start", "package.change", "star.earned", "challenge.accept", "challenge.done" };
         static readonly string[] RadioTwoArgs = { "ship.arrive", "ship.pickup", "level.up", "bond.love", "bond.rival", "review.good", "review.bad" };
         static readonly string[] GlobalTokens = { "planet", "guests", "money", "rating", "level", "happy", "time" };
 

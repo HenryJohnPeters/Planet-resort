@@ -47,6 +47,9 @@ namespace PlanetResort.Game
                 if (task.IsFaulted) { Debug.LogException(task.Exception); yield break; }
             }
             Sim = task.Result;
+            // Buildings unlocked on any planet are unlocked here too (only the money has to be rebuilt).
+            if (App.Saves != null && App.Saves.Game != null) Sim.CarriedLevel = Mathf.Max(1, App.Saves.Game.bestLevel);
+            if (App.Settings != null) Sim.Challenges.Enabled = App.Settings.Challenges;
             progress?.Invoke(0.45f);
             yield return null;
 

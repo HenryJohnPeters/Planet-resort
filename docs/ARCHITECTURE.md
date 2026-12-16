@@ -91,6 +91,13 @@ after the authored ones, and the career copies each design's colours into its sl
 invalidates that variant in the model cache and rebuilds every building wearing it. Saves store look ids
 (`vid`, `tid`) alongside the indexes, so content can be reordered without repainting anyone's resort.
 
+Longer-term goals live with each resort in `Core/Sim/Goals.cs`: `PlanetStars` (three goals from `goals.json`,
+a bit mask in the planet save), `SeasonAwards` (tallies the season from sim events and samples, judges it at
+the end of every fifth day, pays prizes) and `ChallengeBoard` (offers, accepts, times out on in-game time,
+pays on success, never charges for failure). All three share `ResortSim.Measure`, the same measuring stick
+as objectives, and switch off in sandbox. `ResortSim.CarriedLevel` (the best level on any planet) unlocks
+buildings across planets. The career counts trophies, stars (once per goal, ever) and challenges for stamps.
+
 `Game/Build/Looks.cs` answers "may the player use this look?" (pack, level, stamp, or an empty studio slot) for
 every picker, and `Game/UI/Hud/Studio.cs` and `Passport.cs` hold the screens.
 

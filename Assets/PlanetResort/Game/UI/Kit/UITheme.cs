@@ -23,6 +23,7 @@ namespace PlanetResort.Game
         public static readonly Color Sun = Hex("#FFC94A");          // highlights, money, stars
         public static readonly Color SunDark = Hex("#E5A91F");
         public static readonly Color Grape = Hex("#8B6FE0");        // rare / premium
+        public static readonly Color Trophy = Hex("#C9971C");       // awards, planet stars
         public static readonly Color Sky = Hex("#5AB8F0");          // info
         public static readonly Color Danger = Hex("#E5484D");
         public static readonly Color Success = Hex("#3FBF7F");

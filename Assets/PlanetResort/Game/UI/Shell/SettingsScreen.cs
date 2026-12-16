@@ -19,7 +19,7 @@ namespace PlanetResort.Game
         Slider master, music, effects, ambience, textSize;
         Text masterValue, musicValue, effectsValue, ambienceValue, textValue;
         ShellSegmented quality, frameRate;
-        UIToggle batterySaver, autoBattery, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions;
+        UIToggle batterySaver, autoBattery, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions, eventPopups, challenges;
         Text readout, saveStatus, saveWarning, playTime;
         ScrollRect scroll;
         float tick;
@@ -79,6 +79,14 @@ namespace PlanetResort.Game
                 if (v) Haptics.Light();
             });
             leftHanded = UI.Toggle(controls, "Left-handed layout", s.LeftHanded, v => { App.Settings.LeftHanded = v; Commit(); });
+
+            // ---- Pace
+            ShellKit.SectionTitle(list, "Pace", "notifications");
+            RectTransform pace = ShellKit.Group(list);
+            eventPopups = UI.Toggle(pace, "Story events pop up", s.EventPopups, v => { App.Settings.EventPopups = v; Commit(); });
+            Hint(pace, "Off: events wait in a banner until you tap Decide. Ignored ones pass quietly.");
+            challenges = UI.Toggle(pace, "Board challenges", s.Challenges, v => { App.Settings.Challenges = v; Commit(); });
+            Hint(pace, "Optional timed goals for bonus cash. Turning them down never costs a thing.");
 
             // ---- Accessibility
             ShellKit.SectionTitle(list, "Accessibility", "accessibility_new");
@@ -176,6 +184,7 @@ namespace PlanetResort.Game
             textSize.SetValueWithoutNotify(TextToStep(s.TextScale));
             textValue.text = Percent(s.TextScale);
             colourBlind.Set(s.ColourBlind); reduceMotion.Set(s.ReduceMotion); captions.Set(s.RadioCaptions);
+            eventPopups.Set(s.EventPopups); challenges.Set(s.Challenges);
             scroll.verticalNormalizedPosition = 1f;
             tick = 0f;
             RefreshLive();

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -243,7 +244,7 @@ namespace PlanetResort.Game
 
             hud.SetTarget("objective", root);
             shown = null; hasShown = false; lastCurrent = int.MinValue;
-            if (Bound) Show(sim.Progress.CurrentObjective, false);
+            if (Bound) Show(Current(), false);
         }
 
         protected override void OnBind()
@@ -252,7 +253,7 @@ namespace PlanetResort.Game
             sim.ObjectiveDone += OnDone;
             shown = null; hasShown = false; lastCurrent = int.MinValue;
             if (descRow != null) descRow.SetActive(false);
-            if (root != null) Show(sim.Progress.CurrentObjective, false);
+            if (root != null) Show(Current(), false);
         }
 
         protected override void OnUnbind() { sim.ObjectiveDone -= OnDone; }
@@ -281,7 +282,7 @@ namespace PlanetResort.Game
                 {
                     body.color = HudKit.Glass;
                     icon.color = UITheme.Sun; title.color = UITheme.White; count.color = HudKit.WhiteSoft;
-                    if (finished.Count == 0) Show(sim.Progress.CurrentObjective, true);
+                    if (finished.Count == 0) Show(Current(), true);
                 }
             }
             if (celebrate <= 0f && finished.Count > 0) Celebrate(finished.Dequeue());
@@ -316,10 +317,22 @@ namespace PlanetResort.Game
         public override void Tick()
         {
             if (root == null || celebrate > 0f || finished.Count > 0) return;
-            ObjectiveDef o = sim.Progress.CurrentObjective;
+            ObjectiveDef o = Current();
             if (!hasShown || o != shown) { Show(o, hasShown); return; }
             UpdateProgress();
         }
+
+        /// <summary>The objective chain first; once it is finished, the planet's next star goal.</summary>
+        ObjectiveDef Current()
+        {
+            ObjectiveDef o = sim.Progress.CurrentObjective;
+            if (o != null || sim.Sandbox) return o;
+            PlanetStars stars = sim.Stars;
+            for (int i = 0; i < stars.Goals.Length; i++) if (!stars.Has(i)) return stars.Goals[i];
+            return null;
+        }
+
+        bool IsStar(ObjectiveDef o) => o != null && Array.IndexOf(sim.Stars.Goals, o) >= 0;
 
         void Show(ObjectiveDef o, bool animate)
         {
@@ -330,15 +343,23 @@ namespace PlanetResort.Game
             if (!visible) return;
             if (o == null)
             {
-                icon.SetIcon("emoji_events");
-                title.text = "Every objective complete";
+                icon.SetIcon("emoji_events"); icon.color = UITheme.Sun;
+                title.text = sim.Stars.Goals.Length > 0 ? "Every objective and star complete" : "Every objective complete";
                 desc.text = "There is nothing left to tick off. The planet is yours: make it ridiculous.";
                 count.text = "";
                 bar.Value = 1f;
             }
+            else if (IsStar(o))
+            {
+                // Past the objective chain, the chip keeps pointing somewhere: the planet's star goals.
+                icon.SetIcon("star"); icon.color = UITheme.Trophy;
+                title.text = "Planet star: " + o.title;
+                desc.text = o.desc + (o.reward > 0 ? "  Reward: " + Economy.Format(o.reward) + "." : "") + " Stars stay on the planet card for good.";
+                UpdateProgress();
+            }
             else
             {
-                icon.SetIcon("flag");
+                icon.SetIcon("flag"); icon.color = UITheme.Sun;
                 title.text = o.title;
                 desc.text = o.reward > 0 ? o.desc + "  Reward: " + Economy.Format(o.reward) + "." : o.desc;
                 UpdateProgress();

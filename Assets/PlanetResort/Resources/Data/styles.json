@@ -69,7 +69,8 @@
       "id": "sherbet", "name": "Rainbow Sherbet", "primary": "#FFF4EC", "secondary": "#9FE2BF", "roof": "#FF9AA2", "accent": "#FFDAC1", "earn": "rave_reviews"
     },
     {
-      "id": "champagne", "name": "Champagne Toast", "primary": "#FAF3E3", "secondary": "#B08D57", "roof": "#7A5C3E", "accent": "#E6BE8A", "earn": "critics_darling"
+      "id": "champagne", "name": "Champagne Toast", "primary": "#FAF3E3", "secondary": "#B08D57", "roof": "#7A5C3E", "accent": "#E6BE8A",
+      "earn": "critics_darling"
     },
     {
       "id": "sweetheart", "name": "Sweetheart", "primary": "#FFF0F3", "secondary": "#FF8FA3", "roof": "#C9184A", "accent": "#FFD6E0", "earn": "love_air"
@@ -124,6 +125,18 @@
     },
     {
       "id": "airmail", "name": "Air Mail", "primary": "#FFFFFF", "secondary": "#D62828", "roof": "#003049", "accent": "#F77F00", "earn": "postmaster"
+    },
+    {
+      "id": "trophy", "name": "Trophy Gold", "primary": "#FFF6DA", "secondary": "#1F2A44", "roof": "#D4A017", "accent": "#FFFFFF", "earn": "award_winner"
+    },
+    {
+      "id": "walkoffame", "name": "Walk of Fame", "primary": "#FFFFFF", "secondary": "#B3132B", "roof": "#1A1A1A", "accent": "#F2C94C", "earn": "trophy_shelf"
+    },
+    {
+      "id": "stardust", "name": "Stardust", "primary": "#EEF1FF", "secondary": "#2B2F77", "roof": "#5B5FC7", "accent": "#FFD54A", "earn": "constellation"
+    },
+    {
+      "id": "champion", "name": "Champion", "primary": "#F8F4EC", "secondary": "#0E7C66", "roof": "#C8A951", "accent": "#E94F37", "earn": "overachiever"
     }
   ],
   "themes": [
@@ -221,8 +234,8 @@
         { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.1, 0.5, 0.1], "c": "trim", "n": 6 },
         { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.08, 0.66, 0.08], "c": "#E63946", "n": 6 },
         { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.08, 0.66, 0.08], "c": "#E63946", "n": 6 },
-        { "s": "sphere", "p": [0, 1.0, 0], "sc": [0.32, 0.32, 0.32], "c": "#E63946", "n": 8, "g": 1, "pv": [0, 1.0, 0], "anim": "bob", "sp": 0.4, "amp": 0.04 },
-        { "s": "cyl", "p": [0.03, 1.0, 0], "sc": [0.03, 0.48, 0.03], "c": "#3F8F6B", "n": 4, "r": [0, 0, -14], "g": 1, "pv": [0, 1.0, 0] }
+        { "s": "sphere", "p": [0, 1, 0], "sc": [0.32, 0.32, 0.32], "c": "#E63946", "n": 8, "g": 1, "pv": [0, 1, 0], "anim": "bob", "sp": 0.4, "amp": 0.04 },
+        { "s": "cyl", "p": [0.03, 1, 0], "sc": [0.03, 0.48, 0.03], "c": "#3F8F6B", "n": 4, "r": [0, 0, -14], "g": 1, "pv": [0, 1, 0] }
       ]
     },
     {
@@ -237,7 +250,7 @@
         { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.22, 0.36, 0.22], "c": "stone", "n": 6 },
         { "s": "cyl", "p": [0.78, 0, 0.66], "sc": [0.05, 0.64, 0.05], "c": "metal", "n": 4 },
         { "s": "cyl", "p": [-0.78, 0, 0.66], "sc": [0.05, 0.64, 0.05], "c": "metal", "n": 4 },
-        { "s": "cone", "p": [0, 1.0, 0], "sc": [0.14, 0.42, 0.14], "c": "metal", "n": 6 }
+        { "s": "cone", "p": [0, 1, 0], "sc": [0.14, 0.42, 0.14], "c": "metal", "n": 6 }
       ]
     }
   ],
@@ -261,13 +274,16 @@
       "id": "mosaic", "name": "Mosaic Walk", "color": "#E9F1F7", "edge": "#4C9F9B", "width": 0.9, "unlock": 1, "cost": 9, "speed": 1.1, "earn": "colour_riot"
     },
     {
-      "id": "starlight", "name": "Starlight Walk", "color": "#2E2A4F", "edge": "#FFE66D", "width": 1.0, "unlock": 1, "cost": 14, "speed": 1.2, "earn": "all_roads"
+      "id": "starlight", "name": "Starlight Walk", "color": "#2E2A4F", "edge": "#FFE66D", "width": 1, "unlock": 1, "cost": 14, "speed": 1.2,
+      "earn": "all_roads"
     },
     {
-      "id": "golden", "name": "Golden Promenade", "color": "#F2D27A", "edge": "#C9A227", "width": 1.1, "unlock": 1, "cost": 20, "speed": 1.2, "earn": "bumper_day"
+      "id": "golden", "name": "Golden Promenade", "color": "#F2D27A", "edge": "#C9A227", "width": 1.1, "unlock": 1, "cost": 20, "speed": 1.2,
+      "earn": "bumper_day"
     },
     {
-      "id": "candystripe", "name": "Candy Stripe", "color": "#FFE3EF", "edge": "#FF5DA2", "width": 0.9, "unlock": 1, "cost": 8, "speed": 1.1, "earn": "task_master"
+      "id": "candystripe", "name": "Candy Stripe", "color": "#FFE3EF", "edge": "#FF5DA2", "width": 0.9, "unlock": 1, "cost": 8, "speed": 1.1,
+      "earn": "task_master"
     }
   ]
 }

@@ -473,6 +473,93 @@
       "stat": "dailies",
       "amount": 50,
       "cash": 5000
+    },
+    {
+      "id": "award_winner",
+      "chapter": "trophies",
+      "title": "Award Winner",
+      "desc": "Win your first category at the Resort Awards.",
+      "icon": "emoji_events",
+      "stat": "trophies",
+      "amount": 1,
+      "cash": 2000
+    },
+    {
+      "id": "trophy_shelf",
+      "chapter": "trophies",
+      "title": "Trophy Shelf",
+      "desc": "Win 10 categories at the Resort Awards.",
+      "icon": "military_tech",
+      "stat": "trophies",
+      "amount": 10
+    },
+    {
+      "id": "hall_of_fame",
+      "chapter": "trophies",
+      "title": "Hall of Fame",
+      "desc": "Win 40 categories at the Resort Awards.",
+      "icon": "workspace_premium",
+      "stat": "trophies",
+      "amount": 40,
+      "cash": 15000
+    },
+    {
+      "id": "star_gazer",
+      "chapter": "trophies",
+      "title": "Star Gazer",
+      "desc": "Earn your first planet star.",
+      "icon": "star",
+      "stat": "stars",
+      "amount": 1,
+      "cash": 2000
+    },
+    {
+      "id": "constellation",
+      "chapter": "trophies",
+      "title": "Constellation",
+      "desc": "Earn 7 planet stars.",
+      "icon": "auto_awesome",
+      "stat": "stars",
+      "amount": 7
+    },
+    {
+      "id": "supernova",
+      "chapter": "trophies",
+      "title": "Supernova",
+      "desc": "Earn all 21 planet stars.",
+      "icon": "flare",
+      "stat": "stars",
+      "amount": 21,
+      "cash": 50000
+    },
+    {
+      "id": "go_getter",
+      "chapter": "trophies",
+      "title": "Go-Getter",
+      "desc": "Complete a challenge from the board.",
+      "icon": "flag",
+      "stat": "challenges",
+      "amount": 1,
+      "cash": 1000
+    },
+    {
+      "id": "overachiever",
+      "chapter": "trophies",
+      "title": "Overachiever",
+      "desc": "Complete 10 board challenges.",
+      "icon": "sports_score",
+      "stat": "challenges",
+      "amount": 10
+    },
+    {
+      "id": "unstoppable",
+      "chapter": "trophies",
+      "title": "Unstoppable",
+      "desc": "Complete 40 board challenges.",
+      "icon": "bolt",
+      "stat": "challenges",
+      "amount": 40,
+      "cash": 20000
     }
   ],
   "daily": [
@@ -602,6 +689,16 @@
       "amount": 1,
       "weight": 0.6,
       "reward": 1.1
+    },
+    {
+      "id": "challenge",
+      "icon": "flag",
+      "text": "Complete {0} board challenge",
+      "stat": "challenges",
+      "amount": 1,
+      "minLevel": 4,
+      "weight": 0.5,
+      "reward": 1.3
     }
   ]
 }

@@ -40,6 +40,10 @@ namespace PlanetResort.Core
         public float[] camera; // dir xyz + distance
         public string[] seen;  // one-off radio/first-time flags
         public float netRate;
+        /// <summary>Planet stars earned (bit per goal), the season's awards tally and the board's challenge.</summary>
+        public int stars;
+        public AwardsSave awards;
+        public ChallengeSave challenge;
     }
 
     /// <summary>The whole save file: every planet plus account-wide progress.</summary>

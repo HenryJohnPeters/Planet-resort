@@ -25,6 +25,11 @@ namespace PlanetResort.Game
         // Construction
         public bool SnapByDefault = true;
         public bool ConfirmDemolish;
+        // Pace: how much the game asks for attention.
+        /// <summary>Story events open their question straight away; off, they wait in a banner until tapped.</summary>
+        public bool EventPopups = true;
+        /// <summary>The resort board offers optional timed challenges now and then.</summary>
+        public bool Challenges = true;
 
         public event Action Changed;
 
@@ -48,6 +53,8 @@ namespace PlanetResort.Game
             RadioCaptions = PlayerPrefs.GetInt(Prefix + "captions", 1) == 1;
             SnapByDefault = PlayerPrefs.GetInt(Prefix + "snap", 1) == 1;
             ConfirmDemolish = PlayerPrefs.GetInt(Prefix + "confirmdemolish", 0) == 1;
+            EventPopups = PlayerPrefs.GetInt(Prefix + "eventpopups", 1) == 1;
+            Challenges = PlayerPrefs.GetInt(Prefix + "challenges", 1) == 1;
         }
 
         /// <summary>Persists and notifies listeners. Call after changing any field.</summary>
@@ -69,6 +76,8 @@ namespace PlanetResort.Game
             PlayerPrefs.SetInt(Prefix + "captions", RadioCaptions ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "snap", SnapByDefault ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "confirmdemolish", ConfirmDemolish ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "eventpopups", EventPopups ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "challenges", Challenges ? 1 : 0);
             PlayerPrefs.Save();
             Audio.SetVolumes(MasterVolume, MusicVolume, SfxVolume, AmbienceVolume);
             Game.Haptics.Enabled = Haptics;

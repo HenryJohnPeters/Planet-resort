@@ -211,6 +211,9 @@ namespace PlanetResort.Game
                 UI.Line(rrow, "No reviews yet. The galaxy holds its breath.", UITheme.Tiny, UITheme.InkSoft);
             }
 
+            // The planet's three star goals, the next Resort Awards and the board's tally.
+            GoalsKit.PlanetCard(list, sim, live);
+
             RectTransform guests = Card("Guests", 20f, 0f);
             Text now = HudKit.StatRow(guests, "groups", "Guests on the planet", "");
             Text ever = HudKit.StatRow(guests, "flight_land", "Welcomed so far", "");

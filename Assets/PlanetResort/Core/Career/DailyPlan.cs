@@ -22,6 +22,14 @@ namespace PlanetResort.Core
             return Format(d.AddDays(-1));
         }
 
+        /// <summary>Whole days from one date to another (negative if 'to' is earlier); int.MaxValue if either is unreadable.</summary>
+        public static int DaysBetween(string from, string to)
+        {
+            if (!DateTime.TryParseExact(from, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime a) ||
+                !DateTime.TryParseExact(to, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime b)) return int.MaxValue;
+            return (int)Math.Round((b - a).TotalDays);
+        }
+
         public static DailyDef Def(GameData data, string id)
         {
             if (id == null) return null;
