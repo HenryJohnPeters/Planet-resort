@@ -15,5 +15,6 @@
     <Compile Include="../../../Assets/PlanetResort/Core/**/*.cs" LinkBase="Core" />
     <Compile Include="../../UnityShim/*.cs" LinkBase="Shim" />
     <Compile Include="Program.cs" />
+    <Compile Include="Scene.cs" />
   </ItemGroup>
 </Project>

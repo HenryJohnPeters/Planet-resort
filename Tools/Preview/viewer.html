@@ -317,6 +317,63 @@ window.renderPlanet = async function (spec) {
   return cv.toDataURL('image/png');
 };
 
+// ---------------------------------------------------------------------------------------------
+// Built resort scenes (exported with the exporter's --scene mode)
+// ---------------------------------------------------------------------------------------------
+/** shot: { tx, tz, az, back, height, fov, night, orbit, w, h } — target in site units (x east, z north). */
+window.renderScene = async function (spec) {
+  const p = await load('/out/data/scene_' + spec.id + '.json');
+  const shot = spec.shot, night = !!shot.night;
+  const W = shot.w || 1600, H = shot.h || 1000;
+  const r = getRenderer(W, H);
+  const R = p.radius;
+  const m = a => new THREE.Vector3(a[0], a[1], -a[2]);
+  const up0 = m(p.start).normalize(), east = m(p.scene.east).normalize(), north = m(p.scene.north).normalize();
+  const scene = new THREE.Scene();
+  const { group, oceanMat } = buildPlanet(p, night);
+  scene.add(group);
+  const add = (mesh, opt = {}) => {
+    const g = geometry(mesh, opt);
+    const mat = modelMaterial(night);
+    if (opt.decal) { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2; }
+    const o = new THREE.Mesh(g, mat); o.castShadow = !opt.decal; o.receiveShadow = true; o.frustumCulled = false;
+    scene.add(o); return o;
+  };
+  add(p.scene.paths, { noEmissive: true, decal: true });
+  add(p.scene.buildings);
+  add(p.scene.people);
+  add(p.scene.ships);
+
+  // Camera: look at a point of the site from an azimuth (0 = from the south looking north, 90 = from the west).
+  if (shot.ship && p.scene.shipSpots.length) {
+    // Frame a ship that is down on a pad (phase 1), else whichever ship there is.
+    const spot = p.scene.shipSpots.find(v => v[2] === 1) || p.scene.shipSpots[0];
+    shot.tx = spot[0]; shot.tz = spot[1];
+  }
+  const target = up0.clone().multiplyScalar(R).addScaledVector(east, shot.tx || 0).addScaledVector(north, shot.tz || 0);
+  const up = target.clone().normalize();
+  const az = (shot.az || 0) * Math.PI / 180;
+  const back = north.clone().multiplyScalar(-Math.cos(az)).addScaledVector(east, -Math.sin(az));
+  const cam = new THREE.PerspectiveCamera(shot.fov || 34, W / H, 0.3, 2000);
+  cam.position.copy(target.clone().addScaledVector(up, shot.height).addScaledVector(back, shot.back));
+  cam.up.copy(up);
+  cam.lookAt(target.clone().addScaledVector(up, shot.lookUp || 0.5));
+
+  const high = shot.orbit === true;
+  if (high) { scene.background = new THREE.Color(night ? 0x05060f : 0x0c1230); scene.add(atmosphere(R, p.colors.atmosphere)); }
+  else scene.background = new THREE.Color(night ? (p.colors.skyNight || '#0b1030') : (p.colors.skyDay || '#6ec3f4'));
+  const sunDir = up.clone().multiplyScalar(1.0).addScaledVector(east, shot.sunEast ?? 0.7).addScaledVector(north, shot.sunNorth ?? -0.45).normalize();
+  const sun = lights(scene, night, sunDir, shot.shadow ?? 30);
+  sun.position.copy(target.clone().addScaledVector(sunDir, 120));
+  sun.target.position.copy(target); scene.add(sun.target);
+  scene.children.forEach(o => { if (o.isHemisphereLight) o.position.copy(up); });
+  oceanMat.uniforms.uSun.value.copy(sunDir);
+  r.render(scene, cam);
+  const url = r.domElement.toDataURL('image/png');
+  scene.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  return url;
+};
+
 window.listModels = async function () {
   const data = await load('/out/data/models.json');
   return { variant: data.variant, theme: data.theme, level: data.level, entries: data.entries.map(e => ({ group: e.group, key: e.key, id: e.id, cat: e.cat, tris: e.tris })) };

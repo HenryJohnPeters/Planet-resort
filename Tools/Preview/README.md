@@ -8,3 +8,12 @@
 5. The art JSON in `Assets/PlanetResort/Resources/Data` (buildings, decorations, nature, styles, planets, ships) is generated from `content/*.mjs`: `node Tools/Preview/content/build.mjs` refreshes models but keeps gameplay numbers already tuned in the JSON; `--reset` rewrites everything from the sources.
 
 The viewer mirrors Z and flips triangle winding, so models appear exactly as in Unity (left-handed, clockwise front faces); materials are single-sided, so a wrongly wound primitive shows up as a hole.
+
+## Built resort scene
+
+`dotnet run --project Tools/Preview/Exporter --artifacts-path <scratch-dir> -- --scene paradiso` lays out a hand-designed
+resort with the game's own construction code (placement solver and snapping, ground levelling, path processing) in
+sandbox mode, runs the real simulation until guests have arrived and spread out, and exports `out/data/scene_<id>.json`.
+Then `node render.mjs scene --planet paradiso` renders seven framed shots (`out/resort_*.png`): overview, promenade,
+beach, rides, landing, night and from orbit. Guests are drawn as simple stand-in figures here; the game uses its own
+animated crowd meshes.

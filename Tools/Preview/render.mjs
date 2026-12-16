@@ -134,6 +134,23 @@ if (want('planets')) {
   }
 }
 
+if (what.has('scene')) {
+  const id = opt.planet || 'paradiso';
+  const shots = {
+    resort_overview:   { tx: 7, tz: -3, az: 20, back: 19, height: 27, fov: 40, lookUp: 0 },
+    resort_promenade:  { tx: 7, tz: 0, az: 90, back: 12, height: 5.2, fov: 46, lookUp: -0.6 },
+    resort_beach:      { tx: -8, tz: -4, az: 110, back: 12, height: 5.5, fov: 42 },
+    resort_landing:    { ship: true, az: 40, back: 13, height: 11, fov: 40, lookUp: -1.5 },
+    resort_rides:      { tx: 14, tz: -7, az: 320, back: 13, height: 6.5, fov: 40, lookUp: 1.5 },
+    resort_night:      { tx: 16, tz: 1.5, az: 330, back: 15, height: 11, fov: 40, night: true, lookUp: -0.5 },
+    resort_from_orbit: { tx: 8, tz: -2, az: 10, back: 55, height: 90, fov: 34, orbit: true, shadow: 0 },
+  };
+  for (const [name, shot] of Object.entries(shots)) {
+    console.log(name);
+    save(`${name}.png`, await page.evaluate(s => window.renderScene(s), { id, shot }));
+  }
+}
+
 await browser.close();
 server.close();
 console.log(`${written.length} image(s) written to ${path.relative(process.cwd(), outDir) || '.'}`);

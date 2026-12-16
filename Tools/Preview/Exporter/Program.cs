@@ -12,7 +12,7 @@ using System.Text;
 using UnityEngine;
 using PlanetResort.Core;
 
-static class Program
+static partial class Program
 {
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
     static int violations;
@@ -23,6 +23,7 @@ static class Program
         string dataDir = Path.Combine(root, "Assets", "PlanetResort", "Resources", "Data");
         string outDir = Path.Combine(root, "Tools", "Preview", "out", "data");
         string planets = "all", variantId = null, themeId = null, variantsOf = null, themesOf = null;
+        string sceneId = null;
         int level = 1; bool checkOnly = false;
         for (int i = 0; i < args.Length; i++)
         {
@@ -36,6 +37,7 @@ static class Program
             else if (a == "--data") { dataDir = next; i++; }
             else if (a == "--out") { outDir = next; i++; }
             else if (a == "--check") checkOnly = true;
+            else if (a == "--scene") { sceneId = next; i++; }
         }
 
         var fileOf = new Dictionary<string, string>();
@@ -65,6 +67,8 @@ static class Program
                 fileOf[b.id] = f;
             }
         }
+
+        if (sceneId != null) { Directory.CreateDirectory(outDir); return ExportScene(data, sceneId, outDir); }
 
         SelfTestPrimitives();
         Validate(data, dataDir, fileOf);
@@ -187,10 +191,11 @@ static class Program
 
     // ------------------------------------------------------------------ planets
 
-    static void ExportPlanet(GameData data, PlanetDef def, string outDir)
+    static void ExportPlanet(GameData data, PlanetDef def, string outDir, PlanetTerrain terrainIn = null, Vegetation vegIn = null,
+        string fileName = null, Vector3? startIn = null, Action<StringBuilder> extra = null)
     {
-        var terrain = new PlanetTerrain(def);
-        var veg = new Vegetation(terrain, data);
+        var terrain = terrainIn ?? new PlanetTerrain(def);
+        var veg = vegIn ?? new Vegetation(terrain, data);
         GeoGrid g = terrain.Grid;
 
         var all = new MeshData(); var chunk = new MeshData();
@@ -212,7 +217,7 @@ static class Program
         var vegModels = veg.Defs.Select(d => Merge(ModelBuilder.Build(d, null, null, 1))).ToList();
         for (int v = 0; v < n; v++) if (veg.Visible(v)) { vegCount[veg.Item[v]]++; vegTotal++; vegTris += vegModels[veg.Item[v]].TriangleCount; }
 
-        Vector3 start = terrain.FindStartSite();
+        Vector3 start = startIn ?? terrain.FindStartSite();
         // How much buildable land surrounds the start site (within 12 units)?
         var near = new List<int>(); g.Within(start, 12f / terrain.Radius, near);
         int nearFlat = near.Count(v => terrain.Height[v] > 0.05f && terrain.Height[v] < 1.2f && terrain.Slope(v) < 0.2f);
@@ -244,8 +249,10 @@ static class Program
             sb.Append(veg.Item[v]);
             foreach (Vector3 c in new[] { right * s, up * s, fwd * s, pos }) sb.Append(',').Append(F(c.x)).Append(',').Append(F(c.y)).Append(',').Append(F(c.z));
         }
-        sb.Append("]}");
-        File.WriteAllText(Path.Combine(outDir, "planet_" + def.id + ".json"), sb.ToString());
+        sb.Append(']');
+        extra?.Invoke(sb);
+        sb.Append('}');
+        File.WriteAllText(Path.Combine(outDir, fileName ?? "planet_" + def.id + ".json"), sb.ToString());
 
         Console.WriteLine($"planet {def.id}: land {100f * land / n:F1}%  flat land {100f * flat / n:F1}%  flat coastal {100f * flatCoast / n:F1}%  max height {maxH:F1}  near-start buildable verts {nearFlat}/{near.Count}");
         Console.WriteLine("   biomes  " + string.Join("  ", Biome.Names.Select((nm, i) => $"{nm} {100f * biome[i] / n:F1}%")));
