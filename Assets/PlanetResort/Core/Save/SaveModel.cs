@@ -93,6 +93,11 @@ namespace PlanetResort.Core
         // Purchases (restored from the store when available; cached here for offline play).
         public bool adsRemoved;
         public string[] ownedPacks = new string[0];
+        /// <summary>The full game (see FirstClass). Its grand-opening gift is paid once, into a career resort.</summary>
+        public bool firstClass, firstClassGiftPending, firstClassGiftPaid;
+        // Interstitial pacing for the free game (see AdPacing), in seconds of play.
+        public double lastAdPlaySeconds;
+        public int interstitialsSeen;
 
         public PlanetSave Find(string planetId, bool sandbox)
         {

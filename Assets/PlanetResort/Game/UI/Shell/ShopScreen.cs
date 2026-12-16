@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using PlanetResort.Core;
 
 namespace PlanetResort.Game
 {
     /// <summary>
-    /// The shop: a short, honest list. Nothing here affects the simulation's balance, nothing is pushed,
-    /// and when no store is connected (the default build, or offline) it says so and disables the buttons.
+    /// The shop: First Class (the full game) first, then the smaller purchases for players who only want one
+    /// thing. When no store is connected (offline, or a build without an adapter) it says so and disables the
+    /// buttons. Every item is bought once and kept; nothing is a subscription or a consumable.
     /// </summary>
     public sealed class ShopScreen : UIScreen
     {
@@ -37,6 +39,7 @@ namespace PlanetResort.Game
 
         static Color Accent(Product p)
         {
+            if (p.id == FirstClass.ProductId) return FirstClassUi.Gold;
             if (p.id == Monetisation.RemoveAds) return UITheme.Coral;
             switch (p.icon)
             {
@@ -55,7 +58,9 @@ namespace PlanetResort.Game
             Monetisation store = App.Store;
             bool available = store != null && store.StoreAvailable;
 
-            UI.Label(list, "Planet Resort never interrupts you with ads. Everything here is optional and none of it changes the game's balance.",
+            UI.Label(list, store != null && store.HasFirstClass
+                    ? "You fly First Class: everything below is already yours. Thank you for supporting Planet Resort."
+                    : "First Class is the full game, bought once. The smaller items are here if you only want one thing.",
                 UITheme.Body, UITheme.Ink);
 
             if (!available)
@@ -67,19 +72,80 @@ namespace PlanetResort.Game
                     UITheme.Small, UITheme.InkSoft).Size(-1f, -1f, 1f);
             }
 
-            foreach (Product p in Monetisation.Catalogue) BuildProduct(p, store, available);
+            foreach (Product p in Monetisation.Catalogue)
+            {
+                if (p.id == FirstClass.ProductId) BuildFirstClass(p, store, available);
+                else BuildProduct(p, store, available);
+            }
 
             restore = ShellKit.SoftButton(list, "Restore purchases", "restore", Restore);
             restore.Interactable = available && !busy;
-            if (store != null && store.AdsRemoved)
-                UI.Label(list, "Supporter Pass active. Bonus rewards arrive without any ads. Thank you, truly.", UITheme.Small, UITheme.TealDark, false, TextAnchor.MiddleCenter);
+            if (store != null && store.AdsRemoved && !store.HasFirstClass)
+                UI.Label(list, "Supporter Pass active. No adverts, and bonus rewards arrive without watching. Thank you, truly.", UITheme.Small, UITheme.TealDark, false, TextAnchor.MiddleCenter);
             UI.Label(list, "Bought something before? Restore purchases brings it back on a new device.", UITheme.Small, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
             UI.Spacer(list, 0f, 8f);
+        }
+
+        /// <summary>The hero card: navy and gold, its perks listed, and a link to the full comparison.</summary>
+        void BuildFirstClass(Product p, Monetisation store, bool available)
+        {
+            bool owned = store != null && store.HasFirstClass;
+            RectTransform card = ShellKit.Group(list, FirstClassUi.Ink, 28f, 16f);
+            RectTransform top = UI.HStack(card, "Top", 20f, 0f, TextAnchor.UpperLeft);
+            RectTransform dot = UI.Rect("Icon", top);
+            dot.Size(112f, 112f);
+            UI.Image(dot, "Circle", UISprites.Circle, FirstClassUi.Gold).rectTransform.Stretch();
+            Text glyph = UI.Icon(dot, p.icon, 66, FirstClassUi.Ink);
+            glyph.rectTransform.Pin(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(66f, 66f));
+            RectTransform texts = UI.VStack(top, "Texts", 6f, 0f, TextAnchor.UpperLeft);
+            texts.Size(-1f, -1f, 1f);
+            RectTransform titleRow = UI.HStack(texts, "Title", 14f, 0f, TextAnchor.MiddleLeft);
+            UI.Line(titleRow, p.title, UITheme.H2, UITheme.White, true);
+            if (!owned) ShellKit.Tag(titleRow, "Best value", FirstClassUi.Gold, FirstClassUi.Ink, "star");
+            UI.Label(texts, p.desc, UITheme.Small, UITheme.WithAlpha(UITheme.White, 0.82f));
+
+            if (p.perks != null)
+            {
+                RectTransform grid = UI.VStack(card, "Perks", 6f, 0f, TextAnchor.UpperLeft);
+                for (int i = 0; i < p.perks.Length; i += 2)
+                {
+                    RectTransform row = UI.HStack(grid, "Row", 12f, 0f, TextAnchor.MiddleLeft);
+                    for (int k = i; k < i + 2 && k < p.perks.Length; k++)
+                    {
+                        RectTransform cell = UI.HStack(row, "Perk", 8f, 0f, TextAnchor.MiddleLeft);
+                        cell.Size(-1f, -1f, 1f);
+                        UI.Icon(cell, "check_circle", 34, FirstClassUi.Gold).Size(36f, 36f);
+                        UI.Line(cell, p.perks[k], UITheme.Small, UITheme.White, false);
+                    }
+                }
+            }
+
+            RectTransform bottom = UI.HStack(card, "Buy", 16f, 0f, TextAnchor.MiddleLeft);
+            if (owned)
+            {
+                UI.Spacer(bottom, 0f, 0f, true);
+                ShellKit.Tag(bottom, "You fly First Class", FirstClassUi.Gold, FirstClassUi.Ink, "check");
+                return;
+            }
+            UIButton more = UI.Button(bottom, "What's included", null, ButtonStyle.Ghost, () => ShellUI.OpenFirstClass(), 96f);
+            more.LabelText.color = UITheme.White;
+            more.Size(-1f, -1f, 1f);
+            string price = available ? store.PriceOf(p) : null;
+            UIButton buy = UI.Button(bottom, string.IsNullOrEmpty(price) ? "Buy" : price, "workspace_premium", ButtonStyle.Sun, () => Buy(p), 96f);
+            buy.Size(320f);
+            buy.Interactable = available && !busy && !string.IsNullOrEmpty(price);
+            buyButtons.Add(buy);
+
+            int saving = store != null ? store.FirstClassSavingPercent() : 0;
+            if (saving > 0)
+                UI.Label(card, saving + "% less than buying the four items below separately, and it adds sandbox, two planets and more.",
+                    UITheme.Tiny, FirstClassUi.Gold, true, TextAnchor.MiddleCenter);
         }
 
         void BuildProduct(Product p, Monetisation store, bool available)
         {
             bool owned = store != null && store.OwnsProduct(p);
+            bool included = store != null && store.IncludedInFirstClass(p);
             RectTransform card = ShellKit.Group(list, UITheme.Paper, 24f, 16f);
 
             RectTransform top = UI.HStack(card, "Top", 20f, 0f, TextAnchor.UpperLeft);
@@ -97,7 +163,8 @@ namespace PlanetResort.Game
             if (owned)
             {
                 UI.Spacer(bottom, 0f, 0f, true);
-                ShellKit.Tag(bottom, "Owned", UITheme.Success, null, "check");
+                if (included) ShellKit.Tag(bottom, "In First Class", FirstClassUi.Gold, FirstClassUi.Ink, "workspace_premium");
+                else ShellKit.Tag(bottom, "Owned", UITheme.Success, null, "check");
                 return;
             }
             string price = available ? store.PriceOf(p) : null;
@@ -120,9 +187,10 @@ namespace PlanetResort.Game
                 {
                     Audio.Play(Sfx.Fanfare, 0.8f);
                     Haptics.Success();
-                    ShellToast.Show(p.title + " is yours. Thank you!", "favorite", 3.5f);
+                    // First Class announces itself (and pays its gift) from App.OnFirstClassGranted.
+                    if (p.id != FirstClass.ProductId) ShellToast.Show(p.title + " is yours. Thank you!", "favorite", 3.5f);
                 }
-                else ShellToast.Show("That did not go through. You have not been charged.", "info", 3.5f);
+                else ShellToast.Show(store.LastPurchaseDeferred ? "Waiting for the payment to be approved. It will arrive by itself." : "That did not go through. You have not been charged.", "info", 3.5f);
                 if (this != null && IsOpen) Rebuild();
             });
         }

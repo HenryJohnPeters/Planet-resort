@@ -4,7 +4,7 @@ A cheerful 3D management game for phones: turn an empty little planet into an in
 destination. Build on a real, seamless sphere; draw curving paths; shape the land; watch spaceships land and
 hundreds of humans and aliens swim, eat, dance, fall in love, complain and write reviews about it.
 
-Unity, C#, portrait-first, fully offline. No texture, model or audio assets: buildings are data-defined
+Unity, C#, portrait-first, plays fully offline. No texture, model or audio assets: buildings are data-defined
 low-poly models, the planet is generated from a seed, and all sound and music is synthesised at run time.
 
 <p align="center"><img src="Assets/PlanetResort/Branding/AppIcon.png" width="160" alt="Planet Resort app icon"></p>
@@ -16,8 +16,8 @@ environment it was built in had no Editor. What is verified, and how:
 
 | | Verified by |
 | --- | --- |
-| Simulation, construction rules, navigation, economy, saves, content | 80 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
-| Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings |
+| Simulation, construction rules, navigation, economy, saves, content, First Class rules | 113 automated tests that execute the real code on .NET (`Tools/CoreTests`) |
+| Every C# file against the Unity API | Type-check against Unity reference assemblies (`Tools/CompileCheck`) — zero errors, zero warnings; with `-p:Sdk=true` also the Unity IAP and AdMob adapters, against signature stand-ins for those SDKs |
 | Shader HLSL | glslang type-check (`Tools/ShaderCheck`) |
 | How the models and planets look | Off-engine renders of the exact generated geometry (`Tools/Preview`) |
 | Audio levels, clipping, loop seams | Numeric checks on the synthesised audio (`Tools/AudioCheck`) |
@@ -33,13 +33,14 @@ is pleasant. Expect a round of fixes on first import. `docs/TESTING.md` has the 
 2. On first load an Editor script applies player settings, app icon, splash logo and creates
    `Assets/Scenes/Main.unity`. Re-run it any time from **Planet Resort → Apply Project Setup**.
 3. Press **Play** in any scene. The game boots itself; nothing needs to be placed in a scene.
-4. Builds: **Planet Resort → Build → Android App Bundle / Android APK (development) / iOS Xcode Project**,
-   or headless: `Unity -batchmode -quit -projectPath . -executeMethod PlanetResort.EditorTools.ProjectSetup.BuildAndroid`.
+4. Builds: **Planet Resort → Build → Android App Bundle / Android APK (development) / iOS Xcode Project**
+   (and **Premium Edition**, a paid build with First Class included), or headless: `Unity -batchmode -quit -projectPath . -executeMethod PlanetResort.EditorTools.ProjectSetup.BuildAndroid`.
 
 Off-engine tools (need the .NET 8 SDK; Python 3 and glslang for shaders; Node and Playwright for previews):
 
 ```bash
 Tools/CompileCheck/restore.sh && (cd Tools/CompileCheck && dotnet build)   # type-check against Unity
+(cd Tools/CompileCheck && dotnet build -p:Sdk=true)                        # ...including the IAP/AdMob adapters
 (cd Tools/CoreTests && dotnet test)                                         # run the test suite
 python3 Tools/ShaderCheck/check.py                                          # check shader HLSL
 dotnet run --project Tools/AudioCheck                                       # render + check all audio to WAV
@@ -55,7 +56,7 @@ dotnet run --project Tools/AudioCheck                                       # re
   undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.
   Raise, lower, smooth, flatten and paint the land.
 - **Content**: 38 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
-  and landmarks; 54 decorations; 18 colour schemes; 7 architectural themes with district bonuses; 4 ships;
+  and landmarks; 54 decorations; 22 colour schemes; 8 architectural themes with district bonuses; 4 ships;
   7 species and 12 personalities of guest.
 - **A living world**: guests with needs, money, moods, friendships, romances and rivalries; ships that land
   and take off; staff at work; birds, fish and critters; 28 events from celebrity visits to disastrous
@@ -65,8 +66,10 @@ dotnet run --project Tools/AudioCheck                                       # re
 - **Presentation**: splash and animated main menu over your own planet, tutorial that waits for real actions,
   cinematic showcase camera, follow-a-guest camera, postcard mode with sharing, adaptive quality,
   accessibility options (text size, colour-blind build colours, reduced motion, left-handed layout, captions).
-- **Monetisation hooks** (no SDK bound): optional rewarded ads, ad-free purchase, cosmetic packs, an
-  expansion. See `docs/MONETISATION.md`.
+- **Free to play, with First Class**: three planets free with occasional adverts; one purchase of First Class
+  unlocks every planet, sandbox mode, 5× speed, 8-hour welcome back, every style pack and a grand-opening
+  gift, and removes the adverts. Unity IAP and AdMob (with Google's consent form) are wired in
+  `Assets/PlanetResort/Monetisation`. See `docs/MONETISATION.md`.
 
 ## Documentation
 
@@ -77,5 +80,5 @@ dotnet run --project Tools/AudioCheck                                       # re
 | `docs/PERFORMANCE.md` | Budgets per device tier, optimisation techniques, Jobs/Burst/ECS evaluation, profiling protocol |
 | `docs/TESTING.md` | Automated checks and the manual Editor/device checklist |
 | `docs/CONTENT_GUIDE.md` | Adding buildings, planets, events and the rest |
-| `docs/MONETISATION.md` | Design rules and how to bind an ads/store SDK |
+| `docs/MONETISATION.md` | Free vs First Class, store products, advert rules, SDK setup and the release checklist |
 | `THIRD_PARTY_NOTICES.md` | Bundled fonts and their licences |

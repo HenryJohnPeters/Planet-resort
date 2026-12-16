@@ -24,6 +24,8 @@ namespace PlanetResort.Game
         }
 
         public string FilePath => path;
+        /// <summary>Total seconds of play including the current run, for advert pacing.</summary>
+        public double PlaySecondsNow => Game.playSeconds + (Time.realtimeSinceStartupAsDouble - sessionStart);
         public bool HasProgress => Game.planets != null && Game.planets.Length > 0;
 
         public void Load(GameData data)

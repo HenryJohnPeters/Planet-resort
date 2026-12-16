@@ -7,6 +7,7 @@ Tools/CompileCheck/restore.sh                      # once: fetch Unity reference
 cd Tools/CompileCheck && dotnet build              # type-check every script against the Unity API (Editor + Android)
 dotnet build "-p:DefineConstants=\"UNITY_2021_3_OR_NEWER;UNITY_ANDROID;PLANETRESORT_COMPILECHECK\""  # as an Android player
 dotnet build "-p:DefineConstants=\"UNITY_2021_3_OR_NEWER;UNITY_IOS;PLANETRESORT_COMPILECHECK\""      # as an iOS player
+dotnet build -p:Sdk=true                           # also the Unity IAP / AdMob adapters, against Tools/CompileCheck/SdkStubs.cs
 cd Tools/CoreTests && dotnet test                  # unit, content, construction, navigation and soak tests
 python3 Tools/ShaderCheck/check.py                 # type-check shader HLSL with glslang
 dotnet run --project Tools/AudioCheck              # numeric checks on synthesised audio, writes WAVs
@@ -39,6 +40,17 @@ First import (expect fixes here):
 - [ ] Open in Unity 6 LTS (or 2022.3 LTS). Confirm packages resolve and scripts compile with zero errors.
 - [ ] Confirm every shader compiles for the target back ends (GLES3, Vulkan, Metal).
 - [ ] Press Play: splash → menu → Play. Run the Test Runner EditMode suite.
+
+Purchases and adverts (see the checklist in `docs/MONETISATION.md`):
+
+- [ ] In the Editor, the simulated store and adverts work: buy First Class, see the celebration, the gift, every
+      planet and sandbox open, 5× speed, no adverts; Settings → Restore purchases.
+- [ ] Unity IAP and Google Mobile Ads packages resolve; `PlanetResort.Monetisation` compiles with both defines.
+- [ ] Android (internal test track, licence tester) and iOS (Sandbox account): prices show in the shop and on
+      the First Class screen; buy, cancel, a declined card, kill the app mid-purchase, reinstall and restore.
+- [ ] Consent form appears in the EEA/UK (use a VPN or UMP debug geography); Settings shows Advert privacy choices.
+- [ ] Interstitials only after 15 minutes of play, at most every 8 minutes, never during the tutorial; none
+      at all after buying First Class or the Supporter Pass.
 
 Gameplay pass (new save, no sandbox):
 

@@ -97,7 +97,7 @@ namespace PlanetResort.Game
             if (App.Compositor != null) App.Compositor.BeforeCapture += SubmitDraws;
             Sim.Flow.StartWorker();
             SecondsAway = secondsAway;
-            OfflineEarnings = save != null ? Sim.ApplyOffline(secondsAway) : 0;
+            OfflineEarnings = save != null ? Sim.ApplyOffline(secondsAway, FirstClass.OfflineCapSeconds(App.Saves != null ? App.Saves.Game : null)) : 0;
             ApplyQuality();
             ApplyAccessibility();
             Ready = true;
@@ -111,7 +111,7 @@ namespace PlanetResort.Game
         public int CreditAway(double seconds)
         {
             if (!Ready || Sim == null) return 0;
-            int got = Sim.ApplyOffline(seconds);
+            int got = Sim.ApplyOffline(seconds, FirstClass.OfflineCapSeconds(App.Saves != null ? App.Saves.Game : null));
             if (got <= 0) return 0;
             SecondsAway = seconds;
             OfflineEarnings = got;

@@ -19,8 +19,8 @@ namespace PlanetResort.Game
         RectTransform bottom;
         BrandLogo logo;
         Text planetName, status, version;
-        RectTransform sandboxTag;
-        UIButton play, sandboxButton;
+        RectTransform sandboxTag, firstClassTag;
+        UIButton play, sandboxButton, firstClassButton;
         RectTransform shimmer;
         bool visible;
         float refreshTimer, shimmerTime;
@@ -67,6 +67,7 @@ namespace PlanetResort.Game
             planetName = UI.Line(texts, "", UITheme.H3, UITheme.Ink, true);
             status = UI.Label(texts, "", UITheme.Small, UITheme.InkSoft);
             sandboxTag = ShellKit.Tag(info, "SANDBOX", UITheme.Grape);
+            firstClassTag = FirstClassUi.Pill(info, "1st");
 
             play = UI.Button(card, "Play", "play_arrow", ButtonStyle.Primary, OnPlay, 132f);
             play.ClickSound = Sfx.Whoosh;
@@ -76,6 +77,9 @@ namespace PlanetResort.Game
             shimmer.Pin(new Vector2(0f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-200f, 0f), new Vector2(70f, 320f));
             shimmer.localRotation = Quaternion.Euler(0f, 0f, -22f);
             shimmer.SetAsFirstSibling();
+
+            // The full game, for players on the free one (hidden when no store is connected).
+            firstClassButton = UI.Button(bottom, "Fly First Class", "workspace_premium", ButtonStyle.Sun, () => ShellUI.OpenFirstClass(), 96f);
 
             // Everything else.
             RectTransform tiles = UI.HStack(bottom, "Tiles", 0f, 0f, TextAnchor.UpperCenter);
@@ -156,8 +160,18 @@ namespace PlanetResort.Game
         void Refresh()
         {
             GameSession session = App.Session;
-            bool sandboxOpen = App.Saves != null && App.Saves.Game.sandboxUnlocked;
-            sandboxButton.SetIcon(sandboxOpen ? "all_inclusive" : "lock");
+            bool sandboxOpen = App.Saves != null && FirstClass.SandboxOpen(App.Saves.Game);
+            sandboxButton.SetIcon(sandboxOpen ? "all_inclusive" : "workspace_premium");
+            Monetisation store = App.Store;
+            bool firstClass = store != null && store.HasFirstClass;
+            firstClassTag.gameObject.SetActive(firstClass);
+            bool offer = store != null && !firstClass && store.StoreAvailable;
+            firstClassButton.gameObject.SetActive(offer);
+            if (offer)
+            {
+                string price = store.PriceOf(FirstClass.ProductId);
+                firstClassButton.SetLabel(string.IsNullOrEmpty(price) ? "Fly First Class" : "Fly First Class · " + price);
+            }
             if (session == null || session.Sim == null)
             {
                 planetName.text = "Planet Resort";
@@ -182,10 +196,15 @@ namespace PlanetResort.Game
 
         void OnSandbox()
         {
-            if (App.Saves.Game.sandboxUnlocked) { ShellUI.OpenSandbox(); return; }
-            Dialogs.Info("Sandbox is still packing",
-                "Reach level 5 on any planet and Sandbox opens for good: unlimited money, everything unlocked, no pressure.\n\nYour best so far is level " + App.Saves.Game.bestLevel + ".",
-                "Got it", null, "lock");
+            if (FirstClass.SandboxOpen(App.Saves.Game)) { ShellUI.OpenSandbox(); return; }
+            if (App.Store != null && App.Store.StoreAvailable)
+            {
+                ShellUI.OpenFirstClass("Sandbox mode comes with First Class: unlimited money and every building unlocked, on any planet.", "all_inclusive", ShellUI.OpenSandbox);
+                return;
+            }
+            Dialogs.Info("Sandbox is a First Class lounge",
+                "Sandbox mode, with unlimited money and everything unlocked, comes with First Class. The store is not available right now; your career resorts are all yours in the meantime.",
+                "Got it", null, "workspace_premium");
         }
 
         void Update()

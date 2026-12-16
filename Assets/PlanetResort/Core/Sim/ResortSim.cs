@@ -358,20 +358,21 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ offline progress
 
-        /// <summary>Longest absence that still earns (real seconds).</summary>
-        public const double OfflineCapSeconds = 2 * 3600;
+        /// <summary>Longest absence that still earns in the free game (real seconds); First Class raises it.</summary>
+        public const double OfflineCapSeconds = FirstClass.FreeOfflineHours * 3600.0;
         /// <summary>Share of the operating rate paid while away.</summary>
         public const float OfflineShare = 0.3f;
 
         /// <summary>
         /// A modest welcome-back bonus for time spent away (capped, no timers to wait on). Returns the amount paid.
         /// The bonus is a windfall: it does not feed the income rate, so it can never compound on the next visit.
+        /// The cap is two hours in the free game and eight with First Class (FirstClass.OfflineCapSeconds).
         /// </summary>
-        public int ApplyOffline(double secondsAway)
+        public int ApplyOffline(double secondsAway, double capSeconds = OfflineCapSeconds)
         {
             float rate = OfflineRate;
             if (Sandbox || secondsAway < 60 || rate <= 0f) return 0;
-            double capped = Math.Min(secondsAway, OfflineCapSeconds);
+            double capped = Math.Min(secondsAway, Math.Max(0, capSeconds));
             int amount = (int)(capped * rate * OfflineShare);
             if (amount <= 0) return 0;
             Economy.Earn(amount, Ledger.Other);

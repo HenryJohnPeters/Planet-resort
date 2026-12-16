@@ -22,7 +22,7 @@ namespace PlanetResort.Game
                 cell.Size(96f, UITheme.Touch);
                 HudKit.Clickable(cell, () =>
                 {
-                    if (App.Store != null && !App.Store.Owns(v.pack)) { ShellUI.OpenShop(); return; }
+                    if (App.Store != null && !App.Store.Owns(v.pack)) { OpenPack(v.pack, v.name); return; }
                     pick(index);
                 });
                 Image ring = UI.Image(cell, "Ring", UISprites.Circle, onDark ? UITheme.White : UITheme.Ink);
@@ -39,7 +39,7 @@ namespace PlanetResort.Game
                 {
                     Image veil = UI.Image(cell, "Locked", UISprites.Circle, UITheme.WithAlpha(UITheme.Night, 0.62f));
                     veil.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(80f, 80f));
-                    Text l = UI.Icon(cell, "lock", 40, UITheme.White);
+                    Text l = UI.Icon(cell, v.pack == FirstClass.Pack ? "workspace_premium" : "lock", 40, v.pack == FirstClass.Pack ? FirstClassUi.Gold : UITheme.White);
                     l.rectTransform.Pin(Mid, Mid, Vector2.zero, new Vector2(40f, 40f));
                 }
             }
@@ -57,10 +57,10 @@ namespace PlanetResort.Game
                 int index = i;
                 bool needsPack = App.Store != null && !App.Store.Owns(t.pack);
                 bool needsLevel = !sim.Progress.Unlocked(t.unlock, sim.Sandbox);
-                string label = needsPack ? t.name + "  ·  Pack" : needsLevel ? t.name + "  ·  Level " + t.unlock : t.name;
+                string label = needsPack ? t.name + (t.pack == FirstClass.Pack ? "  ·  First Class" : "  ·  Pack") : needsLevel ? t.name + "  ·  Level " + t.unlock : t.name;
                 HudChip chip = HudChip.Create(content, label, null, () =>
                 {
-                    if (App.Store != null && !App.Store.Owns(t.pack)) { ShellUI.OpenShop(); return; }
+                    if (App.Store != null && !App.Store.Owns(t.pack)) { OpenPack(t.pack, t.name); return; }
                     if (!sim.Progress.Unlocked(t.unlock, sim.Sandbox))
                     {
                         Audio.Play(Sfx.Deny, 0.6f);
@@ -74,6 +74,13 @@ namespace PlanetResort.Game
                 chips.Add(chip);
             }
             return sel => { for (int i = 0; i < chips.Count; i++) if (chips[i].Rt != null) chips[i].Selected = i == sel; };
+        }
+
+        /// <summary>A locked style was tapped: the First Class collection opens the First Class offer, any other pack the shop.</summary>
+        static void OpenPack(string pack, string styleName)
+        {
+            if (pack == FirstClass.Pack) ShellUI.OpenFirstClass(styleName + " is part of the Grand Hotel collection, which comes only with First Class.", "palette");
+            else ShellUI.OpenShop();
         }
 
         /// <summary>A horizontal scroller one touch-row tall.</summary>

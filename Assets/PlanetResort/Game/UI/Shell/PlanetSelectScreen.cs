@@ -124,11 +124,15 @@ namespace PlanetResort.Game
         {
             ShellKit.Clear(list);
             SaveGame save = App.Saves.Game;
-            bool sandboxLocked = sandbox && !save.sandboxUnlocked;
+            bool sandboxLocked = sandbox && !FirstClass.SandboxOpen(save);
             if (!sandbox) note.text = "Every planet is its own resort, with its own bank account.";
-            else if (sandboxLocked) note.text = "Sandbox opens when any resort reaches level 5. Your best so far: level " + save.bestLevel + ".";
+            else if (sandboxLocked) note.text = "Sandbox mode comes with First Class: unlimited money, everything unlocked, any planet.";
             else note.text = "Unlimited money, everything unlocked, no pressure.";
             RefreshMoney();
+
+            if (sandboxLocked && App.Store != null && App.Store.StoreAvailable)
+                UI.Button(list, "Fly First Class for Sandbox", "workspace_premium", ButtonStyle.Sun,
+                    () => ShellUI.OpenFirstClass("Sandbox mode comes with First Class: unlimited money and every building unlocked, on any planet.", "all_inclusive"));
 
             foreach (PlanetDef def in App.Data.Planets) BuildCard(def, save, sandboxLocked);
 
@@ -144,7 +148,8 @@ namespace PlanetResort.Game
         void BuildCard(PlanetDef def, SaveGame save, bool sandboxLocked)
         {
             GameSession session = App.Session;
-            bool unlocked = save.PlanetUnlocked(def.id);
+            PlanetGate gate = FirstClass.Gate(save, def);
+            bool unlocked = sandbox ? FirstClass.SandboxPlanetOpen(save, def) : save.PlanetUnlocked(def.id) && gate == PlanetGate.Open;
             bool current = session != null && session.Sim != null && session.Sim.Planet.id == def.id && session.Sandbox == sandbox;
             PlanetSave ps = save.Find(def.id, sandbox);
 
@@ -166,16 +171,17 @@ namespace PlanetResort.Game
             else progress = unlocked ? "Not visited yet" : "";
             RectTransform state = UI.HStack(card, "State", 14f, 0f, TextAnchor.MiddleLeft);
             if (current) ShellKit.Tag(state, "You are here", UITheme.Teal, null, "place");
+            else if (!unlocked && (sandbox || gate == PlanetGate.FirstClass)) FirstClassUi.Pill(state);
             else if (!unlocked) ShellKit.Tag(state, "Locked", UITheme.InkSoft, null, "lock");
             else if (ps != null) ShellKit.Tag(state, sandbox ? "Sandbox" : "Open", sandbox ? UITheme.Grape : UITheme.Success);
             if (progress.Length > 0) UI.Label(state, progress, UITheme.Small, UITheme.Ink).Size(-1f, -1f, 1f);
             if (state.childCount == 0) state.gameObject.SetActive(false);
 
             if (sandbox) SandboxActions(card, def, unlocked, current, ps != null, sandboxLocked);
-            else CareerActions(card, def, save, unlocked, current);
+            else CareerActions(card, def, save, gate, unlocked, current);
         }
 
-        void CareerActions(RectTransform card, PlanetDef def, SaveGame save, bool unlocked, bool current)
+        void CareerActions(RectTransform card, PlanetDef def, SaveGame save, PlanetGate gate, bool unlocked, bool current)
         {
             if (current)
             {
@@ -188,10 +194,18 @@ namespace PlanetResort.Game
                 UI.Button(card, "Visit", "flight_takeoff", ButtonStyle.Secondary, () => Visit(def, false));
                 return;
             }
-            if (!App.Store.Owns(def.pack))
+            bool canBuy = App.Store != null && App.Store.StoreAvailable;
+            if (gate == PlanetGate.FirstClass)
             {
-                UI.Label(card, "This world is part of an optional expansion.", UITheme.Small, UITheme.InkSoft);
-                ShellKit.SoftButton(card, "See it in the shop", "storefront", ShellUI.OpenShop);
+                UI.Label(card, "A First Class destination. First Class opens every planet, plus sandbox mode, and ends adverts for good.", UITheme.Small, UITheme.InkSoft);
+                if (canBuy) UI.Button(card, "Fly First Class", "workspace_premium", ButtonStyle.Sun, () => ShellUI.OpenFirstClass(FirstClassUi.PlanetReason(def), "public"));
+                return;
+            }
+            if (gate == PlanetGate.Expansion)
+            {
+                UI.Label(card, "This world is part of the Frontier Worlds expansion, which also comes with First Class.", UITheme.Small, UITheme.InkSoft);
+                if (canBuy) UI.Button(card, "Fly First Class", "workspace_premium", ButtonStyle.Sun, () => ShellUI.OpenFirstClass(FirstClassUi.PlanetReason(def), "public"));
+                ShellKit.SoftButton(card, "Just this expansion", "storefront", ShellUI.OpenShop);
                 return;
             }
             if (save.bestLevel < def.unlock)
@@ -208,16 +222,18 @@ namespace PlanetResort.Game
 
         void SandboxActions(RectTransform card, PlanetDef def, bool unlocked, bool current, bool hasSave, bool sandboxLocked)
         {
-            if (sandboxLocked)
+            if (sandboxLocked || !unlocked)
             {
-                UIButton locked = UI.Button(card, "Sandbox unlocks at level 5", "lock", ButtonStyle.Primary, null);
-                locked.Interactable = false;
-                return;
-            }
-            if (!unlocked)
-            {
-                UIButton locked = UI.Button(card, "Unlock this planet in Career first", "lock", ButtonStyle.Primary, null);
-                locked.Interactable = false;
+                string why = sandboxLocked
+                    ? "Sandbox mode comes with First Class: unlimited money and every building unlocked, on any planet."
+                    : "New sandbox resorts come with First Class. Your existing sandbox stays yours.";
+                if (App.Store != null && App.Store.StoreAvailable)
+                    UI.Button(card, "Sandbox with First Class", "workspace_premium", ButtonStyle.Sun, () => ShellUI.OpenFirstClass(why, "all_inclusive"));
+                else
+                {
+                    UIButton locked = UI.Button(card, "Sandbox comes with First Class", "workspace_premium", ButtonStyle.Primary, null);
+                    locked.Interactable = false;
+                }
                 return;
             }
             string label = current ? "Resume" : hasSave ? "Keep building" : "Start building";

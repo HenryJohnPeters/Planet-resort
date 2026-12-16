@@ -473,8 +473,10 @@ namespace PlanetResort.Game
             RectTransform card = HudKit.ModalCard(Safe, "Welcome back", CardWidth(860f));
             HudKit.IconDisc(HudKit.CentreRow(card), "beach_access", 132f, UITheme.Teal);
             UI.Label(card, "Welcome back!", UITheme.H2, UITheme.Ink, true, TextAnchor.MiddleCenter);
-            string away = HudKit.Duration(Math.Min(session.SecondsAway, 2 * 3600));
-            string lead = session.SecondsAway > 2 * 3600 + 60
+            double cap = FirstClass.OfflineCapSeconds(App.Saves != null ? App.Saves.Game : null);
+            bool capped = session.SecondsAway > cap + 60;
+            string away = HudKit.Duration(Math.Min(session.SecondsAway, cap));
+            string lead = capped
                 ? "The resort ran itself while you were gone. The staff banked the first " + away + " of takings:"
                 : "The resort ran itself for " + away + " while you were gone, and nobody set fire to anything. Takings:";
             HudKit.Para(card, lead, UITheme.Small, UITheme.InkSoft, TextAnchor.MiddleCenter);
@@ -501,6 +503,18 @@ namespace PlanetResort.Game
                 twice.Interactable = !busy;
             }
             UI.Button(card, doubled ? "Lovely" : "Collect", "check", ButtonStyle.Primary, Hide);
+
+            // Free players who were away longer than the cap: say, once here, what First Class would have kept.
+            if (capped && App.Store != null && !App.Store.HasFirstClass && App.Store.StoreAvailable)
+            {
+                HudKit.Para(card, "First Class keeps the tills open for " + FirstClass.OfflineHours + " hours instead of " + FirstClass.FreeOfflineHours + ".",
+                    UITheme.Tiny, UITheme.InkSoft, TextAnchor.MiddleCenter);
+                ShellKit.SoftButton(card, "About First Class", "workspace_premium", () =>
+                {
+                    Hide();
+                    ShellUI.OpenFirstClass("Away for a while? First Class banks " + FirstClass.OfflineHours + " hours of takings while you are gone, not " + FirstClass.FreeOfflineHours + ".", "beach_access");
+                }, 88f);
+            }
         }
 
         void DoubleIt()

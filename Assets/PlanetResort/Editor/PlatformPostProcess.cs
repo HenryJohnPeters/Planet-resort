@@ -19,6 +19,8 @@ namespace PlanetResort.EditorTools
     {
         const string AndroidNs = "http://schemas.android.com/apk/res/android";
         public const string PhotoLibraryAddReason = "Save your Planet Resort postcards to your photo library.";
+        /// <summary>Only shown if the AdMob privacy message is set up to ask for tracking (an IDFA explainer in AdMob).</summary>
+        public const string TrackingReason = "Your choice lets adverts in the free game be more relevant to you. Planet Resort works the same either way.";
 
         public int callbackOrder => 100;
 
@@ -52,6 +54,7 @@ namespace PlanetResort.EditorTools
             if (dict == null) return;
             SetString(doc, dict, "NSPhotoLibraryAddUsageDescription", PhotoLibraryAddReason);
             SetBool(doc, dict, "ITSAppUsesNonExemptEncryption", false);
+            if (!MonetisationSetup.PremiumEditionBuild) SetString(doc, dict, "NSUserTrackingUsageDescription", TrackingReason);
             doc.Save(plist);
         }
 

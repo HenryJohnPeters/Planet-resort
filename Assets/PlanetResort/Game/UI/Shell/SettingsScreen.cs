@@ -20,7 +20,8 @@ namespace PlanetResort.Game
         Text masterValue, musicValue, effectsValue, ambienceValue, textValue;
         ShellSegmented quality, frameRate;
         UIToggle batterySaver, autoBattery, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions;
-        Text readout, saveStatus, saveWarning, playTime;
+        Text readout, saveStatus, saveWarning, playTime, purchaseStatus;
+        UIButton firstClassButton, privacyButton;
         ScrollRect scroll;
         float tick;
 
@@ -113,6 +114,15 @@ namespace PlanetResort.Game
             ShellKit.SoftButton(game, "Replay the tutorial", "school", ReplayTutorial);
             playTime = UI.Label(game, "", UITheme.Small, UITheme.InkSoft, false, TextAnchor.MiddleCenter);
 
+            // ---- Purchases & privacy
+            ShellKit.SectionTitle(list, "Purchases & privacy", "workspace_premium");
+            RectTransform buying = ShellKit.Group(list, null, 24f, 14f);
+            purchaseStatus = UI.Label(buying, "", UITheme.Body, UITheme.Ink);
+            firstClassButton = UI.Button(buying, "About First Class", "workspace_premium", ButtonStyle.Sun, () => ShellUI.OpenFirstClass(), 92f);
+            ShellKit.SoftButton(buying, "Restore purchases", "restore", RestorePurchases, 92f);
+            privacyButton = ShellKit.SoftButton(buying, "Advert privacy choices", "privacy_tip", () => App.Store?.ShowPrivacyOptions?.Invoke(), 92f);
+            Hint(buying, "Bought something on another device? Restore purchases brings it back here.");
+
             // ---- About
             ShellKit.SectionTitle(list, "About", "info");
             RectTransform about = ShellKit.Group(list, null, 24f, 14f);
@@ -178,7 +188,36 @@ namespace PlanetResort.Game
             colourBlind.Set(s.ColourBlind); reduceMotion.Set(s.ReduceMotion); captions.Set(s.RadioCaptions);
             scroll.verticalNormalizedPosition = 1f;
             tick = 0f;
+            RefreshPurchases();
             RefreshLive();
+        }
+
+        void RefreshPurchases()
+        {
+            Monetisation store = App.Store;
+            bool first = store != null && store.HasFirstClass;
+            purchaseStatus.text = first ? "You fly First Class: every planet, sandbox, every style and no adverts."
+                : store != null && store.AdsRemoved ? "Supporter Pass: no adverts. First Class adds every planet, sandbox and more."
+                : "Free game: three planets, with adverts.";
+            firstClassButton.SetLabel(first ? "Your First Class perks" : "About First Class");
+            // UMP (and similar consent tools) require a way back to the privacy form wherever it applies.
+            bool privacy = store != null && !store.AdsRemoved && store.ShowPrivacyOptions != null && (store.PrivacyOptionsRequired == null || store.PrivacyOptionsRequired());
+            privacyButton.gameObject.SetActive(privacy);
+        }
+
+        void RestorePurchases()
+        {
+            Monetisation store = App.Store;
+            if (store == null || !store.StoreAvailable)
+            {
+                ShellToast.Show("The store is not available right now. Anything you own is kept on this device.", "info", 3.5f);
+                return;
+            }
+            store.RestorePurchases(() =>
+            {
+                ShellToast.Show("Purchases checked and restored.", "restore", 3f);
+                if (this != null && IsOpen) RefreshPurchases();
+            });
         }
 
         static void SetVolume(Slider slider, Text label, float value)

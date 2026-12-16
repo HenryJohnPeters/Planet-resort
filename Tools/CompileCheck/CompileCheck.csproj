@@ -9,9 +9,14 @@
     <DefineConstants>$(DefineConstants);UNITY_2021_3_OR_NEWER;UNITY_EDITOR;UNITY_ANDROID;PLANETRESORT_COMPILECHECK</DefineConstants>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
   </PropertyGroup>
+  <!-- -p:Sdk=true also type-checks the store/advert adapters against SdkStubs.cs (signature stand-ins). -->
+  <PropertyGroup Condition="'$(Sdk)' == 'true'">
+    <DefineConstants>$(DefineConstants);PLANETRESORT_SDK_STUBS;PLANETRESORT_UNITY_IAP;PLANETRESORT_ADMOB</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../Assets/**/*.cs" Exclude="../../Assets/PlanetResort/Tests/**" LinkBase="Assets" />
     <Compile Include="Stubs.cs" />
+    <Compile Include="SdkStubs.cs" />
     <Reference Include="lib/*.dll" />
   </ItemGroup>
 </Project>
