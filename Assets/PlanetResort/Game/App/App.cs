@@ -115,6 +115,7 @@ namespace PlanetResort.Game
             Quality.Changed += OnQualityChanged;
             Settings.Changed += OnSettingsChanged;
             OnQualityChanged();
+            ApplyRotation();
 
             UIRoot.Create(transform);
             SetState(AppState.Splash);
@@ -148,6 +149,55 @@ namespace PlanetResort.Game
         void OnSettingsChanged()
         {
             if (Session != null) Session.ApplyAccessibility();
+            if (Settings.Rotation != appliedRotation) ApplyRotation();
+        }
+
+        // ------------------------------------------------------------------ rotation, idle and battery
+
+        RotationLock appliedRotation = (RotationLock)(-1);
+        Coroutine rotationRoutine;
+        bool sleepAllowed;
+
+        /// <summary>Holds the screen to the orientations the player allows (Settings, Controls).</summary>
+        void ApplyRotation()
+        {
+            appliedRotation = Settings.Rotation;
+            if (!Application.isMobilePlatform) return;
+            if (rotationRoutine != null) { StopCoroutine(rotationRoutine); rotationRoutine = null; }
+            bool portrait = appliedRotation != RotationLock.Landscape, landscape = appliedRotation != RotationLock.Portrait;
+            Screen.autorotateToPortrait = portrait;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = landscape;
+            Screen.autorotateToLandscapeRight = landscape;
+            if (appliedRotation == RotationLock.Portrait) Screen.orientation = ScreenOrientation.Portrait;
+            else if (appliedRotation == RotationLock.Landscape && Screen.width < Screen.height)
+                rotationRoutine = StartCoroutine(TurnThenFollow(ScreenOrientation.LandscapeLeft));
+            else Screen.orientation = ScreenOrientation.AutoRotation;
+        }
+
+        /// <summary>Turns the screen now, then lets it follow the phone between the allowed sides.</summary>
+        IEnumerator TurnThenFollow(ScreenOrientation first)
+        {
+            Screen.orientation = first;
+            yield return null;
+            yield return null;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+            rotationRoutine = null;
+        }
+
+        /// <summary>
+        /// Rations frames when nobody is touching the screen, and after a long quiet spell lets the screen sleep
+        /// like any other app. Showcase and postcard modes are for watching, so they never count as idle.
+        /// </summary>
+        void UpdateIdle()
+        {
+            float quiet = Time.unscaledTime - TouchInput.LastInputTime;
+            bool watching = loading || State == AppState.Showcase || State == AppState.Photo || State == AppState.Splash || State == AppState.Loading;
+            Quality.SetIdle(Ergonomics.Idle(quiet, Settings.IdleSaver, watching));
+            bool sleep = Ergonomics.MaySleep(quiet, Settings.IdleSaver, watching);
+            if (sleep == sleepAllowed) return;
+            sleepAllowed = sleep;
+            Screen.sleepTimeout = sleep ? SleepTimeout.SystemSetting : SleepTimeout.NeverSleep;
         }
 
         static void SetState(AppState s)
@@ -368,6 +418,7 @@ namespace PlanetResort.Game
                 try { a(); } catch (Exception e) { Debug.LogException(e); }
             }
             float udt = Time.unscaledDeltaTime;
+            UpdateIdle();
             Quality.Tick(udt);
             if (Session == null || !Session.Ready) return;
             if (State == AppState.Menu || State == AppState.Playing || State == AppState.Showcase || State == AppState.Photo)
@@ -388,11 +439,36 @@ namespace PlanetResort.Game
             }
         }
 
+        /// <summary>When the app went into the background (Unix seconds), so takings can be paid on return. 0 = not away.</summary>
+        long backgroundedAt;
+
         void OnApplicationPause(bool paused)
         {
             // An ad keeps the game's audio paused until it closes, even if the app is resumed underneath it.
             if (paused || !Monetisation.AdShowing) Audio.Pause(paused);
-            if (paused && Session != null && Session.Ready) Saves.Capture(Session);
+            if (paused)
+            {
+                if (Session != null && Session.Ready) Saves.Capture(Session);
+                // An advert or the share sheet also pauses the app; only a real trip away earns takings.
+                backgroundedAt = Monetisation.AdShowing ? 0 : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                return;
+            }
+            ReturnFromBackground();
+        }
+
+        /// <summary>
+        /// Phones keep a backgrounded game in memory far more often than they close it, and nothing runs while
+        /// it waits. Pay the same takings a cold start would, show the welcome back card, and save at once so
+        /// a later cold start does not pay for the same hours again.
+        /// </summary>
+        void ReturnFromBackground()
+        {
+            long at = backgroundedAt;
+            backgroundedAt = 0;
+            TouchInput.MarkInput(); // coming back counts as attention: full frame rate, screen stays on
+            if (at <= 0 || loading || Session == null || !Session.Ready) return;
+            double away = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - at;
+            if (Session.Resume(away) > 0) Saves.Capture(Session);
         }
 
         void OnApplicationFocus(bool focus)

@@ -39,7 +39,7 @@ namespace PlanetResort.Game
             float sw = Mathf.Max(1, Screen.width), sh = Mathf.Max(1, Screen.height);
             Rect s = Screen.safeArea;
             if (s.width <= 0f || s.height <= 0f) s = new Rect(0f, 0f, sw, sh);
-            float scale = IsLandscape ? sh / 1080f : sw / 1080f;
+            float scale = Mathf.Min(sw, sh) / UIRoot.ShortSide();
             return new Vector2(s.width / scale, s.height / scale);
         }
 
@@ -670,12 +670,85 @@ namespace PlanetResort.Game
         void Update()
         {
             if (press == null) { enabled = false; return; }
-            if (press.dragging || (press.position - press.pressPosition).sqrMagnitude > 24f * 24f) { press = null; return; }
+            float slop = TouchInput.Slop;
+            if (press.dragging || (press.position - press.pressPosition).sqrMagnitude > slop * slop) { press = null; return; }
             timer += Time.unscaledDeltaTime;
             if (timer < HoldTime) return;
             press = null; fired = true;
             Haptics.Medium();
             OnLongPress?.Invoke();
+        }
+    }
+
+    /// <summary>
+    /// Drag or flick a bottom sheet down to close it, as on every phone. A small grab bar at the top edge
+    /// says it can be done. Lists and sliders inside the sheet keep their own drags; anything else (the
+    /// title, the background, a button that the finger slides off) moves the sheet.
+    /// </summary>
+    public sealed class SheetSwipe : MonoBehaviour, IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+    {
+        Action close;
+        RectTransform rt;
+        float baseY, offset, speed;
+        bool active, moved;
+        Coroutine settle;
+
+        public static SheetSwipe Attach(RectTransform panel, Action close)
+        {
+            SheetSwipe s = panel.gameObject.AddComponent<SheetSwipe>();
+            s.rt = panel; s.close = close;
+            Image bar = UI.Image(panel, "Grab bar", UISprites.Rounded(3), UITheme.WithAlpha(UITheme.Ink, 0.2f));
+            bar.rectTransform.Pin(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(64f, 5f));
+            return s;
+        }
+
+        public void OnInitializePotentialDrag(PointerEventData e) { e.useDragThreshold = true; }
+
+        public void OnBeginDrag(PointerEventData e)
+        {
+            Vector2 d = e.position - e.pressPosition;
+            active = d.y < 0f && Mathf.Abs(d.y) > Mathf.Abs(d.x);
+            if (!active) return;
+            UITween.Stop(settle);
+            if (!moved) baseY = rt.anchoredPosition.y;
+            moved = true; offset = baseY - rt.anchoredPosition.y; speed = 0f;
+        }
+
+        public void OnDrag(PointerEventData e)
+        {
+            if (!active) return;
+            float perPixel = UIRoot.Instance != null ? UIRoot.Instance.PixelToCanvas : 1f;
+            float dy = -e.delta.y * perPixel;
+            // Pulling up past the resting place gives a little, then stops.
+            offset = offset + dy < 0f ? Mathf.Max(-12f, offset + dy * 0.25f) : offset + dy;
+            float inst = dy / Mathf.Max(1e-3f, Time.unscaledDeltaTime);
+            speed = Mathf.Lerp(speed, inst, 0.35f);
+            rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, baseY - offset);
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (!active) return;
+            active = false;
+            if (Ergonomics.SheetShouldClose(offset, speed, rt.rect.height))
+            {
+                Haptics.Selection();
+                close?.Invoke(); // the sheet fades out where it is; OnDisable puts it back for next time
+                return;
+            }
+            float from = offset;
+            settle = UITween.Run(0.18f, t =>
+            {
+                offset = Mathf.LerpUnclamped(from, 0f, t);
+                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, baseY - offset);
+            }, () => { offset = 0f; moved = false; }, Ease.OutCubic);
+        }
+
+        void OnDisable()
+        {
+            UITween.Stop(settle);
+            if (moved && rt != null) rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, baseY);
+            active = moved = false; offset = 0f;
         }
     }
 
@@ -768,7 +841,11 @@ namespace PlanetResort.Game
             Area = HudKit.CanvasSize();
             Panel = HudKit.Surface(Content, "Panel", UITheme.Cream);
             Compose();
+            if (!Landscape && SwipeToClose && Closable) SheetSwipe.Attach(Panel, Hide);
         }
+
+        /// <summary>Portrait sheets docked at the bottom can be dragged or flicked down to close.</summary>
+        protected virtual bool SwipeToClose => true;
 
         /// <summary>Positions the panel for the current orientation. Portrait uses 'height' (clamped); landscape fills the side.</summary>
         protected void Place(float height)

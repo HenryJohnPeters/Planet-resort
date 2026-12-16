@@ -8,6 +8,8 @@ namespace PlanetResort.Game
     /// <summary>
     /// The single canvas. Portrait-first with a 1080x1920 reference; in landscape it scales by height so
     /// controls keep their physical size. Content lives inside the device safe area, in fixed layers.
+    /// On tablets and unfolded foldables the canvas gets more units across (see <see cref="ShortSideFor"/>),
+    /// so buttons and text stay a comfortable physical size instead of growing with the glass.
     /// </summary>
     public sealed class UIRoot : MonoBehaviour
     {
@@ -94,7 +96,8 @@ namespace PlanetResort.Game
             lastW = Screen.width; lastH = Screen.height; lastSafe = Screen.safeArea;
             Landscape = Screen.width > Screen.height;
             // Portrait: scale with width. Landscape: scale with height, as if the phone were simply rotated.
-            Scaler.referenceResolution = Landscape ? new Vector2(1920f, 1080f) : new Vector2(1080f, 1920f);
+            float shortSide = ShortSide(), k = shortSide / PhoneShortSide;
+            Scaler.referenceResolution = Landscape ? new Vector2(1920f * k, shortSide) : new Vector2(shortSide, 1920f * k);
             Scaler.matchWidthOrHeight = Landscape ? 1f : 0f;
             Rect s = Screen.safeArea;
             if (s.width <= 0f || s.height <= 0f || lastW <= 0 || lastH <= 0) s = new Rect(0, 0, Mathf.Max(1, lastW), Mathf.Max(1, lastH));
@@ -105,6 +108,20 @@ namespace PlanetResort.Game
             safeTop.offsetMin = Vector2.zero; safeTop.offsetMax = Vector2.zero;
             LayoutChanged?.Invoke();
         }
+
+        /// <summary>Canvas units across the short side of a phone screen: what every layout is designed for.</summary>
+        public const float PhoneShortSide = PlanetResort.Core.Ergonomics.PhoneShortSide;
+
+        /// <summary>Canvas units across the short side of this screen, now.</summary>
+        public static float ShortSide()
+        {
+            float w = Mathf.Max(1, Screen.width), h = Mathf.Max(1, Screen.height);
+            return ShortSideFor(Mathf.Min(w, h), Mathf.Max(w, h), Screen.dpi, Application.isMobilePlatform);
+        }
+
+        /// <summary>Canvas units across a screen's short side; see <see cref="PlanetResort.Core.Ergonomics.ShortSideUnits"/>.</summary>
+        public static float ShortSideFor(float shortPx, float longPx, float dpi, bool trustDpi)
+            => PlanetResort.Core.Ergonomics.ShortSideUnits(shortPx, longPx, dpi, trustDpi);
 
         void ApplyTextScale()
         {

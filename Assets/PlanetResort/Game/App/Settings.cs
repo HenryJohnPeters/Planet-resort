@@ -5,6 +5,9 @@ namespace PlanetResort.Game
 {
     public enum QualityTier { Auto = 0, Low = 1, Medium = 2, High = 3 }
 
+    /// <summary>Which ways up the game may turn. Auto follows the phone; the others hold still (handy in bed).</summary>
+    public enum RotationLock { Auto = 0, Portrait = 1, Landscape = 2 }
+
     /// <summary>Player preferences, stored in PlayerPrefs so they survive even if the save file is lost.</summary>
     public sealed class Settings
     {
@@ -15,6 +18,12 @@ namespace PlanetResort.Game
         public bool BatterySaver;
         /// <summary>Switch battery saver on automatically below 20% charge.</summary>
         public bool AutoBatterySaver = true;
+        /// <summary>
+        /// Drop to 30 fps when nobody has touched the screen for a while, and let the screen sleep after a long
+        /// idle spell. The first touch brings everything straight back.
+        /// </summary>
+        public bool IdleSaver = true;
+        public RotationLock Rotation = RotationLock.Auto;
         public bool Haptics = true;
         // Accessibility
         public float TextScale = 1f;
@@ -45,6 +54,8 @@ namespace PlanetResort.Game
             TargetFps = PlayerPrefs.GetInt(Prefix + "fps", TargetFps) >= 60 ? 60 : 30;
             BatterySaver = PlayerPrefs.GetInt(Prefix + "battery", 0) == 1;
             AutoBatterySaver = PlayerPrefs.GetInt(Prefix + "autobattery", 1) == 1;
+            IdleSaver = PlayerPrefs.GetInt(Prefix + "idlesaver", 1) == 1;
+            Rotation = (RotationLock)Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "rotation", 0), 0, 2);
             Haptics = PlayerPrefs.GetInt(Prefix + "haptics", 1) == 1;
             TextScale = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "textscale", TextScale), 0.85f, 1.35f);
             ColourBlind = PlayerPrefs.GetInt(Prefix + "colourblind", 0) == 1;
@@ -68,6 +79,8 @@ namespace PlanetResort.Game
             PlayerPrefs.SetInt(Prefix + "fps", TargetFps);
             PlayerPrefs.SetInt(Prefix + "battery", BatterySaver ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "autobattery", AutoBatterySaver ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "idlesaver", IdleSaver ? 1 : 0);
+            PlayerPrefs.SetInt(Prefix + "rotation", (int)Rotation);
             PlayerPrefs.SetInt(Prefix + "haptics", Haptics ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "textscale", TextScale);
             PlayerPrefs.SetInt(Prefix + "colourblind", ColourBlind ? 1 : 0);

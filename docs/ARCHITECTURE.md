@@ -3,7 +3,7 @@
 ```
 Assets/PlanetResort/
   Core/        PlanetResort.Core   — simulation and geometry. No scene, no MonoBehaviour, runs on plain .NET.
-    Math/      sphere maths, RNG, simplex noise
+    Math/      sphere maths, RNG, simplex noise, phone ergonomics (canvas size, touch areas, idle rules)
     Planet/    geodesic grid, terrain generation
     Mesh/      mesh buffers, primitive kit, data-driven modeller, terrain/ocean/path meshers
     Data/      content definitions and the JSON loader
@@ -36,6 +36,12 @@ There is nothing to set up in a scene. `App` is created by `RuntimeInitializeOnL
 `Resources/Data`, loads the save, builds the camera, UI and audio, then loads the active planet. Terrain
 generation and save restoration run on a worker thread (`ResortSim` is pure C#); views are created over a few
 frames while the splash animates. The main menu is an overlay on the player's own live planet.
+
+The numbers that make it comfortable in the hand (canvas units per screen size, the 44 pt touch minimum,
+tap slop, when a sheet closes, when the game rests) live in `Core/Math/Ergonomics.cs` so they are tested off
+engine. `UIRoot` sizes the canvas from them, `HitArea` grows small controls' raycast padding, `TouchInput`
+and the EventSystem share one physical slop, and `App` handles the idle saver, rotation lock and the takings
+paid when the app returns from the background.
 
 ## The planet as one grid
 

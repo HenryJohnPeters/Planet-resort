@@ -127,6 +127,7 @@ namespace PlanetResort.Game
     {
         const float Width = 440f, Height = 3f * UITheme.Touch + 2f * 10f + 2f * 20f;
         public override float Covered => 0f;
+        protected override bool SwipeToClose => false; // a popover over its button, not a docked sheet
 
         protected override void Compose()
         {

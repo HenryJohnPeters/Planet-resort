@@ -27,6 +27,8 @@ namespace PlanetResort.Game
         /// <summary>Welcome-back money granted when this session was loaded (0 if none).</summary>
         public int OfflineEarnings { get; private set; }
         public double SecondsAway { get; private set; }
+        /// <summary>The player came back to the app after it had been in the background (see <see cref="Resume"/>).</summary>
+        public event Action Returned;
 
         /// <summary>Builds the session over several frames so the splash screen keeps animating.</summary>
         public IEnumerator Load(GameData data, PlanetDef planet, PlanetSave save, bool sandbox, Camera cam, double secondsAway, Action<float> progress)
@@ -102,6 +104,22 @@ namespace PlanetResort.Game
             ApplyAccessibility();
             Ready = true;
             progress?.Invoke(1f);
+        }
+
+        /// <summary>
+        /// The app comes back from the background. Phones usually keep a game alive in memory rather than closing
+        /// it, and the simulation does not run meanwhile, so the takings a cold start would pay for the time away
+        /// are paid here too. Returns the amount (0 for a short absence).
+        /// </summary>
+        public int Resume(double secondsAway)
+        {
+            if (!Ready || Sim == null) return 0;
+            int amount = Sim.ApplyOffline(secondsAway);
+            if (amount <= 0) return 0;
+            SecondsAway = secondsAway;
+            OfflineEarnings = amount;
+            Returned?.Invoke();
+            return amount;
         }
 
         /// <summary>A colour scheme's colours changed in place (a Colour Studio design): rebuild what wears it.</summary>

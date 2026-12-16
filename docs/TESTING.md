@@ -29,7 +29,9 @@ What these do and do not prove:
   save/load and corruption recovery, events, alerts, career statistics, Passport stamps, daily tasks and
   Colour Studio schemes (including saves that survive reordered content), planet stars, the Resort Awards
   judging and season rollover, board challenges (accept, complete, fail, decline, expire, save), unlock
-  carry-over and streak grace. This is genuine coverage of gameplay and economy logic.
+  carry-over and streak grace, and the phone ergonomics in `Core/Math/Ergonomics.cs` (canvas size per screen,
+  finger-sized touch areas, tap slop, swipe-to-close, the idle saver, takings on return). This is genuine
+  coverage of gameplay and economy logic.
 - **CompileCheck** proves the Unity-facing code is consistent with the Unity 2021.3 API. It cannot detect
   behaviour differences in newer versions, serialisation issues, or anything about how it looks or feels.
 - **ShaderCheck** proves the HLSL is syntactically and type correct under a stub of Unity's includes. Unity's
@@ -67,9 +69,25 @@ Gameplay pass (new save, no sandbox):
 - [ ] Each event kind fires and resolves; escaped animals can be tapped; celebrity can be followed.
 - [ ] Reach level 5 organically; check pacing, prices and that no need is unfixable at any level.
 - [ ] Kill the app mid-play; relaunch restores the resort. Corrupt the save file; the backup loads.
+- [ ] Touch pass on a phone: small icon buttons (close, undo, toolbar) take taps a little outside their
+      drawing; buttons in scrolling lists still click with a slightly shaky finger; the Settings list scrolls
+      when dragged over a volume slider, a tap on a slider's track jumps there and a sideways drag slides it;
+      pinch zooms toward the fingers, two fingers pan, and after a pinch the remaining finger keeps panning
+      (but never draws a path or sculpts); a tall building seen at a low angle is selected by tapping its
+      roof; the build menu and inspectors swipe down to close and spring back from a short tug.
+- [ ] Background the app for a few minutes and come back without it being closed: the welcome back card
+      appears with takings, and relaunching later does not pay for the same time again. An advert or the
+      share sheet does not count as time away.
+- [ ] Leave the phone untouched in play: after about 40 seconds the frame counter in Settings reads ~30 fps
+      and the first touch restores 60; after ten minutes the screen dims and sleeps as the phone normally
+      would; neither happens in Showcase or postcard mode, or with "Rest when idle" off.
+- [ ] Screen rotation set to Portrait or Landscape holds through turning the phone; Auto follows it again.
+      Android Back on the title screen asks before leaving.
 
 Layout pass — every screen in portrait and landscape on: a small 16:9 phone, a tall 20:9 phone with a
-notch/punch-hole, an iPhone with Dynamic Island and home indicator, a 4:3 tablet. Text scale at 85 % and 135 %.
+notch/punch-hole, an iPhone with Dynamic Island and home indicator, a 4:3 tablet, an 8-inch tablet and an
+unfolded foldable (controls should be a little larger than on a phone, never twice the size). Text scale at
+85 % and 135 %.
 Left-handed mode. Colour-blind build colours. Reduce motion.
 
 Device pass: the profiling protocol in `docs/PERFORMANCE.md`; audio audition (levels, loop seams, fatigue);

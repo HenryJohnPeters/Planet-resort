@@ -140,6 +140,16 @@ namespace PlanetResort.Game
             {
                 case AppState.Menu:
                     if (root.Back()) Audio.Play(Sfx.Back, 0.7f);
+                    else if (Application.platform == RuntimePlatform.Android)
+                    {
+                        // Back on the title screen: ask, then leave the way Android expects (the game is saved).
+                        Dialogs.Confirm("Leave Planet Resort?", "Your resort is saved and will keep a little takings aside while you are away.",
+                            "Leave", () =>
+                            {
+                                if (App.Session != null && App.Session.Ready && App.Saves != null) App.Saves.Capture(App.Session);
+                                Application.Quit();
+                            }, false, "Stay", "logout");
+                    }
                     break;
                 case AppState.Showcase:
                     if (!root.Back()) showcase.RequestExit();

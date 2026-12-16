@@ -34,7 +34,7 @@ count exceeds the draw budget, and then thinning is by stable hash, not by dista
 | Abstract distant simulation | Off-camera quarter-rate stepping plus the statistical pool beyond the cap. |
 | Adaptive graphics | `QualityManager`: render scale is reduced first (UI stays native), then the tier drops; it climbs back when there is headroom. 30/60 fps option, manual tiers, battery saver (auto below 20 % charge). |
 | Memory | No per-frame allocations in the simulation or renderers by design; meshes for unused looks are never built; audio is generated at reduced sample rates within a fixed budget. |
-| Battery / thermal | 30 fps cap and reduced resolution in battery saver; accelerometer off; no real-time lights or shadows; all lighting per vertex so fill-rate cost is minimal. |
+| Battery / thermal | 30 fps cap and reduced resolution in battery saver; 30 fps after 40 s without a touch ("Rest when idle", on by default; Auto quality is told so it does not mistake this for slowness) and the screen allowed to sleep after ten idle minutes; accelerometer off; no real-time lights or shadows; all lighting per vertex so fill-rate cost is minimal. |
 
 ## Jobs, Burst and ECS — evaluation
 

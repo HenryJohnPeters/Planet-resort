@@ -254,7 +254,11 @@ namespace PlanetResort.Game
             handle.rectTransform.sizeDelta = new Vector2(64f, 0f);
             Image dot = Image(handle.transform, "Dot", UISprites.Circle, fill ?? UITheme.Teal);
             dot.rectTransform.Stretch(14f, 14f, 14f, 14f);
-            var s = rt.gameObject.AddComponent<Slider>();
+            // The whole row takes the touch, not just the knob; UISlider sorts sideways drags from scrolling.
+            Image hit = rt.gameObject.AddComponent<Image>();
+            hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
+            HitArea.Ensure(hit);
+            var s = rt.gameObject.AddComponent<UISlider>();
             s.fillRect = fillImg.rectTransform; s.handleRect = handle.rectTransform; s.targetGraphic = handle;
             s.direction = UnityEngine.UI.Slider.Direction.LeftToRight;
             s.minValue = min; s.maxValue = max; s.value = value;
@@ -338,6 +342,45 @@ namespace PlanetResort.Game
     }
 
     /// <summary>Button with a springy press, sound and haptic tick built in.</summary>
+    /// <summary>
+    /// Grows a control's touch area to a finger-sized minimum without changing how it looks: the graphic's
+    /// raycast padding is pushed outwards until the area is at least <see cref="UITheme.MinHit"/> square.
+    /// It follows size changes, and masks (scroll views) still clip the extra margin.
+    /// </summary>
+    [RequireComponent(typeof(RectTransform))]
+    public sealed class HitArea : MonoBehaviour
+    {
+        public Graphic Target;
+        public float Min = UITheme.MinHit;
+
+        public static HitArea Ensure(Graphic g, float min = UITheme.MinHit)
+        {
+            if (g == null) return null;
+            HitArea h = g.GetComponent<HitArea>();
+            if (h == null) h = g.gameObject.AddComponent<HitArea>();
+            h.Target = g; h.Min = min;
+            h.Apply();
+            return h;
+        }
+
+        /// <summary>Padding (left, bottom, right, top; negative grows) that brings a w x h rect up to min.</summary>
+        public static Vector4 PaddingFor(float w, float h, float min)
+        {
+            PlanetResort.Core.Ergonomics.HitPadding(w, h, min, out float x, out float y);
+            return new Vector4(-x, -y, -x, -y);
+        }
+
+        void OnRectTransformDimensionsChange() { Apply(); }
+
+        public void Apply()
+        {
+            if (Target == null) return;
+            Rect r = ((RectTransform)transform).rect;
+            if (r.width <= 0f && r.height <= 0f) return; // not laid out yet
+            Target.raycastPadding = PaddingFor(r.width, r.height, Min);
+        }
+    }
+
     public sealed class UIButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
     {
         public Action OnClick;
@@ -374,6 +417,7 @@ namespace PlanetResort.Game
             Background.sprite = round ? UISprites.Circle : UISprites.Rounded(Mathf.Min(UITheme.Radius, height * 0.5f));
             if (!round) Background.type = Image.Type.Sliced;
             Background.raycastTarget = true;
+            HitArea.Ensure(Background);
             RectTransform row = UI.HStack(transform, "Row", 12f, 0f, TextAnchor.MiddleCenter);
             row.Stretch(round ? 0f : 28f, 0f, round ? 0f : 28f, 0f);
             if (!string.IsNullOrEmpty(icon))
@@ -436,6 +480,65 @@ namespace PlanetResort.Game
         }
     }
 
+    /// <summary>
+    /// A slider that behaves on a touch screen. Unity's own jumps the moment a finger lands and claims every
+    /// drag, so scrolling a settings list across a volume slider changes the volume. This one waits: a tap
+    /// sets the value where you tapped, a sideways drag slides it, and an up-and-down drag scrolls the list.
+    /// </summary>
+    public sealed class UISlider : Slider, IPointerClickHandler, IBeginDragHandler, IEndDragHandler
+    {
+        ScrollRect scroll;
+        bool toScroll, sliding;
+
+        ScrollRect Outer()
+        {
+            ScrollRect s = transform.parent != null ? transform.parent.GetComponentInParent<ScrollRect>() : null;
+            return s != null && s.vertical ? s : null;
+        }
+
+        /// <summary>Whether a drag that has moved by 'delta' is a scroll of the list rather than a slide.</summary>
+        public static bool IsScroll(Vector2 delta) => PlanetResort.Core.Ergonomics.IsVerticalDrag(delta.x, delta.y);
+
+        public override void OnInitializePotentialDrag(PointerEventData e)
+        {
+            e.useDragThreshold = true; // the base turns it off, which is what makes it grab every touch
+            scroll = Outer();
+            if (scroll != null) scroll.OnInitializePotentialDrag(e);
+        }
+
+        // Deliberately does not move the value on touch-down: the finger may be about to scroll.
+        public override void OnPointerDown(PointerEventData e) { }
+
+        public void OnPointerClick(PointerEventData e)
+        {
+            if (e.dragging || !IsActive() || !IsInteractable() || e.button != PointerEventData.InputButton.Left) return;
+            base.OnPointerDown(e); // jumps to the tap
+            base.OnPointerUp(e);
+            Haptics.Selection();
+        }
+
+        public void OnBeginDrag(PointerEventData e)
+        {
+            scroll = Outer();
+            toScroll = scroll != null && IsScroll(e.position - e.pressPosition);
+            if (toScroll) { scroll.OnBeginDrag(e); return; }
+            sliding = true;
+            base.OnPointerDown(e); // grabs the knob where it was touched, or jumps to the finger
+        }
+
+        public override void OnDrag(PointerEventData e)
+        {
+            if (toScroll) { if (scroll != null) scroll.OnDrag(e); return; }
+            if (sliding) base.OnDrag(e);
+        }
+
+        public void OnEndDrag(PointerEventData e)
+        {
+            if (toScroll && scroll != null) scroll.OnEndDrag(e);
+            toScroll = sliding = false;
+        }
+    }
+
     public sealed class UIToggle : MonoBehaviour, IPointerClickHandler
     {
         public bool Value { get; private set; }
@@ -448,6 +551,7 @@ namespace PlanetResort.Game
             this.onChange = onChange; Value = value;
             var hit = gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
+            HitArea.Ensure(hit);
             Text l = UI.Label(transform, label, UITheme.Body);
             l.rectTransform.Stretch(0f, 0f, 150f, 0f);
             track = UI.Image(transform, "Track", UISprites.Rounded(30), UITheme.Sand);

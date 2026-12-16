@@ -501,11 +501,11 @@ namespace PlanetResort.Game
                     return true;
 
                 default:
-                    return TapSelect(hit);
+                    return TapSelect(pos, hit);
             }
         }
 
-        bool TapSelect(Vector3 hit)
+        bool TapSelect(Vector2 pos, Vector3 hit)
         {
             float alt = planet.CameraAltitude;
             // Runaway animals take priority: catching them is urgent and fun.
@@ -521,7 +521,7 @@ namespace PlanetResort.Game
                 int t = sim.Tourists.Pick(hit, Mathf.Clamp(alt * 0.035f, 0.3f, 1.2f));
                 if (t >= 0) { SelectTourist(t); Audio.Play(Sfx.Tap); Haptics.Selection(); return true; }
             }
-            Placed p = sim.World.Pick(hit, Mathf.Clamp(alt * 0.01f, 0.15f, 0.8f));
+            Placed p = PickOnScreen(pos) ?? sim.World.Pick(hit, Mathf.Clamp(alt * 0.01f, 0.15f, 0.8f));
             if (p != null)
             {
                 bool again = Selected == p;
@@ -536,10 +536,54 @@ namespace PlanetResort.Game
         public override bool OnLongPress(Vector2 pos)
         {
             if (Mode != BuildMode.None || !planet.ScreenToSurface(pos, out Vector3 hit)) return false;
-            Placed p = sim.World.Pick(hit, 0.2f);
+            Placed p = PickOnScreen(pos) ?? sim.World.Pick(hit, 0.2f);
             if (p == null) return false;
             BeginMove(p);
             return true;
+        }
+
+        /// <summary>
+        /// The building the finger is actually on, judged on screen. Each building nearby is treated as the
+        /// column it is drawn as (base to roof, footprint wide), so at a low, tilted camera a tall tower is
+        /// picked by its roof rather than by the ground behind it, and a tap a fingertip short of a small
+        /// prop still finds it. Where columns overlap, the one nearest the camera (drawn in front) wins.
+        /// </summary>
+        Placed PickOnScreen(Vector2 pos)
+        {
+            Camera c = cam.Cam;
+            if (c == null) return null;
+            float finger = Mathf.Max(18f, TouchInput.Slop * 1.6f); // about 3 mm of forgiveness
+            Vector3 eye = c.transform.position, right = c.transform.right;
+            float R = planet.Radius;
+            Placed best = null; float bestScore = float.MaxValue;
+            List<Placed> items = sim.World.Items;
+            for (int i = 0; i < items.Count; i++)
+            {
+                Placed p = items[i];
+                float baseR = R + p.baseHeight;
+                if (Vector3.Dot(p.dir, eye) <= baseR) continue; // over the horizon
+                Vector3 foot = p.dir * baseR;
+                Vector3 a = planet.WorldToScreen(foot);
+                if (a.z <= 0f) continue;
+                Vector3 b = planet.WorldToScreen(p.dir * (baseR + Mathf.Max(0.25f, p.def.modelHeight)));
+                if (b.z <= 0f) b = a;
+                Vector3 side = planet.WorldToScreen(foot + right * (p.def.BoundRadius * 0.75f));
+                float half = side.z > 0f ? Vector2.Distance(a, side) : 0f;
+                float d = DistanceToSegment(pos, a, b) - half;
+                if (d > finger) continue;
+                // Inside a column: nearest to the camera wins. Merely close: the closest edge wins.
+                float score = d <= 0f ? a.z : 1e6f + d;
+                if (score < bestScore) { bestScore = score; best = p; }
+            }
+            return best;
+        }
+
+        static float DistanceToSegment(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float len2 = ab.sqrMagnitude;
+            float t = len2 > 1e-6f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / len2) : 0f;
+            return Vector2.Distance(p, a + ab * t);
         }
 
         bool OnGhost(Vector2 screen)

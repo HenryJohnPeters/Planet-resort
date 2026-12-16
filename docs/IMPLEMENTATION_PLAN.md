@@ -100,6 +100,18 @@ Research into what players praise and criticise in Two Point Hospital and simila
 | Awards ceremony card, star card, challenge banner, stars in the office and on planet cards | `Game/UI/Hud/Goals.cs`, `PlanetSelectScreen.cs` | Written |
 | Closable event questions with a Decide banner; Pace settings (event pop-ups, board challenges) | `Game/UI/Hud/News.cs`, `SettingsScreen.cs` | Written |
 
+## Phase 5d — Made for phones (Done / Written)
+
+| Item | Where | Status |
+| --- | --- | --- |
+| Screen and touch rules in one engine-free place, with tests | `Core/Math/Ergonomics.cs`, `Tests/EditMode/MobileTests.cs` | Done |
+| 44 pt minimum touch areas on every button, toggle and slider; DPI-based tap slop for the world and the UI | `Game/UI/Kit/UI.cs`, `Game/Input/TouchInput.cs` | Written |
+| Sliders that let lists scroll over them; swipe-down-to-close bottom sheets with a grab bar | `Game/UI/Kit/UI.cs`, `Game/UI/Hud/HudKit.cs` | Written |
+| Pinch toward the fingers, two-finger pan, pan continues after a pinch, no tap/long-press dead zone | `Game/Camera/PlanetCamera.cs`, `Game/Input/TouchInput.cs` | Written |
+| Taps pick the building drawn under the finger (roofs of tall buildings at low angles) | `Game/Build/BuildController.cs` | Written |
+| Tablet and foldable canvas scaling; smallest text raised to about 10–11 pt | `Game/UI/Kit/UIRoot.cs`, `UITheme.cs` | Written |
+| Takings and welcome back on return from the background; idle 30 fps and screen sleep; rotation lock; Android Back at the title | `Game/App/App.cs`, `GameSession.cs`, `QualityManager.cs`, `SettingsScreen.cs`, `ShellUI.cs` | Written |
+
 ## Phase 6 — Production readiness (Done / Written / Open)
 
 | Item | Status |
@@ -110,7 +122,7 @@ Research into what players praise and criticise in Two Point Hospital and simila
 | Monetisation interfaces with no SDK bound (all offers hidden until one is) | Written |
 | Editor script that applies player settings, icons, scene and build menu | Written |
 | Build post-processing: Android gallery permission (≤ API 28), iOS photo-library text and export flag | Written |
-| 114 unit, content-validation, construction, navigation, soak, balance, career and goals tests, plus a scripted player bot | Done |
+| 121 unit, content-validation, construction, navigation, soak, balance, career, goals and mobile tests, plus a scripted player bot | Done |
 | First import in the Unity Editor; fixing whatever the shader compiler and Editor reject | **Open** |
 | Play-testing, tuning of feel, layout checks on real aspect ratios | **Open** |
 | Profiling fully populated planets on representative phones | **Open** |

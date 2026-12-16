@@ -716,10 +716,10 @@ namespace PlanetResort.Game
             n.rectTransform.Pin(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -108f), new Vector2(CellW, 40f));
             if (!string.IsNullOrEmpty(sub))
             {
-                Text s = UI.Line(cell, sub, 18, UITheme.InkSoft, false, TextAnchor.UpperCenter);
-                s.BestFit(12);
+                Text s = UI.Line(cell, sub, 22, UITheme.InkSoft, false, TextAnchor.UpperCenter);
+                s.BestFit(16);
                 s.horizontalOverflow = HorizontalWrapMode.Wrap;
-                s.rectTransform.Pin(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -148f), new Vector2(CellW, 26f));
+                s.rectTransform.Pin(new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -146f), new Vector2(CellW, 30f));
             }
             if (isNew)
             {

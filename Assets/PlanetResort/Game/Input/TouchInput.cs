@@ -21,6 +21,12 @@ namespace PlanetResort.Game
         /// <summary>Two-finger gesture, per frame. pinch is a scale factor (>1 = fingers moving apart).</summary>
         public virtual bool OnTwoFinger(float pinch, float twistDegrees, Vector2 pan, Vector2 centre) => false;
         public virtual void OnTwoFingerEnd() { }
+        /// <summary>
+        /// When one finger of a pinch lifts and the other stays down, handlers that return true here are
+        /// offered the rest as an ordinary drag (the camera keeps panning). Tools that draw with one finger
+        /// leave it false so a pinch never turns into a stray stroke.
+        /// </summary>
+        public virtual bool ContinuesAfterPinch => false;
 
         protected virtual void OnEnable() { TouchInput.Register(this); }
         protected virtual void OnDisable() { TouchInput.Unregister(this); }
@@ -38,6 +44,11 @@ namespace PlanetResort.Game
         static PointerEventData pointerData;
 
         public static bool AnyTouchDown { get; private set; }
+        /// <summary>Unscaled time of the last touch, click, wheel or key: what the idle battery saver watches.</summary>
+        public static float LastInputTime { get; private set; }
+
+        /// <summary>Counts as fresh attention without a touch (the app has just come back to the front).</summary>
+        public static void MarkInput() { LastInputTime = Time.unscaledTime; }
         /// <summary>Set by modal UI to stop all world gestures.</summary>
         public static bool Blocked;
 
@@ -60,7 +71,28 @@ namespace PlanetResort.Game
 
         public static void Unregister(GestureHandler h) => handlers.Remove(h);
 
-        float DragThreshold => Mathf.Max(10f, (Screen.dpi > 0 ? Screen.dpi : 160f) * 0.07f);
+        /// <summary>Hold time after which a resting finger is a long press rather than a tap.</summary>
+        public const float LongPressSeconds = 0.55f;
+
+        /// <summary>
+        /// How far a finger may wander, in screen pixels, and still count as a tap: about 1.8 mm on any screen.
+        /// A fixed pixel count is far too small on a 450 dpi phone, where the UI then mistakes every slightly
+        /// shaky tap in a list for a scroll.
+        /// </summary>
+        public static float Slop => SlopFor(Screen.dpi);
+
+        public static float SlopFor(float dpi) => PlanetResort.Core.Ergonomics.SlopPixels(dpi);
+
+        float DragThreshold => Slop;
+
+        void Start() { ApplyUiThreshold(); }
+
+        /// <summary>Gives Unity's UI the same finger-sized threshold, so buttons in scrolling lists keep their taps.</summary>
+        public static void ApplyUiThreshold()
+        {
+            EventSystem es = EventSystem.current;
+            if (es != null) es.pixelDragThreshold = Mathf.RoundToInt(Slop);
+        }
 
         public static bool OverUI(Vector2 pos)
         {
@@ -90,6 +122,7 @@ namespace PlanetResort.Game
                 if (count > 1) p1 = Input.GetTouch(1).position;
             }
             AnyTouchDown = count > 0;
+            if (count > 0 || Input.anyKey || (mouse && Input.mouseScrollDelta.sqrMagnitude > 0f)) LastInputTime = Time.unscaledTime;
 
             if (Blocked)
             {
@@ -118,7 +151,8 @@ namespace PlanetResort.Game
                     if (count >= 2) { BeginTwo(p0, p1); break; }
                     if (count == 0)
                     {
-                        if (!longPressFired && Time.unscaledTime - startTime < 0.4f) Tap(lastPos);
+                        // Any release before the long press fired is a tap: there is no dead zone in between.
+                        if (!longPressFired) Tap(lastPos);
                         phase = Phase.Idle;
                         break;
                     }
@@ -134,7 +168,7 @@ namespace PlanetResort.Game
                         phase = Phase.Dragging;
                         if (captor != null) captor.OnDrag(p0, p0 - startPos);
                     }
-                    else if (!longPressFired && Time.unscaledTime - startTime > 0.55f)
+                    else if (!longPressFired && Time.unscaledTime - startTime > LongPressSeconds)
                     {
                         longPressFired = true;
                         for (int i = 0; i < handlers.Count; i++)
@@ -153,7 +187,13 @@ namespace PlanetResort.Game
                     break;
 
                 case Phase.Two:
-                    if (count < 2) { EndTwo(); phase = count == 0 ? Phase.Idle : Phase.Dead; break; }
+                    if (count < 2)
+                    {
+                        EndTwo();
+                        if (count == 1 && ContinueAfterPinch(p0)) break;
+                        phase = count == 0 ? Phase.Idle : Phase.Dead;
+                        break;
+                    }
                     UpdateTwo(p0, p1);
                     break;
 
@@ -173,6 +213,21 @@ namespace PlanetResort.Game
                 if (!h.isActiveAndEnabled) continue;
                 if (isDouble ? h.OnDoubleTap(pos) : h.OnTap(pos)) break;
             }
+        }
+
+        /// <summary>The finger left behind by a pinch carries on as a drag for a handler that wants it.</summary>
+        bool ContinueAfterPinch(Vector2 pos)
+        {
+            for (int i = 0; i < handlers.Count; i++)
+            {
+                GestureHandler h = handlers[i];
+                if (!h.isActiveAndEnabled || !h.ContinuesAfterPinch) continue;
+                if (!h.OnDragBegin(pos)) continue;
+                captor = h; phase = Phase.Dragging;
+                startPos = lastPos = pos; startTime = Time.unscaledTime; longPressFired = true;
+                return true;
+            }
+            return false;
         }
 
         void EndDrag(Vector2 pos, bool cancelled)

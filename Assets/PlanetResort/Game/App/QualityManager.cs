@@ -30,6 +30,10 @@ namespace PlanetResort.Game
         public Profile Current { get; private set; } = Medium;
         public QualityTier ActiveTier { get; private set; } = QualityTier.Medium;
         public int TargetFps { get; private set; } = 60;
+        /// <summary>Nobody has touched the screen for a while, so frames are rationed (see <see cref="Settings.IdleSaver"/>).</summary>
+        public bool Idle { get; private set; }
+        /// <summary>The frame rate actually asked for right now. Idle, a resort ticking along needs no more than 30.</summary>
+        public int FrameRate => PlanetResort.Core.Ergonomics.FrameRate(TargetFps, Idle);
         public float AverageFrameMs { get; private set; } = 16.6f;
         public bool BatterySaverActive { get; private set; }
         public event Action Changed;
@@ -74,9 +78,19 @@ namespace PlanetResort.Game
             p.renderScale = Mathf.Clamp(p.renderScale * dynamicScale, 0.55f, 1f);
             Current = p;
             TargetFps = saver ? 30 : settings.TargetFps;
-            Application.targetFrameRate = TargetFps;
+            Application.targetFrameRate = FrameRate;
             QualitySettings.antiAliasing = p.msaa;
             Changed?.Invoke();
+        }
+
+        /// <summary>Enters or leaves the idle frame rate. Timing history is reset so Auto quality does not mistake it for slowness.</summary>
+        public void SetIdle(bool idle)
+        {
+            if (idle == Idle) return;
+            Idle = idle;
+            Application.targetFrameRate = FrameRate;
+            AverageFrameMs = 1000f / FrameRate;
+            slowTime = fastTime = 0f;
         }
 
         public void Tick(float unscaledDt)
@@ -93,7 +107,7 @@ namespace PlanetResort.Game
             }
 
             if (settings.Quality != QualityTier.Auto) return;
-            float target = 1000f / TargetFps;
+            float target = 1000f / FrameRate;
             if (AverageFrameMs > target * 1.18f) { slowTime += unscaledDt; fastTime = 0f; }
             else if (AverageFrameMs < target * 1.03f) { fastTime += unscaledDt; slowTime = 0f; }
             else { slowTime = Mathf.Max(0f, slowTime - unscaledDt); fastTime = 0f; }

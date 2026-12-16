@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using PlanetResort.Core;
 
 namespace PlanetResort.Game
 {
@@ -18,8 +19,8 @@ namespace PlanetResort.Game
 
         Slider master, music, effects, ambience, textSize;
         Text masterValue, musicValue, effectsValue, ambienceValue, textValue;
-        ShellSegmented quality, frameRate;
-        UIToggle batterySaver, autoBattery, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions, eventPopups, challenges;
+        ShellSegmented quality, frameRate, rotation;
+        UIToggle batterySaver, autoBattery, idleSaver, snap, confirmDemolish, vibration, leftHanded, colourBlind, reduceMotion, captions, eventPopups, challenges;
         Text readout, saveStatus, saveWarning, playTime;
         ScrollRect scroll;
         float tick;
@@ -58,6 +59,9 @@ namespace PlanetResort.Game
             batterySaver = UI.Toggle(gfx, "Battery saver", s.BatterySaver, v => { App.Settings.BatterySaver = v; Commit(); });
             Hint(gfx, "30 fps and a slightly softer picture. Cooler phone, longer holiday.");
             autoBattery = UI.Toggle(gfx, "Switch it on below 20% battery", s.AutoBatterySaver, v => { App.Settings.AutoBatterySaver = v; Commit(); });
+            idleSaver = UI.Toggle(gfx, "Rest when idle", s.IdleSaver, v => { App.Settings.IdleSaver = v; Commit(); });
+            Hint(gfx, "Nobody touching the screen? 30 fps after " + Mathf.RoundToInt(Ergonomics.IdleFpsAfter) + " seconds, and after "
+                + Mathf.RoundToInt(Ergonomics.IdleSleepAfter / 60f) + " minutes the screen may sleep as usual. One tap wakes everything.");
             RectTransform meter = UI.HStack(gfx, "Readout", 12f, 0f, TextAnchor.MiddleLeft);
             UI.Icon(meter, "speed", 36, UITheme.InkSoft).Size(36f, 36f);
             readout = UI.Line(meter, "", UITheme.Small, UITheme.InkSoft);
@@ -79,6 +83,13 @@ namespace PlanetResort.Game
                 if (v) Haptics.Light();
             });
             leftHanded = UI.Toggle(controls, "Left-handed layout", s.LeftHanded, v => { App.Settings.LeftHanded = v; Commit(); });
+            UI.Label(controls, "Screen rotation", UITheme.Body);
+            rotation = ShellSegmented.Create(controls, new[] { "Auto", "Portrait", "Landscape" }, (int)s.Rotation, i =>
+            {
+                App.Settings.Rotation = (RotationLock)Mathf.Clamp(i, 0, 2);
+                Commit();
+            });
+            Hint(controls, "Lock it to play lying down without the planet spinning round.");
 
             // ---- Pace
             ShellKit.SectionTitle(list, "Pace", "notifications");
@@ -179,7 +190,8 @@ namespace PlanetResort.Game
             SetVolume(ambience, ambienceValue, s.AmbienceVolume);
             quality.Set((int)s.Quality);
             frameRate.Set(s.TargetFps >= 60 ? 1 : 0);
-            batterySaver.Set(s.BatterySaver); autoBattery.Set(s.AutoBatterySaver);
+            batterySaver.Set(s.BatterySaver); autoBattery.Set(s.AutoBatterySaver); idleSaver.Set(s.IdleSaver);
+            rotation.Set((int)s.Rotation);
             snap.Set(s.SnapByDefault); confirmDemolish.Set(s.ConfirmDemolish); vibration.Set(s.Haptics); leftHanded.Set(s.LeftHanded);
             textSize.SetValueWithoutNotify(TextToStep(s.TextScale));
             textValue.text = Percent(s.TextScale);

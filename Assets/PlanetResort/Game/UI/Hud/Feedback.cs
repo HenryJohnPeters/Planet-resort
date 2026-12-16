@@ -169,18 +169,27 @@ namespace PlanetResort.Game
             session.Build.Did += OnDid;
             session.Build.Denied += OnDenied;
             session.Build.ModeChanged += OnModeChanged;
+            session.Returned += OnReturned;
         }
 
         protected override void OnUnbind()
         {
             sim.LevelUp -= OnLevelUp;
             sim.Toast -= OnSimToast;
+            session.Returned -= OnReturned;
             if (session.Build != null)
             {
                 session.Build.Did -= OnDid;
                 session.Build.Denied -= OnDenied;
                 session.Build.ModeChanged -= OnModeChanged;
             }
+        }
+
+        /// <summary>Back from the background with takings to collect: welcome the player now, or when play next begins.</summary>
+        void OnReturned()
+        {
+            welcomed = false;
+            if (hud.Playing) EnterPlay();
         }
 
         /// <summary>Called once each time play begins on a planet (after the menu, a load or a planet switch).</summary>
