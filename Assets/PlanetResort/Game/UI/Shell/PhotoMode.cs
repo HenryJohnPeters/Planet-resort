@@ -245,7 +245,7 @@ namespace PlanetResort.Game
 
             UI.Button(savedCard, "Share", "share", ButtonStyle.Primary, ShareSaved, 92f).Size(214f);
             UIButton view = UI.IconButton(savedCard, "open_in_full", ViewSaved, ButtonStyle.Ghost, 92f);
-            view.Background.color = UITheme.Sand;
+            view.SetBackground(UITheme.Sand);
             UIButton dismiss = UI.IconButton(savedCard, "close", () => HideSaved(true), ButtonStyle.Ghost, 76f);
             dismiss.ClickSound = Sfx.Back;
             savedCard.gameObject.SetActive(false);

@@ -42,22 +42,41 @@ inline float3 PR_Shade(float3 worldPos, float3 worldNormal, float3 albedo, float
     float hemi = dot(worldNormal, up) * 0.5 + 0.5;
     float3 ambient = lerp(_PR_AmbientNight.rgb, _PR_AmbientDay.rgb, day) * (0.72 + 0.28 * hemi);
     float3 lit = albedo * (ambient + PR_SunTint(worldPos) * (ndl * day));
+    // Moonlight: a soft cool fill from the viewer's side at night, so shapes still read on the dark side of the
+    // planet instead of sinking into flat navy (night ambient alone left mid-tones at 5-15 %).
+    float3 toEye = normalize(_WorldSpaceCameraPos - worldPos);
+    lit += albedo * _PR_AmbientNight.rgb * (0.5 * saturate(dot(worldNormal, toEye)) * (1.0 - day));
     // Lights come on as the sun goes down.
     float glow = emissive * (1.0 - smoothstep(0.25, 0.7, day));
     lit = lerp(lit, albedo * 1.35 + 0.12, glow);
     return lit;
 }
 
-// Aerial perspective: surfaces seen at a grazing angle pick up the atmosphere colour.
+// Soft highlight shoulder. Vertex lighting pushes bright albedo (sand, white walls, pastel roofs) well past 1
+// at noon; clipping flattened those surfaces into shapeless pastel. Values up to 0.8 are untouched, above that
+// they roll off smoothly toward 1 so lit faces keep their shape and their hue.
+inline float3 PR_Tone(float3 c)
+{
+    float3 over = max(c - 0.8, 0.0);
+    return min(c, 0.8) + 0.2 * (1.0 - exp(-over * 5.0));
+}
+
+// Aerial perspective: distant surfaces seen at a grazing angle pick up the atmosphere colour. Both terms are
+// needed: with the angle alone, a cafe ten metres away was hazed as much as the horizon whenever the camera
+// was low, which washed the whole resort out at street level. From orbit every surface is far, so the planet's
+// limb looks exactly as before. Also applies the highlight shoulder, as every shader ends here.
 inline float3 PR_Haze(float3 color, float3 worldPos)
 {
     float3 up = normalize(worldPos);
-    float3 viewDir = normalize(_WorldSpaceCameraPos - worldPos);
+    float3 toCam = _WorldSpaceCameraPos - worldPos;
+    float dist = length(toCam);
+    float3 viewDir = toCam / max(dist, 0.0001);
     float rim = 1.0 - saturate(dot(up, viewDir));
+    float far = 1.0 - exp(-dist / (max(_PR_Radius, 1.0) * 0.6));
     float day = PR_Day(worldPos);
-    float amount = rim * rim * rim * _PR_Atmosphere.a;
+    float amount = rim * rim * rim * far * _PR_Atmosphere.a;
     float3 haze = lerp(_PR_AmbientNight.rgb * 0.8, _PR_Atmosphere.rgb, day);
-    return lerp(color, haze, saturate(amount));
+    return lerp(PR_Tone(color), haze, saturate(amount));
 }
 
 #endif

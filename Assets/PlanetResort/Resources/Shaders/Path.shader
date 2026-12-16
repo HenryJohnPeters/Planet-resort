@@ -1,11 +1,14 @@
 Shader "PlanetResort/Path"
 {
-    // Path ribbons draped on the terrain. Depth-biased and drawn straight after the terrain so they
-    // never z-fight with it; they do not write depth, so overlapping paths blend into clean junctions.
+    // Path ribbons draped on the terrain. Depth-biased so they never z-fight with it; they do not write depth,
+    // so overlapping paths blend into clean junctions. Drawn after the sea (Transparent-20), not straight after
+    // the terrain: without depth, a boardwalk over a lagoon was painted over by the sea surface and looked
+    // submerged. Paths are always lifted above sea level (TerrainMesher.BuildPath), so drawing them later is
+    // always right, and buildings and guests still hide them through the depth test.
     Properties { }
     SubShader
     {
-        Tags { "RenderType" = "Opaque" "Queue" = "Geometry+5" }
+        Tags { "RenderType" = "Opaque" "Queue" = "Transparent-15" "IgnoreProjector" = "True" }
         Pass
         {
             ZWrite Off

@@ -43,6 +43,8 @@ namespace PlanetResort.Game
         public event Action<string> Denied;
         /// <summary>Short confirmation text ("Demolished X"), shown with an Undo button by the HUD.</summary>
         public event Action<string> Did;
+        /// <summary>An undo (true) or redo (false) just went through.</summary>
+        public event Action<BuildCommand, bool> Stepped;
         public event Action<Vector3> Caught;
 
         ResortSim sim;
@@ -341,6 +343,7 @@ namespace PlanetResort.Game
             if (c == null) { Audio.Play(Sfx.Deny, 0.6f); return; }
             Audio.Play(Sfx.Undo); Haptics.Light();
             RefreshAfterHistory(c);
+            Stepped?.Invoke(c, true);
         }
 
         public void Redo()
@@ -349,6 +352,7 @@ namespace PlanetResort.Game
             if (c == null) { Audio.Play(Sfx.Deny, 0.6f); return; }
             Audio.Play(Sfx.Redo); Haptics.Light();
             RefreshAfterHistory(c);
+            Stepped?.Invoke(c, false);
         }
 
         void RefreshAfterHistory(BuildCommand c)
@@ -395,7 +399,8 @@ namespace PlanetResort.Game
             if (pos.x < mx) push.x = -(1f - pos.x / mx); else if (pos.x > Screen.width - mx) push.x = 1f - (Screen.width - pos.x) / mx;
             if (pos.y < my) push.y = -(1f - pos.y / my); else if (pos.y > Screen.height - my) push.y = 1f - (Screen.height - pos.y) / my;
             if (push == Vector2.zero) return;
-            cam.Pan(push * (Screen.height * 0.55f * Time.unscaledDeltaTime));
+            // Pan(d) drags the world by d, like a finger would; scrolling toward the edge means dragging the other way.
+            cam.Pan(-push * (Screen.height * 0.55f * Time.unscaledDeltaTime));
             if (grab == Grab.Ghost) DragGhost(pos);
         }
 

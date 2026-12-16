@@ -29,6 +29,23 @@ namespace PlanetResort.Game
         public event Action Changed;
 
         const string Prefix = "pr.";
+        float saveIn = -1f;
+
+        /// <summary>Writes pending changes to disk once they have settled. Called every frame by App.</summary>
+        public void Tick(float dt)
+        {
+            if (saveIn < 0f) return;
+            saveIn -= dt;
+            if (saveIn < 0f) PlayerPrefs.Save();
+        }
+
+        /// <summary>Writes pending changes now (pause, quit).</summary>
+        public void Flush()
+        {
+            if (saveIn < 0f) return;
+            saveIn = -1f;
+            PlayerPrefs.Save();
+        }
 
         public void Load()
         {
@@ -69,7 +86,9 @@ namespace PlanetResort.Game
             PlayerPrefs.SetInt(Prefix + "captions", RadioCaptions ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "snap", SnapByDefault ? 1 : 0);
             PlayerPrefs.SetInt(Prefix + "confirmdemolish", ConfirmDemolish ? 1 : 0);
-            PlayerPrefs.Save();
+            // Writing PlayerPrefs to disk is slow on phones and Apply runs on every step of a slider drag, so
+            // the write waits until changes have stopped for a moment (or the app is paused or quits).
+            saveIn = 0.75f;
             Audio.SetVolumes(MasterVolume, MusicVolume, SfxVolume, AmbienceVolume);
             Game.Haptics.Enabled = Haptics;
             Changed?.Invoke();

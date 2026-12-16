@@ -143,7 +143,7 @@ namespace PlanetResort.Game
         void SubmitDraws()
         {
             if (!Ready) return;
-            if (Vegetation != null) Vegetation.Submit();
+            if (Vegetation != null) Vegetation.Submit(false); // a capture can have another aspect ratio: no frustum test
             if (Living != null) Living.SubmitNow();
         }
 

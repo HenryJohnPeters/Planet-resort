@@ -28,6 +28,19 @@ namespace PlanetResort.Game
         public const float DetailRange = 70f;
         const float GrowStart = 45f, GrowEnd = 170f, GrowAmount = 1.6f;
         const float Lift = 0.02f, DeckLift = 0.08f, PoolWater = 0.13f;
+        /// <summary>Path ribbons sit at max(ground, 0.1) plus about 0.035 (TerrainMesher.BuildPath); this puts feet on top of them.</summary>
+        public const float PathRise = 0.02f;
+
+        /// <summary>
+        /// Ground height for feet at a nav node: on top of the path or boardwalk where there is one (boardwalks
+        /// stand above the sea, and paths are lifted off the shore), otherwise the terrain, or the sea surface.
+        /// </summary>
+        public static float FootHeight(PlanetTerrain terrain, NavGraph nav, Vector3 dir, int node)
+        {
+            float h = terrain.SampleHeight(dir, node);
+            if (node >= 0 && nav != null && nav.OnPath(node)) return Mathf.Max(h, 0.1f) + PathRise;
+            return Mathf.Max(0f, h);
+        }
         const float NearRadius = 6f;
         const int HistBuckets = 64;
         public const float StaticAnim = 15f;
@@ -169,7 +182,7 @@ namespace PlanetResort.Game
                 if (p != null) return p.baseHeight + (anim == TAnim.Swim ? PoolWater : DeckLift);
             }
             if (anim == TAnim.Swim) return 0f; // the sea surface
-            return terrain.WalkHeight(t.Pos[i], t.Node[i]);
+            return FootHeight(terrain, sim.World.Nav, t.Pos[i], t.Node[i]);
         }
 
         /// <summary>Where a guest's feet are in world space (also valid for guests hidden indoors).</summary>
@@ -181,7 +194,7 @@ namespace PlanetResort.Game
             if (dir.sqrMagnitude < 0.25f) return Vector3.zero;
             float h;
             if (created && !scheduled && index < count && lastId[index] == t.Id[index] && lastAnim[index] != TAnim.Hidden && t.State[index] != TState.Free) h = nHeight[index];
-            else h = terrain.WalkHeight(dir, t.Node[index]);
+            else h = FootHeight(terrain, sim.World.Nav, dir, t.Node[index]);
             return dir * (radius + h + Lift);
         }
 

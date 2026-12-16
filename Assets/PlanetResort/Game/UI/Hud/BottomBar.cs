@@ -62,7 +62,14 @@ namespace PlanetResort.Game
         public void SetVisible(bool on)
         {
             visible = on;
-            if (bar != null && bar.activeSelf != on) bar.SetActive(on);
+            if (bar == null || bar.activeSelf == on) return;
+            bar.SetActive(on);
+            if (!on) return;
+            // Coming back from a tool: ease in rather than blink in (the toolbars already pop).
+            CanvasGroup g = bar.transform.Group();
+            g.alpha = 0f;
+            UITween.Fade(g, 1f, 0.18f);
+            UITween.Pop(bar.transform, 0.92f, 0.26f);
         }
 
         protected override void OnBind() { SyncHistory(); badgeTimer = 0f; }
@@ -108,8 +115,8 @@ namespace PlanetResort.Game
         {
             if (history == null) return;
             bool canUndo = session != null && session.Build.CanUndo, canRedo = session != null && session.Build.CanRedo;
-            if (undo.gameObject.activeSelf != canUndo) undo.gameObject.SetActive(canUndo);
-            if (redo.gameObject.activeSelf != canRedo) redo.gameObject.SetActive(canRedo);
+            if (undo.gameObject.activeSelf != canUndo) { undo.gameObject.SetActive(canUndo); if (canUndo) UITween.Pop(undo.transform, 0.6f, 0.26f); }
+            if (redo.gameObject.activeSelf != canRedo) { redo.gameObject.SetActive(canRedo); if (canRedo) UITween.Pop(redo.transform, 0.6f, 0.26f); }
             bool any = canUndo || canRedo;
             if (history.activeSelf != any) history.SetActive(any);
         }

@@ -27,9 +27,9 @@ count exceeds the draw budget, and then thinning is by stable hash, not by dista
 | Texture atlases | There are no textures to atlas: colour is per vertex, UI shapes are generated at startup, text is two dynamic fonts. Texture memory is a few megabytes. |
 | Pooling | Particles come from one pooled system (`Effects`); audio voices are pooled; UI world labels are pooled; guests live in fixed arrays with a free list. |
 | LOD | Crowd: animated mesh → impostor → statistical. Vegetation density falls with altitude. Clouds fade near the ground. |
-| Planetary horizon culling | Chunks, buildings, vegetation, guests, glows and staff are tested against the horizon cone, which removes roughly half of everything at any time. |
+| Planetary horizon culling | Chunks, buildings, paths, vegetation, guests, glows and staff are tested against the horizon cone, which removes roughly half of everything at any time. Vegetation is also frustum-culled per chunk and per tree. |
 | Lightweight crowd rendering | Animation is in the vertex shader, driven by a per-instance vector; no skinned meshes, no Animators, no GameObjects per guest. |
-| Cached spherical navigation | One flow field per destination (1 byte per vertex), computed on a worker thread, LRU-capped at 160 fields (~6.5 MB worst case). |
+| Cached spherical navigation | One flow field per destination (1 byte per vertex, 40 KB on the level-6 grid), computed on a worker thread, LRU-capped at 384 fields (~16 MB worst case; only destinations in use get one). Replaced and evicted fields are recycled, and the worker reuses one scratch buffer, so steady-state navigation allocates nothing. |
 | Staggered AI | Decisions are rationed per tick; off-camera guests step at quarter rate; building upkeep and alerts run on 1–3 s timers. |
 | Abstract distant simulation | Off-camera quarter-rate stepping plus the statistical pool beyond the cap. |
 | Adaptive graphics | `QualityManager`: render scale is reduced first (UI stays native), then the tier drops; it climbs back when there is headroom. 30/60 fps option, manual tiers, battery saver (auto below 20 % charge). |
@@ -49,6 +49,74 @@ count exceeds the draw budget, and then thinning is by stable hash, not by dista
 - **ECS / Entities was rejected**: it adds a large package dependency and a second world model for a game
   whose entity count (≤ 4,000 agents, a few hundred buildings) is comfortably handled by arrays plus
   instancing. Revisit only if profiling on low-tier devices shows the simulation, not rendering, is the limit.
+
+## Assessment, December 2026 (off-device)
+
+There is still no phone measurement; everything below was measured off-engine or derived from the code. It narrows
+what the device pass has to confirm.
+
+**Simulation CPU (measured).** `ResortSim.Step` was timed on .NET 8 (Release build, one desktop core) on a level-5
+stress resort built by the test harness. In the game, one step runs per frame (`dt` = frame time × speed):
+
+| Guests simulated | Buildings + decor | Mean step, 60 fps × 1 | Mean step, 60 fps × 3 | p99 at × 3 | Allocation per step |
+| --- | --- | --- | --- | --- | --- |
+| 1,000 | 206 | 0.19 ms | 0.13 ms | 0.20 ms | ~0 B |
+| 2,500 | 326 | 0.39 ms | 0.37 ms | 0.52 ms | ~0 B |
+| 4,000 | 447 | 0.67 ms | 0.63 ms | 0.92 ms | ~0 B |
+
+A mid-range phone core is roughly 3–5× slower than this desktop core, which suggests about 1.1–2 ms at the
+Medium cap (2,500) and 2–3.5 ms at the High cap (4,000). That is comfortable inside a 16.7 ms frame, and the step
+itself is allocation-free.
+
+**Flow fields (measured; fixed).** At 4,000 guests the stress resort has about 320 live destinations, but the cache
+held only 160. Every new field evicted one that was still in use, which was requested again straight away. The worker
+recomputed fields without stopping: 15.9 s of CPU per 2 minutes of game time at ×3 speed (about 40 % of a core,
+continuously). It also allocated 974 MB in that time, because a fresh 0.5 MB scratch buffer was made per field.
+On a phone that means heat, battery drain and frequent garbage-collector pauses on the main thread.
+
+The fix:
+- The unused distance array is gone (fields are 1 byte per vertex instead of 3).
+- The cap is 384, which costs less memory than the old 160.
+- The worker reuses its scratch buffer, and retired fields are recycled once no guest can still be reading them.
+
+Result: each destination is computed once (324 fields, 0.73 s, 7 MB in the same run). `FlowFieldTests` guards the
+behaviour; it fails on the old cap.
+
+**GPU budget (derived from the exported Paradiso scene).**
+
+| Item | Whole resort | Typical mid-zoom view |
+| --- | --- | --- |
+| Terrain | ~82k tris (80 chunks) | ~35–40k (horizon culling leaves about half the chunks) |
+| Buildings and props | 29.9k tris | most of the resort |
+| Vegetation | 143k tris if every wild item were drawn | ~20–35k (horizon + new frustum culling + distance thinning) |
+| Guests | 7.8k tris in the sample scene | ≤ 600 / 1,200 animated (tier cap), the rest impostors |
+| Paths | 632 tris, one renderer per edge | far-side edges now skipped |
+| Sky dome (new) | 1.3k tris, one draw | per-vertex colour; drawn last at the far plane, so only sky pixels shade |
+| Contact shadows (new) | 2 tris per building | one instanced material; small blended quads |
+
+That comes to roughly 100–150k triangles and 200–300 draw calls at mid zoom, within a mid-range phone's budget. All
+lighting stays per vertex. The new tone curve and distance haze add two `exp` and one `length` per vertex, and the
+new fragment work is limited to the contact-shadow quads.
+
+**Other changes for mobile in this pass.**
+- Automatic quality backs off after an upgrade it had to undo, instead of cycling about every 15 s.
+- In Auto, the guest simulation cap follows the device tier, not the momentary frame rate, so throttling no longer
+  thins the resort.
+- MSAA is applied only to the world render target, with memoryless MSAA on tiling GPUs. It no longer touches the
+  native-resolution back buffer (which carried only the UI), and a tier change no longer rebuilds the Android display
+  surface.
+- An edit now rebuilds only the vegetation chunks it touched. Before, every edit (and every 0.15 s while sculpting)
+  rebuilt all trees.
+- `Lit.shader` instancing assumes uniform scaling, so Unity skips a per-instance inverse matrix.
+- The near clip plane moves out with altitude, which protects depth precision on 16-bit depth buffers.
+- No per-frame allocations remain in the path renderer.
+
+**Still worth doing, in order.**
+1. Merge path meshes per terrain chunk (fewer draw calls on low-end GLES).
+2. Draw contact shadows from one instanced batch instead of a child renderer per building.
+3. Branch the crowd vertex shader past the pose maths for impostors.
+4. Convert `AnimPart.anim` from a string to an enum at load.
+5. Confirm all of the above on devices with the protocol below.
 
 ## Profiling protocol (to be run)
 

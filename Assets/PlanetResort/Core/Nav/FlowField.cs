@@ -7,7 +7,7 @@ namespace PlanetResort.Core
     /// <summary>
     /// "Which neighbour do I step to next?" for every vertex, for one destination. One field serves every
     /// guest heading to that building, so per-agent navigation is a single array lookup regardless of
-    /// crowd size.
+    /// crowd size. One byte per vertex: about 40 KB on the game's planet grid.
     /// </summary>
     public sealed class FlowField
     {
@@ -15,12 +15,9 @@ namespace PlanetResort.Core
         public int goal;
         public int version;
         public byte[] next;
-        /// <summary>Path cost to the goal in quarter cost-units, saturating.</summary>
-        public ushort[] dist;
         internal int lastUse;
 
         public bool Reachable(int v) => next[v] != None;
-        public float Distance(int v) => dist[v] * 0.25f;
     }
 
     public sealed class FlowFieldCache
@@ -36,8 +33,25 @@ namespace PlanetResort.Core
         readonly AutoResetEvent wake = new AutoResetEvent(false);
         int tick;
 
-        public int MaxFields = 160;
+        /// <summary>
+        /// Fields kept. Every building guests are heading to needs one, and evicting a field that is still in use
+        /// only queues it again, so a cap below the number of live destinations makes the worker recompute
+        /// fields endlessly (a busy resort with a few hundred venues kept a core busy and churned tens of MB of
+        /// garbage a second). 384 one-byte fields is about 16 MB at the largest, and only goals actually in use
+        /// ever get one.
+        /// </summary>
+        public int MaxFields = 384;
         public int Count { get { lock (gate) return fields.Count; } }
+        /// <summary>Fields computed since creation (for profiling and tests).</summary>
+        public int Computed { get { lock (gate) return computed; } }
+
+        // Replaced and evicted fields are recycled rather than left to the garbage collector. A field handed out
+        // by Get may still be read for the rest of that guest's move, so it is only reused once the main thread
+        // has made RecycleDelay further Get calls (each move makes one, after it has finished with the last).
+        const int RecycleDelay = 256, MaxRetired = 8;
+        readonly Queue<FlowField> retired = new Queue<FlowField>();
+        int computed;
+        [System.ThreadStatic] static Scratch threadScratch;
         public int PendingCount { get { lock (gate) return pending.Count; } }
 
         public FlowFieldCache(GeoGrid grid, NavGraph nav) { this.grid = grid; this.nav = nav; }
@@ -67,22 +81,28 @@ namespace PlanetResort.Core
         public int Process(int max)
         {
             int done = 0;
-            Scratch scratch = null;
+            int n = grid.VertexCount;
+            Scratch scratch = threadScratch;
             while (done < max)
             {
                 int goal;
+                FlowField f = null;
                 lock (gate)
                 {
                     if (pending.Count == 0) break;
                     goal = pending.Dequeue();
+                    if (retired.Count > 0 && tick - retired.Peek().lastUse >= RecycleDelay) f = retired.Dequeue();
                 }
-                if (scratch == null) scratch = new Scratch(grid.VertexCount);
+                if (scratch == null || scratch.dist.Length != n) threadScratch = scratch = new Scratch(n);
+                if (f == null || f.next.Length != n) f = new FlowField { next = new byte[n] };
                 int version = nav.Version;
-                FlowField f = Compute(grid, nav.Cost, goal, scratch);
+                Compute(grid, nav.Cost, goal, scratch, f);
                 f.version = version;
                 lock (gate)
                 {
                     queued.Remove(goal);
+                    computed++;
+                    if (fields.TryGetValue(goal, out FlowField old)) Retire(old);
                     f.lastUse = tick;
                     fields[goal] = f;
                     if (fields.Count > MaxFields) Evict();
@@ -97,7 +117,15 @@ namespace PlanetResort.Core
             int victim = -1, oldest = int.MaxValue;
             foreach (KeyValuePair<int, FlowField> kv in fields)
                 if (kv.Value.lastUse < oldest) { oldest = kv.Value.lastUse; victim = kv.Key; }
-            if (victim >= 0) fields.Remove(victim);
+            if (victim >= 0 && fields.TryGetValue(victim, out FlowField f)) { fields.Remove(victim); Retire(f); }
+        }
+
+        /// <summary>Keeps a field's buffer for reuse (call under the lock). lastUse becomes the retirement time.</summary>
+        void Retire(FlowField f)
+        {
+            if (f == null || retired.Count >= MaxRetired) return;
+            f.lastUse = tick;
+            retired.Enqueue(f);
         }
 
         /// <summary>Moves field computation onto a background thread so path-finding never costs a frame.</summary>
@@ -125,7 +153,7 @@ namespace PlanetResort.Core
 
         public void Clear()
         {
-            lock (gate) { fields.Clear(); pending.Clear(); queued.Clear(); }
+            lock (gate) { fields.Clear(); pending.Clear(); queued.Clear(); retired.Clear(); }
         }
 
         sealed class Scratch
@@ -135,12 +163,12 @@ namespace PlanetResort.Core
         }
 
         /// <summary>Dijkstra outward from the goal. Blocked vertices are never entered (the goal itself always is).</summary>
-        static FlowField Compute(GeoGrid g, float[] cost, int goal, Scratch s)
+        static void Compute(GeoGrid g, float[] cost, int goal, Scratch s, FlowField f)
         {
             int n = g.VertexCount;
-            var f = new FlowField { goal = goal, next = new byte[n], dist = new ushort[n] };
+            f.goal = goal;
             float[] dist = s.dist; int[] heap = s.heap, pos = s.heapPos;
-            for (int i = 0; i < n; i++) { dist[i] = float.PositiveInfinity; f.next[i] = FlowField.None; pos[i] = -1; f.dist[i] = ushort.MaxValue; }
+            for (int i = 0; i < n; i++) { dist[i] = float.PositiveInfinity; f.next[i] = FlowField.None; pos[i] = -1; }
             s.count = 0;
             dist[goal] = 0f; f.next[goal] = FlowField.Arrived;
             Push(s, goal);
@@ -169,9 +197,6 @@ namespace PlanetResort.Core
                     }
                 }
             }
-            for (int i = 0; i < n; i++)
-                if (!float.IsPositiveInfinity(dist[i])) f.dist[i] = (ushort)Mathf.Min(65534f, dist[i] * 4f);
-            return f;
         }
 
         static void Push(Scratch s, int v) { s.heap[s.count] = v; s.heapPos[v] = s.count; SiftUp(s, s.count++); }

@@ -71,7 +71,7 @@ namespace PlanetResort.Game
             ToastLayer = UI.Rect("Toasts", safeTop).Stretch();
             ApplyLayout();
 
-            if (App.Settings != null) App.Settings.Changed += ApplyTextScale;
+            if (App.Settings != null) { appliedTextScale = App.Settings.TextScale; App.Settings.Changed += ApplyTextScale; }
 
             // The two halves of the interface register themselves here.
             ShellUI.Build(this);
@@ -106,9 +106,15 @@ namespace PlanetResort.Game
             LayoutChanged?.Invoke();
         }
 
+        float appliedTextScale = 1f;
+
         void ApplyTextScale()
         {
+            // Settings.Changed fires for every setting (each step of a volume slider); walking the whole UI is
+            // only needed when the text size itself changed. Labels created later read the scale themselves.
             float scale = App.Settings.TextScale;
+            if (Mathf.Approximately(scale, appliedTextScale)) return;
+            appliedTextScale = scale;
             foreach (ScaledText t in GetComponentsInChildren<ScaledText>(true)) t.Apply(scale);
         }
 

@@ -38,6 +38,7 @@ namespace PlanetResort.Game
         float targetAltitude = 60f;
         Vector3 grabDir; bool grabbed;
         Vector3 spinAxis; float spinSpeed;      // inertia, radians/second
+        bool dragging; float lastMoveTime;      // a fling only counts if the finger was still moving when it lifted
         Vector3 lastFocus;
 
         // Fly-to
@@ -143,6 +144,8 @@ namespace PlanetResort.Game
             if (Following) StopFollow();
             grabbed = Planet.ScreenToSurface(startPos, out grabDir);
             spinSpeed = 0f;
+            dragging = true;
+            lastMoveTime = Time.unscaledTime;
             return true;
         }
 
@@ -165,6 +168,7 @@ namespace PlanetResort.Game
                 grabbed = false;
             }
             // Track velocity for inertia.
+            lastMoveTime = Time.unscaledTime;
             float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-3f);
             Vector3 axis = Vector3.Cross(before, Focus);
             float m = axis.magnitude;
@@ -181,7 +185,9 @@ namespace PlanetResort.Game
         public override void OnDragEnd(Vector2 pos, bool cancelled)
         {
             grabbed = false;
-            if (cancelled) spinSpeed = 0f;
+            dragging = false;
+            // Drag, stop, then lift: the globe should stay put, not fling off with the speed from before the pause.
+            if (cancelled || Time.unscaledTime - lastMoveTime > 0.08f) spinSpeed = 0f;
             spinSpeed = Mathf.Min(spinSpeed, 2.5f);
         }
 
@@ -215,8 +221,33 @@ namespace PlanetResort.Game
         {
             if (!Accepting) return false;
             Interrupt();
-            if (Mathf.Abs(pinch - 1f) > 1e-4f) targetAltitude = Mathf.Clamp(targetAltitude / pinch, MinAltitude, MaxAltitude);
+            spinSpeed = 0f;
+            if (Following && pan.sqrMagnitude > 0f) StopFollow();
+            // Two fingers sliding together drag the view, like one finger does.
+            if (pan.sqrMagnitude > 0f) Pan(pan);
+            if (Mathf.Abs(pinch - 1f) > 1e-4f)
+            {
+                float before = targetAltitude;
+                targetAltitude = Mathf.Clamp(targetAltitude / pinch, MinAltitude, MaxAltitude);
+                // Zoom about the point between the fingers (or under the mouse) rather than the screen centre:
+                // sliding the focus toward that point by the zoom ratio keeps it roughly where it was on screen.
+                if (!Following && Planet.ScreenToSurface(centre, out Vector3 anchor))
+                {
+                    float ratio = targetAltitude / Mathf.Max(before, 1e-3f);
+                    Vector3 axis = Vector3.Cross(anchor, Focus);
+                    float m = axis.magnitude;
+                    if (m > 1e-6f)
+                    {
+                        float ang = Mathf.Atan2(m, Vector3.Dot(anchor, Focus));
+                        float moved = Mathf.Clamp(ang * ratio, 0f, Mathf.PI * 0.5f) - ang;
+                        ApplyRotation(Quaternion.AngleAxis(moved * Mathf.Rad2Deg, axis / m));
+                    }
+                }
+                // Fingers on glass are direct manipulation: follow them exactly. The mouse wheel keeps its easing.
+                if (TouchInput.AnyTouchDown) Altitude = targetAltitude;
+            }
             if (Mathf.Abs(twistDegrees) > 0.01f) heading = Quaternion.AngleAxis(twistDegrees, Focus) * heading;
+            Apply();
             return true;
         }
 
@@ -264,7 +295,12 @@ namespace PlanetResort.Game
                     }
                 }
                 else if (Showcase) TickShowcase(dt);
-                else if (spinSpeed > 1e-4f && !TouchInput.AnyTouchDown)
+                else if (TouchInput.AnyTouchDown)
+                {
+                    // A finger landing on a coasting globe catches it.
+                    if (!dragging) spinSpeed = 0f;
+                }
+                else if (spinSpeed > 1e-4f)
                 {
                     ApplyRotation(Quaternion.AngleAxis(spinSpeed * dt * Mathf.Rad2Deg, spinAxis));
                     spinSpeed *= Mathf.Exp(-dt * 3.2f);
@@ -336,6 +372,9 @@ namespace PlanetResort.Game
             if (pos.magnitude < minR) pos = pos.normalized * minR;
             Vector3 up = heading * Mathf.Cos(tilt) + Focus * Mathf.Sin(tilt);
             Cam.transform.SetPositionAndRotation(pos, Quaternion.LookRotation((target - pos).normalized, up));
+            // Push the near plane out as the camera climbs: nothing is ever that close from high up, and depth
+            // precision (16-bit on some older GPUs) goes to the scene instead of the empty air in front of the lens.
+            Cam.nearClipPlane = Mathf.Clamp(Altitude * 0.05f, 0.3f, 12f);
             lastFocus = Focus;
         }
 

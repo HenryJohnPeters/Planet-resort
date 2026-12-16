@@ -591,6 +591,35 @@ namespace PlanetResort.Game
     }
 
     /// <summary>
+    /// Keeps a changing number from making its pill, and every pill after it in the row, twitch sideways while it
+    /// counts (the font's digits have different widths): the label's width only ever grows. Call Track after the
+    /// text may have changed and Reset when the context changes (a new resort).
+    /// </summary>
+    public sealed class GrowOnlyWidth
+    {
+        readonly Text text;
+        readonly LayoutElement layout;
+        string seen;
+
+        public GrowOnlyWidth(Text t)
+        {
+            text = t;
+            layout = t.GetComponent<LayoutElement>();
+            if (layout == null) layout = t.gameObject.AddComponent<LayoutElement>();
+        }
+
+        public void Track()
+        {
+            if (text == null || ReferenceEquals(text.text, seen)) return;
+            seen = text.text;
+            float w = Mathf.Ceil(text.preferredWidth);
+            if (w > layout.minWidth) layout.minWidth = w;
+        }
+
+        public void Reset() { layout.minWidth = -1f; seen = null; Track(); }
+    }
+
+    /// <summary>
     /// A number that counts toward its target. Text is only rebuilt when the visible figure actually
     /// changes, and small steady drifts (money trickling in) snap instead of animating every frame.
     /// </summary>
@@ -657,25 +686,34 @@ namespace PlanetResort.Game
         PointerEventData press;
         float timer;
         bool fired;
+        UIDriver driver;
 
         /// <summary>True (once) if the press that just ended was a long press: use it to skip the normal click.</summary>
         public bool Consume() { bool f = fired; fired = false; return f; }
 
-        public void OnPointerDown(PointerEventData e) { press = e; timer = 0f; fired = false; enabled = true; }
+        // The hold is timed by a separate driver: this component handles pointer events, so it must stay enabled.
+        public void OnPointerDown(PointerEventData e)
+        {
+            press = e; timer = 0f; fired = false;
+            if (driver == null) driver = UIDriver.For(this, Step);
+            driver.Wake();
+        }
+
         public void OnPointerUp(PointerEventData e) { press = null; }
         public void OnPointerExit(PointerEventData e) { press = null; }
 
         void OnDisable() { press = null; }
 
-        void Update()
+        bool Step()
         {
-            if (press == null) { enabled = false; return; }
-            if (press.dragging || (press.position - press.pressPosition).sqrMagnitude > 24f * 24f) { press = null; return; }
+            if (press == null) return false;
+            if (press.dragging || (press.position - press.pressPosition).sqrMagnitude > 24f * 24f) { press = null; return false; }
             timer += Time.unscaledDeltaTime;
-            if (timer < HoldTime) return;
+            if (timer < HoldTime) return true;
             press = null; fired = true;
             Haptics.Medium();
             OnLongPress?.Invoke();
+            return false;
         }
     }
 

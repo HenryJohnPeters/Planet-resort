@@ -204,6 +204,12 @@ namespace PlanetResort.Game
                 upgrade = HudCostButton.Create(up, "Upgrade to level " + (p.level + 1), "upgrade", ButtonStyle.Secondary, () => b.Upgrade(p));
                 upgrade.Button.ClickSound = null;
                 upgrade.SetCost(sim.Sandbox ? 0 : p.UpgradeCost);
+                // A greyed button that only buzzes leaves players guessing: say how far off they are.
+                upgrade.Button.OnDeniedClick = () =>
+                {
+                    double shortBy = p.UpgradeCost - sim.Economy.Money;
+                    if (shortBy > 0) HudUI.Toast("You need " + Economy.Format(shortBy) + " more for this upgrade.", "savings");
+                };
                 string gain = "";
                 if (def.capacity > 0)
                 {

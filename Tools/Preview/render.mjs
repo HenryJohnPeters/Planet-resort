@@ -4,6 +4,7 @@
 //   node render.mjs models               catalogue sheets (day + night)
 //   node render.mjs variants themes levels ships planets
 //   node render.mjs --only id,id,...     one custom sheet (out/only.png + only_night.png), big cells
+//   node render.mjs scene --game         built resort with the game's own shaders (out/game_*.png)
 //   options: --cell 400  --cols 4  --yaw 32  --pitch 30  --planet id  --no-night
 //
 // Run the exporter first (see README.md). Output goes to Tools/Preview/out/*.png.
@@ -21,7 +22,7 @@ const outDir = path.join(root, 'out');
 
 const args = process.argv.slice(2);
 const what = new Set();
-const opt = { cell: 0, cols: 0, yaw: undefined, pitch: undefined, only: null, planet: null, night: true, name: null };
+const opt = { cell: 0, cols: 0, yaw: undefined, pitch: undefined, only: null, planet: null, night: true, name: null, game: false };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--cell') opt.cell = +args[++i];
@@ -32,14 +33,24 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--planet') opt.planet = args[++i];
   else if (a === '--name') opt.name = args[++i];
   else if (a === '--no-night') opt.night = false;
+  else if (a === '--game') opt.game = true;
   else what.add(a);
 }
 if (what.size === 0 && !opt.only) what.add('all');
 const want = k => what.has('all') || what.has(k);
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+const shaderDir = path.join(root, '..', '..', 'Assets', 'PlanetResort', 'Resources', 'Shaders');
 const server = http.createServer((req, res) => {
   const rel = decodeURIComponent(req.url.split('?')[0]);
+  // The game's own shader sources, for --game shading (read-only, shader files only).
+  const sm = rel.match(/^\/shaders\/([\w.]+\.(cginc|shader))$/);
+  if (sm) {
+    const f = path.join(shaderDir, sm[1]);
+    if (!fs.existsSync(f)) { res.writeHead(404); res.end('not found'); return; }
+    res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
+    fs.createReadStream(f).pipe(res); return;
+  }
   const file = path.normalize(path.join(root, rel));
   if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
   res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
@@ -146,8 +157,9 @@ if (what.has('scene')) {
     resort_from_orbit: { tx: 8, tz: -2, az: 10, back: 55, height: 90, fov: 34, orbit: true, shadow: 0 },
   };
   for (const [name, shot] of Object.entries(shots)) {
-    console.log(name);
-    save(`${name}.png`, await page.evaluate(s => window.renderScene(s), { id, shot }));
+    const file = opt.game ? name.replace('resort_', 'game_') : name;
+    console.log(file);
+    save(`${file}.png`, await page.evaluate(s => window.renderScene(s), { id, shot, game: opt.game }));
   }
 }
 

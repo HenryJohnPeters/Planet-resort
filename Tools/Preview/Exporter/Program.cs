@@ -530,6 +530,11 @@ static partial class Program
         }
         sb.Append("],\"s\":[");
         for (int i = 0; i < m.UV.Count; i++) { if (i > 0) sb.Append(','); sb.Append(Math.Round(m.UV[i].x, 2).ToString("0.##", Inv)); }
+        if (LocalHeights.TryGetValue(m, out List<float> heights) && heights.Count == m.V.Count)
+        {
+            sb.Append("],\"h\":[");
+            for (int i = 0; i < heights.Count; i++) { if (i > 0) sb.Append(','); sb.Append(Math.Round(heights[i], 3).ToString("0.###", Inv)); }
+        }
         sb.Append("],\"i\":[");
         for (int i = 0; i < m.T.Count; i++) { if (i > 0) sb.Append(','); sb.Append(m.T[i]); }
         sb.Append("]}");

@@ -16,6 +16,9 @@ Shader "PlanetResort/Lit"
             #pragma fragment frag
             #pragma target 2.0
             #pragma multi_compile_instancing
+            // Everything drawn with this is scaled uniformly (the brief squash of a building popping in excepted,
+            // where slightly-off normals do not show), so Unity can skip a per-instance inverse matrix.
+            #pragma instancing_options assumeuniformscaling
             #include "UnityCG.cginc"
             #include "PRCommon.cginc"
 
@@ -39,7 +42,12 @@ Shader "PlanetResort/Lit"
                 // Wind sway for foliage, flags and awnings.
                 float sway = v.uv.x;
                 float phase = _PR_Time * 1.7 + dot(wp, float3(0.37, 0.21, 0.29));
-                wp += _PR_Wind.xyz * (sin(phase) * 0.06 + sin(phase * 2.3) * 0.025) * sway * _PR_Wind.w;
+                // The wind is one world-space direction; on a sphere it must be laid flat along the ground, or
+                // trees where it blows straight up and down would bob and stretch instead of sway.
+                float3 up = normalize(wp);
+                float3 wind = _PR_Wind.xyz - up * dot(_PR_Wind.xyz, up);
+                wind *= length(_PR_Wind.xyz) * rsqrt(max(dot(wind, wind), 1.0e-4));
+                wp += wind * (sin(phase) * 0.06 + sin(phase * 2.3) * 0.025) * sway * _PR_Wind.w;
                 o.pos = mul(UNITY_MATRIX_VP, float4(wp, 1.0));
                 float4 tint = UNITY_ACCESS_INSTANCED_PROP(Props, _Tint);
                 float3 c = PR_Shade(wp, wn, v.color.rgb * tint.rgb, v.color.a);

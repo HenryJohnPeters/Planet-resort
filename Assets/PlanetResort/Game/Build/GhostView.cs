@@ -32,6 +32,9 @@ namespace PlanetResort.Game
         readonly List<Vector3> pts = new List<Vector3>();
         static readonly Vector2[] poly = new Vector2[12];
         ModelCache.Entry shown;
+        // The model glides to its pose instead of teleporting between snap points; the footprint outline stays
+        // exact, so the player always sees precisely where it will land.
+        Vector3 goalPos; Quaternion goalRot = Quaternion.identity; bool easing;
 
         public void Init(PlanetView planet, ModelCache models)
         {
@@ -58,10 +61,23 @@ namespace PlanetResort.Game
             if (handleMat != null) Destroy(handleMat);
         }
 
+        void LateUpdate()
+        {
+            if (!easing || !model.activeSelf) return;
+            Transform t = model.transform;
+            float k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 30f);
+            t.SetPositionAndRotation(Vector3.Lerp(t.position, goalPos, k), Quaternion.Slerp(t.rotation, goalRot, k));
+            if ((t.position - goalPos).sqrMagnitude < 1e-6f && Quaternion.Angle(t.rotation, goalRot) < 0.05f)
+            {
+                t.SetPositionAndRotation(goalPos, goalRot);
+                easing = false;
+            }
+        }
+
         public void Hide()
         {
             model.SetActive(false); overlay.SetActive(false); handle.SetActive(false);
-            HandleVisible = false; shown = null;
+            HandleVisible = false; shown = null; easing = false;
         }
 
         Color Tint(bool valid) => ColourBlind ? (valid ? ValidAlt : InvalidAlt) : (valid ? Valid : Invalid);
@@ -86,7 +102,12 @@ namespace PlanetResort.Game
             float R = planet.Radius;
             Color tint = Tint(r.valid);
             Gfx.GhostMat.SetColor(Gfx.ColorId, tint);
-            model.transform.SetPositionAndRotation(r.dir * (R + r.height), Gfx.SurfaceRotation(r.dir, r.yaw));
+            Vector3 pos = r.dir * (R + r.height);
+            Quaternion rot = Gfx.SurfaceRotation(r.dir, r.yaw);
+            bool snap = !model.activeSelf || (App.Settings != null && App.Settings.ReduceMotion)
+                || (model.transform.position - pos).sqrMagnitude > 36f;
+            goalPos = pos; goalRot = rot; easing = !snap;
+            if (snap) model.transform.SetPositionAndRotation(pos, rot);
             model.SetActive(true);
 
             // Ground overlay: footprint outline, entrance arrow, alignment guide.

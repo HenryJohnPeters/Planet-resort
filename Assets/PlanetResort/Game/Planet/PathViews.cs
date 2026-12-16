@@ -11,6 +11,12 @@ namespace PlanetResort.Game
         PlanetView planet;
         readonly Dictionary<int, GameObject> views = new Dictionary<int, GameObject>();
         readonly HashSet<PathEdge> dirty = new HashSet<PathEdge>();
+        readonly List<PathEdge> done = new List<PathEdge>();
+
+        /// <summary>Per path: its renderer and a bounding cap on the sphere, for skipping paths over the horizon.</summary>
+        struct Bound { public MeshRenderer renderer; public Vector3 centre; public float radius; }
+        readonly List<Bound> bounds = new List<Bound>();
+        readonly Dictionary<int, int> boundIndex = new Dictionary<int, int>();
         readonly MeshData scratch = new MeshData();
         GameObject preview; Mesh previewMesh;
         static readonly Color32 Boardwalk = new Color32(176, 128, 86, 255);
@@ -56,7 +62,25 @@ namespace PlanetResort.Game
         {
             var mesh = new Mesh { name = "Path " + e.id, hideFlags = HideFlags.DontSave };
             Build(e, mesh);
-            views[e.id] = Gfx.NewObject("Path " + e.id, transform, mesh, Gfx.Path);
+            GameObject go = Gfx.NewObject("Path " + e.id, transform, mesh, Gfx.Path);
+            views[e.id] = go;
+            boundIndex[e.id] = bounds.Count;
+            bounds.Add(new Bound { renderer = go.GetComponent<MeshRenderer>() });
+            UpdateBound(e);
+        }
+
+        void UpdateBound(PathEdge e)
+        {
+            if (!boundIndex.TryGetValue(e.id, out int i) || e.pts == null || e.pts.Count == 0) return;
+            Vector3 sum = Vector3.zero;
+            foreach (Vector3 p in e.pts) sum += p;
+            Vector3 c = sum.sqrMagnitude > 1e-12f ? sum.normalized : e.pts[0].normalized;
+            float minDot = 1f;
+            foreach (Vector3 p in e.pts) minDot = Mathf.Min(minDot, Vector3.Dot(c, p.normalized));
+            Bound b = bounds[i];
+            b.centre = c;
+            b.radius = Mathf.Acos(Mathf.Clamp(minDot, -1f, 1f)) + e.width / Mathf.Max(1f, planet.Radius);
+            bounds[i] = b;
         }
 
         void Remove(PathEdge e)
@@ -64,6 +88,19 @@ namespace PlanetResort.Game
             dirty.Remove(e);
             if (!views.TryGetValue(e.id, out GameObject go)) return;
             views.Remove(e.id);
+            if (boundIndex.TryGetValue(e.id, out int i))
+            {
+                // Swap-remove, keeping the index map in step.
+                int last = bounds.Count - 1;
+                if (i != last)
+                {
+                    bounds[i] = bounds[last];
+                    foreach (KeyValuePair<int, int> kv in boundIndex)
+                        if (kv.Value == last) { boundIndex[kv.Key] = i; break; }
+                }
+                bounds.RemoveAt(last);
+                boundIndex.Remove(e.id);
+            }
             Destroy(go.GetComponent<MeshFilter>().sharedMesh);
             Destroy(go);
         }
@@ -82,17 +119,34 @@ namespace PlanetResort.Game
 
         void LateUpdate()
         {
+            Cull();
             if (dirty.Count == 0) return;
             // Re-drape a couple per frame; sculpting can touch many paths at once.
             int budget = 3;
-            var done = new List<PathEdge>();
+            done.Clear();
             foreach (PathEdge e in dirty)
             {
-                if (views.TryGetValue(e.id, out GameObject go)) Build(e, go.GetComponent<MeshFilter>().sharedMesh);
+                if (views.TryGetValue(e.id, out GameObject go)) { Build(e, go.GetComponent<MeshFilter>().sharedMesh); UpdateBound(e); }
                 done.Add(e);
                 if (--budget <= 0) break;
             }
             foreach (PathEdge e in done) dirty.Remove(e);
+            done.Clear();
+        }
+
+        /// <summary>Paths over the horizon pass the frustum test but are hidden by the planet: skip drawing them.</summary>
+        void Cull()
+        {
+            if (planet == null) return;
+            float horizon = Mathf.Acos(Mathf.Clamp(planet.HorizonCos, -1f, 1f)) + 0.05f;
+            Vector3 camDir = planet.CameraDir;
+            for (int i = 0; i < bounds.Count; i++)
+            {
+                Bound b = bounds[i];
+                if (b.renderer == null) continue;
+                bool v = Vector3.Dot(b.centre, camDir) >= Mathf.Cos(Mathf.Min(Mathf.PI, horizon + b.radius));
+                if (b.renderer.enabled != v) b.renderer.enabled = v;
+            }
         }
     }
 }

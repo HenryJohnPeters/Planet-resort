@@ -92,6 +92,51 @@ app icon and launch logo.
 | Profiling fully populated planets on representative phones | **Open** |
 | Ads / store SDK integration and store listings | **Open** |
 
+## Polish pass (December 2026)
+
+Three audits (UI, graphics and performance, gameplay) were run over the written code. This pass fixed what they found.
+
+**UI and feel**
+- Buttons, toggles and long-press controls stopped answering after their first animation: they switched themselves
+  off to save frames, and uGUI does not deliver taps to disabled components. A separate `UIDriver` now runs their
+  animations.
+- Buttons have a spring press. A tap on a disabled button gives deny feedback with a reason, e.g. "You need X more
+  for this upgrade."
+- Whole-row slider hit areas, and a drag threshold that scales with screen density.
+- Toasts collapse smoothly instead of jumping. Settings writes are debounced.
+- Money, mood and guest counters keep a fixed width so they no longer jitter, and give coin-pop and spend-flash
+  feedback.
+- The XP ring eases. Build-menu cards stagger in, and their affordability updates live.
+- Count-ups on the level-up and welcome-back cards.
+- Undo and redo say what they changed and offer the way back.
+- Event choices drop the clock to normal speed while the card is up, with a visible countdown.
+- Thumbnail capture works with MSAA render targets.
+- Every motion effect respects Reduce Motion.
+
+**Camera and controls**
+- Two-finger pan works, and pinch zooms about the point between the fingers.
+- Edge auto-scroll while dragging runs the right way.
+- A drag that stops before lifting no longer flings the globe, and a touch catches a coasting globe.
+- The build ghost glides between snap points; its footprint outline stays exact.
+
+**Graphics**
+- Haze depends on distance, so near buildings stay crisp and only the horizon fades. A highlight shoulder stops noon
+  clipping.
+- A sky dome blends the horizon into haze and warms toward the sun at dusk.
+- Baked ground occlusion and soft contact shadows ground buildings; the shadows fade out from orbit.
+- Paths and boardwalks draw above the sea, and guests' and staff's feet sit on top of them.
+- The atmosphere shell fades out near the camera. Wind sway follows the ground on a sphere.
+- A soft moonlight fill keeps shapes readable on the night side.
+- `node render.mjs scene --game` previews all of this with the game's own shader code.
+
+**Performance** (details in `docs/PERFORMANCE.md`)
+- The flow-field cache thrash is fixed. It had kept a core busy and churned about 1 GB per 2 game-minutes at 4,000
+  guests.
+- Automatic quality no longer oscillates or shrinks the guest count.
+- MSAA is applied only to the world target.
+- Vegetation rebuilds only edited chunks and is frustum-culled. Paths are horizon-culled.
+- Uniform-scale instancing, and a dynamic near plane.
+
 ## Balance at a glance (from the automated balance report)
 
 | Resort | Level | Guests | Happiness | Rating | Net per in-game day |

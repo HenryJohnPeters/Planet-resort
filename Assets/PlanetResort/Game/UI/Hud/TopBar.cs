@@ -12,8 +12,13 @@ namespace PlanetResort.Game
         Text moneyText, infinity, trend, face, happy, rating, level, clock, day, speedIcon, speedLabel, guestText;
         Image xpRing, speedBody;
         GameObject coin;
+        RectTransform guestPill;
+        GrowOnlyWidth moneyWidth, moodWidth, guestWidth;
         int lastTrend = -9, lastFace = -9, lastHappy = -9, lastRating = -9, lastLevel = -9, lastClock = -9, lastDay = -9, lastSpeed = -9;
-        float lastXp = -1f;
+        int lastPop = -1;
+        float lastXp = -1f, xpShown, coinCooldown, spendFlash;
+        double lastMoney = double.NaN;
+        bool inDebt;
 
         public void BuildStatus(RectTransform row)
         {
@@ -25,6 +30,7 @@ namespace PlanetResort.Game
             moneyText = UI.Line(m, "0", UITheme.Body, UITheme.White, true);
             trend = HudKit.Ico(m, "trending_flat", 34, HudKit.WhiteSoft);
             money = new HudNumber(moneyText, true);
+            moneyWidth = new GrowOnlyWidth(moneyText);
             hud.SetTarget("money", m);
 
             // Mood
@@ -32,6 +38,7 @@ namespace PlanetResort.Game
             face = HudKit.Ico(h, "sentiment_satisfied", 46, UITheme.Success);
             happy = UI.Line(h, "", UITheme.Small, UITheme.White, true);
             mood = new HudNumber(happy, false, "%");
+            moodWidth = new GrowOnlyWidth(happy);
 
             // Rating + level
             RectTransform r = HudKit.Pill(row, "Rating", () => HudUI.OpenManage("overview"), 6f, 18);
@@ -54,6 +61,8 @@ namespace PlanetResort.Game
             HudKit.Ico(g, "groups", 42, UITheme.Sky);
             guestText = UI.Line(g, "0", UITheme.Small, UITheme.White, true);
             guests = new HudNumber(guestText);
+            guestWidth = new GrowOnlyWidth(guestText);
+            guestPill = g;
 
             ResetCache();
         }
@@ -85,8 +94,9 @@ namespace PlanetResort.Game
         void ResetCache()
         {
             lastTrend = lastFace = lastHappy = lastRating = lastLevel = -9;
-            lastXp = -1f;
+            lastXp = -1f; lastPop = -1; lastMoney = double.NaN; spendFlash = 0f;
             if (Bound) Refresh(true);
+            moneyWidth?.Reset(); moodWidth?.Reset(); guestWidth?.Reset();
         }
 
         protected override void OnBind() { ResetCache(); lastClock = lastDay = lastSpeed = -9; }
@@ -103,9 +113,36 @@ namespace PlanetResort.Game
 
         public override void Frame(float dt)
         {
-            if (money != null) money.Frame(dt);
-            if (guests != null) guests.Frame(dt);
-            if (mood != null) mood.Frame(dt);
+            if (money != null) { money.Frame(dt); moneyWidth.Track(); }
+            if (guests != null) { guests.Frame(dt); guestWidth.Track(); }
+            if (mood != null) { mood.Frame(dt); moodWidth.Track(); }
+            if (coinCooldown > 0f) coinCooldown -= dt;
+
+            // Spending flashes the figure coral for a moment; debt keeps it coral.
+            if (moneyText != null && spendFlash > 0f)
+            {
+                spendFlash = Mathf.Max(0f, spendFlash - dt * 2.5f);
+                moneyText.color = inDebt ? UITheme.Coral : Color.Lerp(UITheme.White, UITheme.Coral, spendFlash);
+            }
+
+            // The level ring fills smoothly instead of ticking five times a second.
+            if (xpRing != null && lastXp >= 0f && xpShown != lastXp)
+            {
+                xpShown = Mathf.Lerp(xpShown, lastXp, 1f - Mathf.Exp(-dt * 6f));
+                if (Mathf.Abs(xpShown - lastXp) < 0.002f) xpShown = lastXp;
+                xpRing.fillAmount = xpShown;
+            }
+        }
+
+        /// <summary>Money went up or down by 'delta' since the last refresh: a coin pop for income, a flash for spending.</summary>
+        void ReactToMoney(double delta, double now)
+        {
+            if (delta > 0.5 && coinCooldown <= 0f && delta >= System.Math.Max(10.0, System.Math.Abs(now) * 0.003))
+            {
+                coinCooldown = 1f;
+                UITween.Pop(coin.transform, 1.35f, 0.3f);
+            }
+            else if (delta <= -1.0 && !(App.Settings != null && App.Settings.ReduceMotion)) spendFlash = 1f;
         }
 
         void Refresh(bool instant)
@@ -119,8 +156,12 @@ namespace PlanetResort.Game
             }
             if (!sandbox)
             {
-                money.Set(sim.Economy.Money, instant);
-                moneyText.color = sim.Economy.Money < 0 ? UITheme.Coral : UITheme.White;
+                double now = sim.Economy.Money;
+                if (!instant && !double.IsNaN(lastMoney) && now != lastMoney) ReactToMoney(now - lastMoney, now);
+                lastMoney = now;
+                money.Set(now, instant);
+                bool debt = now < 0;
+                if (debt != inDebt || instant) { inDebt = debt; if (spendFlash <= 0f) moneyText.color = debt ? UITheme.Coral : UITheme.White; }
                 float rate = sim.Economy.NetRate;
                 int t = rate > 0.05f ? 1 : rate < -0.05f ? -1 : 0;
                 if (t != lastTrend)
@@ -132,11 +173,15 @@ namespace PlanetResort.Game
             }
 
             int pop = sim.Tourists.Population;
+            // A ship unloading is worth a nod.
+            if (!instant && lastPop >= 0 && pop >= lastPop + 5 && guestPill != null) UITween.Pop(guestPill, 1.08f, 0.3f);
+            lastPop = pop;
             guests.Set(pop, instant);
 
             int band = pop > 0 ? HudKit.MoodBand(sim.Tourists.AvgHappy) : 3;
             if (band != lastFace)
             {
+                if (lastFace != -9 && !instant) UITween.Pop(face.transform, 1.35f, 0.32f);
                 lastFace = band;
                 face.SetIcon(HudKit.MoodIcon(pop > 0 ? sim.Tourists.AvgHappy : 60f));
                 face.color = pop > 0 ? HudKit.MoodColor(sim.Tourists.AvgHappy) : HudKit.WhiteSoft;
@@ -165,7 +210,12 @@ namespace PlanetResort.Game
                 if (rose) UITween.Pop(level.transform.parent, 1.5f, 0.5f);
             }
             float xp = sim.Progress.LevelProgress;
-            if (Mathf.Abs(xp - lastXp) > 0.004f) { lastXp = xp; xpRing.fillAmount = xp; }
+            if (Mathf.Abs(xp - lastXp) > 0.004f)
+            {
+                // Snap on a new level (or first sight) so the ring never winds backwards; otherwise Frame eases it.
+                if (instant || lastXp < 0f || xp < lastXp || (App.Settings != null && App.Settings.ReduceMotion)) { xpShown = xp; xpRing.fillAmount = xp; }
+                lastXp = xp;
+            }
 
             RefreshClock();
         }
