@@ -25,6 +25,10 @@ float3 UnityObjectToWorldDir(float3 d) { return normalize(mul((float3x3)unity_Ob
 #define UNITY_VERTEX_OUTPUT_STEREO
 #define UNITY_SETUP_INSTANCE_ID(v)
 #define UNITY_TRANSFER_INSTANCE_ID(v, o)
+#define UNITY_BRANCH [branch]
+#define UNITY_FLATTEN [flatten]
+#define UNITY_UNROLL [unroll]
+#define UNITY_LOOP [loop]
 #define UNITY_INITIALIZE_OUTPUT(type, name) name = (type)0;
 #define UNITY_INSTANCING_BUFFER_START(name)
 #define UNITY_INSTANCING_BUFFER_END(name)

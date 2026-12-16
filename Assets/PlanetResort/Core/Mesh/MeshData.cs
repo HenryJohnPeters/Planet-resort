@@ -32,7 +32,11 @@ namespace PlanetResort.Core
         public void Append(MeshData o, Vector3 offset)
         {
             int b = V.Count;
-            for (int i = 0; i < o.V.Count; i++) { V.Add(o.V[i] + offset); N.Add(o.N[i]); C.Add(o.C[i]); UV.Add(o.UV[i]); }
+            // Bulk copies where nothing changes: merging path chunks appends thousands of vertices at a time.
+            if (offset.x == 0f && offset.y == 0f && offset.z == 0f) V.AddRange(o.V);
+            else for (int i = 0; i < o.V.Count; i++) V.Add(o.V[i] + offset);
+            N.AddRange(o.N); C.AddRange(o.C); UV.AddRange(o.UV);
+            if (T.Capacity < T.Count + o.T.Count) T.Capacity = T.Count + o.T.Count;
             for (int i = 0; i < o.T.Count; i++) T.Add(o.T[i] + b);
         }
 

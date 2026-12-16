@@ -162,6 +162,7 @@ namespace PlanetResort.Game
             if (!Ready) return;
             if (Vegetation != null) Vegetation.Submit(false); // a capture can have another aspect ratio: no frustum test
             if (Living != null) Living.SubmitNow();
+            if (Buildings != null) Buildings.SubmitShadows();
         }
 
         void OnDestroy()

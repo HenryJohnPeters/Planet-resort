@@ -271,7 +271,7 @@ namespace PlanetResort.Tests
             Assert.AreEqual(127, low.mesh.C[0].a, 1);
             Assert.Greater(high.mesh.TriangleCount, low.mesh.TriangleCount);
             Assert.AreEqual(1, low.anims.Count, "animated parts get their own mesh");
-            Assert.AreEqual("spin", low.anims[0].anim);
+            Assert.AreEqual(AnimKind.Spin, low.anims[0].anim, "the data's anim name is parsed at build time");
             MathTests.AssertVec(new Vector3(0f, 1f, 0f), low.anims[0].pivot, 1e-5f, "pivot defaults to the part's base");
             Assert.AreEqual(3f, high.height, 1e-3f, "height includes upgrade parts");
         }

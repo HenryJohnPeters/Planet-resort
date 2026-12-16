@@ -33,6 +33,8 @@ namespace PlanetResort.Game
         MeshRenderer sunRenderer, starRenderer;
         Transform sunTransform, starTransform, skyTransform;
         float contactAlpha = -1f;
+        /// <summary>Opacity of contact shadows this frame: 0 from high orbit, where they are not drawn at all.</summary>
+        public float ContactShadowAlpha => Mathf.Max(0f, contactAlpha);
         Material starMaterial, sunMaterial;
         float oceanDirtyTimer = -1f;
         int oceanTerrainVersion;

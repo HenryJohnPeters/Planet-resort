@@ -65,7 +65,8 @@ namespace PlanetResort.Game
     /// <summary>
     /// One GameObject per placed item, sharing meshes and a single instanced material. Handles the juicy
     /// bits: pop-in bounce when built, puff when removed, moving parts, selection pulse, and switching
-    /// renderers off on the far side of the planet (which frustum culling alone cannot do).
+    /// renderers off on the far side of the planet (which frustum culling alone cannot do). Contact shadows
+    /// are not objects at all: they are queued each frame as two instanced draws (square and round).
     /// </summary>
     public sealed class BuildingViews : MonoBehaviour
     {
@@ -80,7 +81,14 @@ namespace PlanetResort.Game
             public float spawnT = 1f, phase;
             public bool visible = true;
             public int level, variant, theme;
+            // Contact shadow: footprint size in model space (x = 0 for none), and the world matrix at rest scale.
+            public float shadowW, shadowD;
+            public bool shadowRound;
+            public Matrix4x4 rootMatrix, shadowMatrix;
         }
+
+        const float ShadowLift = 0.035f; // above the ground, in model units, so it does not fight the terrain
+        const int BatchMax = 1023;
 
         public ModelCache Models { get; private set; }
 
@@ -93,6 +101,7 @@ namespace PlanetResort.Game
         int selectedUid, hiddenUid;
         float selectPulse;
         bool reduceMotion;
+        readonly Matrix4x4[] boxShadows = new Matrix4x4[BatchMax], roundShadows = new Matrix4x4[BatchMax];
 
         public void Init(ResortSim sim, PlanetView planet, ModelCache models)
         {
@@ -134,7 +143,7 @@ namespace PlanetResort.Game
             for (int i = v.model.childCount - 1; i >= 0; i--) Destroy(v.model.GetChild(i).gameObject);
             ModelCache.Entry e = Models.Get(p.def, p.variant, p.theme, p.level);
             Gfx.NewObject("Static", v.model, e.mesh, Gfx.Lit);
-            AddContactShadow(v.model, p.def);
+            SetContactShadow(v, p.def);
             v.anims = e.anims;
             v.parts = new Transform[e.anims.Length];
             v.partBase = new Vector3[e.anims.Length];
@@ -149,25 +158,31 @@ namespace PlanetResort.Game
 
         /// <summary>
         /// A soft shadow pooled on the ground around the footprint, so buildings and props sit on the planet
-        /// instead of floating over it. It lives under the model transform, so it grows with the placement bounce
+        /// instead of floating over it. It follows the model's scale, so it grows with the placement bounce
         /// and shrinks away on demolition. Tiny props (shells, flowers) skip it.
         /// </summary>
-        static void AddContactShadow(Transform model, BuildingDef def)
+        static void SetContactShadow(View v, BuildingDef def)
         {
             float w = def.w, d = def.IsCircle ? def.w : def.d;
-            if (Mathf.Max(w, d) < 0.35f) return;
+            if (Mathf.Max(w, d) < 0.35f) { v.shadowW = v.shadowD = 0f; return; }
             float margin = Mathf.Clamp(Mathf.Min(w, d) * 0.22f, 0.1f, 0.5f);
-            GameObject go = Gfx.NewObject("Contact Shadow", model, Gfx.GroundQuad, Gfx.ContactShadow(def.IsCircle));
-            Transform t = go.transform;
-            t.localPosition = new Vector3(0f, 0.035f, 0f);
-            t.localScale = new Vector3(w + margin * 2f, 1f, d + margin * 2f);
+            v.shadowW = w + margin * 2f; v.shadowD = d + margin * 2f;
+            v.shadowRound = def.IsCircle;
+            v.shadowMatrix = v.rootMatrix * ShadowLocal(v, Vector3.one);
         }
+
+        static Matrix4x4 ShadowLocal(View v, Vector3 modelScale) =>
+            Matrix4x4.TRS(new Vector3(0f, ShadowLift * modelScale.y, 0f), Quaternion.identity,
+                new Vector3(v.shadowW * modelScale.x, modelScale.y, v.shadowD * modelScale.z));
 
         void Pose(View v)
         {
             Placed p = v.placed;
-            v.root.transform.SetPositionAndRotation(p.dir * (planet.Radius + p.baseHeight), Gfx.SurfaceRotation(p.dir, p.yaw));
-            v.root.transform.localScale = Vector3.one * p.scale;
+            Transform root = v.root.transform;
+            root.SetPositionAndRotation(p.dir * (planet.Radius + p.baseHeight), Gfx.SurfaceRotation(p.dir, p.yaw));
+            root.localScale = Vector3.one * p.scale;
+            v.rootMatrix = root.localToWorldMatrix;
+            v.shadowMatrix = v.rootMatrix * ShadowLocal(v, Vector3.one);
         }
 
         void OnChanged(Placed p)
@@ -203,6 +218,50 @@ namespace PlanetResort.Game
         }
 
         public Transform TransformOf(int uid) => views.TryGetValue(uid, out View v) ? v.root.transform : null;
+
+        void LateUpdate() => SubmitShadows();
+
+        /// <summary>
+        /// Queues this frame's contact shadows: every visible item's shadow in one instanced draw per shape, in
+        /// place of a renderer per building that Unity would cull, sort and (in the transparent queue) often fail
+        /// to batch. Also called before off-screen captures, which render outside the normal frame.
+        /// </summary>
+        public void SubmitShadows()
+        {
+            if (sim == null || planet.ContactShadowAlpha <= 0.002f) return;
+            int boxes = 0, rounds = 0;
+            for (int i = 0; i < list.Count; i++)
+            {
+                View v = list[i];
+                if (v.visible && v.placed.uid != hiddenUid) QueueShadow(v, ref boxes, ref rounds);
+            }
+            for (int i = 0; i < dying.Count; i++) QueueShadow(dying[i], ref boxes, ref rounds);
+            if (boxes > 0) DrawShadows(false, boxes);
+            if (rounds > 0) DrawShadows(true, rounds);
+        }
+
+        void QueueShadow(View v, ref int boxes, ref int rounds)
+        {
+            if (v.shadowW <= 0f) return;
+            Vector3 s = v.model.localScale;
+            Matrix4x4 m = s.x == 1f && s.y == 1f && s.z == 1f ? v.shadowMatrix : v.rootMatrix * ShadowLocal(v, s);
+            if (v.shadowRound)
+            {
+                roundShadows[rounds++] = m;
+                if (rounds == BatchMax) { DrawShadows(true, rounds); rounds = 0; }
+            }
+            else
+            {
+                boxShadows[boxes++] = m;
+                if (boxes == BatchMax) { DrawShadows(false, boxes); boxes = 0; }
+            }
+        }
+
+        void DrawShadows(bool round, int count)
+        {
+            Graphics.DrawMeshInstanced(Gfx.GroundQuad, 0, Gfx.ContactShadow(round), round ? roundShadows : boxShadows, count, null,
+                UnityEngine.Rendering.ShadowCastingMode.Off, false, 0, null, UnityEngine.Rendering.LightProbeUsage.Off);
+        }
 
         static float Bounce(float t)
         {
@@ -261,11 +320,11 @@ namespace PlanetResort.Game
                     Transform tr = v.parts[a];
                     switch (ap.anim)
                     {
-                        case "spin": tr.localRotation = Quaternion.AngleAxis((time * ap.speed + v.phase * 57f) % 360f, ap.axis); break;
-                        case "bob": tr.localPosition = v.partBase[a] + ap.axis * (Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp); break;
-                        case "swing": tr.localRotation = Quaternion.AngleAxis(Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp, ap.axis); break;
-                        case "sway": tr.localRotation = Quaternion.AngleAxis(Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp * 60f, Vector3.forward); break;
-                        case "pulse": { float s = 1f + Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp; tr.localScale = new Vector3(s, s, s); break; }
+                        case AnimKind.Spin: tr.localRotation = Quaternion.AngleAxis((time * ap.speed + v.phase * 57f) % 360f, ap.axis); break;
+                        case AnimKind.Bob: tr.localPosition = v.partBase[a] + ap.axis * (Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp); break;
+                        case AnimKind.Swing: tr.localRotation = Quaternion.AngleAxis(Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp, ap.axis); break;
+                        case AnimKind.Sway: tr.localRotation = Quaternion.AngleAxis(Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp * 60f, Vector3.forward); break;
+                        case AnimKind.Pulse: { float s = 1f + Mathf.Sin(time * ap.speed * 6.283f + v.phase) * ap.amp; tr.localScale = new Vector3(s, s, s); break; }
                     }
                 }
             }

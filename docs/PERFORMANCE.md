@@ -22,7 +22,7 @@ count exceeds the draw budget, and then thinning is by stable hash, not by dista
 
 | Brief item | Implementation |
 | --- | --- |
-| GPU instancing | One instanced material for all buildings, props, vegetation and ships; crowd drawn with `DrawMeshInstanced` in batches of 1,023. |
+| GPU instancing | One instanced material for all buildings, props, vegetation and ships; crowd and contact shadows drawn with `DrawMeshInstanced` in batches of 1,023; paths merged into one mesh per terrain chunk. |
 | Batching | Buildings share meshes per (type, colour scheme, theme, level) from `ModelCache`; identical neighbours batch automatically. |
 | Texture atlases | There are no textures to atlas: colour is per vertex, UI shapes are generated at startup, text is two dynamic fonts. Texture memory is a few megabytes. |
 | Pooling | Particles come from one pooled system (`Effects`); audio voices are pooled; UI world labels are pooled; guests live in fixed arrays with a free list. |
@@ -90,9 +90,9 @@ behaviour; it fails on the old cap.
 | Buildings and props | 29.9k tris | most of the resort |
 | Vegetation | 143k tris if every wild item were drawn | ~20–35k (horizon + new frustum culling + distance thinning) |
 | Guests | 7.8k tris in the sample scene | ≤ 600 / 1,200 animated (tier cap), the rest impostors |
-| Paths | 632 tris, one renderer per edge | far-side edges now skipped |
+| Paths | 632 tris, one merged mesh per terrain chunk | far-side chunks skipped |
 | Sky dome (new) | 1.3k tris, one draw | per-vertex colour; drawn last at the far plane, so only sky pixels shade |
-| Contact shadows (new) | 2 tris per building | one instanced material; small blended quads |
+| Contact shadows (new) | 2 tris per building | two instanced draws in all (square and round); small blended quads |
 
 That comes to roughly 100–150k triangles and 200–300 draw calls at mid zoom, within a mid-range phone's budget. All
 lighting stays per vertex. The new tone curve and distance haze add two `exp` and one `length` per vertex, and the
@@ -111,12 +111,26 @@ new fragment work is limited to the contact-shadow quads.
 - The near clip plane moves out with altitude, which protects depth precision on 16-bit depth buffers.
 - No per-frame allocations remain in the path renderer.
 
-**Still worth doing, in order.**
-1. Merge path meshes per terrain chunk (fewer draw calls on low-end GLES).
-2. Draw contact shadows from one instanced batch instead of a child renderer per building.
-3. Branch the crowd vertex shader past the pose maths for impostors.
-4. Convert `AnimPart.anim` from a string to an enum at load.
-5. Confirm all of the above on devices with the protocol below.
+**Follow-up pass (done).** The four items the assessment listed as still worth doing are in. Counts are from the
+447-item stress resort in the test harness, measured off-device.
+- **Paths are merged per terrain chunk.** `PathViews` keeps each segment's draped ribbon and files it under the
+  chunk its centre lies in. Each chunk is one mesh and one renderer, horizon-culled as a whole. 200 path segments
+  become 5 meshes (60 become 3). An edit re-merges only its chunk. Re-merging the busiest chunk (74 segments, 12k
+  vertices) takes 0.33 ms on the desktop core, so at most one chunk is re-merged per frame while sculpting. Within a
+  chunk, paths draw in style order, so the path on top at a junction no longer flips as the camera moves.
+- **Contact shadows are two instanced draws.** They were a child renderer per building, which Unity had to cull and
+  sort one by one in the transparent queue. With square and round shadows interleaved, it could rarely batch them.
+  `BuildingViews` now queues every visible shadow each frame with `Graphics.DrawMeshInstanced`: one draw for 272
+  square shadows and one for 168 round ones. That is 440 fewer GameObjects. From high orbit, where the shadows fade
+  out, nothing is drawn.
+- **Impostors skip the crowd pose maths.** `Crowd.shader` wraps the animation block in a `UNITY_BRANCH` on the
+  animation id. Impostors and static wildlife come in their own draws, so the branch is uniform across a batch, and
+  the most numerous instances when zoomed out run only the transform and lighting.
+- **Moving parts switch on an enum.** `AnimPart.anim` is an `AnimKind`, parsed once when the model is built, so the
+  per-frame loop no longer compares strings for every spinning or bobbing part.
+
+**Still to do.** Confirm all of the above on devices with the protocol below. There was no device or Unity Editor
+here, so batch counts, SetPass calls and frame times are still unmeasured.
 
 ## Profiling protocol (to be run)
 

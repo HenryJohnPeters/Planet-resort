@@ -3,12 +3,30 @@ using UnityEngine;
 
 namespace PlanetResort.Core
 {
+    /// <summary>How an animated part moves. Parsed once from the data's string when the model is built, so the
+    /// per-frame loop in BuildingViews switches on an int rather than comparing strings.</summary>
+    public enum AnimKind : byte { None, Spin, Bob, Swing, Sway, Pulse }
+
     public sealed class AnimPart
     {
         public MeshData mesh = new MeshData(); // vertices relative to pivot
         public Vector3 pivot, axis = Vector3.up;
-        public string anim;
+        public AnimKind anim;
         public float speed, amp;
+
+        /// <summary>The kind for a data name ("spin", "bob", ...). Unknown or empty names do not move.</summary>
+        public static AnimKind Parse(string name)
+        {
+            switch (name)
+            {
+                case "spin": return AnimKind.Spin;
+                case "bob": return AnimKind.Bob;
+                case "swing": return AnimKind.Swing;
+                case "sway": return AnimKind.Sway;
+                case "pulse": return AnimKind.Pulse;
+                default: return AnimKind.None;
+            }
+        }
     }
 
     public sealed class ModelData
@@ -172,12 +190,13 @@ namespace PlanetResort.Core
                         model.anims.Add(ap);
                         if (key != 0) groups[key] = ap;
                     }
-                    if (!string.IsNullOrEmpty(p.anim) && ap.anim == null)
+                    AnimKind kind = AnimPart.Parse(p.anim);
+                    if (kind != AnimKind.None && ap.anim == AnimKind.None)
                     {
-                        ap.anim = p.anim;
+                        ap.anim = kind;
                         ap.axis = V3(p.ax, Vector3.up).normalized;
-                        ap.speed = p.sp != 0f ? p.sp : (p.anim == "spin" ? 40f : 0.5f);
-                        ap.amp = p.amp != 0f ? p.amp : (p.anim == "swing" ? 18f : 0.15f);
+                        ap.speed = p.sp != 0f ? p.sp : (kind == AnimKind.Spin ? 40f : 0.5f);
+                        ap.amp = p.amp != 0f ? p.amp : (kind == AnimKind.Swing ? 18f : 0.15f);
                     }
                     x.pos = pos - ap.pivot;
                     target = ap.mesh;

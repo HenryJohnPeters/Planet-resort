@@ -154,6 +154,9 @@ Three audits (UI, graphics and performance, gameplay) were run over the written 
 - MSAA is applied only to the world target.
 - Vegetation rebuilds only edited chunks and is frustum-culled. Paths are horizon-culled.
 - Uniform-scale instancing, and a dynamic near plane.
+- Follow-up: paths merge into one mesh per terrain chunk (200 segments become 5 draws). Contact shadows are two
+  instanced draws instead of a renderer per building. Crowd impostors skip the pose maths in the vertex shader.
+  Moving parts switch on an enum instead of a string. None of this has been measured on a device yet.
 
 ## Balance at a glance (from the automated balance report)
 
