@@ -391,13 +391,15 @@ namespace PlanetResort.Core
             if (w.Ports.Count == 0)
                 Active.Add(new Alert { id = "port", title = "No way in", body = "Build a landing pad so ships can bring guests.", icon = "rocket_launch", buildCat = "port", severity = 2 });
             if (sim.Economy.Money < 0)
-                Active.Add(new Alert { id = "debt", title = "In the red", body = "You are spending more than you earn. Check your prices and costs.", icon = "account_balance", manage = "finance", severity = 2 });
+                Active.Add(new Alert { id = "debt", title = "In the red", body = "Running costs are beating your income. Build what guests keep asking for, or sell something you can spare: demolishing refunds part of its price.", icon = "account_balance", manage = "finance", severity = 2 });
             for (int k = 0; k < Need.Count; k++)
             {
                 bool none = w.ByNeed[k].Count == 0 && t.Population > 0;
                 if (t.Missing[k] > 2.5f || (none && t.AvgNeeds[k] < 45f))
                     Active.Add(new Alert { id = "need" + k, title = NeedTitle[k], body = NeedBody[k], icon = NeedIcon[k], buildCat = NeedCat[k], severity = 1 });
             }
+            if (w.Ports.Count > 0 && sim.Ships.LongestWait > 90f && sim.Ships.WaitingTotal >= 6)
+                Active.Add(new Alert { id = "departures", title = "Long wait for a ship home", body = sim.Ships.WaitingTotal + " guests are queueing at the pads to leave. Another landing pad or a bigger spaceport would get them home.", icon = "flight_takeoff", buildCat = "port", severity = 1 });
             if (t.QueuePressure > 4f)
             {
                 Placed worst = null; int q = 0;

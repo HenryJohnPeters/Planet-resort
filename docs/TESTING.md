@@ -10,6 +10,8 @@ dotnet build "-p:DefineConstants=\"UNITY_2021_3_OR_NEWER;UNITY_IOS;PLANETRESORT_
 cd Tools/CoreTests && dotnet test                  # unit, content, construction, navigation and soak tests
 python3 Tools/ShaderCheck/check.py                 # type-check shader HLSL with glslang
 dotnet run --project Tools/AudioCheck              # numeric checks on synthesised audio, writes WAVs
+cd Tools/CoreTests && dotnet test --filter "Name=CarefulBeginner|Name=PriceGouger|Name=Spendthrift|Name=PricingAndStaffingGrid" \
+  --logger "console;verbosity=detailed"            # automated play-test personas (explicit; several minutes)
 ```
 
 The same test sources live in `Assets/PlanetResort/Tests/EditMode` and appear in Unity's Test Runner.

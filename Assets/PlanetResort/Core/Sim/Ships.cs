@@ -73,6 +73,9 @@ namespace PlanetResort.Core
         public float ArrivalRate;
         public int TargetPopulation;
         public int VipQueued;
+        /// <summary>Guests at the pads waiting to fly home, and how long the longest of them has waited (s).</summary>
+        public int WaitingTotal;
+        public float LongestWait;
         /// <summary>Share of beds the resort can currently fill, 0..1.</summary>
         public float Occupancy;
         /// <summary>Guests who would come if there were a bed for every one of them.</summary>
@@ -89,6 +92,23 @@ namespace PlanetResort.Core
         /// packages multiply it. Sandbox planets have no limit.
         /// </summary>
         /// <param name="rating">Average review in stars, or a negative value when there are no reviews yet.</param>
+        /// <summary>Average price multiplier across everything that charges guests (0.7 cheap .. 1.45 premium).</summary>
+        public float PriceLevel = 1f;
+
+        public static float AveragePriceLevel(World w)
+        {
+            float sum = 0f; int n = 0;
+            foreach (Placed p in w.Items) if (p.def.price > 0) { sum += Placed.PriceMultiplier(p.priceTier); n++; }
+            return n == 0 ? 1f : sum / n;
+        }
+
+        /// <summary>
+        /// Word gets around about prices: a cheap resort books up more easily (about twice the interest), a
+        /// premium one about half as easily. Bookings follow beds with diminishing returns, so this decides how
+        /// full the rooms are rather than multiplying income directly.
+        /// </summary>
+        public static float PriceAppeal(float priceLevel) => Mathf.Pow(1f / Mathf.Clamp(priceLevel, 0.5f, 2f), 2f);
+
         public static float DemandFor(int level, float rating, float adBoost, float packageDemand, bool sandbox = false)
         {
             if (sandbox) return 1e9f;
@@ -128,7 +148,9 @@ namespace PlanetResort.Core
             int beds = 0;
             foreach (Placed s in w.Stays) beds += s.Capacity;
             PackageDef pkg = sim.Package;
-            Demand = DemandFor(sim.Progress.Level, sim.Progress.RatingCount == 0 ? -1f : sim.Progress.Rating, sim.AdBoost, pkg != null ? pkg.demand : 1f, sim.Sandbox);
+            PriceLevel = AveragePriceLevel(w);
+            Demand = DemandFor(sim.Progress.Level, sim.Progress.RatingCount == 0 ? -1f : sim.Progress.Rating, sim.AdBoost, pkg != null ? pkg.demand : 1f, sim.Sandbox)
+                * PriceAppeal(PriceLevel);
             TargetPopulation = w.Ports.Count == 0 ? 0 : beds == 0 ? DayTrippers : Mathf.Max(Mathf.Min(beds, DayTrippers), Bookings(beds, Demand));
             Occupancy = beds > 0 ? Mathf.Clamp01(TargetPopulation / (float)beds) : 0f;
             float maxRate = (0.12f + 0.55f * sim.Progress.Rating01) * (1f + sim.AdBoost) * (pkg != null ? pkg.demand : 1f) * (1f + 0.5f * Mathf.Max(0, w.Ports.Count - 1));
@@ -142,8 +164,15 @@ namespace PlanetResort.Core
             {
                 scanTimer = 1f;
                 waiting.Clear();
+                float longest = 0f; int total = 0;
                 for (int i = 0; i < t.HighWater; i++)
-                    if (t.State[i] == TState.Wait && t.Dest[i] >= 0) waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                {
+                    if (t.State[i] != TState.Wait) continue;
+                    total++;
+                    if (t.Timer[i] > longest) longest = t.Timer[i];
+                    if (t.Dest[i] >= 0) waiting[t.Dest[i]] = (waiting.TryGetValue(t.Dest[i], out int c) ? c : 0) + 1;
+                }
+                LongestWait = longest; WaitingTotal = total;
             }
 
             // Dispatch.

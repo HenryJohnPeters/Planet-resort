@@ -54,6 +54,8 @@ namespace PlanetResort.Core
         /// <summary>Recent "I wanted X but there was nowhere to get it" pressure per need; decays over time.</summary>
         public readonly float[] Missing = new float[Need.Count];
         public float QueuePressure, PricePressure;
+        /// <summary>How much a building's cleanliness drops per visit; staff clean it back (see ResortSim).</summary>
+        public const float DirtPerVisit = 0.03f;
         public int Sleeping, Swimming, Walking;
 
         public event Action<int, int> Thought;      // agent, thought index
@@ -387,6 +389,12 @@ namespace PlanetResort.Core
             return l;
         }
 
+        /// <summary>
+        /// True while a guest still has a fair share of their holiday money. Refusals from guests who have simply
+        /// spent up are the end of a good holiday, not evidence that prices are too high.
+        /// </summary>
+        bool HasMoneyLeft(int i) => Cash[i] > (Cash[i] + Spent[i]) * 0.3f;
+
         TraitDef TraitOf(int i) => data.Traits.Length > 0 ? data.Traits[Trait[i]] : null;
         SpeciesDef SpeciesOf(int i) => data.Species.Length > 0 ? data.Species[Species[i]] : null;
 
@@ -413,7 +421,7 @@ namespace PlanetResort.Core
                 if (home != null) { GoTo(i, home); return; }
                 // Free rooms this guest cannot afford are a pricing problem, not a shortage of beds: say so, or the
                 // player is told to build accommodation while their luxury hotel stands half empty.
-                if (tooDear) { Think(i, thPricey); PricePressure += 1f; }
+                if (tooDear) { Think(i, thPricey); if (HasMoneyLeft(i)) PricePressure += 1f; }
                 else Miss(i, Need.Rest);
                 Needs[o + Need.Rest] = Mathf.Max(Needs[o + Need.Rest], 30f); // a rough night on a bench
                 Happy[i] -= 6f;
@@ -439,7 +447,7 @@ namespace PlanetResort.Core
             else if (allTooDear)
             {
                 Think(i, Cash[i] < 15f ? thBroke : thPricey);
-                PricePressure += 1f;
+                if (HasMoneyLeft(i)) PricePressure += 1f;
                 if (Cash[i] < 15f) Stay[i] = Mathf.Min(Stay[i], 30f); // out of money: time to go home
             }
             StartWander(i);
@@ -649,7 +657,7 @@ namespace PlanetResort.Core
             int price = p.Price;
             if (Cash[i] < price)
             {
-                Think(i, thPricey); PricePressure += 1f;
+                Think(i, thPricey); if (HasMoneyLeft(i)) PricePressure += 1f;
                 State[i] = TState.Idle; Anim[i] = TAnim.Idle; Timer[i] = 1f; Dest[i] = -1;
                 return;
             }
@@ -659,7 +667,8 @@ namespace PlanetResort.Core
             if (price > 0) sim.Economy.Earn(price, Ledger.IncomeFor(p.def.cat), p.dir, true);
             p.occupants++;
             State[i] = TState.Use;
-            Timer[i] = p.def.IsStay ? GameClock.DayLength * 0.45f : p.def.visit * rng.Range(0.8f, 1.25f);
+            // Fewer staff means slower service: a skeleton crew serves a third slower, so busy places queue up.
+            Timer[i] = p.def.IsStay ? GameClock.DayLength * 0.45f : p.def.visit * rng.Range(0.8f, 1.25f) / Mathf.Max(0.5f, sim.Staff.ServiceQuality);
             if (p.def.show)
             {
                 Anim[i] = AnimFor(p.def.activity);
@@ -697,6 +706,22 @@ namespace PlanetResort.Core
                 Bonded?.Invoke(i, other, bond);
             }
             p.lastVisitor = i; p.lastVisitorId = Id[i];
+        }
+
+        /// <summary>
+        /// How the bill felt. Bargains please everyone a little; premium prices sting in an ordinary place and are
+        /// shrugged off in a superb one, and wealthy guests notice them less. This is what keeps pricing a real
+        /// choice rather than "always charge the most".
+        /// </summary>
+        float ValueForMoney(int i, Placed p, float quality)
+        {
+            if (p.def.price <= 0) return 0f;
+            if (p.priceTier <= 0) return 1.5f;
+            if (p.priceTier == 1) return 0f;
+            SpeciesDef sp = SpeciesOf(i); TraitDef tr = TraitOf(i);
+            float wealth = (sp != null ? sp.wealth : 1f) * (tr != null ? tr.spend : 1f);
+            float sting = 4.5f * Mathf.Clamp(1.6f - quality, 0.2f, 1f) / Mathf.Max(0.6f, wealth);
+            return -sting;
         }
 
         static byte AnimFor(string activity)
@@ -738,13 +763,13 @@ namespace PlanetResort.Core
                 Needs[o + k] = Mathf.Min(100f, Needs[o + k] + gain);
             }
             float crowd = p.def.capacity > 0 ? (float)p.occupants / p.Capacity : 0f;
-            Happy[i] = Mathf.Clamp(Happy[i] + (q - 1f) * 7f + 1.5f, 0f, 100f);
+            Happy[i] = Mathf.Clamp(Happy[i] + (q - 1f) * 7f + 1.5f + ValueForMoney(i, p, q), 0f, 100f);
             if (q > favScore[i]) { favScore[i] = q; Fav[i] = p.def.index; }
             if (p.cleanliness < 0.35f && rng.Chance(0.5f)) Think(i, thDirty);
             else if (crowd > 0.92f && rng.Chance(0.3f)) Think(i, thCrowded);
             else if (q > 1.35f && k >= 0 && rng.Chance(0.5f)) Think(i, p.def.night && isNight ? thNightFun : thGreat[k]);
             if (p.def.outdoor && sim.Weather.RainAt(p.dir) > 0.4f && rng.Chance(0.5f)) Think(i, thRain);
-            p.cleanliness = Mathf.Max(0f, p.cleanliness - 0.012f);
+            p.cleanliness = Mathf.Max(0f, p.cleanliness - DirtPerVisit);
             if (p.occupants > 0) p.occupants--;
             sim.OnGuestServed(p);
             servedAccum++;

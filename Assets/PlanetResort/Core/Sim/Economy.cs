@@ -255,12 +255,26 @@ namespace PlanetResort.Core
         public float ServiceQuality => Policy == 0 ? 0.75f : Policy == 1 ? 1f : 1.2f;
         public float WagesPerDay => Employed * WagePerStaffDay;
 
+        /// <summary>Guests in the resort right now; the rota is sized to them (set by the simulation).</summary>
+        public int Population;
+
+        /// <summary>Guests one member of staff looks after: 6 when balanced, about 9 on a skeleton crew, 4 at five-star.</summary>
+        public float GuestsPerStaff => 6f / PolicyMultiplier;
+
+        /// <summary>
+        /// Staff management runs itself: the rota follows the crowd, up to the positions the buildings offer.
+        /// A quiet resort pays a small wage bill however much has been built, so building ahead of demand never
+        /// traps a player in debt; the staffing policy sets how many hands each guest gets.
+        /// </summary>
         public void Recount(World w)
         {
             int need = 0;
             foreach (Placed p in w.Items) need += p.def.staff * (1 + (p.level - 1) / 2);
             Required = need;
-            Employed = need == 0 ? 0 : Mathf.Max(1, Mathf.RoundToInt(need * PolicyMultiplier));
+            if (need == 0) { Employed = 0; return; }
+            int positions = Mathf.Max(1, Mathf.RoundToInt(need * PolicyMultiplier));
+            int forCrowd = Mathf.CeilToInt(Population / GuestsPerStaff);
+            Employed = Mathf.Clamp(forCrowd, 1, positions);
         }
 
         /// <summary>Visible staff members for one building under the current policy.</summary>

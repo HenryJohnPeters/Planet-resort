@@ -39,6 +39,8 @@ namespace PlanetResort.Core
         public Vector3 ResortCentre { get; private set; }
         public Vector3 StartSite { get; }
 
+        public const float CleanPerSecond = 0.005f;
+
         public event Action<int> LevelUp;
         public event Action<ObjectiveDef> ObjectiveDone;
         public event Action DayEnded;
@@ -151,7 +153,9 @@ namespace PlanetResort.Core
 
         void TickBuildings(float dt)
         {
-            float clean = 0.02f * Staff.ServiceQuality * Staff.ServiceQuality * dt;
+            // Balanced staffing keeps up with about 10 visits a minute per venue and a skeleton crew with under 6,
+            // so typical venues (6-8 a minute) get grubby on the cheap; generous staffing copes with about 14.
+            float clean = CleanPerSecond * Staff.ServiceQuality * Staff.ServiceQuality * dt;
             for (int i = 0; i < World.Items.Count; i++)
             {
                 Placed p = World.Items[i];
@@ -164,6 +168,8 @@ namespace PlanetResort.Core
 
         void SlowTick()
         {
+            Staff.Population = Tourists.Population;
+            Staff.Recount(World);
             CheckObjectives();
             int pop = Tourists.Population;
             if (lastMilestone < Milestones.Length && pop >= Milestones[lastMilestone])

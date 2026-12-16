@@ -96,13 +96,28 @@ app icon and launch logo.
 
 | Resort | Level | Guests | Happiness | Rating | Net per in-game day |
 | --- | --- | --- | --- | --- | --- |
-| Starter | 2 | 14 | 79 | 3.97 | +869 (a new building pays back in ~1.5 days) |
-| Starter with no food | 2 | 13 | 44 | 1.79 | −440 |
-| Mid-game | 8 | 131 | 82 | 3.96 | +20,530 |
-| Late-game | 16 | 582 | 77 | 4.13 | +112,565 |
+| Starter | 2 | 14 | 79 | 3.87 | +1,745 (a new building pays back within a day) |
+| Starter with no food | 2 | 14 | 45 | 1.81 | +376, and reviews collapse |
+| Mid-game | 8 | 130 | 75 | 3.67 | +20,770 |
+| Late-game | 16 | 580 | 72 | 3.94 | +113,895 |
 
-The scripted player reaches level 5 after about 10 real minutes at 1× speed, level 10 after 35 and level 15
-after 80. These come from simulation, not from people; real play-testing will move them.
+These come from simulation, not from people; real play-testing will move them.
+
+## Automated play-testing
+
+`Tests/EditMode/Playtest.cs` plays the real simulation as different kinds of player for 12 in-game days each
+(careful beginner, tutorial-then-idle, overbuilder, price gouger, spendthrift, ignores everything, chases five
+stars) plus a controlled price-by-staffing grid, and reports anything a tester would flag. Changes it led to:
+
+- **Staffing follows the crowd.** Wages were charged per building, so building cafés ahead of guests could trap a
+  resort in permanent debt. The rota now scales with guests (one per 6 at balanced staffing).
+- **Pricing and staffing are real trade-offs.** Premium prices with a skeleton crew used to win on every count.
+  Now premium prices sting in ordinary venues and thin bookings; a skeleton crew serves more slowly and lets
+  busy venues get grubby. Fair prices with balanced staff earn the most per day.
+- **The prices alert is honest.** It counted guests who had simply spent their holiday money; it now counts only
+  guests who still have money left, so following its advice no longer hurts.
+- **New alert for departure queues**, pointing at building another landing pad.
+- **Debt advice** now explains that demolishing refunds part of the price.
 
 ## What "Open" means in practice
 
