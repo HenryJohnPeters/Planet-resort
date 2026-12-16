@@ -72,21 +72,37 @@ namespace PlanetResort.Core
         public float Pending;
         public float ArrivalRate;
         public int TargetPopulation;
+        public int VipQueued;
         /// <summary>Share of beds the resort can currently fill, 0..1.</summary>
         public float Occupancy;
+        /// <summary>Guests who would come if there were a bed for every one of them.</summary>
+        public float Demand;
+        /// <summary>A few curious day-trippers turn up before the first room is built, so a new planet is not deserted.</summary>
         public const int DayTrippers = 6;
 
+        /// <summary>How many holidaymakers have heard of a resort of this level. Grows with every level-up.</summary>
+        public static float MarketSize(int level) => 14f + 16f * Mathf.Pow(Mathf.Max(1, level), 1.8f);
+
         /// <summary>
-        /// Fraction of beds that sell. An unreviewed resort trades on curiosity; after that about 3.5 stars fills
-        /// 85% and 4.2 stars fills the place. Adverts and high-demand packages make up for a weak reputation.
+        /// Guests who want to visit. An unreviewed resort trades on curiosity; after that one star keeps 40% of
+        /// the market interested, 4.2 stars all of it, and five stars a little more. Adverts and popular
+        /// packages multiply it. Sandbox planets have no limit.
         /// </summary>
         /// <param name="rating">Average review in stars, or a negative value when there are no reviews yet.</param>
-        public static float OccupancyFor(float rating, float adBoost, float packageDemand)
+        public static float DemandFor(int level, float rating, float adBoost, float packageDemand, bool sandbox = false)
         {
+            if (sandbox) return 1e9f;
             float reputation = rating < 0f ? 0.85f : 0.4f + 0.75f * Mathf.Clamp01((rating - 1f) / 4f);
-            return Mathf.Clamp(reputation * (1f + Mathf.Max(0f, adBoost)) * Mathf.Max(0.1f, packageDemand), 0.25f, 1f);
+            return MarketSize(level) * reputation * (1f + Mathf.Max(0f, adBoost)) * Mathf.Max(0.1f, packageDemand);
         }
-        public int VipQueued;
+
+        /// <summary>Beds that sell: nearly all of them while demand dwarfs supply, levelling off at the demand itself.</summary>
+        public static int Bookings(int beds, float demand)
+        {
+            if (beds <= 0 || demand <= 0f) return 0;
+            float x = beds / demand;
+            return Mathf.Min(beds, Mathf.RoundToInt(x < 1e-3f ? beds : demand * (1f - Mathf.Exp(-x))));
+        }
 
         public event Action<Ship> Arriving, Landed, Departing, Gone;
         public event Action<int> VipLanded; // tourist index
@@ -105,14 +121,16 @@ namespace PlanetResort.Core
             World w = sim.World;
             TouristSim t = sim.Tourists;
 
-            // Demand: reputation, advertising and the package on sale decide how many of the beds get booked.
-            // Never more guests than beds (everyone needs somewhere to sleep), apart from a handful of curious
-            // day-trippers who turn up before the first room is built so a new planet is not deserted.
+            // Demand: how many guests want to come is set by how famous the resort is (its level), what the
+            // reviews say, advertising and the package on sale. Bookings then follow the beds on offer with
+            // diminishing returns, so a small resort fills up while an overbuilt one has rooms standing empty
+            // until its reputation catches up. Never more guests than beds: everyone needs somewhere to sleep.
             int beds = 0;
             foreach (Placed s in w.Stays) beds += s.Capacity;
             PackageDef pkg = sim.Package;
-            Occupancy = OccupancyFor(sim.Progress.RatingCount == 0 ? -1f : sim.Progress.Rating, sim.AdBoost, pkg != null ? pkg.demand : 1f);
-            TargetPopulation = w.Ports.Count == 0 ? 0 : beds == 0 ? DayTrippers : Mathf.Max(Mathf.Min(beds, DayTrippers), Mathf.RoundToInt(beds * Occupancy));
+            Demand = DemandFor(sim.Progress.Level, sim.Progress.RatingCount == 0 ? -1f : sim.Progress.Rating, sim.AdBoost, pkg != null ? pkg.demand : 1f, sim.Sandbox);
+            TargetPopulation = w.Ports.Count == 0 ? 0 : beds == 0 ? DayTrippers : Mathf.Max(Mathf.Min(beds, DayTrippers), Bookings(beds, Demand));
+            Occupancy = beds > 0 ? Mathf.Clamp01(TargetPopulation / (float)beds) : 0f;
             float maxRate = (0.12f + 0.55f * sim.Progress.Rating01) * (1f + sim.AdBoost) * (pkg != null ? pkg.demand : 1f) * (1f + 0.5f * Mathf.Max(0, w.Ports.Count - 1));
             float want = TargetPopulation - t.Population - Pending;
             ArrivalRate = Mathf.Clamp(want / 45f, 0f, maxRate);

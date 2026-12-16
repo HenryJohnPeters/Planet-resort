@@ -355,7 +355,7 @@ namespace PlanetResort.Core
         public string buildCat;
         /// <summary>Building to fly the camera to, if any.</summary>
         public int focusUid;
-        /// <summary>"staff", "prices" or "finance" to open the matching management tab.</summary>
+        /// <summary>"staff", "prices", "finance" or "ads" to open the matching management tab.</summary>
         public string manage;
         public int severity;
     }
@@ -414,6 +414,9 @@ namespace PlanetResort.Core
             foreach (Placed p in w.Items) if (!p.def.IsDeco && p.def.capacity > 0) { clean += p.cleanliness; n++; }
             if (n > 0 && clean / n < 0.4f)
                 Active.Add(new Alert { id = "dirty", title = "It is getting grubby", body = "Your staff cannot keep up. Raise the staffing level.", icon = "cleaning_services", manage = "staff", severity = 1 });
+            // Plenty of rooms, not enough bookings: more beds will not help, a bigger name will.
+            if (!sim.Sandbox && w.Ports.Count > 0 && sim.Ships.Occupancy < 0.6f && sim.Ships.TargetPopulation >= 20)
+                Active.Add(new Alert { id = "market", title = "Beds going spare", body = "More rooms than bookings. Level up, earn better reviews or advertise to reach more holidaymakers.", icon = "campaign", manage = "ads", severity = 0 });
             if (t.Population > 10 && t.AvgHappy < 40f)
                 Active.Add(new Alert { id = "unhappy", title = "Unhappy guests", body = "Morale is low. Tap a guest to see what is bothering them.", icon = "sentiment_dissatisfied", severity = 1 });
 

@@ -12,7 +12,7 @@ namespace PlanetResort.Game
     public sealed class WorldLabels : HudPart
     {
         const int MaxPops = 12;
-        const float PopLife = 1.25f, PopGap = 0.22f, SoundGap = 0.7f;
+        const float PopLife = 1.25f, PopGap = 0.3f, SoundGap = 1.5f;
 
         sealed class Pop
         {
@@ -104,6 +104,7 @@ namespace PlanetResort.Game
         void OnEarned(float amount, Vector3 at, bool located)
         {
             if (!located || amount < 1f || !hud.Playing || root == null) return;
+            if (!session.Planet.IsVisible(at, 0f)) return; // money made out of sight never takes a visible spot's turn
             if (popCooldown <= 0f) { Spawn(amount, at); return; }
             // Rate-limited: takings at the same spot are rolled into the next pop, the rest are simply not shown.
             if (!hasPending) { hasPending = true; pendingAmount = amount; pendingAt = at; }
@@ -128,7 +129,12 @@ namespace PlanetResort.Game
             pick.rt.gameObject.SetActive(true);
             pick.rt.SetAsLastSibling();
             pick.group.alpha = 0f;
-            if (soundCooldown <= 0f) { soundCooldown = SoundGap; Audio.Play(Sfx.Coin, 0.22f); }
+            if (soundCooldown <= 0f)
+            {
+                // A quiet chink, quieter still from orbit, and never a constant jingle.
+                soundCooldown = SoundGap;
+                Audio.Play(Sfx.Coin, Mathf.Lerp(0.26f, 0.08f, session.Camera.Zoom01));
+            }
         }
 
         public override void Frame(float dt)

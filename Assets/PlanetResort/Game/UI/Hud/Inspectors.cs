@@ -208,7 +208,7 @@ namespace PlanetResort.Game
                 if (def.capacity > 0)
                 {
                     int next = Mathf.RoundToInt(def.capacity * (1f + 0.5f * p.level));
-                    gain = (def.IsPort ? "Takes bigger ships: " : "Room for ") + p.Capacity + " → " + next;
+                    gain = def.IsPort ? "Takes ships of " + next + " seats (now " + p.Capacity + ")" : "Room for " + next + " guests (now " + p.Capacity + ")";
                 }
                 if (def.price > 0) gain = gain.Length > 0 ? gain + "  ·  prices up a fifth" : "Prices up a fifth";
                 gain = gain.Length > 0 ? gain + "  ·  a grander building" : "A grander building. Guests do notice.";

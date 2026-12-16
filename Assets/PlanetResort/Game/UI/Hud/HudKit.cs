@@ -607,6 +607,9 @@ namespace PlanetResort.Game
 
         public bool Animating => primed && shown != target;
 
+        /// <summary>Forget what is on the label (after something else wrote to it), so the next value repaints.</summary>
+        public void Invalidate() { key = long.MinValue; primed = false; }
+
         public void Set(double value, bool instant = false)
         {
             target = value;

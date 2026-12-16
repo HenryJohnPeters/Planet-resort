@@ -8,7 +8,7 @@ namespace PlanetResort.Game
     /// <summary>The status pills along the top: money, mood, rating + level, guests, clock + speed, and the menu button.</summary>
     public sealed class TopBar : HudPart
     {
-        HudNumber money, guests;
+        HudNumber money, guests, mood;
         Text moneyText, infinity, trend, face, happy, rating, level, clock, day, speedIcon, speedLabel, guestText;
         Image xpRing, speedBody;
         GameObject coin;
@@ -31,6 +31,7 @@ namespace PlanetResort.Game
             RectTransform h = HudKit.Pill(row, "Mood", () => HudUI.OpenManage("overview"), 8f, 18);
             face = HudKit.Ico(h, "sentiment_satisfied", 46, UITheme.Success);
             happy = UI.Line(h, "", UITheme.Small, UITheme.White, true);
+            mood = new HudNumber(happy, false, "%");
 
             // Rating + level
             RectTransform r = HudKit.Pill(row, "Rating", () => HudUI.OpenManage("overview"), 6f, 18);
@@ -104,6 +105,7 @@ namespace PlanetResort.Game
         {
             if (money != null) money.Frame(dt);
             if (guests != null) guests.Frame(dt);
+            if (mood != null) mood.Frame(dt);
         }
 
         void Refresh(bool instant)
@@ -140,10 +142,20 @@ namespace PlanetResort.Game
                 face.color = pop > 0 ? HudKit.MoodColor(sim.Tourists.AvgHappy) : HudKit.WhiteSoft;
             }
             int hp = pop > 0 ? Mathf.RoundToInt(sim.Tourists.AvgHappy) : -1;
-            if (hp != lastHappy) { lastHappy = hp; happy.text = hp < 0 ? "—" : HudKit.Int(hp) + "%"; }
+            if (hp != lastHappy)
+            {
+                if (hp < 0) { happy.text = "—"; mood.Invalidate(); }
+                else mood.Set(hp, instant || lastHappy < 0);
+                lastHappy = hp;
+            }
 
             int r10 = sim.Progress.RatingCount > 0 ? Mathf.RoundToInt(sim.Progress.Rating * 10f) : -1;
-            if (r10 != lastRating) { lastRating = r10; rating.text = r10 < 0 ? "New" : (r10 / 10f).ToString("0.0"); }
+            if (r10 != lastRating)
+            {
+                if (lastRating != -9 && !instant) UITween.Pop(rating.transform, 1.3f, 0.3f);
+                lastRating = r10;
+                rating.text = r10 < 0 ? "New" : (r10 / 10f).ToString("0.0");
+            }
 
             if (sim.Progress.Level != lastLevel)
             {
