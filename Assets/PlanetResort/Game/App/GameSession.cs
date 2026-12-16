@@ -87,6 +87,7 @@ namespace PlanetResort.Game
             Living.transform.SetParent(transform, false);
             Living.Init(this);
 
+            if (App.Compositor != null) App.Compositor.BeforeCapture += SubmitDraws;
             Sim.Flow.StartWorker();
             SecondsAway = secondsAway;
             OfflineEarnings = save != null ? Sim.ApplyOffline(secondsAway) : 0;
@@ -135,8 +136,16 @@ namespace PlanetResort.Game
             return Sim.ResortCentre;
         }
 
+        void SubmitDraws()
+        {
+            if (!Ready) return;
+            if (Vegetation != null) Vegetation.Submit();
+            if (Living != null) Living.SubmitNow();
+        }
+
         void OnDestroy()
         {
+            if (App.Compositor != null) App.Compositor.BeforeCapture -= SubmitDraws;
             if (Sim != null) Sim.Dispose();
             if (Models != null) Models.Clear();
         }

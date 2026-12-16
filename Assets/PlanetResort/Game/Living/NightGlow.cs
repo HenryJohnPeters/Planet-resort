@@ -96,12 +96,16 @@ namespace PlanetResort.Game
                 float night = LivingMath.Smooth01((0.05f - Vector3.Dot(s.dir, sun)) / 0.22f);
                 if (night <= 0.02f) continue;
                 Vector3 centre = s.dir * (R + s.height);
-                float size = (s.radius * 2.6f + 1.1f) * spread;
+                // Up close a halo would fill the screen (and the fill-rate budget): shrink and soften it with
+                // proximity. Near the ground the lit windows do the work; the halos are for the wide shots.
+                float dist = Vector3.Distance(centre, f.CamPos);
+                float size = (s.radius * 2.6f + 1.1f) * spread * Mathf.Clamp(dist / 40f, 0.45f, 1f);
+                size = Mathf.Min(size, dist * 0.35f);
                 if (!f.InFrustum(centre, size)) continue;
 
                 Vector3 rgb = s.party ? LivingMath.Hsv(s.hue + t * 0.035f, 0.68f, 1f) : Warm[(s.uid & 0x7fffffff) % Warm.Length];
                 float shimmer = 0.93f + 0.07f * Mathf.Sin(t * (s.party ? 5f : 1.7f) + s.hue * 40f) * f.Motion;
-                float alpha = night * s.strength * (s.party ? 0.42f : 0.3f) * shimmer;
+                float alpha = night * s.strength * (s.party ? 0.42f : 0.3f) * shimmer * Mathf.Lerp(0.55f, 1f, Mathf.Clamp01((dist - 8f) / 30f));
                 // Pulled toward the camera so the glow washes over the building instead of hiding behind it.
                 Vector3 pos = centre + (f.CamPos - centre).normalized * (s.radius * 0.9f);
                 f.Glow.Add(LivingGfx.Billboard(f, pos, size, size), new Vector4(rgb.x, rgb.y, rgb.z, alpha));

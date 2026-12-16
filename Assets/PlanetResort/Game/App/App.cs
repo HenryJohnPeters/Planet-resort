@@ -316,6 +316,8 @@ namespace PlanetResort.Game
         public RenderTexture Target => target;
         public float Scale => scale;
         public event Action<RenderTexture> TargetChanged;
+        /// <summary>Raised just before an off-screen capture renders; immediate-mode renderers should submit their draws.</summary>
+        public event Action BeforeCapture;
         Camera presentCam;
         WorldPresenter presenter;
 
@@ -339,6 +341,9 @@ namespace PlanetResort.Game
         /// </summary>
         public Texture2D Capture(int width, int height)
         {
+            // Instanced draws (crowd, vegetation, clouds) are queued per frame in LateUpdate; a capture taken
+            // earlier in the frame would miss them, so renderers re-submit on request.
+            BeforeCapture?.Invoke();
             var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.Default, RenderTextureReadWrite.Default, 4);
             RenderTexture prevTarget = cam.targetTexture, prevActive = RenderTexture.active;
             cam.targetTexture = rt; cam.aspect = (float)width / height;

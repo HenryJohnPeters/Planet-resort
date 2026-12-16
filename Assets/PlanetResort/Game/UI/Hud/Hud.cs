@@ -62,7 +62,7 @@ namespace PlanetResort.Game
         RectTransform bottomStack;
         readonly Dictionary<string, RectTransform> targets = new Dictionary<string, RectTransform>();
         readonly Queue<Action> modalQueue = new Queue<Action>();
-        float modalGap, tick, visibility;
+        float modalGap, tick, visibility, textScale = 1f, settingsDirtyAt = -1f;
         bool layoutDirty, enteredPlay;
 
         public static Hud Create(UIRoot root)
@@ -101,7 +101,7 @@ namespace PlanetResort.Game
             BuildChrome();
 
             root.LayoutChanged += MarkLayoutDirty;
-            if (App.Settings != null) App.Settings.Changed += MarkLayoutDirty;
+            if (App.Settings != null) App.Settings.Changed += OnSettingsChanged;
             if (App.Saves != null) App.Saves.Saved += OnSaved;
             App.SessionReady += OnSessionReady;
             App.SessionClosing += OnSessionClosing;
@@ -113,7 +113,7 @@ namespace PlanetResort.Game
         {
             if (Session != null) OnSessionClosing();
             if (Root != null) Root.LayoutChanged -= MarkLayoutDirty;
-            if (App.Settings != null) App.Settings.Changed -= MarkLayoutDirty;
+            if (App.Settings != null) App.Settings.Changed -= OnSettingsChanged;
             if (App.Saves != null) App.Saves.Saved -= OnSaved;
             App.SessionReady -= OnSessionReady;
             App.SessionClosing -= OnSessionClosing;
@@ -124,12 +124,24 @@ namespace PlanetResort.Game
 
         void MarkLayoutDirty() { layoutDirty = true; }
 
+        /// <summary>
+        /// Only handedness and text size change the HUD's layout. Sliders fire continuously while dragged,
+        /// so the rebuild waits until the setting has been left alone for a moment.
+        /// </summary>
+        void OnSettingsChanged()
+        {
+            Settings s = App.Settings;
+            if (s.LeftHanded == LeftHanded && Mathf.Approximately(s.TextScale, textScale)) return;
+            settingsDirtyAt = Time.unscaledTime + 0.3f;
+        }
+
         // ------------------------------------------------------------------ chrome
 
         void BuildChrome()
         {
             Landscape = HudKit.IsLandscape;
             LeftHanded = App.Settings != null && App.Settings.LeftHanded;
+            textScale = App.Settings != null ? App.Settings.TextScale : 1f;
             Area = HudKit.CanvasSize();
             targets.Clear();
             if (chrome != null) HudKit.Kill(chrome);
@@ -191,7 +203,7 @@ namespace PlanetResort.Game
             else
             {
                 float ax = LeftHanded ? 0f : 1f;
-                bottomStack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(LeftHanded ? 12f : -12f, 12f), new Vector2(Mathf.Min(840f, Area.x * 0.48f), 100f));
+                bottomStack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(LeftHanded ? 12f : -12f, 12f), new Vector2(Mathf.Min(900f, Area.x - 24f), 100f));
             }
             bottomStack.Fit(false, true);
             Bottom.BuildFloat(bottomStack);
@@ -357,6 +369,7 @@ namespace PlanetResort.Game
         void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (settingsDirtyAt >= 0f && Time.unscaledTime >= settingsDirtyAt) { settingsDirtyAt = -1f; layoutDirty = true; }
             if (layoutDirty) { layoutDirty = false; Relayout(); }
 
             bool playing = Playing;

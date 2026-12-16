@@ -79,6 +79,13 @@ namespace PlanetResort.Game
                 rebuildDelay += Time.unscaledDeltaTime;
                 if (rebuildDelay > 0.15f) { rebuildDelay = 0f; Rebuild(); }
             }
+            Submit();
+        }
+
+        /// <summary>Queues this frame's instanced draws. Also called before off-screen captures.</summary>
+        public void Submit()
+        {
+            if (sim == null || meshes == null || meshes.Length == 0) return;
 
             float altitude = planet.CameraAltitude;
             // From orbit individual trees are sub-pixel: draw fewer of them.

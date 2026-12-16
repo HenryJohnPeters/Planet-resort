@@ -336,8 +336,21 @@ namespace PlanetResort.Game
             Color tint = UITheme.CategoryColor(def.cat);
             Vector2 mid = new Vector2(0.5f, 0.5f);
 
-            RectTransform card = HudKit.ModalCard(Safe, "Details", CardWidth(Landscape ? 1000f : 960f), UITheme.Pad, UITheme.PadSmall);
-            RectTransform head = UI.HStack(card, "Head", 20f, 0f, TextAnchor.MiddleLeft);
+            // Portrait stacks everything; landscape puts the facts beside the description so the card stays short.
+            RectTransform card = HudKit.ModalCard(Safe, "Details", CardWidth(Landscape ? 1480f : 960f), UITheme.Pad, UITheme.PadSmall);
+            Transform main = card, side = card;
+            if (Landscape)
+            {
+                RectTransform cols = UI.HStack(card, "Columns", UITheme.Pad, 0f, TextAnchor.UpperLeft);
+                RectTransform left = UI.VStack(cols, "Main", UITheme.PadSmall, 0f, TextAnchor.UpperLeft);
+                LayoutElement ll = left.Size(-1f, -1f, 1f);
+                ll.minWidth = 0f; ll.preferredWidth = 0f;
+                RectTransform right = UI.VStack(cols, "Facts", UITheme.PadSmall, 0f, TextAnchor.UpperLeft);
+                right.Size(Mathf.Min(620f, CardWidth(1480f) * 0.44f), -1f);
+                main = left; side = right;
+            }
+
+            RectTransform head = UI.HStack(main, "Head", 20f, 0f, TextAnchor.MiddleLeft);
             Image tile = UI.Image(head, "Tile", UISprites.Rounded(24f), UITheme.WithAlpha(tint, 0.22f));
             tile.Size(200f, 200f);
             Text placeholder = UI.Icon(tile.transform, UITheme.CategoryIcon(def.cat), 96, UITheme.WithAlpha(tint, 0.85f));
@@ -348,23 +361,24 @@ namespace PlanetResort.Game
             raw.raycastTarget = false;
             hud.Thumbs.Request(def, raw, placeholder.gameObject);
 
-            RectTransform col = UI.VStack(head, "Titles", 8f, 0f, TextAnchor.MiddleLeft, false);
+            RectTransform col = UI.VStack(head, "Titles", 8f, 0f, TextAnchor.MiddleLeft);
             LayoutElement cl = col.Size(-1f, -1f, 1f);
             cl.minWidth = 0f; cl.preferredWidth = 0f;
             Text name = UI.Label(col, def.name, UITheme.H3, UITheme.Ink, true);
             name.BestFit(26);
-            name.Size(Mathf.Max(200f, CardWidth(Landscape ? 1000f : 960f) - 2f * UITheme.Pad - 220f), 96f);
-            RectTransform chip = HudKit.HCard(col, "Category", tint, 0f, 8f, 26f);
+            name.Size(-1f, 96f);
+            RectTransform chipRow = UI.HStack(col, "Category row", 0f, 0f, TextAnchor.MiddleLeft);
+            RectTransform chip = HudKit.HCard(chipRow, "Category", tint, 0f, 8f, 26f);
             HudKit.SetPadding(chip, 16, 20, 8, 8);
             HudKit.Ico(chip, UITheme.CategoryIcon(def.cat), 32, UITheme.Ink);
             UI.Line(chip, UITheme.CategoryName(def.cat), UITheme.Tiny, UITheme.Ink, true);
 
-            if (!string.IsNullOrEmpty(def.desc)) HudKit.Para(card, def.desc, UITheme.Small, UITheme.Ink);
+            if (!string.IsNullOrEmpty(def.desc)) HudKit.Para(main, def.desc, UITheme.Small, UITheme.Ink);
 
-            RectTransform stats = HudKit.VCard(card, "Stats", UITheme.Paper, 20f, 2f);
+            RectTransform stats = HudKit.VCard(side, "Stats", UITheme.Paper, 20f, 2f);
             HudKit.StatRow(stats, "payments", "Cost", sim.Sandbox ? "Free" : Economy.Format(def.cost));
             if (def.upkeep > 0) HudKit.StatRow(stats, "receipt_long", "Running costs", Economy.Format(def.upkeep) + " a day");
-            if (def.capacity > 0) HudKit.StatRow(stats, "groups", def.IsPort ? "Ship size it can take" : "Room for", def.capacity + " guests");
+            if (def.capacity > 0) HudKit.StatRow(stats, "groups", def.IsPort ? "Ship size it can take" : "Room for", def.capacity + (def.IsPort ? " seats" : " guests"));
             if (def.price > 0) HudKit.StatRow(stats, "sell", "Price", Economy.Format(def.price) + (def.IsStay ? " a night" : " a visit"));
             if (def.needIndex >= 0) HudKit.StatRow(stats, HudKit.NeedIcon(def.needIndex), "Good for", Need.Labels[def.needIndex]);
             if (def.staff > 0) HudKit.StatRow(stats, "engineering", "Staff", def.staff.ToString());
@@ -376,7 +390,7 @@ namespace PlanetResort.Game
             if (def.night) notes = Join(notes, "Comes alive after dark");
             if (def.outdoor) notes = Join(notes, "Open-air, so quieter in the rain");
             if (def.district > 0f) notes = Join(notes, "Boosts matching-theme buildings nearby");
-            if (notes.Length > 0) HudKit.Para(card, notes, UITheme.Tiny, UITheme.InkSoft);
+            if (notes.Length > 0) HudKit.Para(main, notes, UITheme.Tiny, UITheme.InkSoft);
 
             RectTransform row = UI.HStack(card, "Buttons", 12f, 0f, TextAnchor.MiddleCenter);
             row.Size(-1f, UITheme.Touch);

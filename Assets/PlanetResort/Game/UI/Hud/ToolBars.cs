@@ -231,6 +231,11 @@ namespace PlanetResort.Game
             return t;
         }
 
+        static void Arrange(params Transform[] order)
+        {
+            for (int i = 0; i < order.Length; i++) order[i].SetSiblingIndex(i);
+        }
+
         /// <summary>Puts the confirming control under the dominant thumb.</summary>
         void Mirror(RectTransform row)
         {
@@ -274,13 +279,14 @@ namespace PlanetResort.Game
             snap.ClickSound = Sfx.Toggle;
             UIButton cancel = UI.Button(row, moving ? "Cancel" : "Done", null, ButtonStyle.Dark, () => b.Cancel());
             cancel.ClickSound = null;
-            cancel.Size(190f, -1f);
-            confirm = HudCostButton.Create(row, moving ? "Move here" : "Build", "check", ButtonStyle.Primary, () => b.Confirm());
+            cancel.Size(172f, -1f);
+            confirm = HudCostButton.Create(row, moving ? "Move here" : "Build", null, ButtonStyle.Primary, () => b.Confirm());
             confirm.Button.ClickSound = null; // placing has its own satisfying thunk
             LayoutElement cl = confirm.Button.Size(-1f, -1f, 1f);
             cl.minWidth = 200f;
             confirm.SetCost(moving || sim.Sandbox ? 0 : def.cost);
-            Mirror(row);
+            // The confirming control goes under the dominant thumb; rotate-left always stays left of rotate-right.
+            if (hud.LeftHanded) Arrange(confirm.Button.transform, cancel.transform, snap.transform, left.transform, rightBtn.transform);
 
             hud.SetTarget("place.confirm", (RectTransform)confirm.Button.transform);
             hud.SetTarget("tool.done", (RectTransform)cancel.transform);

@@ -38,10 +38,11 @@ namespace PlanetResort.Game
         }
 
         /// <summary>
-        /// Widest aspect ratio any camera will render this frame's draws at. Culling uses the larger of this
-        /// and the live camera's aspect, so a postcard wider than the screen is still fully populated.
+        /// Widest aspect ratio any camera will render this frame's draws at (0 = just the live camera).
+        /// Culling uses the larger of this and the live camera's aspect, so a capture that is wider than
+        /// the screen is still fully populated. Set it before the frame in which the capture happens.
         /// </summary>
-        public float CaptureAspect = 1f;
+        public float CaptureAspect;
 
         /// <summary>The last scene description sent to the audio mix (also handy for debug overlays).</summary>
         public AudioScene Scene => scene;
@@ -59,6 +60,7 @@ namespace PlanetResort.Game
         Mesh glowQuad;
         bool ready;
         float crowdTime;
+        int submittedFrame = -1;
 
         // Audio scene.
         AudioScene scene;
@@ -139,10 +141,19 @@ namespace PlanetResort.Game
 
         // ------------------------------------------------------------------ frame
 
-        void LateUpdate()
+        void LateUpdate() { SubmitNow(); }
+
+        /// <summary>
+        /// Builds and queues this frame's draws. Normally called from LateUpdate; call it yourself first if
+        /// you are about to render the world camera by hand earlier in the frame (Graphics.DrawMesh-style
+        /// draws only exist for cameras that render after they were queued). Runs at most once per frame.
+        /// </summary>
+        public void SubmitNow()
         {
             if (!ready || sim == null || frame.Planet == null) return;
+            if (submittedFrame == Time.frameCount) return;
             if (frame.Cam == null) { frame.Cam = App.WorldCamera; if (frame.Cam == null) return; }
+            submittedFrame = Time.frameCount;
             UpdateFrame();
 
             BuildController build = session.Build;
@@ -191,7 +202,7 @@ namespace PlanetResort.Game
             f.Focus = f.Camera != null ? f.Camera.Focus : f.CamDir;
             if (f.Focus.sqrMagnitude < 0.25f) f.Focus = f.CamDir;
             f.FocusDaylight = sim.Clock.Daylight(f.Focus);
-            f.BuildPlanes(Mathf.Max(1f, CaptureAspect), 1.12f);
+            f.BuildPlanes(CaptureAspect, 1.12f);
         }
 
         // ------------------------------------------------------------------ audio scene

@@ -53,7 +53,7 @@ namespace PlanetResort.Game
                 // The dominant-hand corner belongs to the bar and toolbars, so toasts take the other one.
                 bool left = App.Settings != null && App.Settings.LeftHanded;
                 float ax = left ? 1f : 0f;
-                float w = Mathf.Clamp(area.x - 900f, 520f, 920f);
+                float w = Mathf.Clamp(area.x - 960f, 520f, 920f);
                 stack.Pin(new Vector2(ax, 0f), new Vector2(ax, 0f), new Vector2(left ? -16f : 16f, 16f), new Vector2(w, 100f));
             }
             stack.Fit(false, true);
@@ -158,7 +158,6 @@ namespace PlanetResort.Game
         const string TipPrefix = "pr.hud.tip.";
         int celebratedLevel;
         bool levelQueued, welcomed, saveWarned;
-        static bool recoveryMentioned;
         float lastSaveWarning = -999f;
 
         protected override void OnBind()
@@ -196,15 +195,7 @@ namespace PlanetResort.Game
                     hud.EnqueueModal(() => { if (hud.Session == s) hud.Welcome.Open(s); });
                 }
             }
-            if (App.Saves != null)
-            {
-                if (App.Saves.LastWriteFailed) SaveFailed();
-                if (!recoveryMentioned && App.Saves.LastLoad == LoadResult.RecoveredFromBackup)
-                {
-                    recoveryMentioned = true;
-                    hud.Toasts.Show("Your last save was damaged, so we restored the one from just before it.", "restore", null, null, false, 7f);
-                }
-            }
+            if (App.Saves != null && App.Saves.LastWriteFailed) SaveFailed();
         }
 
         void OnSimToast(string text) { if (hud.Playing) hud.Toasts.Show(text, "campaign"); }
