@@ -246,6 +246,24 @@ namespace PlanetResort.Tests
                 // ...and what the first levels offer must suit the poorest guest of the starting package.
                 if (b.unlock <= 2) Assert.LessOrEqual(b.price, TouristSim.CashMin * D.Packages[0].wealth * 0.8f * 0.5f, w + ": too dear for a starter building");
                 if (b.district > 0f) Assert.IsNotNull(D.Find(D.Themes, t => t.id == b.districtTheme), w + ": district theme '" + b.districtTheme + "' does not exist");
+                CheckStandingArea(b, w);
+            }
+        }
+
+        /// <summary>Visible guests must always end up on the building, never outside its footprint.</summary>
+        static void CheckStandingArea(BuildingDef b, string w)
+        {
+            if (b.stand != null) Assert.IsTrue(b.stand.Length == 2 || b.stand.Length == 4, w + ": stand is [rIn, rOut] or [cx, cz, hw, hd]");
+            if (b.stand != null && b.stand.Length == 2) Assert.IsTrue(b.stand[0] >= 0f && b.stand[1] > b.stand[0], w + ": stand ring radii");
+            if (b.stand != null && b.stand.Length == 4) Assert.IsTrue(b.stand[2] > 0f && b.stand[3] > 0f, w + ": stand half-sizes");
+            if (b.look != null) Assert.AreEqual(2, b.look.Length, w + ": look is [x, z]");
+            if (!b.show) return;
+            var rng = new Rng((uint)b.index + 1u);
+            for (int k = 0; k < 400; k++)
+            {
+                Vector2 p = b.StandSpot(ref rng);
+                bool inside = b.IsCircle ? p.magnitude <= b.HalfW - 0.1f : Mathf.Abs(p.x) <= b.HalfW - 0.1f && Mathf.Abs(p.y) <= b.HalfD - 0.1f;
+                Assert.IsTrue(inside, w + ": guest spot " + p + " is outside the footprint");
             }
         }
 

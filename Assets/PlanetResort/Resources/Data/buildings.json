@@ -486,7 +486,7 @@
     {
       "id": "lagoon_pool", "name": "Lagoon Pool", "cat": "pool", "icon": "pool", "desc": "Like the sea, but with fewer things that bite.", "cost": 1100,
       "upkeep": 25, "unlock": 1, "shape": "circle", "w": 3.2, "capacity": 14, "visit": 20, "price": 9, "need": "relax", "satisfy": 55, "activity": "swim",
-      "show": true, "outdoor": true, "staff": 1, "appeal": 2,
+      "show": true, "outdoor": true, "staff": 1, "appeal": 2, "stand": [-0.12, 0.12, 0.75, 0.75],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [3.1, 0.09, 3.1], "c": "trim", "n": 18 },
         { "s": "cyl", "p": [-0.12, 0.03, 0.12], "sc": [2.62, 0.1, 2.62], "c": "primary", "n": 16 },
@@ -512,6 +512,7 @@
       "id": "wave_pool", "name": "Tsunami-Lite Wave Pool", "cat": "pool", "icon": "waves",
       "desc": "All the thrill of being swept out to sea, with a lifeguard and a snack bar.", "cost": 4200, "upkeep": 105, "unlock": 5, "w": 4, "d": 3.2,
       "capacity": 26, "visit": 22, "price": 14, "need": "relax", "satisfy": 65, "activity": "swim", "show": true, "outdoor": true, "staff": 2, "appeal": 2,
+      "stand": [0, 0.2, 1.45, 0.85],
       "parts": [
         { "s": "box", "p": [0, 0, 0], "sc": [3.9, 0.09, 3.1], "c": "trim" },
         { "s": "box", "p": [0, 0.03, 0.2], "sc": [3.5, 0.1, 2.3], "c": "primary" },
@@ -545,7 +546,7 @@
       "id": "lazy_river", "name": "Lazy River Lagoon", "cat": "pool", "icon": "kayaking",
       "desc": "Go round and round at no speed whatsoever. Our most popular ride for people who hate rides.", "cost": 15000, "upkeep": 370, "unlock": 10,
       "shape": "circle", "w": 4.8, "capacity": 44, "visit": 26, "price": 26, "need": "relax", "satisfy": 85, "activity": "swim", "show": true, "outdoor": true,
-      "staff": 3, "appeal": 4,
+      "staff": 3, "appeal": 4, "stand": [1.3, 1.9],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [4.7, 0.09, 4.7], "c": "trim", "n": 24 },
         { "s": "cyl", "p": [0, 0.03, 0], "sc": [4.36, 0.1, 4.36], "c": "primary", "n": 22 },
@@ -618,6 +619,7 @@
       "id": "hot_springs", "name": "Bubbling Springs", "cat": "spa", "icon": "spa",
       "desc": "Naturally heated mineral water. The bubbles are natural too. Mostly.", "cost": 5200, "upkeep": 130, "unlock": 6, "shape": "circle", "w": 3,
       "capacity": 16, "visit": 22, "price": 22, "need": "relax", "satisfy": 80, "activity": "relax", "show": true, "outdoor": true, "staff": 1, "appeal": 3,
+      "stand": [0.05, 0.25, 0.75, 0.65],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [2.9, 0.08, 2.9], "c": "stone", "n": 16 },
         { "s": "cyl", "p": [0, 0.05, 0.05], "sc": [2.3, 0.07, 2.3], "c": "#8FE3D9", "n": 14, "e": 0.4 },
@@ -840,7 +842,7 @@
       "id": "beach_bar", "name": "The Tipsy Coconut", "cat": "night", "icon": "local_bar",
       "desc": "Cocktails with tiny umbrellas, and tiny cocktails with enormous umbrellas.", "cost": 950, "upkeep": 26, "unlock": 2, "w": 2.6, "d": 2.4,
       "capacity": 10, "visit": 16, "price": 13, "need": "fun", "satisfy": 55, "activity": "eat", "show": true, "outdoor": true, "night": true, "staff": 1,
-      "appeal": 0.5,
+      "appeal": 0.5, "stand": [0, 0.4, 0.95, 0.55], "look": [0, -0.78],
       "parts": [
         { "s": "box", "p": [0, 0, 0], "sc": [2.5, 0.06, 2.3], "c": "sand" },
         { "s": "box", "p": [0, 0.06, -0.78], "sc": [1.6, 0.42, 0.44], "c": "wood" },
@@ -882,7 +884,7 @@
     {
       "id": "dance_floor", "name": "Disco Asteroid", "cat": "night", "icon": "nightlife", "desc": "Dance like nobody is watching. Everybody is watching.",
       "cost": 3600, "upkeep": 90, "unlock": 5, "shape": "circle", "w": 3.2, "capacity": 22, "visit": 20, "price": 16, "need": "fun", "satisfy": 75,
-      "activity": "dance", "show": true, "outdoor": true, "night": true, "staff": 1, "appeal": 1,
+      "activity": "dance", "show": true, "outdoor": true, "night": true, "staff": 1, "appeal": 1, "stand": [0, 0.25, 0.85, 0.75], "look": [0, -1.2],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [3.1, 0.07, 3.1], "c": "dark", "n": 18 },
         { "s": "torus", "p": [0, 0.03, 0], "sc": [3, 0.08, 3], "c": "accent", "n": 18, "e": 0.8 },
@@ -924,7 +926,7 @@
       "id": "moon_cinema", "name": "Moonbeam Movies", "cat": "night", "icon": "movie",
       "desc": "Classic films under the stars. The stars have complained about the noise.", "cost": 6800, "upkeep": 170, "unlock": 8, "w": 3.6, "d": 3,
       "capacity": 28, "visit": 26, "price": 24, "need": "fun", "satisfy": 85, "activity": "watch", "show": true, "outdoor": true, "night": true, "staff": 2,
-      "appeal": 1,
+      "appeal": 1, "stand": [0, 0.4, 1.3, 0.75], "look": [0, -1.3],
       "parts": [
         { "s": "box", "p": [0, 0, 0], "sc": [3.5, 0.05, 2.9], "c": "sand" },
         { "s": "box", "p": [1.3, 0, -1.3], "sc": [0.12, 0.5, 0.12], "c": "metal" },
@@ -1288,7 +1290,7 @@
       "id": "antigrav_rink", "name": "Anti-Grav Rink", "cat": "future", "icon": "ice_skating",
       "desc": "Ice skating without the ice, the skates or the ground. Falling over still hurts.", "cost": 30000, "upkeep": 750, "unlock": 16,
       "shape": "circle", "w": 4.2, "capacity": 46, "visit": 22, "price": 70, "need": "fun", "satisfy": 100, "activity": "dance", "show": true, "staff": 3,
-      "appeal": 3,
+      "appeal": 3, "stand": [0.4, 1.6],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [4.1, 0.08, 4.1], "c": "dark", "n": 20 },
         { "s": "cyl", "p": [0, 0.05, 0], "sc": [3.6, 0.045, 3.6], "c": "#C8F1FF", "n": 20, "e": 0.5 },
@@ -1324,6 +1326,7 @@
       "id": "tourist_statue", "name": "The Unknown Tourist", "cat": "landmark", "icon": "emoji_events",
       "desc": "He came, he saw, he asked where the toilets were. A hero to us all.", "cost": 9000, "upkeep": 200, "unlock": 8, "w": 3.2, "d": 3.4,
       "capacity": 30, "visit": 12, "price": 8, "need": "fun", "satisfy": 70, "activity": "watch", "show": true, "outdoor": true, "staff": 1, "appeal": 6,
+      "stand": [0, 0.6, 1.1, 0.65], "look": [0, -1],
       "parts": [
         { "s": "box", "p": [0, 0, 0], "sc": [3.1, 0.07, 3.3], "c": "stone" },
         { "s": "cyl", "p": [0, 0.07, 0.3], "sc": [1.7, 0.012, 1.7], "c": "trim", "n": 14 },
@@ -1365,7 +1368,7 @@
       "id": "grand_orrery", "name": "The Grand Orrery", "cat": "landmark", "icon": "public",
       "desc": "A hovering model of the planet, on the planet. Philosophers find it troubling. Everyone else takes a selfie.", "cost": 40000, "upkeep": 900,
       "unlock": 18, "shape": "circle", "w": 5.6, "capacity": 60, "visit": 14, "price": 14, "need": "fun", "satisfy": 100, "activity": "watch", "show": true,
-      "outdoor": true, "staff": 2, "appeal": 12,
+      "outdoor": true, "staff": 2, "appeal": 12, "stand": [1, 1.95], "look": [0, 0],
       "parts": [
         { "s": "cyl", "p": [0, 0, 0], "sc": [5.5, 0.07, 5.5], "c": "stone", "n": 20 },
         { "s": "cyl", "p": [0, 0.07, 0], "sc": [4, 0.012, 4], "c": "trim", "n": 16 },

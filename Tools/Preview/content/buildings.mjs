@@ -325,7 +325,7 @@ B('cloud_nine', 'Cloud Nine Dining', 'food', 'dinner_dining', 'A revolving resta
 
 // =============================================================================================== POOLS
 B('lagoon_pool', 'Lagoon Pool', 'pool', 'pool', 'Like the sea, but with fewer things that bite.',
-  { cost: 1100, upkeep: 25, unlock: 1, shape: 'circle', w: 3.2, capacity: 14, visit: 20, price: 9, need: 'relax', satisfy: 55, activity: 'swim', show: true, outdoor: true, staff: 1, appeal: 2 },
+  { cost: 1100, upkeep: 25, unlock: 1, shape: 'circle', w: 3.2, capacity: 14, visit: 20, price: 9, need: 'relax', satisfy: 55, activity: 'swim', show: true, outdoor: true, staff: 1, appeal: 2, stand: [-0.12, 0.12, 0.75, 0.75] },
   cyl(0, 0, 0, 3.1, 0.09, 3.1, 'trim', { n: 18 }),
   cyl(-0.12, 0.03, 0.12, 2.62, 0.1, 2.62, 'primary', { n: 16 }),
   cyl(-0.12, 0.06, 0.12, 2.36, 0.08, 2.36, 'water', { n: 16, e: 0.35 }),
@@ -344,7 +344,7 @@ B('lagoon_pool', 'Lagoon Pool', 'pool', 'pool', 'Like the sea, but with fewer th
 );
 
 B('wave_pool', 'Tsunami-Lite Wave Pool', 'pool', 'waves', 'All the thrill of being swept out to sea, with a lifeguard and a snack bar.',
-  { cost: 4200, upkeep: 105, unlock: 5, w: 4.0, d: 3.2, capacity: 26, visit: 22, price: 14, need: 'relax', satisfy: 65, activity: 'swim', show: true, outdoor: true, staff: 2, appeal: 2 },
+  { cost: 4200, upkeep: 105, unlock: 5, w: 4.0, d: 3.2, capacity: 26, visit: 22, price: 14, need: 'relax', satisfy: 65, activity: 'swim', show: true, outdoor: true, staff: 2, appeal: 2, stand: [0, 0.2, 1.45, 0.85] },
   box(0, 0, 0, 3.9, 0.09, 3.1, 'trim'),
   box(0, 0.03, 0.2, 3.5, 0.1, 2.3, 'primary'),
   box(0, 0.06, 0.2, 3.26, 0.08, 2.06, 'water', { e: 0.35 }),
@@ -366,7 +366,7 @@ B('wave_pool', 'Tsunami-Lite Wave Pool', 'pool', 'waves', 'All the thrill of bei
 );
 
 B('lazy_river', 'Lazy River Lagoon', 'pool', 'kayaking', 'Go round and round at no speed whatsoever. Our most popular ride for people who hate rides.',
-  { cost: 15000, upkeep: 370, unlock: 10, shape: 'circle', w: 4.8, capacity: 44, visit: 26, price: 26, need: 'relax', satisfy: 85, activity: 'swim', show: true, outdoor: true, staff: 3, appeal: 4 },
+  { cost: 15000, upkeep: 370, unlock: 10, shape: 'circle', w: 4.8, capacity: 44, visit: 26, price: 26, need: 'relax', satisfy: 85, activity: 'swim', show: true, outdoor: true, staff: 3, appeal: 4, stand: [1.3, 1.9] },
   cyl(0, 0, 0, 4.7, 0.09, 4.7, 'trim', { n: 24 }),
   cyl(0, 0.03, 0, 4.36, 0.1, 4.36, 'primary', { n: 22 }),
   cyl(0, 0.06, 0, 4.1, 0.08, 4.1, 'water', { n: 22, e: 0.35 }),
@@ -406,7 +406,7 @@ B('sauna_barrel', 'The Sweat Lodge', 'spa', 'hot_tub', 'A big barrel you sit in 
 );
 
 B('hot_springs', 'Bubbling Springs', 'spa', 'spa', 'Naturally heated mineral water. The bubbles are natural too. Mostly.',
-  { cost: 5200, upkeep: 130, unlock: 6, shape: 'circle', w: 3.0, capacity: 16, visit: 22, price: 22, need: 'relax', satisfy: 80, activity: 'relax', show: true, outdoor: true, staff: 1, appeal: 3 },
+  { cost: 5200, upkeep: 130, unlock: 6, shape: 'circle', w: 3.0, capacity: 16, visit: 22, price: 22, need: 'relax', satisfy: 80, activity: 'relax', show: true, outdoor: true, staff: 1, appeal: 3, stand: [0.05, 0.25, 0.75, 0.65] },
   cyl(0, 0, 0, 2.9, 0.08, 2.9, 'stone', { n: 16 }),
   cyl(0, 0.05, 0.05, 2.3, 0.07, 2.3, '#8FE3D9', { n: 14, e: 0.4 }),
   ring(9, 1.2, (x, z, a, i) => sphere(x, -0.06, z + 0.05, 0.36 + (i % 3) * 0.1, 0.3 + (i % 2) * 0.12, 0.4, i % 2 ? '#9C9690' : '#8A847E', { n: 5, r: [0, a, 0] }), 38),
@@ -534,7 +534,7 @@ B('galleria', 'Galactic Galleria', 'shop', 'local_mall', 'Three hundred shops un
 // =============================================================================================== NIGHTLIFE
 const torch = (x, y, z, h = 0.6) => [cyl(x, y, z, 0.05, h, 0.05, 'wood', { n: 5 }), cone(x, y + h, z, 0.13, 0.2, 0.13, 'orange', { n: 5, e: 1, anim: 'pulse', sp: 2, amp: 0.2 })];
 B('beach_bar', 'The Tipsy Coconut', 'night', 'local_bar', 'Cocktails with tiny umbrellas, and tiny cocktails with enormous umbrellas.',
-  { cost: 950, upkeep: 26, unlock: 2, w: 2.6, d: 2.4, capacity: 10, visit: 16, price: 13, need: 'fun', satisfy: 55, activity: 'eat', show: true, outdoor: true, night: true, staff: 1, appeal: 0.5 },
+  { cost: 950, upkeep: 26, unlock: 2, w: 2.6, d: 2.4, capacity: 10, visit: 16, price: 13, need: 'fun', satisfy: 55, activity: 'eat', show: true, outdoor: true, night: true, staff: 1, appeal: 0.5, stand: [0, 0.4, 0.95, 0.55], look: [0, -0.78] },
   box(0, 0, 0, 2.5, 0.06, 2.3, 'sand'),
   box(0, 0.06, -0.78, 1.6, 0.42, 0.44, 'wood'), box(0, 0.48, -0.78, 1.74, 0.05, 0.56, 'trim'),
   mirror(cyl(0.78, 0.06, -0.56, 0.07, 0.95, 0.07, 'wood', { n: 5 }), cyl(0.78, 0.06, -1.0, 0.07, 0.95, 0.07, 'wood', { n: 5 })),
@@ -554,7 +554,7 @@ B('beach_bar', 'The Tipsy Coconut', 'night', 'local_bar', 'Cocktails with tiny u
 );
 
 B('dance_floor', 'Disco Asteroid', 'night', 'nightlife', 'Dance like nobody is watching. Everybody is watching.',
-  { cost: 3600, upkeep: 90, unlock: 5, shape: 'circle', w: 3.2, capacity: 22, visit: 20, price: 16, need: 'fun', satisfy: 75, activity: 'dance', show: true, outdoor: true, night: true, staff: 1, appeal: 1 },
+  { cost: 3600, upkeep: 90, unlock: 5, shape: 'circle', w: 3.2, capacity: 22, visit: 20, price: 16, need: 'fun', satisfy: 75, activity: 'dance', show: true, outdoor: true, night: true, staff: 1, appeal: 1, stand: [0, 0.25, 0.85, 0.75], look: [0, -1.2] },
   cyl(0, 0, 0, 3.1, 0.07, 3.1, 'dark', { n: 18 }),
   torus(0, 0.03, 0, 3.0, 0.08, 3.0, 'accent', { n: 18, e: 0.8 }),
   [-1, 0, 1].map(i => [-1, 0, 1].map(j => box(i * 0.56, 0.07, j * 0.56 + 0.1, 0.52, 0.02, 0.52, ['pink', 'teal', 'yellow', 'purple'][(i + 1 + (j + 1) * 3) % 4], { e: 0.9 }))),
@@ -572,7 +572,7 @@ B('dance_floor', 'Disco Asteroid', 'night', 'nightlife', 'Dance like nobody is w
 );
 
 B('moon_cinema', 'Moonbeam Movies', 'night', 'movie', 'Classic films under the stars. The stars have complained about the noise.',
-  { cost: 6800, upkeep: 170, unlock: 8, w: 3.6, d: 3.0, capacity: 28, visit: 26, price: 24, need: 'fun', satisfy: 85, activity: 'watch', show: true, outdoor: true, night: true, staff: 2, appeal: 1 },
+  { cost: 6800, upkeep: 170, unlock: 8, w: 3.6, d: 3.0, capacity: 28, visit: 26, price: 24, need: 'fun', satisfy: 85, activity: 'watch', show: true, outdoor: true, night: true, staff: 2, appeal: 1, stand: [0, 0.4, 1.3, 0.75], look: [0, -1.3] },
   box(0, 0, 0, 3.5, 0.05, 2.9, 'sand'),
   // screen
   mirror(box(1.3, 0, -1.3, 0.12, 0.5, 0.12, 'metal')),
@@ -791,7 +791,7 @@ B('teleporter', 'Teleporter Tours', 'future', 'blur_circular', 'See the whole pl
 );
 
 B('antigrav_rink', 'Anti-Grav Rink', 'future', 'ice_skating', 'Ice skating without the ice, the skates or the ground. Falling over still hurts.',
-  { cost: 30000, upkeep: 750, unlock: 16, shape: 'circle', w: 4.2, capacity: 46, visit: 22, price: 70, need: 'fun', satisfy: 100, activity: 'dance', show: true, staff: 3, appeal: 3 },
+  { cost: 30000, upkeep: 750, unlock: 16, shape: 'circle', w: 4.2, capacity: 46, visit: 22, price: 70, need: 'fun', satisfy: 100, activity: 'dance', show: true, staff: 3, appeal: 3, stand: [0.4, 1.6] },
   cyl(0, 0, 0, 4.1, 0.08, 4.1, 'dark', { n: 20 }),
   cyl(0, 0.05, 0, 3.6, 0.045, 3.6, '#C8F1FF', { n: 20, e: 0.5 }),
   torus(0, 0.03, 0, 3.86, 0.14, 3.86, 'secondary', { n: 20, e: 0.4 }),
@@ -811,7 +811,7 @@ B('antigrav_rink', 'Anti-Grav Rink', 'future', 'ice_skating', 'Ice skating witho
 {
   const GOLD = '#EDBE4F', GOLD2 = '#D49F33';
   B('tourist_statue', 'The Unknown Tourist', 'landmark', 'emoji_events', 'He came, he saw, he asked where the toilets were. A hero to us all.',
-    { cost: 9000, upkeep: 200, unlock: 8, w: 3.2, d: 3.4, capacity: 30, visit: 12, price: 8, need: 'fun', satisfy: 70, activity: 'watch', show: true, outdoor: true, staff: 1, appeal: 6 },
+    { cost: 9000, upkeep: 200, unlock: 8, w: 3.2, d: 3.4, capacity: 30, visit: 12, price: 8, need: 'fun', satisfy: 70, activity: 'watch', show: true, outdoor: true, staff: 1, appeal: 6, stand: [0, 0.6, 1.1, 0.65], look: [0, -1] },
     box(0, 0, 0, 3.1, 0.07, 3.3, 'stone'),
     cyl(0, 0.07, 0.3, 1.7, 0.012, 1.7, 'trim', { n: 14 }), cyl(0, 0.08, 0.3, 1.3, 0.012, 1.3, 'accent', { n: 14 }),
     cyl(0, 0.07, -1.0, 1.2, 0.5, 1.2, 'trim', { n: 8, taper: 0.12 }), box(0, 0.2, -0.44, 0.5, 0.2, 0.04, 'accent', { e: 0.5 }),
@@ -835,7 +835,7 @@ B('antigrav_rink', 'Anti-Grav Rink', 'future', 'ice_skating', 'Ice skating witho
 }
 
 B('grand_orrery', 'The Grand Orrery', 'landmark', 'public', 'A hovering model of the planet, on the planet. Philosophers find it troubling. Everyone else takes a selfie.',
-  { cost: 40000, upkeep: 900, unlock: 18, shape: 'circle', w: 5.6, capacity: 60, visit: 14, price: 14, need: 'fun', satisfy: 100, activity: 'watch', show: true, outdoor: true, staff: 2, appeal: 12 },
+  { cost: 40000, upkeep: 900, unlock: 18, shape: 'circle', w: 5.6, capacity: 60, visit: 14, price: 14, need: 'fun', satisfy: 100, activity: 'watch', show: true, outdoor: true, staff: 2, appeal: 12, stand: [1.0, 1.95], look: [0, 0] },
   cyl(0, 0, 0, 5.5, 0.07, 5.5, 'stone', { n: 20 }),
   cyl(0, 0.07, 0, 4.0, 0.012, 4.0, 'trim', { n: 16 }), cyl(0, 0.08, 0, 3.0, 0.012, 3.0, 'secondary', { n: 14 }),
   cyl(0, 0.09, 0, 1.2, 0.012, 1.2, 'accent', { n: 12, e: 0.8 }),

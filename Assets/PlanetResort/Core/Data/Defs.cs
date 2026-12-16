@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace PlanetResort.Core
 {
@@ -87,6 +88,14 @@ namespace PlanetResort.Core
         /// <summary>District totem: radius (units) in which matching-theme buildings gain appeal.</summary>
         public float district;
         public string districtTheme;
+        /// <summary>
+        /// Where visible guests (<see cref="show"/>) stand, in local units: a rectangle [centreX, centreZ,
+        /// halfWidth, halfDepth] or a ring [innerRadius, outerRadius] about the centre. Keeps them out of the
+        /// bar counter, the screen and the statue. Omitted: most of the footprint (a ring for circles).
+        /// </summary>
+        public float[] stand;
+        /// <summary>Local [x, z] point guests face while here (the screen, the DJ); omitted = any direction.</summary>
+        public float[] look;
         public PartDef[] parts;
 
         [NonSerialized] public int index;
@@ -100,6 +109,24 @@ namespace PlanetResort.Core
         public float HalfW => w * 0.5f;
         public float HalfD => IsCircle ? w * 0.5f : d * 0.5f;
         public float BoundRadius => IsCircle ? w * 0.5f : (float)Math.Sqrt(w * w + d * d) * 0.5f;
+
+        /// <summary>A random standing spot for a visible guest, in local (x right, y forward) units.</summary>
+        public Vector2 StandSpot(ref Rng rng)
+        {
+            float[] a = stand;
+            if (a != null && a.Length >= 4)
+                return new Vector2(a[0] + rng.Range(-1f, 1f) * a[2], a[1] + rng.Range(-1f, 1f) * a[3]);
+            if (IsCircle || (a != null && a.Length >= 2))
+            {
+                float inner = a != null && a.Length >= 2 ? a[0] : HalfW * 0.25f;
+                float outer = a != null && a.Length >= 2 ? a[1] : HalfW * 0.75f;
+                // Uniform over the ring's area, not bunched at the middle.
+                float r = (float)Math.Sqrt(rng.Range(inner * inner, outer * outer));
+                float ang = rng.Range(0f, (float)Math.PI * 2f);
+                return new Vector2((float)Math.Cos(ang) * r, (float)Math.Sin(ang) * r);
+            }
+            return new Vector2(rng.Range(-0.7f, 0.7f) * HalfW, rng.Range(-0.7f, 0.7f) * HalfD);
+        }
     }
 
     /// <summary>A colour scheme a player can apply to any tintable building.</summary>

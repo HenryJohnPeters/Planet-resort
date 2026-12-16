@@ -663,9 +663,16 @@ namespace PlanetResort.Core
             if (p.def.show)
             {
                 Anim[i] = AnimFor(p.def.activity);
-                Vector3 spot = SphereMath.Offset(p.dir, p.yaw, rng.Range(-0.7f, 0.7f) * p.def.HalfW, rng.Range(-0.7f, 0.7f) * p.def.HalfD, world.Radius);
+                Vector2 local = p.def.StandSpot(ref rng);
+                Vector3 spot = SphereMath.Offset(p.dir, p.yaw, local.x, local.y, world.Radius);
                 Pos[i] = spot; Target[i] = spot;
-                Heading[i] = SphereMath.Forward(spot, rng.Range(0f, Mathf.PI * 2f));
+                float[] look = p.def.look;
+                if (look != null && look.Length >= 2)
+                {
+                    Vector3 at = SphereMath.Offset(p.dir, p.yaw, look[0], look[1], world.Radius);
+                    Heading[i] = SphereMath.Heading(spot, at);
+                }
+                else Heading[i] = SphereMath.Forward(spot, rng.Range(0f, Mathf.PI * 2f));
             }
             else Anim[i] = TAnim.Hidden;
 
