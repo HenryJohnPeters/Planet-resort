@@ -211,7 +211,11 @@ namespace PlanetResort.Game
         {
             LivingFrame f = frame;
             float night = Mathf.Clamp01(Mathf.InverseLerp(0.2f, -0.2f, f.FocusDaylight));
-            float rain = sim.Weather.RainAt(f.Focus);
+            // Only rain patters: snow falls silent and a dust storm is all wind. Breezy climates blow harder all the time.
+            Weather w = sim.Weather;
+            float front = w.RainAt(f.Focus);
+            float rain = w.Kind == Precip.Rain ? front : 0f;
+            float gust = (w.Kind == Precip.Dust ? 0.75f : w.Kind == Precip.Snow ? 0.35f : 0.15f) * front + 0.12f * Mathf.Max(0f, w.Wind - 1f);
 
             // The slower measurements are refreshed a few times a second and eased in between.
             if ((f.FrameIndex & 7) == 0)
@@ -225,7 +229,7 @@ namespace PlanetResort.Game
             scene.crowd01 = crowd.DensityNearFocus;
             scene.ocean01 = ocean01;
             scene.rain01 = rain;
-            scene.wind01 = Mathf.Clamp01(Mathf.InverseLerp(15f, 140f, f.Altitude) * 0.85f + rain * 0.15f);
+            scene.wind01 = Mathf.Clamp01(Mathf.InverseLerp(15f, 140f, f.Altitude) * 0.85f + gust);
             scene.nightlife01 = nightlife01;
             scene.building = building;
             scene.paused = f.Paused;

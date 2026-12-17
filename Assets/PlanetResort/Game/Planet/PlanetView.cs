@@ -24,6 +24,13 @@ namespace PlanetResort.Game
         public Camera Cam => cam;
         /// <summary>Wind direction and strength used by vegetation, flags and weather.</summary>
         public Vector4 Wind = new Vector4(0.7f, 0f, 0.7f, 1f);
+        /// <summary>
+        /// Weather mood around the camera, written each frame by WeatherFx: how overcast it is (0..1), the light of a
+        /// lightning strike (0..1), and a haze colour whose alpha says how much it tints the air (dust, snow, drizzle).
+        /// All zero leaves the planet's own palette exactly as it is.
+        /// </summary>
+        [System.NonSerialized] public float WeatherGloom, WeatherFlash;
+        [System.NonSerialized] public Color WeatherHaze = Color.clear;
 
         readonly MeshData scratch = new MeshData();
         Mesh[] chunkMeshes;
@@ -38,7 +45,8 @@ namespace PlanetResort.Game
         Material starMaterial, sunMaterial;
         float oceanDirtyTimer = -1f;
         int oceanTerrainVersion;
-        Color skyDay, skyNight, atmosphere;
+        Color skyDay, skyNight, atmosphere, sunBase, ambientDayBase, ambientNightBase;
+        float moodGloom = -1f, moodFlash = -1f, moodHaze = -1f;
         Camera cam;
 
         const float ChunkAngularRadius = 0.40f;
@@ -84,9 +92,11 @@ namespace PlanetResort.Game
             skyDay = Gfx.ToColor(def.skyDay, new Color(0.43f, 0.76f, 0.96f));
             skyNight = Gfx.ToColor(def.skyNight, new Color(0.04f, 0.06f, 0.19f));
             atmosphere = Gfx.ToColor(def.atmosphere, new Color(0.56f, 0.83f, 1f));
-            Shader.SetGlobalColor(Gfx.SunColor, Gfx.ToColor(def.sun, new Color(1f, 0.95f, 0.8f)) * 1.02f);
-            Shader.SetGlobalColor(Gfx.AmbientDay, Color.Lerp(skyDay, Color.white, 0.55f) * 0.46f);
-            Shader.SetGlobalColor(Gfx.AmbientNight, Color.Lerp(skyNight, new Color(0.35f, 0.42f, 0.75f), 0.55f) * 0.62f);
+            sunBase = Gfx.ToColor(def.sun, new Color(1f, 0.95f, 0.8f)) * 1.02f;
+            ambientDayBase = Color.Lerp(skyDay, Color.white, 0.55f) * 0.46f;
+            ambientNightBase = Color.Lerp(skyNight, new Color(0.35f, 0.42f, 0.75f), 0.55f) * 0.62f;
+            moodGloom = moodFlash = moodHaze = -1f;
+            ApplyLight(0f, 0f, Color.clear);
             Shader.SetGlobalColor(Gfx.WaterShallow, Gfx.ToColor(def.water, new Color(0.25f, 0.76f, 0.88f)));
             Shader.SetGlobalColor(Gfx.WaterDeep, Gfx.ToColor(def.waterDeep, new Color(0.12f, 0.44f, 0.71f)));
             Shader.SetGlobalColor(Gfx.Foam, Gfx.ToColor(def.foam, Color.white));
@@ -175,6 +185,16 @@ namespace PlanetResort.Game
             float low = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(10f, 60f, altitude));
             float day = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-0.2f, 0.25f, Vector3.Dot(CameraDir, SunDir)));
             Color sky = Color.Lerp(skyNight * 0.35f, Color.Lerp(skyNight, skyDay, day), low * 0.9f);
+            float gloom = Mathf.Clamp01(WeatherGloom), flash = Mathf.Clamp01(WeatherFlash), hazeAmt = Mathf.Clamp01(WeatherHaze.a);
+            if (gloom > 0f || flash > 0f || hazeAmt > 0f)
+            {
+                // Under a storm the backdrop greys over; dust and snow tint it; a strike lights it up for a moment.
+                sky = Color.Lerp(sky, Grey(sky) * 0.8f, 0.6f * gloom * low);
+                sky = Color.Lerp(sky, WeatherHaze * Mathf.Lerp(0.25f, 0.9f, day), 0.55f * hazeAmt * low);
+                sky += new Color(0.55f, 0.6f, 0.75f) * (flash * low * 0.5f);
+                sky.a = 1f;
+            }
+            ApplyLight(gloom, flash, WeatherHaze);
             cam.backgroundColor = sky;
             Shader.SetGlobalColor(Gfx.Sky, new Color(sky.r, sky.g, sky.b, low));
             if (skyTransform != null) skyTransform.position = cp;
@@ -188,7 +208,8 @@ namespace PlanetResort.Game
                 Gfx.ContactShadow(true).SetColor(Gfx.ColorId, shade);
             }
             float haze = Mathf.Lerp(0.55f, 0.95f, low);
-            Shader.SetGlobalColor(Gfx.Atmosphere, new Color(atmosphere.r, atmosphere.g, atmosphere.b, haze));
+            Color air = Color.Lerp(atmosphere, WeatherHaze, 0.6f * hazeAmt);
+            Shader.SetGlobalColor(Gfx.Atmosphere, new Color(air.r, air.g, air.b, Mathf.Min(1f, haze + 0.35f * hazeAmt * low)));
             float starFade = 1f - low * day;
             starMaterial.SetColor(Gfx.ColorId, new Color(1f, 1f, 1f, starFade));
             starTransform.position = cp;
@@ -241,6 +262,29 @@ namespace PlanetResort.Game
         }
 
         /// <summary>True when a surface point could be on screen (it is on the camera's side of the horizon).</summary>
+        /// <summary>Sun and ambient light for the weather mood; only touched when the mood has moved.</summary>
+        void ApplyLight(float gloom, float flash, Color haze)
+        {
+            float amt = Mathf.Clamp01(haze.a);
+            if (Mathf.Abs(gloom - moodGloom) < 0.002f && Mathf.Abs(flash - moodFlash) < 0.002f && Mathf.Abs(amt - moodHaze) < 0.002f) return;
+            moodGloom = gloom; moodFlash = flash; moodHaze = amt;
+            var tint = new Color(haze.r, haze.g, haze.b, 1f);
+            Color sun = sunBase * (1f - 0.5f * gloom);
+            sun = Color.Lerp(sun, sun * tint, 0.4f * amt);
+            Color day = Color.Lerp(ambientDayBase, Grey(ambientDayBase) * 0.9f, 0.5f * gloom);
+            day = Color.Lerp(day, tint * 0.5f, 0.25f * amt);
+            var bolt = new Color(0.6f, 0.65f, 0.85f);
+            Shader.SetGlobalColor(Gfx.SunColor, sun + new Color(0.9f, 0.95f, 1f) * (0.8f * flash));
+            Shader.SetGlobalColor(Gfx.AmbientDay, day + bolt * (0.7f * flash));
+            Shader.SetGlobalColor(Gfx.AmbientNight, ambientNightBase + bolt * (0.9f * flash));
+        }
+
+        static Color Grey(Color c)
+        {
+            float l = c.r * 0.3f + c.g * 0.59f + c.b * 0.11f;
+            return new Color(l, l, l, c.a);
+        }
+
         public bool IsVisible(Vector3 dir, float marginRadians = 0.06f)
         {
             float limit = Mathf.Cos(Mathf.Min(Mathf.PI, Mathf.Acos(HorizonCos) + marginRadians));

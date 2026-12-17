@@ -26,7 +26,7 @@ namespace PlanetResort.Tests
         {
             "arrive", "no_food", "no_fun", "no_bed", "no_relax", "no_shop", "queue", "pricey", "bargain", "broke", "great_food", "great_fun",
             "slept_well", "great_relax", "great_shop", "scenery", "rain", "crowded", "dirty", "friend", "love", "rival", "celebrity", "swim",
-            "long_walk", "night_fun", "district", "leaving_happy", "leaving_sad"
+            "long_walk", "night_fun", "district", "leaving_happy", "leaving_sad", "cold", "heat", "storm"
         };
         static readonly string[] PositiveThoughts = { "arrive", "bargain", "great_food", "great_fun", "slept_well", "great_relax", "great_shop", "scenery", "friend", "love", "celebrity", "swim", "night_fun", "district", "leaving_happy" };
 
@@ -35,7 +35,10 @@ namespace PlanetResort.Tests
         {
             "idle", "idle.empty", "idle.rain", "idle.unhappy", "idle.night", "idle.swim", "idle.happy", "build.path", "deco.lots", "weather.rain", "weather.clear",
             "dusk", "dawn", "missing.food", "missing.fun", "missing.rest", "missing.relax", "missing.shop", "queue.long", "money.low",
-            "awards.win", "awards.none"
+            "awards.win", "awards.none",
+            // Weather (see Weather.RadioKey and Weather.IdleKey) and climate moods (idle.<mood>).
+            "weather.snow", "weather.dust", "weather.storm", "weather.clear.snow", "weather.clear.dust",
+            "idle.snow", "idle.dust", "idle.storm", "idle.heat", "idle.cold"
         };
         static readonly string[] RadioOneArg = { "guests.milestone", "objective.done", "ad.start", "package.change", "star.earned", "challenge.accept", "challenge.done" };
         static readonly string[] RadioTwoArgs = { "ship.arrive", "ship.pickup", "level.up", "bond.love", "bond.rival", "review.good", "review.bad" };
@@ -290,7 +293,7 @@ namespace PlanetResort.Tests
                 foreach (string cat in new[] { "port", "stay", "food" })
                 {
                     int cheapest = int.MaxValue;
-                    foreach (BuildingDef b in D.Buildings) if (!b.wild && b.cat == cat && b.unlock == 1) cheapest = Mathf.Min(cheapest, b.cost);
+                    foreach (BuildingDef b in D.Buildings) if (D.Sells(planet, b) && b.cat == cat && b.unlock == 1) cheapest = Mathf.Min(cheapest, b.cost);
                     cost += cheapest;
                 }
                 if (planet.unlock <= 1) Assert.Greater(planet.startMoney, cost * 2, "planet '" + planet.id + "' start money does not cover a basic resort");
@@ -380,6 +383,110 @@ namespace PlanetResort.Tests
                 Assert.Less(plants, land * 0.6f, w + " is so overgrown there is nowhere to build");
             }
             Assert.AreEqual(1, D.Planets[0].unlock, "the first planet must be available from the start");
+        }
+
+        [Test]
+        public void ClimatesAreWellFormedAndEveryPlanetHasOne()
+        {
+            Assert.IsNotEmpty(D.Climates, "planets.json has no climates");
+            var ids = new HashSet<string>();
+            var buildingIds = new HashSet<string>();
+            foreach (BuildingDef b in D.Buildings) if (!b.wild) buildingIds.Add(b.id);
+            foreach (ClimateDef c in D.Climates)
+            {
+                string w = "climate '" + c.id + "'";
+                Assert.IsTrue(ids.Add(c.id), w + " is listed twice");
+                AssertPrintable(c.name, w + " name", 16); AssertPrintable(c.desc, w + " desc", 52);
+                Assert.IsTrue(IsIcon(c.icon), w + ": icon '" + c.icon + "' is not in the icon font");
+                Assert.Contains(c.precip, new[] { "rain", "snow", "dust" }, w + " precip");
+                Assert.IsTrue(c.temp >= -40f && c.temp <= 60f, w + " temp " + c.temp);
+                Assert.IsTrue(c.swing >= 0f && c.swing <= 20f, w + " swing " + c.swing);
+                Assert.IsTrue(c.thunder >= 0f && c.thunder <= 1f, w + " thunder " + c.thunder);
+                Assert.IsTrue(c.length >= 0.25f && c.length <= 4f && c.size >= 0.4f && c.size <= 2f, w + " front length/size");
+                Assert.IsTrue(c.cloud >= 0f && c.cloud <= 1f && c.wind >= 0f && c.wind <= 3f, w + " cloud/wind");
+                foreach (string[] list in new[] { c.loves, c.hates })
+                    if (list != null)
+                        foreach (string x in list) Assert.IsTrue(Array.IndexOf(Categories, x) >= 0 || buildingIds.Contains(x), w + ": '" + x + "' is neither a category nor a building");
+                if (!string.IsNullOrEmpty(c.mood))
+                {
+                    Assert.Contains(c.mood, RequiredThoughts, w + " mood must be a thought the simulation knows");
+                    Assert.IsNotNull(D.RadioFor("idle." + c.mood), w + " mood needs radio lines idle." + c.mood);
+                }
+            }
+            Assert.IsNotNull(D.FindClimate("temperate"), "planets without a climate fall back to 'temperate'");
+
+            // The worlds really do feel different: something always hot, something snowy and something stormy is in play.
+            bool hot = false, snowy = false, stormy = false;
+            foreach (PlanetDef p in D.Planets)
+            {
+                if (!string.IsNullOrEmpty(p.climate)) Assert.IsNotNull(D.FindClimate(p.climate), "planet '" + p.id + "' names unknown climate '" + p.climate + "'");
+                ClimateDef c = D.ClimateFor(p);
+                Assert.IsNotNull(c, p.id);
+                hot |= c.temp >= 35f; snowy |= c.precip == "snow" && c.temp < 0f; stormy |= c.thunder >= 0.5f;
+            }
+            Assert.IsTrue(hot && snowy && stormy, "need an always-hot, a snowy and a stormy planet (hot " + hot + ", snowy " + snowy + ", stormy " + stormy + ")");
+        }
+
+        [Test]
+        public void PlanetShopsVaryButNeverLeaveAGap()
+        {
+            // Earliest level at which each category can be built from the shared catalogue (local specials aside).
+            var earliest = new Dictionary<string, int>();
+            foreach (BuildingDef b in D.Buildings)
+            {
+                if (b.wild || b.localTo != null) continue;
+                earliest[b.cat] = earliest.TryGetValue(b.cat, out int e) ? Mathf.Min(e, b.unlock) : b.unlock;
+            }
+            int sharedCount = 0;
+            foreach (BuildingDef b in D.Buildings) if (!b.wild && b.localTo == null) sharedCount++;
+            var absentAnywhere = new HashSet<string>();
+            foreach (PlanetDef p in D.Planets) if (p.absent != null) absentAnywhere.UnionWith(p.absent);
+
+            foreach (PlanetDef p in D.Planets)
+            {
+                string w = "planet '" + p.id + "'";
+                foreach (string[] list in new[] { p.local, p.absent })
+                    if (list != null)
+                        foreach (string id in list)
+                        {
+                            BuildingDef b = D.Building(id);
+                            Assert.IsNotNull(b, w + " lists unknown building '" + id + "'");
+                            Assert.IsFalse(b.wild, w + " lists wild scatter '" + id + "'");
+                        }
+                if (p.local != null)
+                    foreach (string id in p.local)
+                    {
+                        Assert.IsTrue(D.Sells(p, D.Building(id)), w + " should sell its local special '" + id + "'");
+                        Assert.IsFalse(absentAnywhere.Contains(id), "local special '" + id + "' is on an absent list");
+                    }
+
+                // Slight variety, not a different game: a few items missing, a few local ones, every category still there
+                // and never arriving later than on any other planet (objectives, the tutorial and challenges rely on it).
+                int missing = p.absent != null ? p.absent.Length : 0;
+                Assert.LessOrEqual(missing, Mathf.Max(3, sharedCount / 10), w + " drops too much of the catalogue");
+                Assert.LessOrEqual(p.local != null ? p.local.Length : 0, 4, w + " has too many local specials");
+                foreach (var kv in earliest)
+                {
+                    int best = int.MaxValue;
+                    foreach (BuildingDef b in D.Buildings) if (b.cat == kv.Key && D.Sells(p, b)) best = Mathf.Min(best, b.unlock);
+                    Assert.LessOrEqual(best, kv.Value, w + ": nothing in '" + kv.Key + "' at level " + kv.Value + " (earliest here: " + (best == int.MaxValue ? "never" : best.ToString()) + ")");
+                }
+                foreach (ObjectiveDef g in D.GoalsFor(p.id))
+                {
+                    if (g.kind == "build") Assert.IsTrue(D.Sells(p, D.Building(g.target)), w + " star goal wants '" + g.target + "', which it does not sell");
+                    if (g.kind == "buildCat") Assert.IsTrue(earliest.ContainsKey(g.target), w + " star goal category '" + g.target + "'");
+                }
+            }
+            foreach (ObjectiveDef o in D.Objectives)
+                if (o.kind == "build") Assert.IsNull(D.Building(o.target).localTo, "objective '" + o.id + "' needs '" + o.target + "', a local special");
+
+            // Every item in local.json is somebody's local special; anything else would quietly be sold everywhere.
+            string json = TestData.Read("local");
+            Assert.IsFalse(string.IsNullOrEmpty(json), "local.json is missing");
+            BuildingFile file = JsonUtility.FromJson<BuildingFile>(json);
+            Assert.IsNotEmpty(file.buildings, "local.json is empty");
+            foreach (BuildingDef b in file.buildings)
+                Assert.IsNotNull(D.Building(b.id).localTo, "'" + b.id + "' sits in local.json but no planet lists it as local");
         }
 
         [Test]
@@ -491,7 +598,9 @@ namespace PlanetResort.Tests
                 covered.Add(r.tag);
                 // A review about a lovely time should not be offered to a furious guest, and vice versa.
                 bool positive = D.Thoughts[th].mood > 0f;
-                if (r.tag != "arrive" && r.tag != "love" && r.tag != "swim" && r.tag != "rival" && r.tag != "rain" && r.tag != "no_shop")
+                // Weather is bittersweet: a storm or a snowfall can be the best or the worst thing about a trip.
+                if (r.tag != "arrive" && r.tag != "love" && r.tag != "swim" && r.tag != "rival" && r.tag != "rain" && r.tag != "no_shop"
+                    && r.tag != "cold" && r.tag != "heat" && r.tag != "storm")
                 {
                     if (positive) Assert.GreaterOrEqual(r.minStars, 3, w + ": happy memory offered for a bad review");
                     else Assert.LessOrEqual(r.maxStars, 3, w + ": complaint offered for a glowing review");
@@ -736,6 +845,11 @@ namespace PlanetResort.Tests
                     if (key.EndsWith(".", StringComparison.Ordinal))
                     {
                         if (key == "missing.") foreach (string need in Need.Names) Assert.IsTrue(expected.Contains(key + need), "radio key " + key + need);
+                        else if (key == "idle.")
+                        {
+                            foreach (ClimateDef c in D.Climates)
+                                if (!string.IsNullOrEmpty(c.mood)) Assert.IsTrue(expected.Contains(key + c.mood), "climate '" + c.id + "' mood needs radio key " + key + c.mood);
+                        }
                         else Assert.IsTrue(key == "first." || key == "build.", "the code builds radio keys from a new prefix '" + key + "': teach this test and events.json about it");
                     }
                     else Assert.IsTrue(expected.Contains(key), "the code says radio key '" + key + "' but this test does not know it: add lines to events.json and list it here");

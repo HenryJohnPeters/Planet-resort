@@ -22,6 +22,8 @@ namespace PlanetResort.Core
         public readonly Progression Progress;
         public readonly StaffManager Staff = new StaffManager();
         public readonly Weather Weather;
+        /// <summary>The planet's climate: what its weather brings and what guests make of it.</summary>
+        public readonly ClimateDef Climate;
         public readonly FlowFieldCache Flow;
         public readonly TouristSim Tourists;
         public readonly ShipSim Ships;
@@ -56,6 +58,7 @@ namespace PlanetResort.Core
         public event Action<AdDef> AdStarted;
 
         Rng rng;
+        readonly float[] climateLiking;
         float slowTimer, buildingTimer;
         int lastDay, lastMilestone;
         bool wasNight;
@@ -74,7 +77,15 @@ namespace PlanetResort.Core
             Terrain = new PlanetTerrain(planet);
             World = new World(data, Terrain);
             Progress = new Progression(data);
-            Weather = new Weather(planet, seed + 1);
+            Climate = data.ClimateFor(planet);
+            Weather = new Weather(planet, Climate, seed + 1);
+            climateLiking = new float[data.Buildings.Length];
+            foreach (BuildingDef b in data.Buildings)
+            {
+                // loves/hates name a category ("pool") or one building ("chill_dome").
+                if (Names(Climate.loves, b)) climateLiking[b.index] += ClimateBonus;
+                if (Names(Climate.hates, b)) climateLiking[b.index] -= ClimateBonus;
+            }
             Flow = new FlowFieldCache(Terrain.Grid, World.Nav);
             Economy.Sandbox = sandbox || (save != null && save.sandbox);
             Economy.Money = planet.startMoney;
@@ -99,7 +110,7 @@ namespace PlanetResort.Core
                 // A ship that only came to collect departing guests gets its own line ("0 new arrivals" reads badly).
                 if (rng.Chance(0.25f)) Radio.Say(s.toUnload > 0 ? "ship.arrive" : "ship.pickup", s.def.name, s.toUnload.ToString(), 120f);
             };
-            Weather.RainChanged += rain => Radio.Say(rain ? "weather.rain" : "weather.clear", null, null, 30f);
+            Weather.RainChanged += starting => Radio.Say(Weather.RadioKey(starting), null, null, 30f);
             Tourists.Bonded += (a, b, bond) => { if (bond == TBond.Love) Radio.Say("bond.love", Tourists.NameOf(a), Tourists.NameOf(b), 180f); else if (bond == TBond.Rival) Radio.Say("bond.rival", Tourists.NameOf(a), Tourists.NameOf(b), 240f); };
             Progress.Reviewed += r => { if (r.stars >= 5) Radio.Say("review.good", r.author, r.text, 150f); else if (r.stars <= 2) Radio.Say("review.bad", r.author, r.text, 150f); };
             World.Added += OnBuilt;
@@ -263,6 +274,20 @@ namespace PlanetResort.Core
         // ------------------------------------------------------------------ player actions
 
         public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel;
+
+        /// <summary>This planet's shop sells it (see <see cref="GameData.Sells"/>). Independent of level: check IsUnlocked too.</summary>
+        public bool Sells(BuildingDef d) => Data.Sells(Planet, d);
+
+        /// <summary>How much guests on this planet like a building because of the climate (a pool in the heat, a spa in the snow).</summary>
+        public float ClimateLiking(BuildingDef d) => d != null && d.index >= 0 && d.index < climateLiking.Length ? climateLiking[d.index] : 0f;
+
+        /// <summary>Quality a building gains (or loses) when the climate makes guests love (or hate) its category.</summary>
+        public const float ClimateBonus = 0.25f;
+
+        static bool Names(string[] list, BuildingDef b) => list != null && (Array.IndexOf(list, b.cat) >= 0 || Array.IndexOf(list, b.id) >= 0);
+
+        /// <summary>Air temperature at the resort right now, in degrees Celsius.</summary>
+        public float Temperature => Weather.TemperatureAt(ResortCentre, Clock.Daylight(ResortCentre));
 
         /// <summary>Unlocked only because another planet got there first (for "carried over" labels).</summary>
         public bool IsCarried(BuildingDef d) => !Progress.Unlocked(d.unlock, Sandbox) && d.unlock <= CarriedLevel;

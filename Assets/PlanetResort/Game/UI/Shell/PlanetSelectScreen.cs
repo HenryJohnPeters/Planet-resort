@@ -162,6 +162,7 @@ namespace PlanetResort.Game
             UI.Label(info, def.name, UITheme.H3, UITheme.Ink, true);
             if (!string.IsNullOrEmpty(def.desc)) UI.Label(info, def.desc, UITheme.Small, UITheme.InkSoft);
             Chips(info, def);
+            Climate(info, def);
             if (!sandbox && unlocked)
             {
                 // The planet's three optional star goals: a reason to come back to a world you have already built.
@@ -375,6 +376,30 @@ namespace PlanetResort.Game
         }
 
         /// <summary>The planet's palette as a strip of chips: sea, sand, meadow, forest, rock and its signature colour.</summary>
+        /// <summary>
+        /// The planet's weather (always hot, snowy, stormy...) and the local specials only its shop sells, so picking a
+        /// world is also picking a climate to build for.
+        /// </summary>
+        static void Climate(Transform parent, PlanetDef def)
+        {
+            GameData data = App.Data;
+            if (data == null) return;
+            ClimateDef c = data.ClimateFor(def);
+            RectTransform row = UI.HStack(parent, "Climate", 10f, 0f, TextAnchor.MiddleLeft);
+            Color tint = c.temp >= 32f ? UITheme.Coral : c.temp <= 0f ? UITheme.Sky : c.thunder >= 0.5f ? UITheme.Grape : UITheme.Teal;
+            ShellKit.Tag(row, c.name + "  ·  " + Mathf.RoundToInt(c.temp) + "°", tint, null, c.icon);
+            if (!string.IsNullOrEmpty(c.desc))
+            {
+                // Wraps beside the tag on a narrow phone instead of running off the card.
+                LayoutElement le = UI.Label(row, c.desc, UITheme.Tiny, UITheme.InkSoft).Size(-1f, -1f, 1f);
+                le.minWidth = 0f; le.preferredWidth = 0f;
+            }
+            if (def.local == null || def.local.Length == 0) return;
+            var names = new System.Collections.Generic.List<string>();
+            foreach (string id in def.local) { BuildingDef b = data.Building(id); if (b != null) names.Add(b.name); }
+            if (names.Count > 0) UI.Label(parent, "Local specials: " + string.Join(", ", names), UITheme.Tiny, UITheme.InkSoft);
+        }
+
         static void Chips(Transform parent, PlanetDef def)
         {
             RectTransform row = UI.HStack(parent, "Palette", 10f, 0f, TextAnchor.MiddleLeft);

@@ -398,10 +398,12 @@ namespace PlanetResort.Game
             var rows = new List<Action<Transform>>();
             firstCategory = null;
             // Buildings another planet already unlocked are old news here.
-            int carried = session != null && session.Sim != null ? session.Sim.CarriedLevel : 0;
+            ResortSim here = session != null ? session.Sim : null;
+            int carried = here != null ? here.CarriedLevel : 0;
             foreach (BuildingDef d in data.Buildings)
             {
-                if (d.wild || d.unlock <= from || d.unlock > to || d.unlock <= carried) continue;
+                // Only what this planet's shop actually sells.
+                if (d.wild || d.unlock <= from || d.unlock > to || d.unlock <= carried || (here != null && !here.Sells(d))) continue;
                 BuildingDef def = d;
                 if (firstCategory == null) firstCategory = def.cat;
                 rows.Add(p => Unlock(p, UITheme.CategoryIcon(def.cat), UITheme.CategoryColor(def.cat), def.name, UITheme.CategoryName(def.cat)));

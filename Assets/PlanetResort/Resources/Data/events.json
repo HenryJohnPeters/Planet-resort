@@ -339,6 +339,41 @@
       "For those on the beach: the beach is now a swimming pool. Enjoy your upgrade.",
       "They said 'tropical paradise'. Tropical means it rains, folks. Read the small print."
     ] },
+    { "on": "idle.snow", "lines": [
+      "Still snowing on {planet}. Management reminds you that snow is just rain with ambition.",
+      "Snow report: more snow. Further outlook: snowier.",
+      "If you're cold, the sauna's warm. If you're warm, please share your secret.",
+      "Lovely snowy day. The penguins have asked for a discount.",
+      "It's a winter wonderland out there. Well, a winter wonder-resort."
+    ] },
+    { "on": "idle.dust", "lines": [
+      "Dust storm still going. If you can taste the desert, you're doing it right.",
+      "Visibility is low and so is morale. The pool, however, is open.",
+      "Reminder: the sand outside is free. Please stop bringing it inside.",
+      "A gentle breeze of forty thousand grains a second. Lovely.",
+      "Dust report: dusty. Sunglasses on, lids on drinks, mouths shut."
+    ] },
+    { "on": "idle.storm", "lines": [
+      "Thunder, lightning and a very wet resort. Indoor venues are doing a roaring trade.",
+      "Still stormy on {planet}. That flash was lightning, not the paparazzi.",
+      "Weather update: dramatic. Further outlook: more dramatic.",
+      "Count the gap between flash and thunder, then count your blessings you're indoors.",
+      "Another rumble overhead. If you're the tallest thing around, maybe have a sit down."
+    ] },
+    { "on": "idle.heat", "lines": [
+      "It's a scorcher on {planet}. Sun cream, shade and a pool, in that order.",
+      "Today's temperature: yes. Tomorrow's: also yes.",
+      "Hydration reminder! Drink water. Then drink more water. Then swim in some.",
+      "If you can fry an egg on the path, please don't. Health and safety.",
+      "Hot one today. The ice cream vans are making a fortune."
+    ] },
+    { "on": "idle.cold", "lines": [
+      "Bit nippy on {planet} today. Hats on, hot drinks in hand.",
+      "It's cold enough out there to see your own breath. Very atmospheric.",
+      "Our saunas are open and our hot chocolate is hot. Just saying.",
+      "Brisk! Bracing! Bloody freezing! Enjoy your holiday.",
+      "Cold weather tip: walk faster. Or sit in a hot tub. Mainly the hot tub."
+    ] },
     { "on": "idle.unhappy", "lines": [
       "Guest happiness is at {happy} percent. I'd read out the complaints, but we only have the hour.",
       "Morale update: there isn't any. Back to the music.",
@@ -591,6 +626,41 @@
       "And the sun returns to {planet}. Mind the puddles.",
       "Blue skies again. That'll be the nice weather we ordered.",
       "Rain's over. Towels should be dry by Thursday."
+    ] },
+    { "on": "weather.snow", "lines": [
+      "It's snowing on {planet}! Build a snowman, then tell it the rates.",
+      "Snow's coming down. Outdoor rides are now winter sports.",
+      "Here comes the snow. Hot chocolate sales: about to go vertical.",
+      "Flakes falling over the resort. Mind your step, and your eyebrows.",
+      "Snow alert! Wrap up warm, or at least wrap up."
+    ] },
+    { "on": "weather.storm", "lines": [
+      "Storm warning! Thunder, lightning, the full works. Everybody indoors!",
+      "Big storm rolling in. If you're on the big wheel, I'm sorry.",
+      "That rumble isn't the buffet. It's a thunderstorm. Take cover, {planet}.",
+      "Lightning spotted over the resort. Metal hats are discouraged.",
+      "Here comes a proper storm. Outdoor attractions are about to get very quiet."
+    ] },
+    { "on": "weather.dust", "lines": [
+      "Dust storm incoming! Goggles on, mouths shut, pool's that way.",
+      "The desert is visiting the resort. Please don't feed it.",
+      "Sandstorm warning. Every beach is now a sandblaster.",
+      "Here comes the dust. If you can see this message, you're too close to a window.",
+      "Dust storm over {planet}. Outdoor fun is cancelled; indoor fun is extremely open."
+    ] },
+    { "on": "weather.clear.snow", "lines": [
+      "The snow has stopped. Snowmen may now be judged.",
+      "Snow's eased off. It's still cold, but it's a dry cold.",
+      "Snowfall over. Everyone back out, carefully.",
+      "And the snow clears over {planet}. Lovely and crisp out there.",
+      "Snow's done for now. Mind the slippy bits, and the snowball ambushes."
+    ] },
+    { "on": "weather.clear.dust", "lines": [
+      "The dust storm has blown over. Shake out your towels, and your ears.",
+      "Dust's settled. Literally. On everything.",
+      "Storm's passed. Visibility: excellent. Sand: everywhere.",
+      "Clear skies over {planet} again. The pool filters need a lie down.",
+      "The dust has dropped. You may now see the resort you paid for."
     ] },
     { "on": "dusk", "lines": [
       "The sun's going down on {planet}. Lights on, shoes off, drinks up.",

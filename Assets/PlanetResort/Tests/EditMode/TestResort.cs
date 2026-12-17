@@ -84,11 +84,11 @@ namespace PlanetResort.Tests
 
         public int Level => Sim.Progress.Level;
 
-        /// <summary>Buildable (non-wild) definitions in a category the current level allows, cheapest first.</summary>
+        /// <summary>Definitions this planet sells in a category the current level allows, cheapest first.</summary>
         public List<BuildingDef> Available(string cat)
         {
             var list = new List<BuildingDef>();
-            foreach (BuildingDef d in Data.Buildings) if (!d.wild && d.cat == cat && d.unlock <= Level) list.Add(d);
+            foreach (BuildingDef d in Data.Buildings) if (Sim.Sells(d) && d.cat == cat && d.unlock <= Level) list.Add(d);
             list.Sort((a, b) => a.cost != b.cost ? a.cost.CompareTo(b.cost) : string.CompareOrdinal(a.id, b.id));
             return list;
         }
@@ -98,7 +98,7 @@ namespace PlanetResort.Tests
         {
             var list = new List<BuildingDef>();
             foreach (BuildingDef d in Data.Buildings)
-                if (!d.wild && !d.IsDeco && !d.IsPort && d.needIndex == need && d.capacity > 0 && d.unlock <= Level && d.IsStay == (need == Need.Rest)) list.Add(d);
+                if (Sim.Sells(d) && !d.IsDeco && !d.IsPort && d.needIndex == need && d.capacity > 0 && d.unlock <= Level && d.IsStay == (need == Need.Rest)) list.Add(d);
             list.Sort((a, b) => a.cost != b.cost ? a.cost.CompareTo(b.cost) : string.CompareOrdinal(a.id, b.id));
             return list;
         }
@@ -194,7 +194,7 @@ namespace PlanetResort.Tests
         public int Decorate(int count)
         {
             var decos = new List<BuildingDef>();
-            foreach (BuildingDef d in Data.Buildings) if (!d.wild && d.IsDeco && d.unlock <= Level) decos.Add(d);
+            foreach (BuildingDef d in Data.Buildings) if (Sim.Sells(d) && d.IsDeco && d.unlock <= Level) decos.Add(d);
             if (decos.Count == 0) return 0;
             int placed = 0;
             for (int i = 0; i < count; i++) if (Place(decos[i % decos.Count]) != null) placed++;

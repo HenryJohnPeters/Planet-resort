@@ -336,6 +336,35 @@
       "I shall be writing a letter. A STRONG letter.",
       "At least the journey home is something to look forward to.",
       "I've had better weeks at the dentist."
+    ] },
+    { "id": "cold", "mood": -2, "lines": [
+      "Brr. Somebody point me at a sauna.",
+      "I packed flip-flops. My toes have filed a complaint.",
+      "Snowball fight! I lost. To a child.",
+      "I'm wearing every jumper I own. At once.",
+      "A hot chocolate would fix everything right now.",
+      "I can't feel my face, but the view is lovely.",
+      "It's snowing on my ice cream. Which is fair, really.",
+      "My breath is doing little clouds. Cute, but cold."
+    ] },
+    { "id": "heat", "mood": -2, "lines": [
+      "It's so hot my sun cream is sweating.",
+      "I'd kill for a pool. Not literally. Probably.",
+      "My shadow has gone to find some shade.",
+      "I've got sand in places sand has no business being.",
+      "My sunglasses are now sandpaper.",
+      "Lovely dust storm. Very authentic. I'm going inside.",
+      "I've been sunbathing for a minute and I'm already well done.",
+      "Is that the wind, or is the desert moving in?"
+    ] },
+    { "id": "storm", "mood": -2, "lines": [
+      "Was that thunder or the buffet queue?",
+      "Lightning! Indoors, everybody, indoors!",
+      "My umbrella has gone to live somewhere else.",
+      "I counted between the flash and the bang. I got to two and ran.",
+      "Spectacular storm. I'd love it more from under a roof.",
+      "The sea is doing a very loud impression of the sky.",
+      "That's not rain, that's the sky emptying a bath on me."
     ] }
   ],
 
@@ -551,6 +580,42 @@
       "The rain cleared the beach nicely. Had it to myself, in a cagoule.",
       "Bit wet. Still better than the office.",
       "You can't blame a planet for its weather. I've tried. Nothing happens."
+    ] },
+    { "tag": "cold", "minStars": 1, "maxStars": 2, "lines": [
+      "It snowed. I packed shorts. You can work out the rest.",
+      "Lovely place, if you're a penguin.",
+      "Three days of frostbite and not one hot chocolate in sight.",
+      "So cold my holiday photos came out blue. Not the filter. Me."
+    ] },
+    { "tag": "cold", "minStars": 3, "maxStars": 5, "lines": [
+      "Woke up to fresh snow by the sea. Magical, and only a little bit frostbitey.",
+      "Snowball fights, cosy saunas, rosy cheeks. Would freeze again.",
+      "Felt like living in a snow globe, and I mean that nicely.",
+      "Freezing outside, toasty inside. The perfect winter break."
+    ] },
+    { "tag": "heat", "minStars": 1, "maxStars": 2, "lines": [
+      "A dust storm took my hat, my towel and most of my patience.",
+      "Too hot to move, too hot to sleep, too hot to write this review.",
+      "Brochure said 'golden sands'. Didn't say they'd be airborne.",
+      "I went pink, then red, then a colour that hasn't been named yet."
+    ] },
+    { "tag": "heat", "minStars": 3, "maxStars": 5, "lines": [
+      "Hot as an oven and I loved every second, mostly from the pool.",
+      "Got caught in a dust storm, which was exciting. The pool afterwards was even better.",
+      "Proper heat, proper sunshine, proper tan. Bring a hat. Bring two.",
+      "Scorching days, warm nights and the coldest drinks in the galaxy."
+    ] },
+    { "tag": "storm", "minStars": 1, "maxStars": 2, "lines": [
+      "Thunder all night. Lightning all day. Sleep: none.",
+      "The storm was so loud I couldn't hear myself complain, so I'm doing it here.",
+      "My sunbed was struck by lightning. I was not on it, luckily.",
+      "Spent the whole holiday indoors watching the rain go sideways."
+    ] },
+    { "tag": "storm", "minStars": 3, "maxStars": 5, "lines": [
+      "Best light show in the galaxy, and it was free. Watched the storm from the bar.",
+      "The thunderstorms are something else. Cosy indoors with a drink, perfect.",
+      "Lightning over the sea at night. I've never seen anything like it.",
+      "Wild weather, warm welcome. Would get struck by lightning again. Figuratively."
     ] },
     { "tag": "crowded", "minStars": 1, "maxStars": 3, "lines": [
       "Popular, isn't it? I've been closer to strangers here than to my own spouse.",

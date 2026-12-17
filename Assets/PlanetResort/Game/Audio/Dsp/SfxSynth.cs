@@ -66,6 +66,7 @@ namespace PlanetResort.Game
                 case Sfx.Pop: return new SfxSpec(0.09f, 0.50f);
                 case Sfx.Catch: return new SfxSpec(0.62f, 0.60f);
                 case Sfx.Fanfare: return new SfxSpec(2.60f, 0.85f, 0.25f);
+                case Sfx.Thunder: return new SfxSpec(3.20f, 0.80f, 0.30f);
                 default: return new SfxSpec(0.1f, 0.4f);
             }
         }
@@ -96,6 +97,9 @@ namespace PlanetResort.Game
 
         static readonly Func<float, float> Swell = u => u < 0.8f ? MathF.Pow(u / 0.8f, 1.5f) : (1f - u) / 0.2f;
         static readonly Func<float, float> Hump = u => MathF.Pow(MathF.Sin(MathF.PI * u), 1.5f);
+        /// <summary>Thunder roll: swells over the first fifth, then rumbles down with a slow wobble, silent well before the end.</summary>
+        static readonly Func<float, float> Roll = u =>
+            MathF.Min(1f, u * 5f) * MathF.Pow(MathF.Max(0f, 1f - u), 2.2f) * (0.75f + 0.25f * MathF.Sin(u * 23f) * MathF.Sin(u * 7f + 1f));
 
         static void Recipe(Sfx id, in Bus b)
         {
@@ -358,6 +362,18 @@ namespace PlanetResort.Game
                     Inst.Tone(b, b.At(0.28f), 0.085f, 700f, 1400f, Wave.Sine, 0.5f, 0.004f, 1f);
                     Inst.Bell(b, b.At(0.36f), M(91), 0.14f, 0.55f, 2f, 1.2f);
                     break;
+                case Sfx.Thunder:         // a sharp crack, then a long low roll that swells and grumbles away
+                {
+                    Inst.NoiseSweep(b, 0, 0.16f, NoiseColor.White, FilterKind.HighPass, 2400f, 900f, 0.7f, 0.55f, 0.0008f, 3f, 281);
+                    Inst.NoiseSweep(b, 0, 0.35f, NoiseColor.Pink, FilterKind.LowPass, 1800f, 300f, 0.7f, 0.7f, 0.002f, 2.5f, 282);
+                    Inst.NoiseSweep(b, b.At(0.04f), 3.0f, NoiseColor.Brown, FilterKind.LowPass, 420f, 110f, 0.8f, 2.4f, 0f, 0f, 283, 0.35f, Roll);
+                    var r = new Noise(284);
+                    for (int i = 0; i < 4; i++)   // grumbles inside the roll
+                        Inst.NoiseSweep(b, b.At(r.Range(0.4f, 1.9f)), r.Range(0.5f, 0.9f), NoiseColor.Brown, FilterKind.LowPass,
+                            r.Range(160f, 260f), 90f, 0.9f, r.Range(0.9f, 1.4f), 0f, 0f, (uint)(285 + i), 0.3f, Hump);
+                    Inst.Tone(b, b.At(0.03f), 1.6f, 62f, 38f, Wave.Sine, 0.35f, 0.08f, 2.2f);
+                    break;
+                }
                 case Sfx.Fanfare:         // ta-ta-ta TAAA
                 {
                     float[] at = { 0f, 0.14f, 0.28f, 0.42f, 0.62f };

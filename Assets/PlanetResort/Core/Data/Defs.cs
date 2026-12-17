@@ -101,6 +101,8 @@ namespace PlanetResort.Core
         [NonSerialized] public int index;
         [NonSerialized] public int needIndex = -1;
         [NonSerialized] public float modelHeight;
+        /// <summary>Planet ids whose shop is the only place to buy this (a local special); null = sold everywhere.</summary>
+        [NonSerialized] public string[] localTo;
 
         public bool IsCircle => shape == "circle";
         public bool IsDeco => cat == "deco" || cat == "nature";
@@ -348,7 +350,44 @@ namespace PlanetResort.Core
         public float exoticAmount;
         public VegRule[] vegetation;
         public string[] wildlife;
+        /// <summary>Chance that a weather front forms each time the sky is checked (rain, snow or dust, by climate).</summary>
         public float rainChance = 0.25f;
+        /// <summary>Climate id (see <see cref="ClimateDef"/>); empty = picked from the planet's own numbers.</summary>
+        public string climate;
+        /// <summary>Catalogue items sold only on the planets that list them here: this world's local specials.</summary>
+        public string[] local;
+        /// <summary>Catalogue items this planet's shop does not sell (anything already built stays).</summary>
+        public string[] absent;
+    }
+
+    /// <summary>
+    /// How a planet's weather behaves: what falls from the sky, how hot it is and what guests make of it. Planets
+    /// with the same feel share one; the planet's own rainChance still sets how often a front rolls in.
+    /// </summary>
+    [Serializable]
+    public class ClimateDef
+    {
+        public string id, name, icon;
+        /// <summary>One short line for the planet card.</summary>
+        public string desc;
+        /// <summary>Typical midday temperature at the resort, in degrees Celsius.</summary>
+        public float temp = 20f;
+        /// <summary>How much colder midnight is than midday.</summary>
+        public float swing = 6f;
+        /// <summary>rain | snow | dust: what a weather front brings.</summary>
+        public string precip = "rain";
+        /// <summary>0..1 share of fronts that are thunderstorms (lightning, thunder; bigger and longer).</summary>
+        public float thunder;
+        /// <summary>Multipliers on how long fronts last and how wide they are.</summary>
+        public float length = 1f, size = 1f;
+        /// <summary>Cloud cover between fronts, 0..1.</summary>
+        public float cloud = 0.35f;
+        /// <summary>Wind strength: slants rain, drifts snow and drives dust.</summary>
+        public float wind = 1f;
+        /// <summary>Building categories ("pool") or single buildings ("chill_dome") guests enjoy more (loves) or less (hates) here.</summary>
+        public string[] loves, hates;
+        /// <summary>Optional thought id guests now and then have just from the climate (such as "heat" or "cold").</summary>
+        public string mood;
     }
 
     /// <summary>
@@ -393,7 +432,7 @@ namespace PlanetResort.Core
     // Root containers (JsonUtility needs an object at the top level).
     [Serializable] public class BuildingFile { public BuildingDef[] buildings; }
     [Serializable] public class StyleFile { public VariantDef[] variants; public ThemeDef[] themes; public PathStyleDef[] paths; }
-    [Serializable] public class PlanetFile { public PlanetDef[] planets; }
+    [Serializable] public class PlanetFile { public PlanetDef[] planets; public ClimateDef[] climates; }
     [Serializable] public class PeopleFile { public SpeciesDef[] species; public TraitDef[] traits; public ThoughtDef[] thoughts; public ReviewTemplate[] reviews; }
     /// <summary>One category at the end-of-season Resort Awards.</summary>
     [Serializable]

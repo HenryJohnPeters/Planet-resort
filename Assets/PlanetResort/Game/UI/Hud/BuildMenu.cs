@@ -52,8 +52,8 @@ namespace PlanetResort.Game
             }
             else if (App.Data != null)
             {
-                // First run: the starting catalogue is not news.
-                foreach (BuildingDef d in App.Data.Buildings) if (d.unlock <= 1) seen.Add(d.id);
+                // First run: the starting catalogue is not news (a planet's local specials are, when you first get there).
+                foreach (BuildingDef d in App.Data.Buildings) if (d.unlock <= 1 && d.localTo == null) seen.Add(d.id);
                 SaveSeen();
             }
         }
@@ -64,7 +64,7 @@ namespace PlanetResort.Game
             PlayerPrefs.Save();
         }
 
-        bool IsNew(ResortSim sim, BuildingDef d) => !d.wild && !sim.Sandbox && sim.IsUnlocked(d) && !seen.Contains(d.id);
+        bool IsNew(ResortSim sim, BuildingDef d) => sim.Sells(d) && !sim.Sandbox && sim.IsUnlocked(d) && !seen.Contains(d.id);
 
         /// <summary>True when something has been unlocked that the player has not looked at yet.</summary>
         public bool AnyNew(ResortSim sim)
@@ -86,7 +86,7 @@ namespace PlanetResort.Game
             if (sim.Sandbox) return;
             bool changed = false;
             foreach (BuildingDef d in sim.Data.Buildings)
-                if (d.cat == cat && !d.wild && sim.IsUnlocked(d) && seen.Add(d.id)) changed = true;
+                if (d.cat == cat && sim.Sells(d) && sim.IsUnlocked(d) && seen.Add(d.id)) changed = true;
             if (changed) SaveSeen();
         }
 
@@ -197,7 +197,8 @@ namespace PlanetResort.Game
 
             items.Clear();
             costLabels.Clear(); costs.Clear();
-            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == category && !d.wild) items.Add(d);
+            // Only what this planet's shop sells: every world drops a few things that make no sense there and adds a local special or two.
+            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == category && sim.Sells(d)) items.Add(d);
             items.Sort((a, b) => a.unlock != b.unlock ? a.unlock.CompareTo(b.unlock) : a.cost.CompareTo(b.cost));
 
             if (!Landscape)
@@ -317,6 +318,14 @@ namespace PlanetResort.Game
                 brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f);
                 brt.anchoredPosition = new Vector2(8f, -8f);
             }
+            else if (def.localTo != null)
+            {
+                // Only this planet sells it: worth a second look.
+                Image badge = UI.Badge(card, "LOCAL", UITheme.Grape);
+                RectTransform brt = badge.rectTransform;
+                brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f);
+                brt.anchoredPosition = new Vector2(8f, -8f);
+            }
 
             // Details: a quiet "i" in the corner, or simply hold the card.
             RectTransform info = UI.Rect("Info", card);
@@ -346,6 +355,13 @@ namespace PlanetResort.Game
         {
             ResortSim sim = Sim;
             if (sim == null || H == null || H.Session == null) return;
+            if (!sim.Sells(def))
+            {
+                Audio.Play(Sfx.Deny, 0.6f);
+                Haptics.Warning();
+                HudUI.Toast(def.name + " is not sold on " + sim.Planet.name, "public_off");
+                return;
+            }
             if (!sim.IsUnlocked(def))
             {
                 Audio.Play(Sfx.Deny, 0.6f);
@@ -427,6 +443,11 @@ namespace PlanetResort.Game
             HudKit.StatRow(stats, "square_foot", "Footprint", def.IsCircle ? def.w.ToString("0.#") + " across" : def.w.ToString("0.#") + " × " + def.d.ToString("0.#"));
 
             string notes = "";
+            string home = sim.Data.LocalToNames(def);
+            if (home != null) notes = Join(notes, "Local special: only sold on " + home);
+            float liking = sim.ClimateLiking(def);
+            if (liking > 0f) notes = Join(notes, "Popular in " + sim.Planet.name + "'s climate");
+            else if (liking < 0f) notes = Join(notes, "Less popular in " + sim.Planet.name + "'s climate");
             if (def.water) notes = Join(notes, "Floats on water");
             if (def.night) notes = Join(notes, "Comes alive after dark");
             if (def.outdoor) notes = Join(notes, "Open-air, so quieter in the rain");
@@ -437,9 +458,10 @@ namespace PlanetResort.Game
             row.Size(-1f, UITheme.Touch);
             UIButton close = UI.Button(row, "Close", null, ButtonStyle.Ghost, Hide);
             close.Size(220f, -1f);
-            bool unlocked = sim.IsUnlocked(def);
+            bool sold = sim.Sells(def), unlocked = sold && sim.IsUnlocked(def);
             BuildingDef d = def;
-            UIButton build = UI.Button(row, unlocked ? "Build this" : "Unlocks at level " + def.unlock, unlocked ? "construction" : "lock", ButtonStyle.Primary, () =>
+            string label = !sold ? "Not sold on " + sim.Planet.name : unlocked ? "Build this" : "Unlocks at level " + def.unlock;
+            UIButton build = UI.Button(row, label, unlocked ? "construction" : sold ? "lock" : "public_off", ButtonStyle.Primary, () =>
             {
                 Hide();
                 if (Hud.I != null) Hud.I.BuildMenu.Pick(d);

@@ -10,13 +10,14 @@ namespace PlanetResort.Game
     public sealed class TopBar : HudPart
     {
         HudNumber money, guests, mood;
-        Text moneyText, infinity, trend, face, happy, rating, level, clock, day, speedIcon, speedLabel, guestText;
+        Text moneyText, infinity, trend, face, happy, rating, level, clock, day, speedIcon, speedLabel, guestText, sky;
         Image xpRing, speedBody;
         GameObject coin;
         RectTransform guestPill;
         GrowOnlyWidth moneyWidth, moodWidth, guestWidth;
         int lastTrend = -9, lastFace = -9, lastHappy = -9, lastRating = -9, lastLevel = -9, lastClock = -9, lastDay = -9, lastSpeed = -9;
-        int lastPop = -1;
+        int lastPop = -1, lastTemp = int.MinValue;
+        string lastSky;
         float lastXp = -1f, xpShown, coinCooldown, spendFlash;
         double lastMoney = double.NaN;
         bool inDebt;
@@ -78,6 +79,8 @@ namespace PlanetResort.Game
             // Tap steps through the speeds; hold pauses (or carries on) in one go.
             clockHold = c.gameObject.AddComponent<HudLongPress>();
             clockHold.OnLongPress = TogglePause;
+            // The weather over the resort: sun, rain, snow, dust or thunder, with the temperature under the time.
+            sky = HudKit.Ico(c, "wb_sunny", 38, UITheme.White);
             RectTransform col = UI.VStack(c, "Time", -4f, 0f, TextAnchor.MiddleCenter, false);
             clock = UI.Line(col, "12:00", UITheme.Small, UITheme.White, true, TextAnchor.MiddleCenter);
             day = UI.Line(col, "Day 1", UITheme.Tiny, HudKit.WhiteSoft, false, TextAnchor.MiddleCenter);
@@ -89,7 +92,7 @@ namespace PlanetResort.Game
             speedIcon = HudKit.Ico(speed, "play_arrow", 36, UITheme.White);
             speedLabel = UI.Line(speed, "1×", UITheme.Small, UITheme.White, true);
             hud.SetTarget("clock", c);
-            lastClock = lastDay = lastSpeed = -9;
+            lastClock = lastDay = lastSpeed = -9; lastTemp = int.MinValue; lastSky = null;
             RefreshClock();
         }
 
@@ -107,7 +110,7 @@ namespace PlanetResort.Game
             moneyWidth?.Reset(); moodWidth?.Reset(); guestWidth?.Reset();
         }
 
-        protected override void OnBind() { ResetCache(); lastClock = lastDay = lastSpeed = -9; }
+        protected override void OnBind() { ResetCache(); lastClock = lastDay = lastSpeed = -9; lastTemp = int.MinValue; lastSky = null; }
 
         void CycleSpeed()
         {
@@ -264,7 +267,9 @@ namespace PlanetResort.Game
             int key = Mathf.FloorToInt(hour * 6f);
             if (key != lastClock) { lastClock = key; clock.text = GameClock.FormatHour(hour); }
             int d = sim.Clock.Day + 1;
-            if (d != lastDay) { lastDay = d; day.text = "Day " + HudKit.Int(d); }
+            int temp = Mathf.RoundToInt(sim.Temperature);
+            if (d != lastDay || temp != lastTemp) { lastDay = d; lastTemp = temp; day.text = "Day " + HudKit.Int(d) + "  ·  " + temp + "°"; }
+            RefreshSky(temp);
             int s = sim.Clock.Speed;
             if (s != lastSpeed)
             {
@@ -275,6 +280,25 @@ namespace PlanetResort.Game
                 speedIcon.color = speedLabel.color = s == 0 ? UITheme.Ink : UITheme.White;
             }
         }
+
+        /// <summary>Weather glyph for the resort: what is falling, else sun or moon; tinted hot, cold or stormy.</summary>
+        void RefreshSky(int temp)
+        {
+            if (sky == null) return;
+            Weather w = sim.Weather;
+            bool front = w.RainAt(sim.ResortCentre) > 0.25f;
+            string icon;
+            if (front) icon = w.Kind == Precip.Snow ? "ac_unit" : w.Kind == Precip.Dust ? "air" : w.Thunder ? "thunderstorm" : "umbrella";
+            else if (sim.Clock.IsNight(sim.ResortCentre)) icon = "bedtime";
+            else icon = w.Cloudiness > 0.6f ? "wb_cloudy" : "wb_sunny";
+            string key = icon + (temp >= 32 ? "+" : temp <= 0 ? "-" : "");
+            if (key == lastSky) return;
+            lastSky = key;
+            sky.SetIcon(icon);
+            sky.color = front && w.Thunder ? UITheme.Sun : temp >= 32 ? HotTint : temp <= 0 ? ColdTint : UITheme.White;
+        }
+
+        static readonly Color HotTint = new Color(1f, 0.72f, 0.42f), ColdTint = new Color(0.68f, 0.88f, 1f);
     }
 
     /// <summary>

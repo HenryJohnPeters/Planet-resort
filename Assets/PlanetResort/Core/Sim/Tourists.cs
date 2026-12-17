@@ -108,7 +108,7 @@ namespace PlanetResort.Core
         static readonly string[] GreatThought = { "great_food", "great_fun", "slept_well", "great_relax", "great_shop" };
         readonly int[] thMissing = new int[Need.Count], thGreat = new int[Need.Count];
         readonly int thArrive, thQueue, thPricey, thBargain, thScenery, thRain, thCrowded, thDirty, thFriend, thLove, thRival, thCelebrity,
-            thSwim, thLongWalk, thNightFun, thDistrict, thHappyBye, thSadBye, thBroke;
+            thSwim, thLongWalk, thNightFun, thDistrict, thHappyBye, thSadBye, thBroke, thCold, thHeat, thStorm, thClimate;
 
         public TouristSim(ResortSim sim, int capacity, uint seed)
         {
@@ -134,6 +134,8 @@ namespace PlanetResort.Core
             thSwim = data.ThoughtIndex("swim"); thLongWalk = data.ThoughtIndex("long_walk"); thNightFun = data.ThoughtIndex("night_fun");
             thDistrict = data.ThoughtIndex("district"); thHappyBye = data.ThoughtIndex("leaving_happy"); thSadBye = data.ThoughtIndex("leaving_sad");
             thBroke = data.ThoughtIndex("broke");
+            thCold = data.ThoughtIndex("cold"); thHeat = data.ThoughtIndex("heat"); thStorm = data.ThoughtIndex("storm");
+            thClimate = string.IsNullOrEmpty(sim.Climate.mood) ? -1 : data.ThoughtIndex(sim.Climate.mood);
 
             world.Removed += OnBuildingRemoved;
             world.Changed += OnBuildingChanged;
@@ -537,7 +539,8 @@ namespace PlanetResort.Core
             float q = 0.85f + 0.22f * (p.level - 1) + p.localAppeal * 0.5f + (p.districtBonus ? 0.2f : 0f) + (p.cleanliness - 0.5f) * 0.4f;
             q *= Mathf.Lerp(0.85f, 1.1f, Mathf.InverseLerp(0.75f, 1.2f, sim.Staff.ServiceQuality));
             if (p.def.night) q += isNight ? 0.6f : -0.5f;
-            if (p.def.outdoor) q -= sim.Weather.RainAt(p.dir) * 0.6f;
+            if (p.def.outdoor) q -= sim.Weather.RainAt(p.dir) * 0.6f * sim.Weather.Harshness;
+            q += sim.ClimateLiking(p.def);
             if (p.buzz > 0f) q += 0.3f;
             if (i >= 0)
             {
@@ -799,7 +802,7 @@ namespace PlanetResort.Core
             if (p.cleanliness < 0.35f && rng.Chance(0.5f)) Think(i, thDirty);
             else if (crowd > 0.92f && rng.Chance(0.3f)) Think(i, thCrowded);
             else if (q > 1.35f && k >= 0 && rng.Chance(0.5f)) Think(i, p.def.night && isNight ? thNightFun : thGreat[k]);
-            if (p.def.outdoor && sim.Weather.RainAt(p.dir) > 0.4f && rng.Chance(0.5f)) Think(i, thRain);
+            if (p.def.outdoor && sim.Weather.RainAt(p.dir) > 0.4f && rng.Chance(0.5f)) Think(i, WeatherThought());
             p.cleanliness = Mathf.Max(0f, p.cleanliness - DirtPerVisit);
             if (p.occupants > 0) p.occupants--;
             sim.OnGuestServed(p);
@@ -831,12 +834,22 @@ namespace PlanetResort.Core
             Needs[o + Need.Fun] = Mathf.Min(100f, Needs[o + Need.Fun] + (0.08f + scenic * 0.5f) * dt);
             Needs[o + Need.Relax] = Mathf.Min(100f, Needs[o + Need.Relax] + (0.05f + scenic * 0.35f) * dt);
             if (scenic > 0.45f && rng.Chance(0.02f * dt * 10f)) Think(i, thScenery);
-            if (sim.Weather.Intensity > 0.3f && rng.Chance(0.01f * dt * 10f) && sim.Weather.RainAt(Pos[i]) > 0.4f) Think(i, thRain);
+            if (sim.Weather.Intensity > 0.3f && rng.Chance(0.01f * dt * 10f) && sim.Weather.RainAt(Pos[i]) > 0.4f) Think(i, WeatherThought());
+            // Out in the midday heat (or the cold) for long enough, guests say so; a pool or a sauna puts it right.
+            else if (thClimate >= 0 && rng.Chance(0.0004f * dt * 10f)) Think(i, thClimate);
 
             if (Timer[i] <= 0f || !moving) { State[i] = TState.Idle; Anim[i] = TAnim.Idle; Timer[i] = rng.Range(0.5f, 2.5f); }
         }
 
         // ------------------------------------------------------------------ thoughts and inspection
+
+        /// <summary>What a guest caught in the current front thinks about: the rain, the cold of a snowfall, the heat and dust of a sandstorm, or the thunder.</summary>
+        int WeatherThought()
+        {
+            Weather w = sim.Weather;
+            int t = w.Kind == Precip.Snow ? thCold : w.Kind == Precip.Dust ? thHeat : w.Thunder ? thStorm : thRain;
+            return t >= 0 ? t : thRain;
+        }
 
         static uint Bit(int thought) => thought >= 0 && thought < 32 ? 1u << thought : 0u;
 

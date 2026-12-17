@@ -280,7 +280,7 @@ namespace PlanetResort.Tests
                 r.Place(r.Cheapest("port"), false);
                 r.Place(r.Cheapest("stay"), false);
                 r.Place(r.AvailableForNeed(Need.Food)[0], false);
-                var decos = r.Data.Buildings.Where(d => d.IsDeco && !d.wild && d.unlock <= 1).OrderByDescending(d => d.cost).ToList();
+                var decos = r.Data.Buildings.Where(d => d.IsDeco && r.Sim.Sells(d) && d.unlock <= 1).OrderByDescending(d => d.cost).ToList();
                 for (int i = 0; r.Sim.Economy.Money > 50 && i < 400; i++) r.Place(decos[i % decos.Count], false);
             }, (r, bot, rng, tick) => { if (r.Sim.Economy.Money > 900) bot.Step(); Attentive(r, rng); }));
         }

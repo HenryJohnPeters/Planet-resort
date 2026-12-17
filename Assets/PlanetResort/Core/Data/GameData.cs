@@ -51,6 +51,7 @@ namespace PlanetResort.Core
         public ThemeDef[] Themes;
         public PathStyleDef[] Paths;
         public PlanetDef[] Planets;
+        public ClimateDef[] Climates;
         public SpeciesDef[] Species;
         public TraitDef[] Traits;
         public ThoughtDef[] Thoughts;
@@ -76,7 +77,7 @@ namespace PlanetResort.Core
         readonly Dictionary<string, RadioLine> radioByKey = new Dictionary<string, RadioLine>();
 
         /// <summary>Names of the JSON documents under Resources/Data.</summary>
-        public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature" };
+        public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature", "local" };
         public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events", ShipsFile = "ships", PassportFile = "passport", GoalsFile = "goals";
 
         /// <param name="read">Returns the JSON text for a document name, or null if missing.</param>
@@ -98,7 +99,9 @@ namespace PlanetResort.Core
             d.Themes = styles.themes ?? new ThemeDef[0];
             d.Paths = styles.paths ?? new PathStyleDef[0];
 
-            d.Planets = (Parse<PlanetFile>(read(PlanetsFile)) ?? new PlanetFile()).planets ?? new PlanetDef[0];
+            var planets = Parse<PlanetFile>(read(PlanetsFile)) ?? new PlanetFile();
+            d.Planets = planets.planets ?? new PlanetDef[0];
+            d.Climates = planets.climates ?? new ClimateDef[0];
 
             var people = Parse<PeopleFile>(read(PeopleFile)) ?? new PeopleFile();
             d.Species = people.species ?? new SpeciesDef[0];
@@ -146,6 +149,19 @@ namespace PlanetResort.Core
                 if (b.parts == null) b.parts = new PartDef[0];
                 buildingById[b.id] = b;
             }
+            // A local special is sold only on the planets that list it; everything else is sold everywhere it is not absent.
+            var homes = new Dictionary<string, List<string>>();
+            foreach (PlanetDef p in Planets)
+            {
+                if (p == null || p.local == null) continue;
+                foreach (string id in p.local)
+                {
+                    if (string.IsNullOrEmpty(id)) continue;
+                    if (!homes.TryGetValue(id, out List<string> list)) homes[id] = list = new List<string>();
+                    if (!list.Contains(p.id)) list.Add(p.id);
+                }
+            }
+            foreach (BuildingDef b in Buildings) b.localTo = homes.TryGetValue(b.id, out List<string> on) ? on.ToArray() : null;
             AuthoredVariants = Variants.Length;
             for (int i = 0; i < Thoughts.Length; i++) thoughtById[Thoughts[i].id] = i;
             foreach (RadioLine r in Radio) if (r != null && r.on != null) radioByKey[r.on] = r;
@@ -162,6 +178,54 @@ namespace PlanetResort.Core
         }
 
         public PlanetDef Planet(string id) { foreach (PlanetDef p in Planets) if (p.id == id) return p; return Planets.Length > 0 ? Planets[0] : null; }
+
+        /// <summary>
+        /// True when this planet's shop sells the item: it is not on the planet's absent list, and if it is a local
+        /// special, this is one of its planets. Wild scatter is never sold. A null planet means "anywhere".
+        /// </summary>
+        public bool Sells(PlanetDef planet, BuildingDef d)
+        {
+            if (d == null || d.wild) return false;
+            if (planet == null) return d.localTo == null;
+            if (d.localTo != null && Array.IndexOf(d.localTo, planet.id) < 0) return false;
+            return planet.absent == null || Array.IndexOf(planet.absent, d.id) < 0;
+        }
+
+        /// <summary>Names of the planets a local special is sold on, joined for a label ("Glacia Minor"); null if sold everywhere.</summary>
+        public string LocalToNames(BuildingDef d)
+        {
+            if (d == null || d.localTo == null || d.localTo.Length == 0) return null;
+            var names = new List<string>();
+            foreach (string id in d.localTo) foreach (PlanetDef p in Planets) if (p.id == id) { names.Add(p.name); break; }
+            return names.Count == 0 ? null : string.Join(" and ", names);
+        }
+
+        /// <summary>
+        /// The planet's climate. A planet that names none (or names one that does not exist) gets one picked from its
+        /// own numbers: ice caps reaching far down mean snow, a parched world with little rain means scorching, a wet one
+        /// humid, anything else temperate. Never null.
+        /// </summary>
+        public ClimateDef ClimateFor(PlanetDef p)
+        {
+            if (p == null) return FindClimate("temperate") ?? DefaultClimate;
+            ClimateDef named = FindClimate(p.climate);
+            if (named != null) return named;
+            string guess = p.snowLat < 0.6f ? "snowy" : p.rainChance <= 0.1f && p.dryness >= 0.45f ? "scorching" : p.rainChance >= 0.45f ? "humid" : "temperate";
+            return FindClimate(guess) ?? FindClimate("temperate") ?? DefaultClimate;
+        }
+
+        public ClimateDef FindClimate(string id)
+        {
+            if (string.IsNullOrEmpty(id) || Climates == null) return null;
+            foreach (ClimateDef c in Climates) if (c != null && c.id == id) return c;
+            return null;
+        }
+
+        /// <summary>Used only when the content has no climates at all (minimal test data).</summary>
+        static readonly ClimateDef DefaultClimate = new ClimateDef
+        {
+            id = "temperate", name = "Temperate", icon = "wb_cloudy", desc = "Sunshine and showers", temp = 20f, swing = 6f, precip = "rain"
+        };
         public T Find<T>(T[] list, Func<T, bool> match) where T : class { foreach (T t in list) if (match(t)) return t; return null; }
         public int ThemeIndex(string id) { for (int i = 0; i < Themes.Length; i++) if (Themes[i].id == id) return i; return 0; }
 

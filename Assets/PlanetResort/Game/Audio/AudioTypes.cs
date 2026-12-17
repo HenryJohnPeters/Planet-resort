@@ -8,7 +8,8 @@ namespace PlanetResort.Game
         PathStart, PathDraw, PathDone, Sculpt, Undo, Redo,
         Coin, CoinBig, LevelUp, Objective, Unlock, Star,
         ShipArrive, ShipLand, ShipDepart, RadioJingle, RadioBlip, Alert, EventStart, EventGood, EventBad,
-        Camera, Shutter, Splash, Whoosh, Pop, Catch, Fanfare
+        Camera, Shutter, Splash, Whoosh, Pop, Catch, Fanfare,
+        Thunder
     }
 
     /// <summary>Snapshot of what the camera is looking at; drives the adaptive music and ambience mix.</summary>

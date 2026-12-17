@@ -345,7 +345,9 @@ namespace PlanetResort.Core
         {
             TouristSim t = sim.Tourists;
             if (t.Population == 0) return "idle.empty";
-            if (sim.Weather.RainAt(sim.ResortCentre) > 0.3f && rng.Chance(0.6f)) return "idle.rain";
+            if (sim.Weather.RainAt(sim.ResortCentre) > 0.3f && rng.Chance(0.6f)) return sim.Weather.IdleKey;
+            // Somewhere always hot or always freezing gets talked about even on a clear day.
+            if (!string.IsNullOrEmpty(sim.Climate.mood) && rng.Chance(0.2f)) return "idle." + sim.Climate.mood;
             if (t.AvgHappy < 42f && rng.Chance(0.6f)) return "idle.unhappy";
             if (sim.Clock.IsNight(sim.ResortCentre) && rng.Chance(0.5f)) return "idle.night";
             if (t.Swimming > 5 && rng.Chance(0.3f)) return "idle.swim";
@@ -446,7 +448,7 @@ namespace PlanetResort.Core
             BuildingDef best = null;
             foreach (BuildingDef d in sim.Data.Buildings)
             {
-                if (d.wild || d.IsDeco || d.IsPort || d.needIndex != need || d.capacity <= 0 || d.IsStay != (need == Need.Rest)) continue;
+                if (d.wild || d.IsDeco || d.IsPort || d.needIndex != need || d.capacity <= 0 || d.IsStay != (need == Need.Rest) || !sim.Sells(d)) continue;
                 if (best == null || Better(sim, d, best)) best = d;
             }
             return best != null ? best.cat : NeedCat[need];

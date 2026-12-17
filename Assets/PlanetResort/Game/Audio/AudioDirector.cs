@@ -650,6 +650,7 @@ namespace PlanetResort.Game
                 case Sfx.Alert: case Sfx.RadioJingle: return 0.5f;
                 case Sfx.ShipArrive: case Sfx.ShipLand: case Sfx.ShipDepart: return 0.35f;
                 case Sfx.LevelUp: case Sfx.Fanfare: case Sfx.Objective: case Sfx.Unlock: return 0.3f;
+                case Sfx.Thunder: return 1.2f;    // one roll at a time; a second strike inside it would only muddy it
                 default: return 0.05f;
             }
         }
@@ -675,6 +676,7 @@ namespace PlanetResort.Game
                 case Sfx.LevelUp: case Sfx.Fanfare: case Sfx.Objective: case Sfx.RadioJingle: case Sfx.EventStart:
                 case Sfx.EventGood: case Sfx.EventBad: case Sfx.Alert: case Sfx.Unlock: return 0f;
                 case Sfx.PathDraw: case Sfx.Coin: return 0.008f;       // these carry a pitch ladder of their own
+                case Sfx.Thunder: return 0.14f;                         // no two strikes the same size
                 default: return 0.03f;
             }
         }

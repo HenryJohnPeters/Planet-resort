@@ -43,10 +43,11 @@ Scale: a guest is 0.22 units tall, a storey is about 0.7, a small building is ab
 | File | Contents |
 | --- | --- |
 | `buildings.json`, `decorations.json`, `nature.json` | Placeables; `nature.json` holds `wild` scatter items |
+| `local.json` | Planet-exclusive placeables ("local specials"), each listed in some planet's `local` |
 | `styles.json` | Colour schemes, architectural themes (with footprint-relative ornaments), path styles |
 | `passport.json` | Passport stamps (`stamps`) and the daily postcard task templates (`daily`) |
 | `goals.json` | Resort Awards categories (`awards`), rival resort names (`rivals`), board challenges (`challenges`), planet star goals (`stars`) |
-| `planets.json` | Terrain parameters, palettes, vegetation rules per biome |
+| `planets.json` | Terrain parameters, palettes, vegetation rules per biome; climate, local and absent shop lists; the `climates` |
 | `ships.json` | Ship models and seat counts |
 | `people.json` | Species, personality traits, thoughts, review templates |
 | `economy.json` | Holiday packages, adverts, level curve, objectives |
@@ -118,3 +119,44 @@ a recolour of an existing one. Check with the preview renders
 | Petalia | lemon | cobalt | lime, white petals | pink and white blossom, tulips, bamboo |
 | Coralline Reach | aqua | aqua over deep cyan | coral, peach, cream | branch coral, sea fans, anemones, brain coral |
 | Selenia | steel grey | ink | grey regolith, gold stardust | moonflowers, silverbark, stardust crystals |
+
+## Climates and local shops
+
+Each planet names a `climate` from the `climates` list in `planets.json`. The climate decides what its weather
+fronts drop and how guests feel about it:
+
+| Field | Meaning |
+| --- | --- |
+| `temp`, `swing` | Typical temperature in °C, and how far night and day move it. Shown in the top bar and on the planet card |
+| `precip` | `rain`, `snow` or `dust`. Snow falls silently and is gentler on outdoor rides; dust storms blow low and sting more |
+| `thunder` | Chance (0–1) that a front brings lightning and thunder. Thunderstorms are harsher, bigger and last longer |
+| `length`, `size`, `wind` | Multipliers on front duration, front size and drift speed. Wind also sets tree sway and the wind ambience |
+| `cloud` | Cloud cover under a clear sky (0–1) |
+| `loves`, `hates` | Building categories or ids that guests rate higher or lower here (±0.25 quality) |
+| `mood` | A thought id (`heat` or `cold`) guests have now and then, whatever the weather, and an `idle.<mood>` radio line |
+
+`rainChance` on the planet still sets how often fronts start. A planet without a `climate` gets one derived from
+its terrain (ice caps → snowy, dry and rainless → scorching, wet → humid, otherwise temperate). The coldest
+climates (−4 °C and below) have light flurries even between fronts, and hot ones a warm haze.
+
+| Planet | Climate | Local specials | Not sold |
+| --- | --- | --- | --- |
+| Paradiso Prime | Tropical, 29° | coconut shy, surfboard rack | – |
+| Glacia Minor | Snowy, −6° | igloo inn, cocoa cabin, ice swan | beach bungalow, ice cream, sandcastle, palm, cactus |
+| Scorchio | Always hot, 44°, dust storms | chill dome, magma grill, lava lamp | sauna barrel, snowman, fire pit, pine |
+| Candyfloss IV | Mild, 19° | bouncy castle, gummy bear | prawn broker, boulder, cactus |
+| Umbra Atoll | Stormy, 25° | lightning lounge, lightning rod | parasol set, Ferris wheel |
+| Mossmoor | Humid, 26° | toadstool cottage, frog fountain | surf shop, sandcastle, cactus |
+| Aurum Vale | Blustery, 13° | cider mill, scarecrow | palm, neon palm |
+| Petalia | Mild, 19° | tea house, maypole | cactus, fire pit |
+| Coralline Reach | Stormy, 25° | clam spa, pearl lamp | pine, snowman |
+| Selenia | Frosty, −2° | observatory, moon rover | palm, parasol set |
+
+The shop on each planet is the shared catalogue, minus the planet's `absent` ids, plus its `local` ids (items
+from `local.json`). Keep the differences small, so a player moving planets still finds their way around:
+
+- At most 4 local specials per planet. `absent` may hold 3 ids, or a tenth of the shared catalogue if that is more.
+- Never remove the cheapest way into a category: on every planet each category must open no later than it does in
+  the shared catalogue. The tests check this, and that star goals and objectives stay reachable.
+- A local special is never on any planet's `absent` list, and every item in `local.json` is local somewhere.
+- Buildings already placed stay working if a planet stops selling them; only new placement is refused.

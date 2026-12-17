@@ -7,6 +7,7 @@ const planets = [
     unlock: 1, cost: 0, seed: 7, radius: 40, sea: 0.02, continentFreq: 1.15, mountain: 2.8, roughness: 1, snowLat: 0.9, dryness: 0.38, exoticAmount: 0, startMoney: 12000, rainChance: 0.22,
     deep: '#2B6C9E', shallow: '#E3D3A0', beach: '#F8E7B4', meadow: '#93D56E', forest: '#5FB86C', dry: '#E0C583', rock: '#A69C94', snow: '#F6F9FF', exotic: '#E48BC8',
     water: '#45CBE6', waterDeep: '#1F74BA', foam: '#FFFFFF', atmosphere: '#8FD3FF', skyDay: '#6EC3F4', skyNight: '#0B1030', sun: '#FFF2CC', cloud: '#FFFFFF',
+    climate: 'tropical', local: ['coconut_shy', 'surfboard_rack'], absent: [],
     vegetation: [
       V('beach', 0.1, 'wild_palm', 'wild_palm', 'wild_palm_short', 'wild_shell', 'wild_starfish'),
       V('meadow', 0.15, 'wild_tree', 'wild_palm', 'wild_bush', 'wild_flowers', 'wild_flowers_blue', 'wild_rock', 'wild_fern', 'wild_tree'),
@@ -19,6 +20,7 @@ const planets = [
     unlock: 6, cost: 30000, seed: 23, radius: 40, sea: 0.0, continentFreq: 1.3, mountain: 3.6, roughness: 1.2, snowLat: 0.42, dryness: 0.18, exoticAmount: 0, startMoney: 20000, rainChance: 0.35,
     deep: '#2C6A8C', shallow: '#BFD6DC', beach: '#DCE4E6', meadow: '#9CCFB4', forest: '#5E9F92', dry: '#C3CBB0', rock: '#8E97A6', snow: '#F7FBFF', exotic: '#B8E0FF',
     water: '#9BEAF0', waterDeep: '#2B7CA6', foam: '#FFFFFF', atmosphere: '#BFE9FF', skyDay: '#B6DEF2', skyNight: '#0A1230', sun: '#F4F8FF', cloud: '#FFFFFF',
+    climate: 'snowy', local: ['igloo_inn', 'cocoa_cabin', 'ice_swan'], absent: ['beach_bungalow', 'ice_cream', 'sandcastle', 'palm_tree', 'cactus'],
     vegetation: [
       V('beach', 0.05, 'wild_pebbles', 'wild_snow_rock', 'wild_dead_tree'),
       V('meadow', 0.18, 'wild_pine', 'wild_snow_bush', 'wild_flowers_blue', 'wild_rock', 'wild_pine_snowy', 'wild_pine'),
@@ -28,9 +30,10 @@ const planets = [
       V('snow', 0.13, 'wild_pine_snowy', 'wild_ice_spike', 'wild_snow_rock', 'wild_pine_snowy', 'wild_snow_bush'),
     ] },
   { id: 'scorchio', name: 'Scorchio', desc: 'Black sand, red dunes and the occasional volcano. Factor 5000 recommended.',
-    unlock: 10, cost: 70000, seed: 41, radius: 40, sea: -0.03, continentFreq: 1.0, mountain: 4.2, roughness: 1.3, snowLat: 1, dryness: 0.52, exoticAmount: 0.4, startMoney: 30000, rainChance: 0.06,
+    unlock: 10, cost: 70000, seed: 41, radius: 40, sea: -0.03, continentFreq: 1.0, mountain: 4.2, roughness: 1.3, snowLat: 1, dryness: 0.52, exoticAmount: 0.4, startMoney: 30000, rainChance: 0.15,
     deep: '#124E4C', shallow: '#4FA088', beach: '#4E4850', meadow: '#C6B76C', forest: '#86AA5C', dry: '#E0A25C', rock: '#6B4A44', snow: '#3A3038', exotic: '#D9512E',
     water: '#1FAE7A', waterDeep: '#0F5C5A', foam: '#F4FFFA', atmosphere: '#FFC89A', skyDay: '#F2B880', skyNight: '#1A0B14', sun: '#FFE0B0', cloud: '#FFE9D6',
+    climate: 'scorching', local: ['chill_dome', 'magma_grill', 'lava_lamp'], absent: ['sauna_barrel', 'snowman', 'fire_pit', 'pine_tree'],
     vegetation: [
       V('beach', 0.05, 'wild_lava_rock', 'wild_pebbles', 'wild_cactus_ball'),
       V('meadow', 0.14, 'wild_cactus', 'wild_tumbleweed', 'wild_dragon_tree', 'wild_cactus_ball', 'wild_tumbleweed'),
@@ -44,6 +47,7 @@ const planets = [
     unlock: 14, cost: 140000, seed: 58, radius: 40, sea: 0.01, continentFreq: 1.25, mountain: 2.6, roughness: 0.8, snowLat: 0.93, dryness: 0.2, exoticAmount: 0.5, startMoney: 45000, rainChance: 0.2,
     deep: '#6A5ACD', shallow: '#F3D9E6', beach: '#FFF1DA', meadow: '#A8E6C4', forest: '#62C7B0', dry: '#FFD9A0', rock: '#B79BC8', snow: '#FFFFFF', exotic: '#FF9ECB',
     water: '#B9A6FF', waterDeep: '#6453C9', foam: '#FFFFFF', atmosphere: '#FFC4EC', skyDay: '#F7B6E0', skyNight: '#1B0F33', sun: '#FFF0F8', cloud: '#FFF6FB',
+    climate: 'mild', local: ['bouncy_castle', 'gummy_bear'], absent: ['prawn_broker', 'boulder', 'cactus'],
     vegetation: [
       V('beach', 0.06, 'wild_shell', 'wild_starfish', 'wild_swirl_tree', 'wild_gumdrop'),
       V('meadow', 0.13, 'wild_swirl_tree', 'wild_gumdrop', 'wild_flowers', 'wild_mushroom', 'wild_candy_tree'),
@@ -54,9 +58,10 @@ const planets = [
       V('exotic', 0.26, 'wild_candy_tree', 'wild_candy_tree', 'wild_bulb', 'wild_swirl_tree', 'wild_mushroom', 'wild_flowers'),
     ] },
   { id: 'umbra', name: 'Umbra Atoll', desc: 'A thousand islands under a permanent sunset. Everything glows. Nobody knows why. Nobody is asking.',
-    unlock: 18, cost: 280000, seed: 77, radius: 40, sea: 0.09, continentFreq: 1.7, mountain: 1.2, roughness: 0.5, snowLat: 1, dryness: 0.3, exoticAmount: 0.45, startMoney: 60000, rainChance: 0.3,
+    unlock: 18, cost: 280000, seed: 77, radius: 40, sea: 0.09, continentFreq: 1.7, mountain: 1.2, roughness: 0.5, snowLat: 1, dryness: 0.3, exoticAmount: 0.45, startMoney: 60000, rainChance: 0.34,
     deep: '#1B1F5E', shallow: '#3F86C9', beach: '#DCCBE6', meadow: '#4FB8A0', forest: '#2F8F8A', dry: '#B7A7D9', rock: '#6E6A8C', snow: '#E8E4FF', exotic: '#8D6BE0',
     water: '#2FA8FF', waterDeep: '#2A2F86', foam: '#DDF0FF', atmosphere: '#C49BFF', skyDay: '#7A63C9', skyNight: '#090721', sun: '#FFC9A8', cloud: '#E3C9FF',
+    climate: 'stormy', local: ['lightning_lounge', 'lightning_rod'], absent: ['parasol_set', 'ferris_wheel'],
     vegetation: [
       V('beach', 0.1, 'wild_glow_reed', 'wild_shell', 'wild_starfish', 'wild_glow_reed', 'wild_pebbles'),
       V('meadow', 0.18, 'wild_night_tree', 'wild_glow_reed', 'wild_fern', 'wild_bulb', 'wild_flowers_blue'),
@@ -70,6 +75,7 @@ const planets = [
     unlock: 4, cost: 20000, seed: 91, radius: 40, sea: 0.0, continentFreq: 1.45, mountain: 1.8, roughness: 1.1, snowLat: 1, dryness: 0.24, exoticAmount: 0.42, startMoney: 18000, rainChance: 0.5,
     deep: '#235652', shallow: '#86BFA0', beach: '#BDB487', meadow: '#8FA94E', forest: '#4E7D3E', dry: '#A8A465', rock: '#76806E', snow: '#EAF2E2', exotic: '#B86AD0',
     water: '#86D69A', waterDeep: '#2F6E4E', foam: '#F2FFF6', atmosphere: '#BFF0C8', skyDay: '#A6DDB6', skyNight: '#0A1A14', sun: '#F4FFD8', cloud: '#F2FFF2',
+    climate: 'humid', local: ['toadstool_cottage', 'frog_fountain'], absent: ['surf_shop', 'sandcastle', 'cactus'],
     vegetation: [
       V('beach', 0.08, 'wild_cattail', 'wild_cattail', 'wild_pebbles', 'wild_mushroom'),
       V('meadow', 0.16, 'wild_mushroom', 'wild_fern', 'wild_cattail', 'wild_tentacle', 'wild_giant_mushroom'),
@@ -82,6 +88,7 @@ const planets = [
     unlock: 9, cost: 55000, seed: 113, radius: 40, sea: 0.02, continentFreq: 1.1, mountain: 3.4, roughness: 1, snowLat: 0.82, dryness: 0.36, exoticAmount: 0.36, startMoney: 28000, rainChance: 0.2,
     deep: '#28557A', shallow: '#DCCB9A', beach: '#F2E2B8', meadow: '#E6B840', forest: '#D8662E', dry: '#CDAE70', rock: '#8C7B75', snow: '#FFF8EE', exotic: '#B0506A',
     water: '#5F9DAA', waterDeep: '#2A4F66', foam: '#FFFFFF', atmosphere: '#FFD9A8', skyDay: '#86A6E2', skyNight: '#140C1E', sun: '#FFE7B8', cloud: '#FFF3E0',
+    climate: 'blustery', local: ['cider_mill', 'scarecrow'], absent: ['palm_tree', 'neon_palm'],
     vegetation: [
       V('beach', 0.06, 'wild_pebbles', 'wild_shell', 'wild_golden_grass'),
       V('meadow', 0.18, 'wild_golden_grass', 'wild_golden_grass', 'wild_autumn_tree', 'wild_flowers', 'wild_rock'),
@@ -95,6 +102,7 @@ const planets = [
     unlock: 7, cost: 40000, seed: 131, radius: 40, sea: 0.03, continentFreq: 1.2, mountain: 3.0, roughness: 0.9, snowLat: 0.86, dryness: 0.22, exoticAmount: 0.38, startMoney: 22000, rainChance: 0.32,
     deep: '#1F2A72', shallow: '#D7DCF5', beach: '#F8F2DE', meadow: '#BEDD5C', forest: '#9CC94A', dry: '#DCDC98', rock: '#A8A0A8', snow: '#FFFFFF', exotic: '#FAD6E6',
     water: '#5C82F0', waterDeep: '#25339A', foam: '#FFFFFF', atmosphere: '#FFF2C4', skyDay: '#F3E9AE', skyNight: '#0E1230', sun: '#FFF4D6', cloud: '#FFFBEA',
+    climate: 'mild', local: ['tea_house', 'maypole'], absent: ['cactus', 'fire_pit'],
     vegetation: [
       V('beach', 0.07, 'wild_pebbles', 'wild_flowers', 'wild_shell'),
       V('meadow', 0.16, 'wild_tulips', 'wild_tulips', 'wild_flowers', 'wild_blossom', 'wild_blossom_white', 'wild_flowers_blue'),
@@ -105,9 +113,10 @@ const planets = [
       V('exotic', 0.27, 'wild_blossom', 'wild_blossom_white', 'wild_blossom', 'wild_tulips', 'wild_blossom_white'),
     ] },
   { id: 'coralline', name: 'Coralline Reach', desc: 'An ancient reef that drifted up out of the sea. The trees are coral, the lagoons are warm and the starfish have opinions.', pack: 'frontier',
-    unlock: 12, cost: 100000, seed: 151, radius: 40, sea: 0.08, continentFreq: 1.55, mountain: 1.4, roughness: 0.6, snowLat: 1, dryness: 0.32, exoticAmount: 0.4, startMoney: 38000, rainChance: 0.18,
+    unlock: 12, cost: 100000, seed: 151, radius: 40, sea: 0.08, continentFreq: 1.55, mountain: 1.4, roughness: 0.6, snowLat: 1, dryness: 0.32, exoticAmount: 0.4, startMoney: 38000, rainChance: 0.3,
     deep: '#0F4F8A', shallow: '#7FE8DA', beach: '#FFF2E4', meadow: '#F7C3A6', forest: '#EE7F86', dry: '#F5E3CF', rock: '#C47F72', snow: '#FFF4EE', exotic: '#FF6FAE',
     water: '#4FF2E4', waterDeep: '#08869A', foam: '#F4FFFF', atmosphere: '#B5FFF0', skyDay: '#7FE3DA', skyNight: '#071631', sun: '#FFF4DA', cloud: '#FFFFFF',
+    climate: 'stormy', local: ['clam_spa', 'pearl_lamp'], absent: ['pine_tree', 'snowman'],
     vegetation: [
       V('beach', 0.12, 'wild_shell', 'wild_starfish', 'wild_anemone', 'wild_shell', 'wild_brain_coral'),
       V('meadow', 0.16, 'wild_sea_fan', 'wild_anemone', 'wild_brain_coral', 'wild_coral', 'wild_anemone'),
@@ -120,6 +129,7 @@ const planets = [
     unlock: 16, cost: 200000, seed: 167, radius: 40, sea: 0.04, continentFreq: 1.35, mountain: 2.4, roughness: 1.4, snowLat: 0.88, dryness: 0.45, exoticAmount: 0.3, startMoney: 52000, rainChance: 0.08,
     deep: '#12162E', shallow: '#5A6488', beach: '#CBC8C2', meadow: '#A2A2A8', forest: '#80838F', dry: '#B8B5AE', rock: '#55545E', snow: '#ECEFF4', exotic: '#E2C46E',
     water: '#3E4A78', waterDeep: '#141933', foam: '#E6EAF5', atmosphere: '#D6DCEE', skyDay: '#7D87A8', skyNight: '#03030C', sun: '#FFFFFF', cloud: '#DCE0EA',
+    climate: 'frosty', local: ['observatory', 'moon_rover'], absent: ['palm_tree', 'parasol_set'],
     vegetation: [
       V('beach', 0.06, 'wild_moon_rock', 'wild_pebbles', 'wild_stardust'),
       V('meadow', 0.14, 'wild_moonflower', 'wild_silver_tree', 'wild_moon_rock', 'wild_moonflower', 'wild_stardust'),
@@ -131,4 +141,30 @@ const planets = [
     ] },
 ];
 
-export default { planets };
+// Weather patterns. A planet names one with 'climate'; its own rainChance still sets how often a front rolls in.
+// temp: midday degrees C at the resort; swing: how much colder midnight is; precip: rain | snow | dust; thunder: share
+// of fronts that are thunderstorms; length/size: front duration and width multipliers; cloud: cover between fronts;
+// loves/hates: building categories or ids guests enjoy more/less here; mood: a thought ("heat", "cold") they now and
+// then have just from the climate. Every planet also has a short list of 'local' specials sold only there and items
+// its shop does not stock ('absent').
+const climates = [
+  { id: 'temperate', name: 'Temperate', icon: 'wb_cloudy', desc: 'Sunshine and showers', temp: 20, swing: 6, precip: 'rain', thunder: 0.1, length: 1, size: 1, cloud: 0.35, wind: 1 },
+  { id: 'tropical', name: 'Tropical', icon: 'wb_sunny', desc: 'Hot sun and short, heavy showers', temp: 29, swing: 5, precip: 'rain', thunder: 0.12, length: 0.8, size: 1, cloud: 0.3, wind: 1,
+    loves: ['pool'] },
+  { id: 'scorching', name: 'Always hot', icon: 'local_fire_department', desc: 'Blistering sun all day and the odd dust storm', temp: 44, swing: 9, precip: 'dust', thunder: 0,
+    length: 1.2, size: 1.3, cloud: 0.12, wind: 1.4, loves: ['pool', 'ice_cream', 'chill_dome'], hates: ['hot_springs'], mood: 'heat' },
+  { id: 'snowy', name: 'Snowy', icon: 'ac_unit', desc: 'Below freezing, with regular snowfall', temp: -6, swing: 6, precip: 'snow', thunder: 0, length: 1.4, size: 1.2, cloud: 0.5,
+    wind: 0.8, loves: ['spa', 'cocoa_cabin'], hates: ['pool'], mood: 'cold' },
+  { id: 'stormy', name: 'Stormy', icon: 'thunderstorm', desc: 'Big storms roll in, with thunder and lightning', temp: 25, swing: 4, precip: 'rain', thunder: 0.75,
+    length: 1.3, size: 1.25, cloud: 0.5, wind: 1.6, loves: ['lightning_lounge'] },
+  { id: 'humid', name: 'Humid', icon: 'water_drop', desc: 'Warm, misty and drizzly, day after day', temp: 26, swing: 3, precip: 'rain', thunder: 0.08, length: 1.6, size: 1.1,
+    cloud: 0.55, wind: 0.6, loves: ['spa'] },
+  { id: 'blustery', name: 'Blustery', icon: 'air', desc: 'Crisp, windy and changeable', temp: 13, swing: 7, precip: 'rain', thunder: 0.15, length: 0.7, size: 0.9, cloud: 0.45,
+    wind: 1.9, loves: ['cider_mill', 'bean_cafe'] },
+  { id: 'mild', name: 'Mild', icon: 'filter_drama', desc: 'Soft sunshine and quick spring showers', temp: 19, swing: 6, precip: 'rain', thunder: 0.05, length: 0.6, size: 0.9,
+    cloud: 0.4, wind: 1 },
+  { id: 'frosty', name: 'Frosty', icon: 'severe_cold', desc: 'Cold, clear and still, with rare silver flurries', temp: -2, swing: 10, precip: 'snow', thunder: 0, length: 0.7,
+    size: 0.8, cloud: 0.15, wind: 0.5, loves: ['spa', 'observatory'], mood: 'cold' },
+];
+
+export default { planets, climates };

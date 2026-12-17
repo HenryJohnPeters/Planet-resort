@@ -281,7 +281,7 @@ namespace PlanetResort.Game
         string CardTarget(string cat)
         {
             foreach (BuildingDef d in sim.Data.Buildings)
-                if (d.cat == cat && !d.wild && sim.IsUnlocked(d)) return "card." + d.id;
+                if (d.cat == cat && sim.Sells(d) && sim.IsUnlocked(d)) return "card." + d.id;
             return null;
         }
 

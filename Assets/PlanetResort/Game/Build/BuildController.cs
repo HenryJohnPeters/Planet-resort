@@ -167,6 +167,7 @@ namespace PlanetResort.Game
         public void BeginPlace(BuildingDef def, int variant = -1, int theme = -1, float? startYaw = null, Vector3? at = null)
         {
             if (def == null) return;
+            if (!sim.Sells(def)) { Deny("Not sold on " + sim.Planet.name); return; }
             if (!sim.IsUnlocked(def)) { Deny(PlacementResult.Describe(PlaceIssue.Locked)); return; }
             EndMode();
             Mode = BuildMode.Place; Def = def; Moving = null;

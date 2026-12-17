@@ -426,62 +426,121 @@ namespace PlanetResort.Core
         public int VisibleStaff(Placed p) => p.def.staff <= 0 ? 0 : Mathf.Clamp(Mathf.RoundToInt(p.def.staff * PolicyMultiplier), Policy == 0 ? 0 : 1, 4);
     }
 
-    /// <summary>A single wandering rain system: weather is local, so one beach can be sunny while another gets soaked.</summary>
+    /// <summary>What a weather front brings.</summary>
+    public enum Precip { Rain, Snow, Dust }
+
+    /// <summary>
+    /// A single wandering weather front, shaped by the planet's climate: a shower, a snowfall or a dust storm, and
+    /// sometimes a thunderstorm. Weather is local, so one beach can be sunny while another gets soaked.
+    /// </summary>
     public sealed class Weather
     {
+        public readonly ClimateDef Climate;
+        public readonly Precip Kind;
+        /// <summary>A front is active: raining, snowing or blowing dust, whatever this climate brings.</summary>
         public bool Raining;
+        /// <summary>The current front is a thunderstorm: lightning, thunder, bigger and longer.</summary>
+        public bool Thunder;
         public Vector3 Centre = Vector3.up;
-        /// <summary>Angular radius of the storm in radians.</summary>
+        /// <summary>Angular radius of the front in radians.</summary>
         public float Size = 0.5f;
         public float Intensity;
-        public float Cloudiness = 0.35f;
+        public float Cloudiness;
 
+        /// <summary>A front starts (true) or ends (false).</summary>
         public event Action<bool> RainChanged;
 
         float timer = 90f;
         Vector3 drift = Vector3.right;
         Rng rng;
-        readonly float rainChance;
+        readonly float chance;
 
-        public Weather(PlanetDef def, uint seed) { rng = new Rng(seed); rainChance = def.rainChance; }
+        public Weather(PlanetDef def, ClimateDef climate, uint seed)
+        {
+            rng = new Rng(seed);
+            chance = def != null ? Mathf.Clamp01(def.rainChance) : 0.25f;
+            Climate = climate ?? new ClimateDef();
+            Kind = ParsePrecip(Climate.precip);
+            Cloudiness = ClearSky;
+        }
+
+        public static Precip ParsePrecip(string s) => s == "snow" ? Precip.Snow : s == "dust" ? Precip.Dust : Precip.Rain;
+
+        float ClearSky => Mathf.Clamp01(Climate.cloud);
+        // A dust storm is not a raincloud: the sky stays much as it was and the dust itself is drawn by the renderer.
+        float FrontSky => Kind == Precip.Dust ? Mathf.Max(ClearSky, 0.45f) : Thunder ? 0.95f : 0.8f;
+        /// <summary>Wind strength from the climate (1 = normal).</summary>
+        public float Wind => Mathf.Max(0f, Climate.wind);
+
+        /// <summary>
+        /// How much the current front puts guests off open-air venues, relative to an ordinary shower: snow is half
+        /// the fun, dust stings and thunderstorms send everyone indoors.
+        /// </summary>
+        public float Harshness => (Kind == Precip.Snow ? 0.6f : Kind == Precip.Dust ? 1.2f : 1f) * (Thunder ? 1.5f : 1f);
 
         public void Tick(float dt, Vector3 resortCentre)
         {
             timer -= dt;
             float target = Raining ? 1f : 0f;
             Intensity = Mathf.MoveTowards(Intensity, target, dt / 12f);
-            Cloudiness = Mathf.MoveTowards(Cloudiness, Raining ? 0.8f : 0.35f, dt / 30f);
+            Cloudiness = Mathf.MoveTowards(Cloudiness, Raining ? FrontSky : ClearSky, dt / 30f);
             if (Raining || Intensity > 0f)
             {
-                Centre = SphereMath.Rotate(Centre, drift, dt * 0.004f).normalized;
+                Centre = SphereMath.Rotate(Centre, drift, dt * 0.004f * Mathf.Clamp(Wind, 0.5f, 2f)).normalized;
             }
             if (timer > 0f) return;
             if (Raining)
             {
-                Raining = false; timer = rng.Range(150f, 320f);
+                Raining = false; Thunder = false; timer = rng.Range(150f, 320f);
                 RainChanged?.Invoke(false);
             }
-            else if (rng.Chance(rainChance))
+            else if (rng.Chance(chance))
             {
-                Raining = true; timer = rng.Range(60f, 130f);
-                // Storms form near the resort so the player actually sees them, then drift away.
+                Raining = true;
+                Thunder = Climate.thunder > 0f && rng.Chance(Climate.thunder);
+                float length = Mathf.Clamp(Climate.length, 0.25f, 4f) * (Thunder ? 1.3f : 1f);
+                timer = rng.Range(60f, 130f) * length;
+                // Fronts form near the resort so the player actually sees them, then drift away.
                 SphereMath.Basis(resortCentre, out Vector3 e, out Vector3 n);
                 float a = rng.Range(0f, Mathf.PI * 2f);
                 Centre = (resortCentre + (e * Mathf.Cos(a) + n * Mathf.Sin(a)) * rng.Range(0.05f, 0.35f)).normalized;
                 drift = Vector3.Cross(Centre, e * Mathf.Sin(a) - n * Mathf.Cos(a)).normalized;
                 if (drift.sqrMagnitude < 0.5f) drift = e;
-                Size = rng.Range(0.35f, 0.6f);
+                Size = Mathf.Min(1.1f, rng.Range(0.35f, 0.6f) * Mathf.Clamp(Climate.size, 0.4f, 2f) * (Thunder ? 1.2f : 1f));
                 RainChanged?.Invoke(true);
             }
             else timer = rng.Range(80f, 200f);
         }
 
-        /// <summary>0..1 rain strength at a point.</summary>
+        /// <summary>0..1 strength of the front (rain, snow or dust) at a point.</summary>
         public float RainAt(Vector3 dir)
         {
             if (Intensity <= 0f) return 0f;
             float a = SphereMath.Angle(dir, Centre);
             return Intensity * Mathf.Clamp01((Size - a) / (Size * 0.35f));
         }
+
+        /// <summary>
+        /// Air temperature in degrees Celsius at a point: the climate's midday figure, colder towards midnight, cooler
+        /// under rain or snow and hotter in a dust storm. daylight is <see cref="GameClock.Daylight"/> (-1..1).
+        /// </summary>
+        public float TemperatureAt(Vector3 dir, float daylight)
+        {
+            float day = Mathf.Clamp01(daylight * 0.5f + 0.5f);
+            float t = Climate.temp - Mathf.Max(0f, Climate.swing) * (1f - day);
+            float front = RainAt(dir);
+            if (front > 0f) t += front * (Kind == Precip.Dust ? 3f : Kind == Precip.Snow ? -3f : Thunder ? -6f : -4f);
+            return t;
+        }
+
+        /// <summary>Radio key for a front starting or ending (weather.rain, weather.storm, weather.snow, weather.clear.dust...).</summary>
+        public string RadioKey(bool starting)
+        {
+            if (starting) return Kind == Precip.Snow ? "weather.snow" : Kind == Precip.Dust ? "weather.dust" : Thunder ? "weather.storm" : "weather.rain";
+            return Kind == Precip.Snow ? "weather.clear.snow" : Kind == Precip.Dust ? "weather.clear.dust" : "weather.clear";
+        }
+
+        /// <summary>Idle radio key while the front sits over the resort.</summary>
+        public string IdleKey => Kind == Precip.Snow ? "idle.snow" : Kind == Precip.Dust ? "idle.dust" : Thunder ? "idle.storm" : "idle.rain";
     }
 }
