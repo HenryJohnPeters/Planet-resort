@@ -9,8 +9,8 @@ namespace PlanetResort.Core
     /// First Class: the one-off purchase that turns the free game into the full game. Every rule about what it
     /// includes lives here, engine-free, so it is covered by tests and the UI only ever asks.
     ///
-    /// Free game: Paradiso Prime, Glacia Minor and Scorchio, the whole build catalogue and career progression,
-    /// with occasional adverts at natural breaks and optional rewarded adverts.
+    /// Free game: six planets (Paradiso Prime, Leonis Plains, Glacia Minor, Verdantia, Scorchio and Citrine Coast), the
+    /// whole build catalogue and career progression, with occasional adverts at natural breaks and optional rewarded adverts.
     /// First Class adds: every planet (including the Frontier expansion), sandbox mode, no adverts of any kind
     /// (rewards arrive without watching), every cosmetic pack plus its own collection, 5× speed, eight hours of
     /// welcome-back earnings instead of two, and a one-time grand-opening gift.
@@ -24,8 +24,11 @@ namespace PlanetResort.Core
         /// <summary>Cosmetic pack id of the First Class collection (colour schemes and a theme in styles.json).</summary>
         public const string Pack = "first_class";
 
-        /// <summary>Planets open to everyone. Every other base-game planet, and every expansion planet, comes with First Class.</summary>
-        public static readonly string[] FreePlanets = { "paradiso", "glacia", "scorchio" };
+        /// <summary>
+        /// Planets open to everyone, in the order a player reaches them (they must be the first base-game planets by unlock
+        /// level). Every other base-game planet, and every expansion planet, comes with First Class.
+        /// </summary>
+        public static readonly string[] FreePlanets = { "paradiso", "leonis", "glacia", "verdantia", "scorchio", "citrine" };
 
         public const int FreeOfflineHours = 2, OfflineHours = 8;
         public const int FreeMaxSpeed = 3, MaxSpeed = 5;

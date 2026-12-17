@@ -222,7 +222,7 @@ namespace PlanetResort.Game
             bool first = store != null && store.HasFirstClass;
             purchaseStatus.text = first ? "You fly First Class: every planet, sandbox, every style and no adverts."
                 : store != null && store.AdsRemoved ? "Supporter Pass: no adverts. First Class adds every planet, sandbox and more."
-                : "Free game: three planets, with adverts.";
+                : "Free game: " + FirstClass.FreePlanets.Length + " planets, with adverts.";
             firstClassButton.SetLabel(first ? "Your First Class perks" : "About First Class");
             // UMP (and similar consent tools) require a way back to the privacy form wherever it applies.
             bool privacy = store != null && !store.AdsRemoved && store.ShowPrivacyOptions != null && (store.PrivacyOptionsRequired == null || store.PrivacyOptionsRequired());

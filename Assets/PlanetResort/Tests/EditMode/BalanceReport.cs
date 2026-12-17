@@ -50,7 +50,7 @@ namespace PlanetResort.Tests
                 // Cheapest thing the next unlock level offers, and how long current profits take to buy it.
                 BuildingDef next = null;
                 foreach (BuildingDef d in r.Data.Buildings)
-                    if (!d.wild && !d.IsDeco && d.unlock > level && (next == null || d.unlock < next.unlock || (d.unlock == next.unlock && d.cost < next.cost))) next = d;
+                    if (!d.wild && !d.IsDeco && d.unlock > level && r.Sim.Offers(d) && (next == null || d.unlock < next.unlock || (d.unlock == next.unlock && d.cost < next.cost))) next = d;
                 row.nextUnlock = next != null ? next.name + " (L" + next.unlock + ", " + next.cost + ")" : "-";
                 row.nextUnlockDays = next != null && row.avg.Net > 1f ? next.cost / row.avg.Net : float.PositiveInfinity;
                 return row;

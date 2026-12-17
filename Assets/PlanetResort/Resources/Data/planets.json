@@ -16,6 +16,22 @@
       ]
     },
     {
+      "id": "leonis", "name": "Leonis Plains",
+      "desc": "Tawny grassland under a sky stuck at golden hour. Flat-top trees, fat baobabs and miles of flat ground just begging for a resort.", "unlock": 4,
+      "cost": 15000, "seed": 197, "radius": 40, "sea": -0.02, "continentFreq": 1, "mountain": 1.5, "roughness": 0.7, "snowLat": 1, "dryness": 0.32,
+      "exoticAmount": 0.28, "startMoney": 16000, "rainChance": 0.12, "deep": "#8A3456", "shallow": "#EFC6BC", "beach": "#EFDCAE", "meadow": "#E2C27E",
+      "forest": "#7A8C3E", "dry": "#B9623C", "rock": "#9E7A68", "snow": "#FAF1E2", "exotic": "#EFE4CF", "water": "#EC8AA4", "waterDeep": "#B04670",
+      "foam": "#FFF0F4", "atmosphere": "#FFBFA0", "skyDay": "#F2957C", "skyNight": "#1D0E1C", "sun": "#FFDDB0", "cloud": "#FFE3D6",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_savanna_grass", "wild_pebbles", "wild_shell"], "density": 0.05 },
+        { "biome": "meadow", "items": ["wild_savanna_grass", "wild_savanna_grass", "wild_savanna_grass", "wild_acacia", "wild_termite_mound", "wild_acacia"], "density": 0.16 },
+        { "biome": "forest", "items": ["wild_acacia", "wild_acacia", "wild_acacia", "wild_baobab", "wild_savanna_grass"], "density": 0.26 },
+        { "biome": "dry", "items": ["wild_termite_mound", "wild_savanna_grass", "wild_baobab", "wild_savanna_grass", "wild_rock"], "density": 0.12 },
+        { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_pebbles"], "density": 0.12 },
+        { "biome": "exotic", "items": ["wild_baobab", "wild_baobab", "wild_termite_mound", "wild_savanna_grass"], "density": 0.18 }
+      ]
+    },
+    {
       "id": "glacia", "name": "Glacia Minor", "desc": "Crisp air, frozen lakes and a hot-chocolate economy waiting to happen. Bring a jumper. Bring two.",
       "unlock": 6, "cost": 30000, "seed": 23, "radius": 40, "sea": 0, "continentFreq": 1.3, "mountain": 3.6, "roughness": 1.2, "snowLat": 0.42,
       "dryness": 0.18, "exoticAmount": 0, "startMoney": 20000, "rainChance": 0.35, "deep": "#2C6A8C", "shallow": "#BFD6DC", "beach": "#DCE4E6",
@@ -28,6 +44,23 @@
         { "biome": "dry", "items": ["wild_dead_tree", "wild_pebbles", "wild_snow_bush"], "density": 0.08 },
         { "biome": "rock", "items": ["wild_snow_rock", "wild_boulder", "wild_ice_spike"], "density": 0.12 },
         { "biome": "snow", "items": ["wild_pine_snowy", "wild_ice_spike", "wild_snow_rock", "wild_pine_snowy", "wild_snow_bush"], "density": 0.13 }
+      ]
+    },
+    {
+      "id": "verdantia", "name": "Verdantia",
+      "desc": "Steaming emerald jungle, red clay and orchids taller than the guests. It rains every afternoon, so the umbrella stand prints money.",
+      "unlock": 8, "cost": 45000, "seed": 211, "radius": 40, "sea": 0.02, "continentFreq": 1.25, "mountain": 3.4, "roughness": 1.2, "snowLat": 1,
+      "dryness": 0.12, "exoticAmount": 0.3, "startMoney": 25000, "rainChance": 0.5, "deep": "#0A3A3A", "shallow": "#B8B888", "beach": "#D8B878",
+      "meadow": "#4FB65C", "forest": "#1E7A46", "dry": "#B4532F", "rock": "#55704E", "snow": "#E4F2E8", "exotic": "#D2449C", "water": "#109A9A",
+      "waterDeep": "#05484F", "foam": "#EAFFF8", "atmosphere": "#BFF2D6", "skyDay": "#3D8FE0", "skyNight": "#04140C", "sun": "#FFF6D8", "cloud": "#F4FFF8",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_banana", "wild_monstera", "wild_shell", "wild_pebbles"], "density": 0.08 },
+        { "biome": "meadow", "items": ["wild_banana", "wild_monstera", "wild_kapok", "wild_orchid", "wild_banana", "wild_flowers"], "density": 0.17 },
+        { "biome": "forest", "items": ["wild_kapok", "wild_kapok", "wild_monstera", "wild_banana", "wild_monstera"], "density": 0.34 },
+        { "biome": "dry", "items": ["wild_rock", "wild_monstera", "wild_banana"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_boulder", "wild_rock", "wild_monstera"], "density": 0.14 },
+        { "biome": "snow", "items": ["wild_rock", "wild_boulder"], "density": 0.05 },
+        { "biome": "exotic", "items": ["wild_orchid", "wild_orchid", "wild_kapok", "wild_monstera", "wild_orchid"], "density": 0.3 }
       ]
     },
     {
@@ -44,6 +77,23 @@
         { "biome": "rock", "items": ["wild_lava_rock", "wild_mesa_rock", "wild_boulder"], "density": 0.14 },
         { "biome": "snow", "items": ["wild_lava_rock", "wild_ember_bush"], "density": 0.12 },
         { "biome": "exotic", "items": ["wild_lava_rock", "wild_ember_bush", "wild_ember_bush", "wild_dead_tree"], "density": 0.22 }
+      ]
+    },
+    {
+      "id": "citrine", "name": "Citrine Coast",
+      "desc": "Lemon groves, lavender hills and a wine-dark sea under a marmalade sky. The locals nap from noon till four, and so will your guests.",
+      "unlock": 12, "cost": 95000, "seed": 293, "radius": 40, "sea": 0.07, "continentFreq": 1.6, "mountain": 2.4, "roughness": 0.95, "snowLat": 0.9,
+      "dryness": 0.36, "exoticAmount": 0.28, "startMoney": 38000, "rainChance": 0.14, "deep": "#3A1846", "shallow": "#D9CBB8", "beach": "#F3EAD3",
+      "meadow": "#AEBB80", "forest": "#6C8848", "dry": "#E4D6B4", "rock": "#C27A52", "snow": "#FFFFFF", "exotic": "#A88AD8", "water": "#9A4E9E",
+      "waterDeep": "#40184E", "foam": "#FFF2F8", "atmosphere": "#FFD98A", "skyDay": "#F4C24A", "skyNight": "#140A24", "sun": "#FFF2C8", "cloud": "#FFF6E0",
+      "vegetation": [
+        { "biome": "beach", "items": ["wild_pebbles", "wild_shell", "wild_lavender"], "density": 0.06 },
+        { "biome": "meadow", "items": ["wild_olive", "wild_olive", "wild_cypress", "wild_lavender", "wild_flowers", "wild_lemon"], "density": 0.15 },
+        { "biome": "forest", "items": ["wild_cypress", "wild_cypress", "wild_olive", "wild_lemon", "wild_lemon"], "density": 0.32 },
+        { "biome": "dry", "items": ["wild_olive", "wild_rock", "wild_pebbles", "wild_lavender"], "density": 0.1 },
+        { "biome": "rock", "items": ["wild_rock", "wild_boulder", "wild_cypress"], "density": 0.12 },
+        { "biome": "snow", "items": ["wild_snow_rock"], "density": 0.06 },
+        { "biome": "exotic", "items": ["wild_lavender", "wild_lavender", "wild_lavender", "wild_olive", "wild_cypress"], "density": 0.3 }
       ]
     },
     {

@@ -1,4 +1,4 @@
-// Writes the art-owned content JSON (buildings, decorations, nature, styles, planets, ships) from the
+// Writes the art-owned content JSON (buildings, decorations, nature, local, styles, planets, ships) from the
 // sources in this folder.
 //
 //   node Tools/Preview/content/build.mjs            refresh models/looks only; gameplay numbers already in
@@ -35,7 +35,7 @@ function merge(file, generated) {
   console.log(`${file}.json: ${n} entries`);
 }
 
-const files = ['buildings', 'decorations', 'nature', 'styles', 'planets', 'ships'];
+const files = ['buildings', 'decorations', 'nature', 'local', 'styles', 'planets', 'ships'];
 for (const f of files) {
   if (only.length && !only.includes(f)) continue;
   const src = path.join(here, f + '.mjs');

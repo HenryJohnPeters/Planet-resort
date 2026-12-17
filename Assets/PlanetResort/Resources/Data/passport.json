@@ -419,6 +419,16 @@
       "amount": 4
     },
     {
+      "id": "grand_tour",
+      "chapter": "explorer",
+      "title": "Grand Tour",
+      "desc": "Open resorts on 6 planets.",
+      "icon": "luggage",
+      "stat": "planets",
+      "amount": 6,
+      "cash": 15000
+    },
+    {
       "id": "wish_you",
       "chapter": "postcards",
       "title": "Wish You Were Here",
@@ -526,7 +536,7 @@
       "id": "supernova",
       "chapter": "trophies",
       "title": "Supernova",
-      "desc": "Earn all 21 planet stars.",
+      "desc": "Earn 21 planet stars.",
       "icon": "flare",
       "stat": "stars",
       "amount": 21,

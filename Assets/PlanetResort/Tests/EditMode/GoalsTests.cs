@@ -58,6 +58,7 @@ namespace PlanetResort.Tests
                 Assert.Greater(ChallengeBoard.CashFor(c, c.minLevel), 0, w + " pays nothing");
                 if (c.kind == "buildCat") Assert.IsNotNull(TestResort.AnyBuilding(data, b => b.cat == c.target), w + " category");
                 if (c.kind == "build") Assert.IsNotNull(data.Building(c.target), w + " building");
+                if (c.kind == "build") Assert.IsFalse(data.Building(c.target).IsLocal, w + ": challenges run on every planet, so they cannot ask for a local speciality");
             }
 
             foreach (PlanetDef p in data.Planets)

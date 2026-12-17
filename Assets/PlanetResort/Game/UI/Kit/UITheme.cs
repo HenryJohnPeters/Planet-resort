@@ -88,6 +88,7 @@ namespace PlanetResort.Game
                 case "landmark": return Sun;
                 case "deco": return Hex("#E7B45A");
                 case "nature": return Hex("#6CC56A");
+                case "local": return Hex("#E0567A");
                 default: return InkSoft;
             }
         }
@@ -108,6 +109,7 @@ namespace PlanetResort.Game
                 case "landmark": return "account_balance";
                 case "deco": return "emoji_objects";
                 case "nature": return "park";
+                case "local": return "public";
                 default: return "category";
             }
         }
@@ -128,6 +130,7 @@ namespace PlanetResort.Game
                 case "landmark": return "Landmarks";
                 case "deco": return "Decor";
                 case "nature": return "Nature";
+                case "local": return "Local";
                 default: return cat;
             }
         }

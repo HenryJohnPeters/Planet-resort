@@ -446,7 +446,7 @@ namespace PlanetResort.Core
             BuildingDef best = null;
             foreach (BuildingDef d in sim.Data.Buildings)
             {
-                if (d.wild || d.IsDeco || d.IsPort || d.needIndex != need || d.capacity <= 0 || d.IsStay != (need == Need.Rest)) continue;
+                if (d.wild || d.IsDeco || d.IsPort || d.needIndex != need || d.capacity <= 0 || d.IsStay != (need == Need.Rest) || !sim.Offers(d)) continue;
                 if (best == null || Better(sim, d, best)) best = d;
             }
             return best != null ? best.cat : NeedCat[need];

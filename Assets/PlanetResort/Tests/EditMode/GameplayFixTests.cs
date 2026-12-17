@@ -298,7 +298,7 @@ namespace PlanetResort.Tests
                         bool anyUnlocked = false, inTab = false; int firstUnlock = int.MaxValue;
                         foreach (BuildingDef d in data.Buildings)
                         {
-                            if (d.wild || d.IsDeco || d.IsPort || d.needIndex != k || d.capacity <= 0) continue;
+                            if (d.wild || d.IsDeco || d.IsPort || d.needIndex != k || d.capacity <= 0 || !sim.Offers(d)) continue;
                             firstUnlock = Mathf.Min(firstUnlock, d.unlock);
                             if (!sim.IsUnlocked(d)) continue;
                             anyUnlocked = true;
@@ -308,7 +308,7 @@ namespace PlanetResort.Tests
                         else
                         {
                             bool soonest = false;
-                            foreach (BuildingDef d in data.Buildings) if (!d.wild && d.needIndex == k && d.cat == cat && d.unlock == firstUnlock) soonest = true;
+                            foreach (BuildingDef d in data.Buildings) if (!d.wild && d.needIndex == k && d.cat == cat && d.unlock == firstUnlock && sim.Offers(d)) soonest = true;
                             Assert.IsTrue(soonest, $"level {level}: '{Need.Names[k]}' should open the tab of whatever unlocks first");
                         }
                     }

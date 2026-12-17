@@ -8,6 +8,33 @@ namespace PlanetResort.Tests
 {
     public class ConstructionTests
     {
+        [Test]
+        public void LocalSpecialitiesAreSoldOnlyOnTheirOwnPlanet()
+        {
+            GameData data = TestData.Data;
+            PlanetDef home = data.Planet("leonis"), away = data.Planet("paradiso");
+            Assert.AreEqual("leonis", home.id); Assert.AreEqual("paradiso", away.id);
+            BuildingDef lodge = TestResort.AnyBuilding(data, b => b.planet == home.id && !b.IsDeco && !b.water);
+            Assert.IsNotNull(lodge, "Leonis needs a local facility for this test");
+
+            using (var r = new TestResort(20, planet: home))
+            {
+                Assert.IsTrue(r.Sim.Offers(lodge) && r.Sim.IsUnlocked(lodge), "sold at home");
+                Assert.Contains(lodge, r.Available(lodge.cat));
+                Assert.IsNotNull(r.Place(lodge), "and can be built there");
+            }
+            using (var r = new TestResort(20, planet: away))
+            {
+                r.Sim.CarriedLevel = 20;
+                Assert.IsFalse(r.Sim.Offers(lodge), "not sold on another planet");
+                Assert.IsFalse(r.Sim.IsUnlocked(lodge), "whatever the level");
+                CollectionAssert.DoesNotContain(r.Available(lodge.cat), lodge);
+                foreach (BuildingDef d in data.Buildings) if (!d.IsLocal) Assert.IsTrue(r.Sim.Offers(d), d.id + " is sold everywhere");
+            }
+            using (var r = new TestResort(1, planet: away, sandbox: true))
+                Assert.IsFalse(r.Sim.IsUnlocked(lodge), "not even in sandbox, where everything else is free");
+        }
+
         TestResort r;
         ResortSim sim;
         World w;

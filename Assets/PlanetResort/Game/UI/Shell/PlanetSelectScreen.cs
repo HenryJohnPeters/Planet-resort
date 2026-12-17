@@ -162,6 +162,7 @@ namespace PlanetResort.Game
             UI.Label(info, def.name, UITheme.H3, UITheme.Ink, true);
             if (!string.IsNullOrEmpty(def.desc)) UI.Label(info, def.desc, UITheme.Small, UITheme.InkSoft);
             Chips(info, def);
+            LocalTeaser(info, def);
             if (!sandbox && unlocked)
             {
                 // The planet's three optional star goals: a reason to come back to a world you have already built.
@@ -375,6 +376,26 @@ namespace PlanetResort.Game
         }
 
         /// <summary>The planet's palette as a strip of chips: sea, sand, meadow, forest, rock and its signature colour.</summary>
+        /// <summary>"Only here: …" — the planet's own local specialities, a reason to go there.</summary>
+        static void LocalTeaser(Transform parent, PlanetDef def)
+        {
+            if (App.Data == null) return;
+            var names = new System.Collections.Generic.List<string>();
+            int count = 0;
+            foreach (BuildingDef b in App.Data.Buildings)
+            {
+                if (b.wild || b.planet != def.id) continue;
+                count++;
+                if (!b.IsDeco && names.Count < 3) names.Add(b.name);
+            }
+            if (count == 0) return;
+            RectTransform row = UI.HStack(parent, "Local", 10f, 0f, TextAnchor.UpperLeft);
+            Color tint = UITheme.CategoryColor("local");
+            UI.Icon(row, UITheme.CategoryIcon("local"), 36, tint).Size(36f, 36f);
+            string text = "Only here: " + string.Join(", ", names) + (count > names.Count ? " and " + (count - names.Count) + " more" : "");
+            UI.Label(row, text, UITheme.Small, UITheme.Ink).Size(-1f, -1f, 1f);
+        }
+
         static void Chips(Transform parent, PlanetDef def)
         {
             RectTransform row = UI.HStack(parent, "Palette", 10f, 0f, TextAnchor.MiddleLeft);

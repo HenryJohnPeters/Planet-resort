@@ -115,7 +115,7 @@ namespace PlanetResort.Game
                         RectTransform cell = UI.HStack(row, "Perk", 8f, 0f, TextAnchor.MiddleLeft);
                         cell.Size(-1f, -1f, 1f);
                         UI.Icon(cell, "check_circle", 34, FirstClassUi.Gold).Size(36f, 36f);
-                        UI.Line(cell, p.perks[k], UITheme.Small, UITheme.White, false);
+                        UI.Line(cell, Monetisation.PerkText(p.perks[k]), UITheme.Small, UITheme.White, false);
                     }
                 }
             }

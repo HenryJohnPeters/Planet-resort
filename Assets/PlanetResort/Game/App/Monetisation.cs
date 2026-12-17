@@ -44,7 +44,7 @@ namespace PlanetResort.Game
     }
 
     /// <summary>
-    /// The free game is complete and fair: three planets, the whole build catalogue and career, with optional
+    /// The free game is complete and fair: six planets, the whole build catalogue and career, with optional
     /// rewarded adverts and an occasional full-screen advert at a natural break (see Core AdPacing).
     /// First Class is the full game, bought once (see Core FirstClass). Smaller purchases remain for players who
     /// only want one thing. Nothing is a subscription, nothing is consumable, and there is no energy system.
@@ -60,7 +60,7 @@ namespace PlanetResort.Game
             {
                 id = FirstClass.ProductId, title = "First Class", icon = "workspace_premium",
                 desc = "The full game. Every planet, sandbox mode, no adverts ever and every style pack. One payment, yours for good.",
-                perks = new[] { "All 7 planets", "Sandbox mode", "No adverts, ever", "5× speed", "Every style pack", "8-hour welcome-back bonus" }
+                perks = new[] { "All {planets} planets", "Sandbox mode", "No adverts, ever", "5× speed", "Every style pack", "8-hour welcome-back bonus" }
             },
             new Product { id = RemoveAds, title = "Supporter Pass", desc = "Removes every advert and grants the bonus rewards without watching. Thank you!", icon = "favorite" },
             new Product { id = "pack_neon_nights", title = "Neon Nights Pack", desc = "A cosmetic theme and colour schemes for the brightest strip in the galaxy.", icon = "nightlife", grants = "neon_nights" },
@@ -68,11 +68,17 @@ namespace PlanetResort.Game
             new Product { id = "expansion_frontier", title = "Frontier Worlds", desc = "Five extra planets to build on, from misty swamps to a silver moon. Same game, new horizons.", icon = "public", grants = "frontier" },
         };
 
+        /// <summary>How many planets the game has, read from the content so a new planet counts itself.</summary>
+        static int PlanetCount => App.Data != null ? App.Data.Planets.Length : 13;
+
+        /// <summary>A shop perk line, with {planets} replaced by the number of planets.</summary>
+        public static string PerkText(string perk) => perk.Replace("{planets}", PlanetCount.ToString());
+
         /// <summary>The First Class comparison table. Numbers come from Core so the pitch can never drift from the rules.</summary>
         public static Perk[] Perks()
         {
             int free = FirstClass.FreePlanets.Length;
-            int all = App.Data != null ? App.Data.Planets.Length : 10;
+            int all = PlanetCount;
             return new[]
             {
                 new Perk { icon = "public", title = "Every planet", detail = "All " + all + " worlds, including the Frontier expansion", free = free + " planets" },

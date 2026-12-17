@@ -27,7 +27,7 @@ namespace PlanetResort.Tests
             var baseGame = new List<PlanetDef>();
             foreach (PlanetDef p in D.Planets) if (string.IsNullOrEmpty(p.pack)) baseGame.Add(p);
             baseGame.Sort((a, b) => a.unlock.CompareTo(b.unlock));
-            Assert.AreEqual(FirstClass.FreePlanets.Length, 3);
+            Assert.AreEqual(6, FirstClass.FreePlanets.Length, "the free game has six planets");
             for (int i = 0; i < FirstClass.FreePlanets.Length; i++)
                 Assert.AreEqual(baseGame[i].id, FirstClass.FreePlanets[i], "free planets must be the first ones a player reaches");
             Assert.Greater(baseGame.Count, FirstClass.FreePlanets.Length, "First Class must add base-game planets");

@@ -85,6 +85,8 @@ namespace PlanetResort.Core
         public bool tint = true;
         /// <summary>Natural scatter item, not shown in the build menu.</summary>
         public bool wild;
+        /// <summary>A local speciality: only this planet (its id) sells it. Empty = every planet.</summary>
+        public string planet;
         /// <summary>District totem: radius (units) in which matching-theme buildings gain appeal.</summary>
         public float district;
         public string districtTheme;
@@ -102,6 +104,7 @@ namespace PlanetResort.Core
         [NonSerialized] public int needIndex = -1;
         [NonSerialized] public float modelHeight;
 
+        public bool IsLocal => !string.IsNullOrEmpty(planet);
         public bool IsCircle => shape == "circle";
         public bool IsDeco => cat == "deco" || cat == "nature";
         public bool IsPort => cat == "port";
@@ -166,7 +169,7 @@ namespace PlanetResort.Core
         public string id, name, plural, desc;
         /// <summary>Body tints picked per individual.</summary>
         public string[] colors;
-        /// <summary>human | blob | tall | floaty | bot — selects the crowd mesh.</summary>
+        /// <summary>human | alien | blob | slug | tall | floaty | bot — selects the crowd mesh.</summary>
         public string body = "human";
         public float scale = 1f;
         public float speed = 1f;

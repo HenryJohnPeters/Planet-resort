@@ -1,5 +1,5 @@
 // Planet Resort — placeable decorations (≤ 12 parts / 350 triangles each) and purchasable plants.
-import { box, cyl, cone, sphere, dome, torus, roof, pyr, ring, grp, flat, mirror, scaled } from './lib.mjs';
+import { box, cyl, cone, sphere, dome, torus, roof, pyr, beam, ring, grp, flat, mirror, scaled } from './lib.mjs';
 
 const list = [];
 /** stats.k (optional) shrinks an item authored at "hero" size down to miniature scale. */
@@ -11,6 +11,7 @@ function D(id, name, cat, icon, desc, stats, ...parts) {
   list.push({ id, name, cat, icon, desc, tint: false, ...rest, parts: k === 1 ? flat(parts) : scaled(k, parts) });
 }
 const TRUNK = '#9A6B43', TRUNK2 = '#B98A5A', ROCK = '#9C9690', ROCK2 = '#8A847E', SOIL = '#8A5A3C';
+const GOLD = '#EDBE4F', GOLD2 = '#D49F33', MARBLE = '#F4F1EA', MARBLE2 = '#E2DCCF', CRY = '#BFF4FF', SPRAY = '#DFF6FF';
 
 // ------------------------------------------------------------------------------------------- lighting
 D('street_lamp', 'Glow Lamp', 'deco', 'light', 'Keeps the night-time shin-barking to a minimum.',
@@ -307,6 +308,152 @@ D('golden_palm', 'Solid Gold Palm', 'deco', 'star', 'Tasteful? No. Expensive? En
   sphere(0.03, 1.02, 0, 0.22, 0.16, 0.22, '#D49F33', { n: 5 }),
   sphere(0.08, 0.96, 0.05, 0.1, 0.1, 0.1, '#F6D777', { n: 5, e: 0.6 }));
 
+
+// ------------------------------------------------------------------------------------------- more to decorate
+// From cheap seaside clutter to trophy pieces that cost more than most buildings.
+D('deck_chairs', 'Deckchair Duo', 'deco', 'deck', 'Two stripy deckchairs. Putting one up takes a minute; folding it back down takes a qualification.',
+  { cost: 40, unlock: 1, w: 0.9, d: 0.5, appeal: 0.8 },
+  [[-0.24, 'red'], [0.24, 'teal']].map(([x, c]) => [
+    box(x, 0.1, 0.04, 0.28, 0.44, 0.02, c, { r: [-38, 0, 0] }), box(x, 0.1, 0.052, 0.08, 0.44, 0.022, 'white', { r: [-38, 0, 0] }),
+    box(x, 0.1, 0.12, 0.28, 0.02, 0.2, c, { r: [-8, 0, 0] }),
+    box(x - 0.15, 0, 0.21, 0.025, 0.46, 0.025, TRUNK2, { r: [-38, 0, 0] }), box(x + 0.15, 0, 0.21, 0.025, 0.46, 0.025, TRUNK2, { r: [-38, 0, 0] })]),
+  cyl(0, 0, -0.04, 0.12, 0.2, 0.12, 'white', { n: 6 }), cyl(0, 0.2, -0.04, 0.05, 0.08, 0.05, 'orange', { n: 5 }));
+
+D('bunting', 'Party Bunting', 'deco', 'celebration', 'Triangular flags on a string. Instantly says fete, carnival or "we had some fabric left over".',
+  { cost: 35, unlock: 2, w: 1.4, d: 0.3, appeal: 0.9 },
+  mirror(cyl(0.62, 0, 0, 0.05, 0.92, 0.05, TRUNK2, { n: 5 }), sphere(0.62, 0.9, 0, 0.08, 0.08, 0.08, 'white', { n: 5 })),
+  box(0, 0.83, 0, 1.22, 0.012, 0.012, 'white'),
+  [-0.45, -0.27, -0.09, 0.09, 0.27, 0.45].map((x, i) => cone(x, 0.83, 0, 0.17, 0.2, 0.02, ['red', 'yellow', 'teal', 'pink', 'blue', 'orange'][i], { n: 3, r: [180, 0, 0], anim: 'sway', sp: 0.7 + i * 0.07, amp: 0.05 })));
+
+D('surfboard_rack', 'Surfboard Rack', 'deco', 'surfing', 'Four boards nobody is allowed to borrow. They are only here to make the beach look sporty.',
+  { cost: 60, unlock: 2, w: 0.9, d: 0.4, appeal: 1 },
+  mirror(box(0.41, 0, -0.1, 0.05, 0.5, 0.05, TRUNK2)), box(0, 0.44, -0.1, 0.88, 0.05, 0.06, TRUNK2), box(0, 0.06, -0.02, 0.88, 0.04, 0.22, TRUNK2),
+  [[-0.3, 'red'], [-0.1, 'yellow'], [0.1, 'teal'], [0.3, 'white']].map(([x, c], i) => sphere(x, 0.02, 0.04, 0.17, 0.86, 0.04, c, { n: 6, r: [-14, 0, (i - 1.5) * 3] })),
+  box(-0.3, 0.12, 0.05, 0.03, 0.62, 0.045, 'white', { r: [-14, 0, -4.5] }), box(0.1, 0.12, 0.05, 0.03, 0.62, 0.045, 'yellow', { r: [-14, 0, 1.5] }));
+
+D('lifeguard_tower', 'Lifeguard Tower', 'deco', 'pool', 'Keeps a watchful eye on the water. The binoculars are mostly pointed at the ice-cream queue.',
+  { cost: 140, unlock: 3, w: 0.7, d: 0.7, appeal: 1.6 },
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => beam('box', [sx * 0.3, 0, sz * 0.3], [sx * 0.19, 0.72, sz * 0.19], 0.05, 0.05, 'white')),
+  box(0, 0.7, 0, 0.46, 0.05, 0.46, TRUNK2), box(0, 0.75, -0.2, 0.46, 0.5, 0.05, 'red'), box(0, 0.75, 0.21, 0.46, 0.14, 0.03, 'white'),
+  mirror(cyl(0.2, 0.75, 0.2, 0.03, 0.5, 0.03, 'white', { n: 4 })), box(0, 1.25, -0.01, 0.54, 0.04, 0.5, 'white', { r: [-6, 0, 0] }),
+  torus(0, 0.82, 0.24, 0.2, 0.05, 0.2, 'red', { n: 8, r: [90, 0, 0] }));
+
+D('lantern_gate', 'Lantern Gate', 'deco', 'nightlife', 'Three paper lanterns on a painted frame. They glow beautifully and have set off no alarms whatsoever.',
+  { cost: 90, unlock: 3, w: 1.2, d: 0.3, appeal: 1.5 },
+  mirror(cyl(0.46, 0, 0, 0.08, 1.0, 0.08, 'red', { n: 6 })),
+  box(0, 0.98, 0, 1.18, 0.07, 0.12, 'black'), box(0, 0.84, 0, 1.0, 0.05, 0.08, 'red'),
+  [[-0.27, 'red'], [0, 'orange'], [0.27, 'red']].map(([x, c], i) => grp(i + 1, [x, 0.84, 0], { anim: 'swing', ax: [1, 0, 0], sp: 0.4 + i * 0.12, amp: 6 },
+    cyl(x, 0.76, 0, 0.1, 0.08, 0.1, 'black', { n: 6 }), sphere(x, 0.46, 0, 0.22, 0.3, 0.22, c, { n: 7, e: 0.8 }))));
+
+D('garden_swing', 'Garden Swing Seat', 'deco', 'weekend', 'A gently rocking seat for two. Proposals here have a ninety per cent success rate and a ten per cent splinter rate.',
+  { cost: 160, unlock: 4, w: 1.0, d: 0.6, appeal: 1.8 },
+  mirror(beam('box', [0.44, 0, 0.24], [0.42, 1.0, 0], 0.05, 0.05, TRUNK2), beam('box', [0.44, 0, -0.24], [0.42, 1.0, 0], 0.05, 0.05, TRUNK2)),
+  box(0, 0.98, 0, 0.92, 0.05, 0.05, TRUNK2), roof(0, 1.02, 0, 0.56, 0.18, 1.0, 'red', { r: [0, 90, 0] }),
+  grp(1, [0, 0.98, 0], { anim: 'swing', ax: [1, 0, 0], sp: 0.35, amp: 8 },
+    mirror(cyl(0.3, 0.3, 0, 0.02, 0.68, 0.02, 'dark', { n: 4 })),
+    box(0, 0.26, 0.02, 0.66, 0.05, 0.24, 'white'), box(0, 0.3, -0.1, 0.66, 0.24, 0.04, 'white', { r: [-12, 0, 0] })));
+
+D('gazebo', 'Garden Gazebo', 'deco', 'cottage', 'Six posts, a pointy roof and a fairy-light budget nobody has dared to question.',
+  { cost: 650, unlock: 6, shape: 'circle', w: 1.4, appeal: 3.5 },
+  cyl(0, 0, 0, 1.3, 0.1, 1.3, TRUNK2, { n: 6 }),
+  ring(6, 0.56, (x, z) => cyl(x, 0.1, z, 0.06, 0.72, 0.06, 'white', { n: 5 }), 30),
+  cyl(0, 0.8, 0, 1.3, 0.06, 1.3, 'white', { n: 6 }), cone(0, 0.86, 0, 1.38, 0.5, 1.38, 'red', { n: 6 }),
+  sphere(0, 1.32, 0, 0.1, 0.1, 0.1, 'yellow', { n: 5 }), torus(0, 0.77, 0, 1.2, 0.03, 1.2, 'glow', { n: 6, e: 1 }),
+  sphere(0, 0.5, 0, 0.22, 0.18, 0.22, 'pink', { n: 6 }));
+
+D('hot_air_balloon', 'Tethered Balloon', 'deco', 'air', 'A hot-air balloon tied firmly to the ground. All the romance of ballooning, none of the landing.',
+  { cost: 850, unlock: 7, shape: 'circle', w: 0.9, appeal: 4 },
+  cyl(0, 0, 0, 0.84, 0.05, 0.84, 'stone', { n: 8 }),
+  mirror(beam('cyl', [0.32, 0.05, 0.12], [0.12, 0.3, 0.06], 0.015, 0.015, 'dark', { n: 3 })),
+  grp(1, [0, 0.4, 0], { anim: 'bob', sp: 0.3, amp: 0.05 },
+    box(0, 0.3, 0, 0.26, 0.2, 0.26, '#B98A5A'), mirror(cyl(0.1, 0.5, 0, 0.015, 0.2, 0.015, 'dark', { n: 3 })),
+    cone(0, 1.04, 0, 0.62, 0.36, 0.62, 'red', { n: 8, r: [180, 0, 0] }),
+    sphere(0, 0.9, 0, 0.78, 0.82, 0.78, 'red', { n: 8 }), sphere(0, 0.89, 0, 0.26, 0.84, 0.8, 'yellow', { n: 8 }), sphere(0, 0.89, 0, 0.8, 0.84, 0.26, 'yellow', { n: 8 })));
+
+D('windmill', 'Windmill', 'deco', 'wind_power', 'Grinds no flour and powers nothing, but turns so nicely that nobody has the heart to tell it.',
+  { cost: 1100, unlock: 8, shape: 'circle', w: 1.2, appeal: 4.5 },
+  cyl(0, 0, 0, 1.0, 0.06, 1.0, 'stone', { n: 8 }), cyl(0, 0.06, 0, 0.66, 1.1, 0.66, 'white', { n: 8, taper: 0.35 }),
+  dome(0, 1.14, 0, 0.5, 0.3, 0.5, 'red', { n: 8 }),
+  box(0, 0.06, 0.31, 0.16, 0.26, 0.04, TRUNK), box(0, 0.56, 0.27, 0.12, 0.12, 0.04, '#9EE7FF', { e: 0.6 }),
+  box(0, 0.06, 0.4, 0.4, 0.1, 0.12, TRUNK), box(0, 0.16, 0.4, 0.34, 0.06, 0.08, 'pink'),
+  grp(1, [0, 1.0, 0.3], { anim: 'spin', ax: [0, 0, 1], sp: 30 },
+    cyl(0, 1.0, 0.26, 0.12, 0.1, 0.12, 'dark', { n: 6, r: [90, 0, 0] }),
+    [0, 90, 180, 270].map((a, i) => box(0, 1.0, 0.34, 0.13, 0.44, 0.02, i % 2 ? '#E8DCC0' : 'white', { r: [0, 0, a + 8] }))));
+
+D('bandstand', 'Bandstand', 'deco', 'music_note', 'Sunday concerts, brass bands and one man with a tuba who simply will not go home.',
+  { cost: 1800, unlock: 9, shape: 'circle', w: 1.6, appeal: 5.5 },
+  cyl(0, 0, 0, 1.5, 0.26, 1.5, 'white', { n: 8 }),
+  ring(6, 0.6, (x, z) => cyl(x, 0.26, z, 0.06, 0.72, 0.06, 'white', { n: 5 })),
+  cyl(0, 0.96, 0, 1.56, 0.08, 1.56, 'white', { n: 8 }),
+  dome(0, 1.04, 0, 1.5, 0.36, 1.5, 'teal', { n: 8 }), cone(0, 1.36, 0, 0.5, 0.32, 0.5, 'teal', { n: 8 }),
+  sphere(0, 1.66, 0, 0.12, 0.12, 0.12, GOLD, { n: 5 }));
+
+D('hedge_maze', 'Hedge Maze', 'deco', 'grid_view', 'Small enough to see over, big enough to lose a child in. There is a golden prize at the middle for those who make it.',
+  { cost: 2600, unlock: 10, w: 2.0, d: 2.0, appeal: 6.5 },
+  box(0, 0, 0, 1.92, 0.02, 1.92, 'leaf'),
+  box(0, 0, -0.9, 1.86, 0.4, 0.14, 'leafdark'), box(-0.9, 0, 0, 0.14, 0.4, 1.66, 'leafdark'), box(0.9, 0, 0, 0.14, 0.4, 1.66, 'leafdark'),
+  box(-0.52, 0, 0.9, 0.9, 0.4, 0.14, 'leafdark'), box(0.62, 0, 0.9, 0.7, 0.4, 0.14, 'leafdark'),
+  box(-0.2, 0, 0.5, 1.1, 0.36, 0.12, 'leaf'), box(0.55, 0, 0.1, 0.12, 0.36, 0.8, 'leaf'),
+  box(-0.55, 0, -0.1, 0.12, 0.36, 0.9, 'leaf'), box(0.1, 0, -0.5, 0.9, 0.36, 0.12, 'leaf'),
+  cyl(0, 0, 0, 0.26, 0.24, 0.26, 'stone', { n: 6 }), sphere(0, 0.24, 0, 0.22, 0.22, 0.22, GOLD, { n: 6, e: 0.4 }));
+
+D('dancing_fountain', 'Dancing Fountain', 'deco', 'water', 'Jets of water that leap in time to music only the fountain can hear.',
+  { cost: 4800, unlock: 11, shape: 'circle', w: 2.0, appeal: 7.5 },
+  cyl(0, 0, 0, 1.96, 0.16, 1.96, 'stone', { n: 12 }), cyl(0, 0.12, 0, 1.76, 0.07, 1.76, 'water', { n: 12, e: 0.35 }),
+  cone(0, 0.19, 0, 0.16, 1.1, 0.16, SPRAY, { n: 5, e: 0.6, anim: 'pulse', sp: 0.7, amp: 0.4 }),
+  ring(6, 0.5, (x, z, a, i) => cone(x, 0.19, z, 0.1, i % 2 ? 0.7 : 0.5, 0.1, i % 2 ? SPRAY : ['#7DF9FF', '#FF8FD0', '#FFE066'][i >> 1], { n: 4, e: 0.8, r: [20, a, 0], anim: 'pulse', sp: 0.9 + i * 0.15, amp: 0.5 })),
+  ring(3, 0.78, (x, z, a, i) => sphere(x, 0.16, z, 0.12, 0.05, 0.12, ['#7DF9FF', '#FF8FD0', '#FFE066'][i], { n: 5, e: 1 }), 60));
+
+D('marble_colonnade', 'Marble Colonnade', 'deco', 'account_balance', 'Four columns holding up nothing in particular. Classical, timeless and definitely not a ruin.',
+  { cost: 7500, unlock: 12, w: 2.0, d: 0.8, appeal: 8.5 },
+  box(0, 0, 0, 1.96, 0.1, 0.76, MARBLE2), box(0, 0.1, 0, 1.8, 0.08, 0.6, MARBLE),
+  [-0.66, -0.22, 0.22, 0.66].map(x => [cyl(x, 0.18, 0, 0.2, 1.1, 0.2, MARBLE, { n: 8, taper: 0.1 }), box(x, 1.28, 0, 0.28, 0.06, 0.28, GOLD)]),
+  box(0, 1.34, 0, 1.86, 0.16, 0.42, MARBLE), roof(0, 1.5, 0, 0.42, 0.24, 1.86, MARBLE2, { r: [0, 90, 0] }));
+
+D('diamond_dolphins', 'Diamond Dolphins', 'deco', 'diamond', 'Two dolphins cut from one enormous crystal, leaping for joy, or possibly for the exit.',
+  { cost: 14000, unlock: 14, shape: 'circle', w: 1.4, appeal: 10 },
+  cyl(0, 0, 0, 1.36, 0.16, 1.36, MARBLE, { n: 10 }), cyl(0, 0.12, 0, 1.16, 0.07, 1.16, 'water', { n: 10, e: 0.35 }),
+  cone(0, 0.19, 0, 0.12, 0.5, 0.12, SPRAY, { n: 5, e: 0.6, anim: 'pulse', sp: 0.8, amp: 0.3 }),
+  grp(1, [0, 0.2, 0], { anim: 'bob', sp: 0.4, amp: 0.05 },
+    mirror(sphere(-0.4, 0.2, 0, 0.16, 0.56, 0.18, CRY, { n: 6, e: 0.6, r: [0, 0, -40] }),
+      cone(-0.4, 0.24, 0, 0.06, 0.16, 0.24, CRY, { n: 4, e: 0.6, r: [0, 0, 140] }),
+      cone(-0.28, 0.46, 0, 0.12, 0.12, 0.03, CRY, { n: 4, e: 0.6, r: [0, 0, 50] }))),
+  box(0, 0.04, 0.66, 0.3, 0.1, 0.02, GOLD));
+
+D('golden_gates', 'The Golden Gates', 'deco', 'fence', 'Gilded gates to nowhere in particular. Walk through them and you feel, briefly, incredibly rich.',
+  { cost: 22000, unlock: 15, w: 2.0, d: 0.5, appeal: 11 },
+  mirror(box(0.8, 0, 0, 0.3, 1.2, 0.3, MARBLE), box(0.8, 1.2, 0, 0.36, 0.08, 0.36, GOLD2), sphere(0.8, 1.28, 0, 0.24, 0.24, 0.24, GOLD, { n: 7, e: 0.3 }),
+    box(0.38, 0.04, 0.1, 0.56, 0.92, 0.03, GOLD, { r: [0, 20, 0] }), cyl(0.38, 0.5, 0.12, 0.22, 0.03, 0.22, GOLD2, { n: 8, r: [90, 20, 0] })),
+  box(0, 1.1, 0, 1.3, 0.08, 0.08, GOLD2));
+
+D('floating_isle', 'Floating Isle', 'deco', 'cloud', 'A tiny island hovering over its own pond. The waterfall runs on a loop; it is the same water every time.',
+  { cost: 38000, unlock: 16, shape: 'circle', w: 1.6, appeal: 13 },
+  cyl(0, 0, 0, 1.5, 0.1, 1.5, ROCK2, { n: 10 }), cyl(0, 0.06, 0, 1.3, 0.06, 1.3, 'water', { n: 10, e: 0.4 }),
+  cone(0.42, 0.12, 0.1, 0.3, 0.24, 0.3, SPRAY, { n: 5, e: 0.5, anim: 'pulse', sp: 0.9, amp: 0.2 }),
+  grp(1, [0, 1.2, 0], { anim: 'bob', sp: 0.25, amp: 0.06 },
+    cone(0, 1.2, 0, 1.0, 0.72, 1.0, ROCK, { n: 7, r: [180, 0, 0] }), cyl(0, 1.2, 0, 1.06, 0.08, 1.06, 'leaf', { n: 7 }),
+    cyl(0.15, 1.28, -0.12, 0.08, 0.34, 0.08, TRUNK, { n: 5 }), sphere(0.15, 1.48, -0.12, 0.46, 0.4, 0.46, 'leafdark', { n: 7 }),
+    sphere(0.2, 1.68, -0.08, 0.28, 0.24, 0.28, 'leaf', { n: 6 }),
+    box(-0.22, 1.28, 0.12, 0.24, 0.18, 0.2, 'white'), roof(-0.22, 1.46, 0.12, 0.28, 0.14, 0.24, 'red'),
+    box(0.46, 0.14, 0.1, 0.16, 1.08, 0.04, 'water', { e: 0.5, r: [0, 90, 0] })));
+
+D('crown_jewel', 'The Crown Jewel', 'deco', 'workspace_premium', 'A crown fit for an emperor, on a cushion fit for a crown. The guards are wax; the diamonds are very real.',
+  { cost: 60000, unlock: 18, shape: 'circle', w: 1.4, appeal: 14 },
+  cyl(0, 0, 0, 1.3, 0.14, 1.3, MARBLE2, { n: 8 }), cyl(0, 0.14, 0, 0.9, 0.36, 0.9, MARBLE, { n: 8, taper: 0.15 }),
+  sphere(0, 0.46, 0, 0.84, 0.22, 0.84, 'red', { n: 8 }),
+  cyl(0, 0.58, 0, 0.56, 0.24, 0.56, GOLD, { n: 10, e: 0.2 }), dome(0, 0.82, 0, 0.44, 0.22, 0.44, 'purple', { n: 8 }),
+  ring(5, 0.25, (x, z) => cone(x, 0.82, z, 0.14, 0.24, 0.14, GOLD, { n: 4, e: 0.2 })),
+  grp(1, [0, 1.3, 0], { anim: 'spin', sp: 40 }, pyr(0, 1.22, 0, 0.28, 0.2, 0.28, CRY, { e: 0.8 }), pyr(0, 1.22, 0, 0.28, 0.26, 0.28, CRY, { e: 0.8, r: [180, 0, 0] })));
+
+D('founder_statue', 'Statue of You', 'deco', 'emoji_people', 'Commissioned by you, in honour of you, at enormous expense to you. The sunglasses are solid onyx.',
+  { cost: 100000, unlock: 20, shape: 'circle', w: 1.6, appeal: 16 },
+  cyl(0, 0, 0, 1.5, 0.12, 1.5, MARBLE2, { n: 10 }), cyl(0, 0.12, 0, 0.9, 0.7, 0.9, MARBLE, { n: 8 }), box(0, 0.3, 0.42, 0.4, 0.2, 0.04, GOLD),
+  mirror(cyl(0.1, 0.82, 0, 0.14, 0.56, 0.14, GOLD, { n: 6 })),
+  cyl(0, 1.36, 0, 0.42, 0.52, 0.3, GOLD, { n: 8, taper: 0.1 }), box(0, 1.16, -0.16, 0.44, 0.7, 0.04, 'red', { r: [-8, 0, 0] }),
+  sphere(0, 1.86, 0, 0.26, 0.28, 0.26, GOLD, { n: 7 }), box(0, 2.0, 0.12, 0.22, 0.05, 0.04, 'black'),
+  beam('cyl', [0.2, 1.8, 0], [0.42, 2.4, 0.12], 0.1, 0.1, GOLD, { n: 5 }), beam('cyl', [-0.2, 1.8, 0], [-0.32, 1.5, 0.04], 0.1, 0.1, GOLD, { n: 5 }),
+  sphere(0.42, 2.4, 0.12, 0.16, 0.16, 0.16, 'glow', { n: 5, e: 1, anim: 'pulse', sp: 0.8, amp: 0.3 }));
+
 // ------------------------------------------------------------------------------------------- district totems
 D('totem_tiki', 'Tiki Totem', 'deco', 'temple_buddhist', 'Marks the heart of a Tiki district. Nearby tiki-themed buildings gain appeal. It also frowns at litterers.',
   { cost: 900, unlock: 4, shape: 'circle', w: 0.9, appeal: 3, district: 14, districtTheme: 'tiki' },
@@ -396,25 +543,76 @@ D('boulder', 'Scenic Boulder', 'nature', 'landscape', 'A rock. Placed with enorm
   { cost: 20, unlock: 1, shape: 'circle', w: 0.76, appeal: 0.6 },
   sphere(0, -0.08, 0, 0.6, 0.46, 0.5, ROCK, { n: 6, r: [0, 20, 0] }), sphere(0.2, -0.06, 0.14, 0.32, 0.26, 0.3, ROCK2, { n: 5 }), sphere(-0.16, 0.2, -0.04, 0.2, 0.08, 0.2, 'leaf', { n: 5 }));
 
+
+D('sunflowers', 'Sunflower Patch', 'nature', 'wb_sunny', 'Taller than most guests and twice as cheerful. They follow the sun round, which is more than the staff do.',
+  { cost: 40, unlock: 2, shape: 'circle', w: 0.7, appeal: 1.1 },
+  [[-0.12, 0.06, 0.9], [0.14, -0.02, 1.05], [0.0, -0.16, 0.8]].map(([x, z, h]) => [
+    cyl(x, 0, z, 0.04, h, 0.04, '#5FAE6B', { n: 4, sway: 0.4 }),
+    cyl(x, h - 0.04, z, 0.3, 0.05, 0.3, 'yellow', { n: 8, r: [70, 0, 0], sway: 0.5 }),
+    cyl(x, h - 0.04, z + 0.02, 0.14, 0.05, 0.14, '#7A4A2A', { n: 6, r: [70, 0, 0], sway: 0.5 })]),
+  box(-0.06, 0.34, 0.06, 0.16, 0.03, 0.08, 'leaf', { r: [0, 0, -25] }), box(0.2, 0.46, -0.02, 0.16, 0.03, 0.08, 'leaf', { r: [0, 0, 25] }));
+
+D('bamboo', 'Bamboo Grove', 'nature', 'grass', 'Grows thirty centimetres a day, so the gardeners measure it before lunch and again after, for fun.',
+  { cost: 70, unlock: 3, shape: 'circle', w: 0.7, appeal: 1.4 },
+  sphere(0, -0.04, 0, 0.5, 0.14, 0.5, 'leafdark', { n: 6 }),
+  [[0, 0, 1.3], [0.14, 0.1, 1.05], [-0.13, 0.08, 1.15], [0.06, -0.14, 0.95], [-0.12, -0.12, 0.85]].map(([x, z, h], i) => cyl(x, 0, z, 0.06, h, 0.06, i % 2 ? '#8CC46A' : '#7AB55C', { n: 5, sway: 0.5 })),
+  [[0.02, 1.1, 0.02, 30], [-0.1, 0.92, 0.06, -60], [0.1, 0.86, 0.06, 120], [0.02, 0.74, -0.1, 210]].map(([x, y, z, a], i) => box(x, y, z, 0.12, 0.26, 0.03, i % 2 ? 'leaf' : 'leafdark', { taper: 0.8, r: [50, a, 0], sway: 0.7 })));
+
+D('weeping_willow', 'Weeping Willow', 'nature', 'park', 'Graceful, drooping and a little melancholy. Lovely beside water, or beside the accounts department.',
+  { cost: 180, unlock: 6, shape: 'circle', w: 1.1, appeal: 2.6 },
+  cyl(0, 0, 0, 0.18, 1.0, 0.18, TRUNK, { n: 6, taper: 0.3 }), cyl(0.02, 0.6, 0, 0.07, 0.4, 0.07, TRUNK, { n: 5, r: [0, 0, -35] }),
+  dome(0, 0.92, 0, 0.92, 0.36, 0.92, '#7DB36A', { n: 8, sway: 0.4 }), dome(0.06, 1.14, 0.04, 0.5, 0.2, 0.5, '#8CC46A', { n: 7, sway: 0.5 }),
+  ring(7, 0.4, (x, z, a, i) => box(x, 0.98, z, 0.17, 0.66, 0.05, i % 2 ? '#8CC46A' : '#6AA65C', { taper: 0.65, r: [174, a, 0], sway: 0.6 }), 10));
+
+D('giant_bonsai', 'Giant Bonsai', 'nature', 'spa', 'Three hundred years old and trimmed daily with nail scissors. It has outlived four head gardeners.',
+  { cost: 900, unlock: 9, shape: 'circle', w: 1.0, appeal: 4.5 },
+  box(0, 0, 0, 0.8, 0.06, 0.5, TRUNK), box(0, 0.22, 0, 0.72, 0.16, 0.44, '#3F6E9E', { taper: 0.12, r: [180, 0, 0] }),
+  box(0, 0.2, 0, 0.66, 0.03, 0.38, SOIL),
+  beam('cyl', [0.05, 0.2, 0], [-0.12, 0.5, 0.02], 0.12, 0.12, '#6B4A3A', { n: 5 }), beam('cyl', [-0.12, 0.5, 0.02], [0.1, 0.78, -0.02], 0.1, 0.1, '#6B4A3A', { n: 5 }),
+  beam('cyl', [-0.08, 0.55, 0.02], [-0.3, 0.64, 0.04], 0.06, 0.06, '#6B4A3A', { n: 4 }),
+  sphere(-0.3, 0.6, 0.04, 0.34, 0.14, 0.28, 'leafdark', { n: 7, sway: 0.2 }), sphere(0.08, 0.74, -0.02, 0.46, 0.18, 0.36, 'leaf', { n: 7, sway: 0.2 }),
+  sphere(0.26, 0.54, 0.06, 0.26, 0.12, 0.24, 'leafdark', { n: 6, sway: 0.2 }), sphere(0.0, 0.88, 0.0, 0.28, 0.12, 0.24, 'leaf', { n: 6, sway: 0.3 }),
+  sphere(0.2, 0.2, 0.1, 0.14, 0.08, 0.12, ROCK, { n: 5 }));
+
+D('money_tree', 'Money Tree', 'nature', 'savings', 'It really does grow on trees. Each coin is worth exactly what it costs to polish it.',
+  { cost: 9000, unlock: 14, shape: 'circle', w: 1.0, appeal: 9 },
+  cyl(0, 0.24, 0, 0.6, 0.24, 0.6, GOLD2, { n: 8, taper: 0.2, r: [180, 0, 0] }), cyl(0, 0.22, 0, 0.54, 0.03, 0.54, SOIL, { n: 8 }),
+  cyl(0, 0.24, 0, 0.14, 0.5, 0.14, '#7A5A3A', { n: 6, taper: 0.3 }),
+  sphere(0, 0.62, 0, 0.84, 0.6, 0.84, 'leafdark', { n: 7, sway: 0.3 }), sphere(0.12, 0.88, 0.08, 0.5, 0.4, 0.5, 'leaf', { n: 7, sway: 0.4 }),
+  ring(5, 0.36, (x, z, a, i) => cyl(x, 0.66 + (i % 2) * 0.2, z, 0.2, 0.03, 0.2, GOLD, { n: 6, e: 0.4, r: [90, a, 0], anim: 'spin', sp: 60 + i * 12, pv: [x, 0.74 + (i % 2) * 0.2, z] }), 20),
+  cyl(0.3, 0, 0.3, 0.12, 0.06, 0.12, GOLD, { n: 6, e: 0.3 }));
+
+D('tree_of_light', 'Tree of Light', 'nature', 'auto_awesome', 'Silver bark, crystal leaves and a soft glow that hums a different tune to every guest.',
+  { cost: 30000, unlock: 17, shape: 'circle', w: 1.4, appeal: 12 },
+  cyl(0, 0, 0, 1.2, 0.06, 1.2, MARBLE, { n: 10 }), cyl(0, 0.06, 0, 1.0, 0.012, 1.0, '#9BF6FF', { n: 10, e: 1 }),
+  cyl(0, 0.06, 0, 0.24, 0.9, 0.24, '#E8EEF5', { n: 7, taper: 0.4 }),
+  beam('cyl', [0, 0.66, 0], [-0.32, 1.0, 0.06], 0.08, 0.08, '#E8EEF5', { n: 5 }), beam('cyl', [0, 0.76, 0], [0.3, 1.06, -0.08], 0.08, 0.08, '#E8EEF5', { n: 5 }),
+  sphere(-0.34, 0.86, 0.06, 0.5, 0.42, 0.5, '#9BF6FF', { n: 6, e: 0.8, sway: 0.3 }), sphere(0.3, 0.94, -0.08, 0.46, 0.4, 0.46, '#D4A5FF', { n: 6, e: 0.8, sway: 0.3 }),
+  sphere(0, 1.1, 0, 0.58, 0.5, 0.58, '#FFF3B0', { n: 6, e: 0.8, sway: 0.4 }),
+  grp(1, [0, 1.0, 0], { anim: 'spin', sp: 20 }, sphere(0.52, 0.7, 0.2, 0.08, 0.08, 0.08, 'white', { n: 4, e: 1 }),
+    sphere(-0.42, 1.44, -0.3, 0.08, 0.08, 0.08, 'white', { n: 4, e: 1 }), sphere(0.16, 0.4, -0.5, 0.07, 0.07, 0.07, 'white', { n: 4, e: 1 })));
+
 // Unlock levels in one place so the progression curve is easy to read (2–3 new toys most levels).
 const UNLOCK = {
-  1: ['street_lamp', 'bench', 'bin', 'flower_bed', 'palm_tree', 'lollipop_tree', 'shrub', 'boulder'],
-  2: ['tiki_torch', 'parasol_set', 'signpost', 'sandcastle', 'planter', 'hedge', 'flag_pole', 'fern'],
-  3: ['picnic_table', 'hammock', 'fountain_small', 'bird_bath', 'tulip_row', 'topiary_ball'],
-  4: ['fire_pit', 'statue_flamingo', 'wind_spinner', 'pine_tree', 'totem_tiki'],
+  1: ['street_lamp', 'bench', 'bin', 'flower_bed', 'palm_tree', 'lollipop_tree', 'shrub', 'boulder', 'deck_chairs'],
+  2: ['tiki_torch', 'parasol_set', 'signpost', 'sandcastle', 'planter', 'hedge', 'flag_pole', 'fern', 'bunting', 'surfboard_rack', 'sunflowers'],
+  3: ['picnic_table', 'hammock', 'fountain_small', 'bird_bath', 'tulip_row', 'topiary_ball', 'lifeguard_tower', 'lantern_gate', 'bamboo'],
+  4: ['fire_pit', 'statue_flamingo', 'wind_spinner', 'pine_tree', 'totem_tiki', 'garden_swing'],
   5: ['koi_pond', 'flower_arch', 'selfie_frame', 'cactus'],
-  6: ['statue_gnome', 'welcome_arch', 'balloon_arch', 'blossom_tree'],
-  7: ['telescope', 'fountain_grand', 'topiary_dino', 'totem_neon', 'neon_palm'],
-  8: ['sculpture_modern', 'neon_heart'],
-  9: ['clock_tower'],
-  10: ['crystal_cluster', 'totem_crystal'],
-  11: ['alien_tree'],
-  12: ['statue_duck'],
+  6: ['statue_gnome', 'welcome_arch', 'balloon_arch', 'blossom_tree', 'gazebo', 'weeping_willow'],
+  7: ['telescope', 'fountain_grand', 'topiary_dino', 'totem_neon', 'neon_palm', 'hot_air_balloon'],
+  8: ['sculpture_modern', 'neon_heart', 'windmill'],
+  9: ['clock_tower', 'bandstand', 'giant_bonsai'],
+  10: ['crystal_cluster', 'totem_crystal', 'hedge_maze'],
+  11: ['alien_tree', 'dancing_fountain'],
+  12: ['statue_duck', 'marble_colonnade'],
   13: ['totem_rocket'],
-  14: ['ufo_lamp'],
-  15: ['snowman', 'pocket_moon'],
-  16: ['holo_tree'],
-  17: ['gravity_fountain', 'golden_palm'],
+  14: ['ufo_lamp', 'diamond_dolphins', 'money_tree'],
+  15: ['snowman', 'pocket_moon', 'golden_gates'],
+  16: ['holo_tree', 'floating_isle'],
+  17: ['gravity_fountain', 'golden_palm', 'tree_of_light'],
+  18: ['crown_jewel'],
+  20: ['founder_statue'],
 };
 for (const [level, ids] of Object.entries(UNLOCK)) for (const id of ids) {
   const d = list.find(x => x.id === id);

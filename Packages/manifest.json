@@ -1,7 +1,10 @@
 {
   "dependencies": {
     "com.google.ads.mobile": "11.7.0",
-    "com.unity.burst": "1.8.18",
+    "com.unity.burst": "1.8.30",
+    "com.unity.purchasing": "5.6.2",
+    "com.unity.test-framework": "1.6.0",
+    "com.unity.ugui": "2.0.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.animation": "1.0.0",
     "com.unity.modules.audio": "1.0.0",
@@ -13,10 +16,7 @@
     "com.unity.modules.screencapture": "1.0.0",
     "com.unity.modules.ui": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
-    "com.unity.modules.unitywebrequest": "1.0.0",
-    "com.unity.purchasing": "5.6.2",
-    "com.unity.test-framework": "1.4.5",
-    "com.unity.ugui": "2.0.0"
+    "com.unity.modules.unitywebrequest": "1.0.0"
   },
   "scopedRegistries": [
     {

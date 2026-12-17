@@ -1,7 +1,7 @@
 // Planet Resort — facilities. Front of every building is +Z. Scale: a tourist is 0.22 tall, a door ~0.4.
 // Colour slots: primary/secondary/roof/accent follow the colour scheme; trim/wood/stone/metal/glass/light
 // follow the architectural theme; hex and named colours never change.
-import { box, cyl, cone, sphere, dome, torus, roof, pyr, ring, lvl, grp, flat, mirror, shift, win, winX, door, lamp, parasol, lounger, bush, palm } from './lib.mjs';
+import { box, cyl, cone, sphere, dome, torus, roof, pyr, ring, lvl, grp, flat, mirror, shift, beam, win, winX, door, lamp, parasol, lounger, bush, palm } from './lib.mjs';
 
 const list = [];
 function B(id, name, cat, icon, desc, stats, ...parts) {
@@ -860,5 +860,572 @@ B('grand_orrery', 'The Grand Orrery', 'landmark', 'public', 'A hovering model of
   lvl(2, ring(4, 2.62, (x, z) => sphere(x, 0.03, z, 0.18, 0.18, 0.18, 'light', { n: 4, e: 1 }), 22.5)),
   lvl(3, torus(0, 2.95, 0, 3.7, 0.06, 3.7, 'pink', { n: 16, e: 1, r: [-20, 0, -12], anim: 'spin', sp: 26, pv: [0, 3.0, 0] })),
 );
+
+// =============================================================================================== MORE TO BUILD
+// A second wave across every category: a cheap early pick, a solid middle option and a prestige piece that
+// costs far more than anything before it, so there is always something to save up for.
+const GOLD = '#EDBE4F', GOLD2 = '#D49F33', MARBLE = '#F4F1EA', ROCK = '#9C9690', ROCK2 = '#8A847E', MUD = '#7A5236';
+
+// ------------------------------------------------------------------------------------------- more food
+B('juice_bar', 'Squeeze the Day', 'food', 'local_drink', 'Fresh juice served from inside a giant orange. Nobody has asked where the rest of the orange went.',
+  { cost: 1200, upkeep: 30, unlock: 3, shape: 'circle', w: 1.9, capacity: 8, visit: 12, price: 11, need: 'food', satisfy: 50, activity: 'eat', staff: 1, appeal: 0.5 },
+  cyl(0, 0, 0, 1.84, 0.08, 1.84, 'wood', { n: 12 }),
+  sphere(0, 0.08, -0.14, 1.3, 1.16, 1.3, '#FF9F43', { n: 12 }),
+  box(0, 0.4, 0.46, 0.6, 0.36, 0.12, 'dark'), box(0, 0.36, 0.62, 0.82, 0.07, 0.3, 'primary'),
+  box(0, 0.8, 0.6, 0.9, 0.05, 0.42, 'roof', { r: [18, 0, 0] }),
+  cyl(-0.2, 0.43, 0.64, 0.1, 0.14, 0.1, 'yellow', { n: 6 }), cyl(0.18, 0.43, 0.66, 0.1, 0.14, 0.1, 'pink', { n: 6 }),
+  // stalk, leaf and an heroic straw
+  cyl(0, 1.2, -0.14, 0.06, 0.12, 0.06, '#6B8E3D', { n: 4 }), sphere(-0.2, 1.22, -0.1, 0.4, 0.08, 0.2, 'leaf', { n: 5, r: [0, 25, 16] }),
+  cyl(0.34, 0.95, -0.3, 0.1, 0.95, 0.1, 'accent', { n: 6, r: [0, 0, -16] }),
+  mirror(cyl(0.38, 0.08, 0.74, 0.16, 0.26, 0.16, 'accent', { n: 6 })),
+  // lemon-slice sign
+  cyl(-0.66, 0.08, 0.24, 0.05, 0.86, 0.05, 'metal', { n: 4 }),
+  cyl(-0.66, 1.06, 0.21, 0.44, 0.05, 0.44, 'yellow', { n: 10, r: [90, 0, 0] }), cyl(-0.66, 1.06, 0.25, 0.34, 0.02, 0.34, '#FFF3B0', { n: 10, r: [90, 0, 0], e: 0.4 }),
+  lvl(2, parasol(0.56, 0.08, 0.32, 'secondary', 0.6, 0.5), cyl(0.56, 0.08, 0.32, 0.26, 0.24, 0.26, 'white', { n: 6 })),
+  lvl(3, ring(6, 0.82, (x, z) => sphere(x, 0.08, z, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }), 150, 300)),
+);
+
+B('pizzeria', 'Slice of Life', 'food', 'local_pizza', 'Stone-baked pizza on a sunny terrace. Pineapple available on request, judgement available free.',
+  { cost: 4300, upkeep: 110, unlock: 6, w: 2.8, d: 2.4, capacity: 16, visit: 18, price: 20, need: 'food', satisfy: 75, activity: 'eat', staff: 2, appeal: 1 },
+  box(0, 0, 0, 2.74, 0.1, 2.34, 'stone'),
+  box(-0.3, 0.1, -0.5, 2.0, 0.92, 1.24, 'primary'),
+  roof(-0.3, 1.02, -0.5, 1.38, 0.56, 2.16, 'roof', { r: [0, 90, 0] }),
+  door(-0.3, 0.1, 0.12, 0.32, 0.44), box(-0.3, 0.64, 0.24, 0.9, 0.05, 0.28, 'accent', { r: [16, 0, 0] }),
+  win(-0.95, 0.4, 0.12, 0.3, 0.3), win(0.35, 0.4, 0.12, 0.3, 0.3),
+  // wood-fired oven and chimney
+  dome(0.92, 0.1, -0.56, 0.86, 0.74, 0.86, 'stone', { n: 10 }), box(0.92, 0.12, -0.14, 0.32, 0.24, 0.06, 'orange', { e: 1 }),
+  cyl(0.92, 0.7, -0.66, 0.2, 0.62, 0.2, 'stone', { n: 6 }), puff(0.92, 1.38, -0.66, 0.2, 2, 0.3), puff(0.98, 1.68, -0.7, 0.14, 3, 0.35),
+  // the sign: one enormous pepperoni
+  cyl(-0.3, 1.32, -0.5, 0.05, 0.36, 0.05, 'metal', { n: 4 }),
+  cyl(-0.3, 1.84, -0.5, 0.74, 0.06, 0.74, '#E2A24E', { n: 10, r: [90, 0, 0] }), cyl(-0.3, 1.84, -0.45, 0.6, 0.03, 0.6, '#FFD45C', { n: 10, r: [90, 0, 0] }),
+  [[-0.14, 0.1], [0.13, 0.06], [-0.02, -0.16]].map(([x, y]) => cyl(-0.3 + x, 1.84 + y, -0.43, 0.14, 0.02, 0.14, '#C0392B', { n: 6, r: [90, 0, 0] })),
+  // terrace
+  [[0.55, 0.78], [-0.95, 0.8]].map(([x, z]) => [cyl(x, 0.1, z, 0.4, 0.26, 0.4, 'white', { n: 8 }), parasol(x, 0.1, z, 'secondary', 0.66, 0.74),
+    box(x - 0.32, 0.1, z, 0.14, 0.16, 0.14, 'wood'), box(x + 0.32, 0.1, z, 0.14, 0.16, 0.14, 'wood')]),
+  lvl(2, cyl(1.18, 0.1, 0.78, 0.04, 0.8, 0.04, 'dark', { n: 4 }), [0.3, 0.6, 0.9].map(x => sphere(x, 0.82, 0.3, 0.08, 0.08, 0.08, 'light', { n: 4, e: 1 }))),
+  lvl(3, torus(-0.3, 1.84, -0.47, 0.86, 0.05, 0.86, 'light', { n: 12, e: 1, r: [90, 0, 0] })),
+);
+
+B('sushi_orbit', 'Orbital Sushi', 'food', 'rice_bowl', 'The plates go round the chef the way moons go round a planet. Grab one before it reaches escape velocity.',
+  { cost: 12500, upkeep: 310, unlock: 10, shape: 'circle', w: 3.2, capacity: 24, visit: 20, price: 38, need: 'food', satisfy: 90, activity: 'eat', staff: 2, appeal: 2 },
+  cyl(0, 0, 0, 3.1, 0.12, 3.1, 'wood', { n: 16 }),
+  cyl(0, 0.12, 0, 2.7, 0.02, 2.7, 'trim', { n: 16 }),
+  // conveyor counter with the chef in the middle
+  cyl(0, 0.12, 0, 2.0, 0.32, 2.0, 'secondary', { n: 16 }), cyl(0, 0.44, 0, 2.1, 0.04, 2.1, 'wood', { n: 16 }),
+  torus(0, 0.48, 0, 1.8, 0.05, 1.8, 'dark', { n: 16 }),
+  grp(1, [0, 0.48, 0], { anim: 'spin', sp: 18 },
+    ring(10, 0.9, (x, z, a, i) => cyl(x, 0.49, z, 0.18, 0.04, 0.18, ['red', 'yellow', 'teal', 'white', 'pink'][i % 5], { n: 6 }))),
+  cyl(0, 0.48, 0, 1.1, 0.12, 1.1, 'trim', { n: 10 }),
+  cyl(0, 0.6, 0, 0.18, 0.3, 0.18, 'white', { n: 6 }), sphere(0, 0.88, 0, 0.16, 0.16, 0.16, '#F2C9A0', { n: 6 }), cyl(0, 1.02, 0, 0.16, 0.16, 0.16, 'white', { n: 6 }),
+  // pillars and a two-tier roof
+  ring(6, 1.4, (x, z) => cyl(x, 0.12, z, 0.12, 1.34, 0.12, '#C8423A', { n: 5 }), 30),
+  torus(0, 1.42, 0, 2.86, 0.1, 2.86, 'wood', { n: 16 }),
+  cone(0, 1.46, 0, 3.14, 0.44, 3.14, 'roof', { n: 8 }), cyl(0, 1.8, 0, 0.9, 0.3, 0.9, 'primary', { n: 8 }),
+  cone(0, 2.1, 0, 1.6, 0.4, 1.6, 'roof', { n: 8 }), sphere(0, 2.44, 0, 0.18, 0.18, 0.18, GOLD, { n: 6 }),
+  ring(4, 1.4, (x, z) => sphere(x, 1.02, z, 0.2, 0.26, 0.2, 'red', { n: 6, e: 0.9 }), 0),
+  lvl(2, ring(8, 1.46, (x, z) => sphere(x, 1.3, z, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }), 22.5)),
+  lvl(3, box(0, 2.62, 0, 0.5, 0.18, 0.28, 'white'), box(0, 2.8, 0, 0.56, 0.1, 0.32, '#FF8A5B'), box(0, 2.62, 0, 0.1, 0.3, 0.34, 'black')),
+);
+
+B('golden_banquet', 'The Gilded Galaxy', 'food', 'restaurant_menu', 'Twelve courses under a dome of real gold. The soup alone has a waiting list and its own publicist.',
+  { cost: 68000, upkeep: 1500, unlock: 17, w: 4.4, d: 3.6, capacity: 60, visit: 26, price: 120, need: 'food', satisfy: 100, activity: 'eat', staff: 5, appeal: 5 },
+  box(0, 0, 0, 4.3, 0.16, 3.5, 'stone'),
+  box(0, 0.16, -0.4, 3.3, 1.3, 2.1, 'primary'),
+  box(0, 1.46, -0.4, 3.44, 0.1, 2.24, 'trim'),
+  // portico
+  [-1.35, -0.45, 0.45, 1.35].map(x => [cyl(x, 0.16, 1.0, 0.22, 1.24, 0.22, 'trim', { n: 6 }), box(x, 1.32, 1.0, 0.3, 0.08, 0.3, GOLD2)]),
+  box(0, 1.4, 0.8, 3.44, 0.16, 0.66, 'trim'), roof(0, 1.56, 0.8, 3.44, 0.46, 0.62, 'roof'),
+  box(0, 0.16, 1.48, 2.2, 0.06, 0.5, 'stone'), box(0, 0.22, 1.2, 0.6, 0.02, 1.1, 'red'),
+  door(0, 0.16, 0.66, 0.5, 0.74, GOLD),
+  [-0.9, 0.9].map(x => win(x, 0.42, 0.66, 0.96, 0.66)),
+  // the dome
+  cyl(0, 1.56, -0.5, 1.7, 0.42, 1.7, 'primary', { n: 12 }),
+  dome(0, 1.98, -0.5, 1.96, 1.1, 1.96, GOLD, { n: 12 }),
+  cyl(0, 3.02, -0.5, 0.34, 0.32, 0.34, 'glass', { n: 8, e: 1 }), cone(0, 3.34, -0.5, 0.42, 0.5, 0.42, GOLD2, { n: 8 }),
+  sphere(0, 3.8, -0.5, 0.22, 0.22, 0.22, 'light', { n: 6, e: 1 }),
+  // corner towers
+  mirror(cyl(1.84, 0.16, -1.0, 0.62, 1.72, 0.62, 'primary', { n: 8 }), cyl(1.84, 1.88, -1.0, 0.7, 0.08, 0.7, 'trim', { n: 8 }),
+    dome(1.84, 1.96, -1.0, 0.66, 0.64, 0.66, GOLD, { n: 8 }), winX(1.53, 0.9, -1.0, 0.18, 0.34)),
+  mirror(lamp(1.65, 0.16, 1.5, 0.8)),
+  lvl(2, mirror(cyl(1.75, 0.16, 0.45, 0.34, 0.26, 0.34, 'trim', { n: 6 }), bush(1.75, 0.46, 0.45, 0.4, 'leafdark'))),
+  lvl(3, torus(0, 3.5, -0.5, 1.0, 0.06, 1.0, 'light', { n: 12, e: 1, r: [12, 0, 0], anim: 'spin', sp: 24, pv: [0, 3.5, -0.5] }),
+    mirror(box(0.34, 0.22, 1.2, 0.04, 0.03, 1.1, 'light', { e: 1 }))),
+);
+
+// ------------------------------------------------------------------------------------------- more places to stay
+B('glamp_site', 'Glamp Camp', 'stay', 'festival', 'Camping, but with proper beds, fairy lights and somebody else to put the tent up.',
+  { cost: 1500, upkeep: 36, unlock: 3, w: 2.4, d: 2.2, capacity: 10, price: 48, need: 'rest', satisfy: 100, activity: 'sleep', staff: 1, appeal: 0.5 },
+  // three bell tents on wooden pads
+  [[-0.6, -0.42, 0.94, 25], [0.62, -0.42, 0.94, -25], [-0.62, 0.62, 0.76, 60]].map(([x, z, s, a]) => [
+    cyl(x, 0, z, s + 0.08, 0.08, s + 0.08, 'wood', { n: 8 }),
+    cyl(x, 0.08, z, s, 0.3, s, 'primary', { n: 8 }),
+    cone(x, 0.38, z, s + 0.06, 0.62 * s, s + 0.06, 'roof', { n: 8 }),
+    cyl(x, 0.36 + 0.62 * s, z, 0.03, 0.14, 0.03, 'wood', { n: 4 }),
+    box(x + Math.sin(a * Math.PI / 180) * s * 0.48, 0.08, z + Math.cos(a * Math.PI / 180) * s * 0.48, 0.24, 0.3, 0.04, 'accent', { r: [0, a, 0] }),
+  ]),
+  // campfire, logs and fairy lights
+  torus(0.5, 0.02, 0.6, 0.46, 0.08, 0.46, ROCK, { n: 8 }),
+  cone(0.5, 0.04, 0.6, 0.22, 0.3, 0.22, 'orange', { n: 5, e: 1, anim: 'pulse', sp: 2, amp: 0.2 }), cone(0.5, 0.05, 0.6, 0.11, 0.18, 0.11, 'yellow', { n: 4, e: 1 }),
+  box(0.5, 0, 0.98, 0.5, 0.1, 0.12, '#8A5A3C'), box(0.9, 0, 0.5, 0.12, 0.1, 0.46, '#8A5A3C'),
+  cyl(1.08, 0, 1.0, 0.04, 0.8, 0.04, 'wood', { n: 4 }), cyl(-1.08, 0, 0.12, 0.04, 0.8, 0.04, 'wood', { n: 4 }),
+  [-0.7, -0.25, 0.2, 0.65].map((x, i) => sphere(x, 0.68 - (i === 1 || i === 2 ? 0.05 : 0), 0.12 + (x + 1.08) * 0.4, 0.08, 0.08, 0.08, ['yellow', 'pink', 'light', 'teal'][i], { n: 4, e: 1 })),
+  lvl(2, cyl(0.98, 0, -1.0, 0.04, 0.6, 0.04, 'wood', { n: 4 }), sphere(0.98, 0.58, -1.0, 0.14, 0.18, 0.14, 'light', { n: 5, e: 1 }),
+    box(0.06, 0, 0.98, 0.36, 0.08, 0.12, '#8A5A3C')),
+  lvl(3, cyl(-0.1, 0, 0.2, 0.5, 0.3, 0.5, 'wood', { n: 8 }), cyl(-0.1, 0.24, 0.2, 0.42, 0.06, 0.42, 'water', { n: 8, e: 0.4 }), puff(-0.1, 0.36, 0.2, 0.16, 1, 0.3, 0.05)),
+);
+
+B('treetop_suites', 'Treetop Suites', 'stay', 'forest', 'Cabins in the branches of one enormous tree. Room service arrives by basket on a rope.',
+  { cost: 10500, upkeep: 260, unlock: 8, w: 3.2, d: 3.0, capacity: 18, price: 170, need: 'rest', satisfy: 100, activity: 'sleep', staff: 2, appeal: 2 },
+  cyl(0, 0, 0, 2.9, 0.06, 2.9, 'stone', { n: 12 }),
+  // the tree
+  cyl(0, 0.06, -0.3, 0.78, 3.0, 0.78, '#8A5A3C', { n: 8, taper: 0.4 }),
+  ring(3, 0.4, (x, z, a) => cone(x, 0.06, z - 0.3, 0.36, 0.5, 0.36, '#7A4E34', { n: 5, r: [-24, a, 0] }), 40),
+  sphere(0, 2.5, -0.3, 2.5, 1.3, 2.3, 'leaf', { n: 9, sway: 0.15 }),
+  sphere(0.6, 3.3, -0.2, 1.4, 0.9, 1.3, 'leafdark', { n: 7, sway: 0.25 }), sphere(-0.62, 3.14, -0.55, 1.3, 0.8, 1.2, 'leaf', { n: 7, sway: 0.25 }),
+  // cabin one, low and to the left
+  [[-0.5, 0.06, 0.45], [-1.4, 0.06, 0.45], [-1.4, 0.06, -0.25]].map(([x, y, z]) => cyl(x, y, z, 0.07, 1.0, 0.07, 'wood', { n: 4 })),
+  box(-0.95, 1.04, 0.1, 1.1, 0.08, 0.9, 'wood'),
+  box(-0.98, 1.12, 0.04, 0.72, 0.56, 0.62, 'primary'), roof(-0.98, 1.68, 0.04, 0.88, 0.36, 0.78, 'roof'),
+  win(-0.98, 1.3, 0.35, 0.22, 0.22), door(-0.7, 1.12, 0.35, 0.18, 0.34),
+  box(-0.95, 0.06, 0.82, 0.3, 1.06, 0.04, 'wood', { r: [-14, 0, 0] }),
+  // cabin two, higher and to the right, joined by a rope bridge
+  box(1.0, 1.66, -0.2, 1.1, 0.08, 0.92, 'wood'), [[0.55, 0.3], [1.45, 0.3], [1.45, -0.6]].map(([x, z]) => cyl(x, 0.06, z, 0.07, 1.6, 0.07, 'wood', { n: 4 })),
+  box(1.02, 1.74, -0.24, 0.74, 0.58, 0.64, 'primary'), roof(1.02, 2.32, -0.24, 0.9, 0.38, 0.8, 'roof'),
+  win(1.02, 1.94, 0.08, 0.22, 0.22), winX(1.39, 1.94, -0.24, 0.22, 0.22),
+  beam('box', [-0.4, 1.12, 0.1], [0.45, 1.7, -0.05], 0.26, 0.04, 'wood'),
+  sphere(-0.36, 0.86, 0.64, 0.14, 0.18, 0.14, 'light', { n: 5, e: 1 }), sphere(0.5, 1.4, 0.3, 0.14, 0.18, 0.14, 'light', { n: 5, e: 1 }),
+  lvl(2, beam('cyl', [1.4, 2.1, 0.2], [1.3, 0.3, 1.36], 0.025, 0.025, 'dark', { n: 3 }), cyl(1.3, 0.06, 1.36, 0.06, 0.3, 0.06, 'wood', { n: 4 })),
+  lvl(3, torus(0, 2.9, -0.3, 2.6, 0.05, 2.4, 'light', { n: 14, e: 1 })),
+);
+
+B('bubble_suites', 'Bubble Suites', 'stay', 'nights_stay', 'Sleep under a glass bubble and count shooting stars. Blackout blinds sold separately, and in bulk.',
+  { cost: 21000, upkeep: 520, unlock: 11, w: 3.6, d: 3.0, capacity: 28, price: 280, need: 'rest', satisfy: 100, activity: 'sleep', staff: 3, appeal: 3 },
+  box(0, 0, 0, 3.5, 0.05, 2.9, 'trim'),
+  box(0, 0.05, 0.05, 0.56, 0.04, 2.8, 'wood'), box(0, 0.05, 0.05, 3.3, 0.04, 0.5, 'wood'),
+  [[-1.05, -0.65], [1.05, -0.65], [-1.05, 0.72], [1.05, 0.72]].map(([x, z], i) => {
+    const fx = -Math.sign(x) * 0.5; // each door faces the boardwalk
+    return [
+      cyl(x, 0.05, z, 1.22, 0.1, 1.22, 'secondary', { n: 10 }),
+      dome(x, 0.15, z, 1.06, 0.7, 1.06, 'glass', { n: 10, e: 0.45 }),
+      torus(x, 0.15, z, 1.1, 0.06, 1.1, 'primary', { n: 10 }),
+      box(x + fx, 0.15, z, 0.1, 0.4, 0.3, 'primary'),
+      sphere(x + fx * 1.12, 0.05, z + (i < 2 ? 0.42 : -0.42), 0.1, 0.12, 0.1, 'light', { n: 4, e: 1 }),
+    ];
+  }),
+  // reception pod and a stargazing telescope on the crossing
+  cyl(0, 0.09, -1.0, 0.7, 0.46, 0.7, 'primary', { n: 8 }), dome(0, 0.55, -1.0, 0.8, 0.3, 0.8, 'roof', { n: 8 }),
+  box(0, 0.09, -0.65, 0.26, 0.34, 0.04, 'glass', { e: 0.8 }),
+  [-0.1, 0.1].map(x => beam('cyl', [x, 0.09, 0.14], [0, 0.36, 0.06], 0.025, 0.025, 'dark', { n: 3 })),
+  beam('cyl', [0, 0.36, -0.04], [0.06, 0.6, 0.22], 0.08, 0.08, 'accent', { n: 6 }),
+  lvl(2, [-1.6, 1.6].map(x => lamp(x, 0.05, 0.05, 0.5))),
+  lvl(3, grp(1, [0, 1.8, 0], { anim: 'spin', sp: 10 }, torus(0, 1.8, 0, 1.8, 0.05, 1.8, 'light', { n: 14, e: 1, r: [10, 0, 0] }),
+    sphere(0.9, 1.84, 0, 0.12, 0.12, 0.12, 'yellow', { n: 4, e: 1 }))),
+);
+
+{
+  // The top of the hotel ladder: a palace with a forecourt fountain, golden onion dome and four flagged towers.
+  const tower = (x, z, h, d, flag) => [cyl(x, 0.14, z, d, h, d, 'primary', { n: 8 }), cone(x, 0.14 + h, z, d + 0.14, d * 1.5, d + 0.14, 'roof', { n: 8 }),
+    flag ? box(x + 0.15, 0.06 + h + d * 1.5, z, 0.26, 0.16, 0.02, 'accent', { anim: 'sway', sp: 0.7, amp: 0.05 }) : []];
+  B('celestial_palace', 'The Celestial Palace', 'stay', 'castle', 'A palace of a hotel with golden domes, a butler per guest and a bath you could sail across.',
+    { cost: 150000, upkeep: 3200, unlock: 18, w: 5.2, d: 4.4, capacity: 100, price: 650, need: 'rest', satisfy: 100, activity: 'sleep', staff: 8, appeal: 8 },
+    box(0, 0, 0, 5.1, 0.14, 4.3, 'stone'),
+    // keep and wings
+    box(0, 0.14, -0.7, 2.0, 2.3, 1.6, 'primary'), box(0, 2.44, -0.7, 2.1, 0.1, 1.7, 'trim'),
+    mirror(box(1.7, 0.14, -0.6, 1.4, 1.5, 1.3, 'primary'), roof(1.7, 1.64, -0.6, 1.4, 0.6, 1.5, 'roof', { r: [0, 90, 0] })),
+    win(-0.58, 0.55, 0.11, 0.3, 0.5), win(0.58, 0.55, 0.11, 0.3, 0.5),
+    [-0.58, 0, 0.58].map(x => win(x, 1.55, 0.11, 0.3, 0.5)),
+    mirror(win(1.7, 0.42, 0.06, 0.7, 0.36), win(1.7, 1.0, 0.06, 0.7, 0.36)),
+    // central tower and onion dome
+    cyl(0, 2.54, -0.7, 1.16, 1.0, 1.16, 'primary', { n: 10 }),
+    sphere(0, 3.5, -0.7, 1.34, 1.2, 1.34, GOLD, { n: 10 }), cone(0, 4.54, -0.7, 0.42, 0.9, 0.42, GOLD2, { n: 8 }),
+    sphere(0, 5.38, -0.7, 0.2, 0.2, 0.2, 'light', { n: 6, e: 1 }),
+    // corner towers
+    tower(-2.2, -1.75, 2.0, 0.66, true), tower(2.2, -1.75, 2.0, 0.66, true), tower(-2.2, 0.35, 1.6, 0.6), tower(2.2, 0.35, 1.6, 0.6),
+    // grand entrance with balcony
+    box(0, 0.14, 0.14, 0.96, 1.16, 0.12, 'trim'), door(0, 0.14, 0.2, 0.5, 0.86, GOLD),
+    box(0, 1.34, 0.32, 1.24, 0.07, 0.42, GOLD2),
+    // forecourt fountain and lamps
+    cyl(0, 0.14, 1.45, 1.1, 0.18, 1.1, 'trim', { n: 10 }), cyl(0, 0.2, 1.45, 0.92, 0.14, 0.92, 'water', { n: 10, e: 0.4 }),
+    cone(0, 0.3, 1.45, 0.3, 0.7, 0.3, 'water', { n: 5, e: 0.5, anim: 'pulse', sp: 0.8, amp: 0.15 }),
+    mirror(lamp(1.0, 0.14, 1.85, 0.8)),
+    lvl(2, mirror(box(0.62, 1.66, 0.12, 0.26, 0.6, 0.02, 'accent'))),
+    lvl(3, torus(0, 4.2, -0.7, 1.6, 0.06, 1.6, 'light', { n: 14, e: 1, r: [10, 0, 0], anim: 'spin', sp: 20, pv: [0, 4.2, -0.7] }),
+      torus(0, 0.36, 1.45, 1.2, 0.05, 1.2, 'light', { n: 10, e: 1 })),
+  );
+}
+
+// ------------------------------------------------------------------------------------------- more pools
+// Swimmers are drawn at the base + 0.13 (CrowdRenderer.PoolWater), so every swimming area keeps its surface near 0.14.
+B('splash_zone', 'Splash Zone', 'pool', 'water_drop', 'Fountains, sprinklers and a giant bucket that empties itself on whoever looks least prepared.',
+  { cost: 2000, upkeep: 50, unlock: 3, shape: 'circle', w: 2.8, capacity: 16, visit: 16, price: 8, need: 'relax', satisfy: 50, activity: 'swim', show: true, outdoor: true, staff: 1, appeal: 1, stand: [0.55, 1.15] },
+  cyl(0, 0, 0, 2.74, 0.08, 2.74, 'trim', { n: 16 }),
+  cyl(0, 0.03, 0, 2.44, 0.1, 2.44, 'water', { n: 16, e: 0.3 }),
+  torus(0, 0.12, 0, 1.7, 0.03, 1.7, 'accent', { n: 16 }),
+  // play tower with the bucket on top
+  [[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].map(([x, z]) => cyl(x, 0.08, z, 0.08, 1.0, 0.08, 'secondary', { n: 5 })),
+  box(0, 0.62, 0, 0.62, 0.06, 0.62, 'primary'), pyr(0, 1.08, 0, 0.74, 0.32, 0.74, 'roof'),
+  mirror(cyl(0.26, 1.08, 0, 0.05, 0.76, 0.05, 'metal', { n: 4 })), box(0, 1.82, 0, 0.6, 0.05, 0.05, 'metal'),
+  cyl(0, 1.8, 0, 0.38, 0.32, 0.38, 'accent', { n: 8, taper: 0.25, r: [180, 0, 0], anim: 'swing', ax: [1, 0, 0], sp: 0.18, amp: 40, pv: [0, 1.82, 0] }),
+  beam('box', [0, 0.64, -0.32], [0, 0.12, -1.0], 0.3, 0.04, 'accent'),
+  // jets and a mushroom sprinkler
+  ring(6, 0.95, (x, z, a, i) => cone(x, 0.1, z, 0.12, 0.34 + (i % 2) * 0.16, 0.12, 'water', { n: 5, e: 0.5, anim: 'pulse', sp: 0.7 + i * 0.12, amp: 0.3 }), 30),
+  cyl(0.62, 0.08, -0.62, 0.07, 0.5, 0.07, 'white', { n: 5 }), dome(0.62, 0.56, -0.62, 0.5, 0.22, 0.5, 'pink', { n: 8 }),
+  lvl(2, parasol(-0.8, 0.08, 0.65, 'roof', 0.62, 0.55)),
+  lvl(3, ring(8, 1.28, (x, z) => sphere(x, 0.06, z, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }), 22.5)),
+);
+
+B('slide_mountain', 'Slide Mountain', 'pool', 'pool', 'A rocky peak with three water slides down it: straight, twisty and enclosed. Screaming is optional but universal.',
+  { cost: 28000, upkeep: 700, unlock: 12, w: 4.4, d: 3.6, capacity: 44, visit: 20, price: 34, need: 'relax', satisfy: 90, activity: 'swim', show: true, outdoor: true, staff: 3, appeal: 3, stand: [0, 0.85, 1.55, 0.55] },
+  box(0, 0, 0, 4.3, 0.09, 3.5, 'trim'),
+  box(0, 0.03, 0.85, 3.8, 0.1, 1.6, 'primary'), box(0, 0.06, 0.85, 3.56, 0.08, 1.36, 'water', { e: 0.35 }),
+  // the mountain
+  cyl(-0.5, 0.09, -0.95, 2.6, 1.7, 1.5, ROCK, { n: 7, taper: 0.5, r: [0, 15, 0] }), cyl(0.75, 0.09, -0.9, 2.0, 1.1, 1.4, ROCK2, { n: 7, taper: 0.5 }),
+  sphere(-1.2, 0.5, -1.15, 0.7, 0.4, 0.5, 'leafdark', { n: 6, sway: 0.2 }), sphere(1.2, 1.0, -0.95, 0.5, 0.3, 0.44, 'leaf', { n: 6, sway: 0.2 }),
+  // summit platform under a big umbrella
+  box(-0.5, 1.79, -0.95, 0.9, 0.08, 0.7, 'wood'), cyl(-0.5, 1.87, -1.15, 0.06, 0.7, 0.06, 'wood', { n: 4 }),
+  cone(-0.5, 2.46, -1.15, 1.1, 0.34, 1.1, 'roof', { n: 8 }),
+  // straight chute, twister and tube
+  beam('box', [-0.85, 1.82, -0.62], [-1.45, 0.16, 0.6], 0.34, 0.06, 'accent'),
+  beam('box', [-0.1, 1.82, -0.8], [1.0, 1.42, -0.62], 0.3, 0.06, 'roof'),
+  torus(1.35, 1.2, -0.62, 1.0, 0.12, 1.0, 'roof', { n: 12, r: [14, 0, 8] }), torus(1.35, 0.66, -0.62, 1.0, 0.12, 1.0, 'roof', { n: 12, r: [-14, 0, -8] }),
+  beam('box', [1.62, 0.58, -0.3], [1.3, 0.16, 0.42], 0.3, 0.06, 'roof'),
+  beam('cyl', [-0.2, 1.84, -0.62], [0.4, 1.06, 0.0], 0.32, 0.32, 'secondary', { n: 8 }), sphere(0.4, 0.9, 0.0, 0.34, 0.34, 0.34, 'secondary', { n: 8 }),
+  beam('cyl', [0.4, 1.06, 0.0], [0.2, 0.16, 0.5], 0.32, 0.32, 'secondary', { n: 8 }),
+  palm(-1.82, 0.09, -1.42, 0.9, 0.9),
+  torus(-0.6, 0.12, 0.9, 0.42, 0.11, 0.42, 'accent', { n: 10, anim: 'bob', sp: 0.5, amp: 0.02 }),
+  sphere(0.9, 0.1, 1.15, 0.26, 0.26, 0.26, 'pink', { n: 6, anim: 'bob', sp: 0.55, amp: 0.03 }),
+  lvl(2, box(1.86, 0.09, 1.25, 0.05, 0.7, 0.05, 'wood'), box(1.86, 0.79, 1.25, 0.34, 0.06, 0.3, 'white'), cone(1.86, 1.2, 1.25, 0.5, 0.18, 0.5, 'accent', { n: 6 }),
+    cyl(1.86, 0.85, 1.25, 0.03, 0.36, 0.03, 'wood', { n: 4 })),
+  lvl(3, torus(1.35, 0.93, -0.62, 1.2, 0.04, 1.2, 'light', { n: 12, e: 1 }), sphere(-0.5, 2.8, -1.15, 0.14, 0.14, 0.14, 'red', { n: 5, e: 1, anim: 'pulse', sp: 1, amp: 0.3 })),
+);
+
+B('infinity_pool', 'Horizon Pool', 'pool', 'pool', 'A glass-edged pool with a swim-up bar and private cabanas. The water appears to go on forever. It does not; we measured.',
+  { cost: 56000, upkeep: 1300, unlock: 15, w: 4.8, d: 3.6, capacity: 50, visit: 22, price: 48, need: 'relax', satisfy: 100, activity: 'swim', show: true, outdoor: true, staff: 4, appeal: 5, stand: [-0.7, 0.6, 1.0, 0.7] },
+  box(0, 0, 0, 4.7, 0.09, 3.5, 'stone'),
+  box(0, 0.09, -1.22, 4.7, 0.3, 1.06, 'stone'), box(0, 0.09, -0.62, 3.0, 0.15, 0.16, 'trim'),
+  box(0, 0.03, 0.6, 4.0, 0.1, 2.2, 'trim'), box(0, 0.06, 0.62, 3.8, 0.08, 2.06, 'water', { e: 0.35 }),
+  box(0, 0.03, 1.69, 3.9, 0.16, 0.04, 'glass', { e: 0.6 }),
+  // swim-up bar
+  cyl(1.0, 0.06, 0.75, 0.76, 0.48, 0.76, 'wood', { n: 8 }), cyl(1.0, 0.54, 0.75, 0.88, 0.04, 0.88, 'trim', { n: 8 }),
+  cyl(1.0, 0.58, 0.75, 0.05, 0.42, 0.05, 'wood', { n: 4 }), cone(1.0, 0.96, 0.75, 1.1, 0.36, 1.1, 'roof', { n: 8 }),
+  ring(3, 0.58, (x, z) => cyl(1.0 + x, 0.06, 0.75 + z, 0.13, 0.3, 0.13, 'accent', { n: 6 }), -50, 100),
+  // cabanas, loungers and palms on the terrace
+  mirror([cyl(1.0, 0.39, -0.9, 0.06, 0.72, 0.06, 'wood', { n: 4 }), cyl(1.8, 0.39, -0.9, 0.06, 0.72, 0.06, 'wood', { n: 4 }),
+    box(1.4, 0.39, -1.6, 0.9, 0.7, 0.05, 'white'), box(1.4, 0.39, -1.25, 0.74, 0.14, 0.52, 'white'),
+    roof(1.4, 1.1, -1.25, 1.0, 0.3, 0.86, 'secondary')]),
+  lounger(-0.3, 0.39, -1.2, 'white', 0), lounger(0.3, 0.39, -1.2, 'white', 0), parasol(0, 0.39, -1.5, 'roof', 0.62, 0.6),
+  mirror(palm(2.1, 0.39, -1.45, 0.85, 0.9)),
+  lvl(2, mirror(lamp(2.22, 0.09, 0.4, 0.6))),
+  lvl(3, grp(1, [-1.0, 0.14, 1.0], { anim: 'bob', sp: 0.4, amp: 0.02 }, torus(-1.0, 0.13, 1.0, 0.5, 0.12, 0.5, 'pink', { n: 10 }),
+    cyl(-1.0, 0.18, 0.82, 0.06, 0.34, 0.06, 'pink', { n: 5, r: [-14, 0, 0] }), sphere(-1.0, 0.48, 0.74, 0.14, 0.14, 0.16, 'pink', { n: 6 }))),
+);
+
+// ------------------------------------------------------------------------------------------- more spas
+B('mud_baths', 'Mud, Glorious Mud', 'spa', 'hot_tub', 'Warm volcanic mud, said to do wonders for the skin. Mostly it does wonders for the laundry bill.',
+  { cost: 3200, upkeep: 80, unlock: 5, shape: 'circle', w: 2.8, capacity: 12, visit: 22, price: 18, need: 'relax', satisfy: 70, activity: 'relax', show: true, outdoor: true, staff: 1, appeal: 1, stand: [0, 0.3, 0.7, 0.42] },
+  cyl(0, 0, 0, 2.74, 0.06, 2.74, 'wood', { n: 16 }),
+  cyl(0, 0.04, 0.3, 2.1, 0.07, 1.5, 'stone', { n: 12 }), cyl(0, 0.04, 0.3, 1.88, 0.09, 1.3, MUD, { n: 12 }),
+  [[-0.4, 0.5, 0.5], [0.35, 0.1, 0.7], [0.55, 0.7, 0.6]].map(([x, z, sp]) => sphere(x, 0.1, z, 0.12, 0.08, 0.12, '#946A48', { n: 5, anim: 'bob', sp, amp: 0.02 })),
+  puff(-0.2, 0.3, 0.2, 0.2, 1, 0.25, 0.08), puff(0.4, 0.36, 0.55, 0.16, 2, 0.3, 0.08),
+  // cold plunge, bath house, towels and the cucumber
+  cyl(-0.92, 0.04, -0.55, 0.62, 0.2, 0.62, 'wood', { n: 8 }), cyl(-0.92, 0.18, -0.55, 0.52, 0.07, 0.52, 'water', { n: 8, e: 0.35 }),
+  box(0.25, 0.06, -0.85, 0.9, 0.6, 0.5, 'wood'), roof(0.25, 0.66, -0.85, 0.62, 0.3, 1.0, 'roof', { r: [0, 90, 0] }),
+  door(0.25, 0.06, -0.6, 0.24, 0.4),
+  cyl(0.98, 0.06, -0.2, 0.04, 0.42, 0.04, 'wood', { n: 4 }), cyl(0.98, 0.06, -0.62, 0.04, 0.42, 0.04, 'wood', { n: 4 }),
+  box(0.98, 0.46, -0.41, 0.04, 0.04, 0.46, 'wood'), box(0.98, 0.24, -0.3, 0.06, 0.22, 0.16, 'white'), box(0.98, 0.22, -0.52, 0.06, 0.24, 0.16, 'accent'),
+  cyl(-0.85, 0.06, 0.78, 0.04, 0.5, 0.04, 'wood', { n: 4 }),
+  cyl(-0.85, 0.66, 0.76, 0.38, 0.05, 0.38, '#5DA04A', { n: 10, r: [90, 0, 0] }), cyl(-0.85, 0.66, 0.8, 0.3, 0.02, 0.3, '#D8F0B0', { n: 10, r: [90, 0, 0] }),
+  lvl(2, mirror(cyl(0.3, 0.06, 1.1, 0.12, 0.2, 0.12, 'stone', { n: 6 })), puff(0, 0.32, 0.6, 0.14, 3, 0.35, 0.08)),
+  lvl(3, lamp(0.95, 0.06, 0.55, 0.5), lamp(-1.05, 0.06, 0.05, 0.5)),
+);
+
+B('lotus_spa', 'Lotus Sanctuary', 'spa', 'spa', 'A spa in the shape of a giant lotus, floating on a warm pond. Guests leave so calm they forget which planet they are on.',
+  { cost: 45000, upkeep: 1050, unlock: 14, shape: 'circle', w: 4.4, capacity: 40, visit: 26, price: 75, need: 'relax', satisfy: 100, activity: 'relax', staff: 4, appeal: 6 },
+  cyl(0, 0, 0, 4.3, 0.1, 4.3, 'stone', { n: 18 }), cyl(0, 0.04, 0, 4.0, 0.08, 4.0, 'water', { n: 18, e: 0.35 }),
+  [[-1.3, 0.9], [1.45, 0.55], [-1.1, -1.2], [1.2, -1.25]].map(([x, z]) => cyl(x, 0.12, z, 0.46, 0.02, 0.46, 'leaf', { n: 7 })),
+  sphere(-1.25, 0.13, 0.95, 0.16, 0.14, 0.16, 'pink', { n: 5 }), sphere(1.2, 0.13, -1.2, 0.16, 0.14, 0.16, 'white', { n: 5 }),
+  // the flower: two rings of petals around a glowing core and a golden seed pod
+  cyl(0, 0.1, 0, 2.1, 0.3, 2.1, 'primary', { n: 12 }),
+  ring(8, 0.95, (x, z, a) => sphere(x, 0.3, z, 0.78, 1.16, 0.2, 'pink', { n: 6, r: [40, a, 0] }), 22.5),
+  ring(8, 0.6, (x, z, a) => sphere(x, 0.4, z, 0.6, 1.1, 0.16, '#FFD3E2', { n: 6, r: [18, a, 0] })),
+  cyl(0, 0.4, 0, 1.2, 0.6, 1.2, 'glass', { n: 10, e: 0.8 }),
+  dome(0, 1.0, 0, 1.3, 0.6, 1.3, 'accent', { n: 10 }), sphere(0, 1.5, 0, 0.22, 0.22, 0.22, 'light', { n: 6, e: 1 }),
+  box(0, 0.1, 1.55, 0.5, 0.08, 1.2, 'wood'), mirror(lamp(0.42, 0.1, 1.95, 0.55)),
+  lvl(2, sphere(1.4, 0.13, 0.6, 0.16, 0.14, 0.16, 'pink', { n: 5 }), sphere(-1.05, 0.13, -1.15, 0.16, 0.14, 0.16, 'yellow', { n: 5 }),
+    ring(3, 1.75, (x, z) => sphere(x, 0.12, z, 0.14, 0.14, 0.14, 'light', { n: 4, e: 1 }), 120)),
+  lvl(3, sphere(0, 2.0, 0, 0.36, 0.36, 0.36, 'light', { n: 7, e: 1, anim: 'bob', sp: 0.3, amp: 0.1 }), torus(0, 0.12, 0, 2.6, 0.05, 2.6, 'light', { n: 16, e: 1 })),
+);
+
+// ------------------------------------------------------------------------------------------- more shops
+B('sweet_shop', 'Sugar Rush', 'shop', 'cake', 'Pick-and-mix by the kilo and a cupcake the size of a car on the roof. Dentists get a commission.',
+  { cost: 2800, upkeep: 70, unlock: 4, w: 2.2, d: 2.0, capacity: 10, visit: 12, price: 16, need: 'shop', satisfy: 75, activity: 'shop', staff: 1, appeal: 0.5 },
+  box(0, 0, 0, 2.14, 0.08, 1.94, 'stone'),
+  box(0, 0.08, -0.3, 1.7, 1.0, 1.1, 'primary'), box(0, 1.08, -0.3, 1.82, 0.08, 1.22, 'roof'),
+  win(-0.5, 0.28, 0.25, 0.46, 0.42), win(0.5, 0.28, 0.25, 0.46, 0.42), door(0, 0.08, 0.25, 0.3, 0.46, 'secondary'),
+  [-0.68, -0.34, 0, 0.34, 0.68].map((x, i) => box(x, 0.84, 0.42, 0.34, 0.05, 0.4, i % 2 ? 'white' : 'roof', { r: [20, 0, 0] })),
+  // the cupcake
+  cyl(0, 1.5, -0.3, 0.8, 0.34, 0.8, '#F28DB2', { n: 10, taper: 0.2, r: [180, 0, 0] }),
+  sphere(0, 1.42, -0.3, 0.92, 0.5, 0.92, CREAM, { n: 10 }), cone(0, 1.84, -0.3, 0.46, 0.3, 0.46, CREAM, { n: 8 }),
+  sphere(0, 2.06, -0.3, 0.18, 0.18, 0.18, 'red', { n: 6 }),
+  // giant lollipops by the door
+  [[-0.85, 'teal'], [0.85, 'pink']].map(([x, c]) => [cyl(x, 0.08, 0.62, 0.04, 0.96, 0.04, 'white', { n: 4 }),
+    cyl(x, 1.06, 0.6, 0.44, 0.05, 0.44, c, { n: 10, r: [90, 0, 0] }), torus(x, 1.06, 0.66, 0.28, 0.04, 0.28, 'white', { n: 10, r: [90, 0, 0] })]),
+  lvl(2, cyl(0.92, 0.08, -0.5, 0.2, 0.3, 0.2, 'red', { n: 6 }), sphere(0.92, 0.38, -0.5, 0.3, 0.3, 0.3, 'glass', { n: 7, e: 0.3 })),
+  lvl(3, [['yellow', 0.3, 0.1], ['teal', -0.25, 0.15], ['pink', 0.1, -0.3], ['purple', -0.15, -0.25]].map(([c, x, z]) => sphere(x, 1.74, -0.3 + z, 0.08, 0.08, 0.08, c, { n: 4 }))),
+);
+
+B('luxe_boutique', 'Maison Stellaire', 'shop', 'checkroom', 'Haute couture for the whole galaxy. If you have to ask the price, the doorman has already shown you out.',
+  { cost: 52000, upkeep: 1200, unlock: 16, w: 3.6, d: 3.0, capacity: 30, visit: 18, price: 110, need: 'shop', satisfy: 100, activity: 'shop', staff: 4, appeal: 4 },
+  box(0, 0, 0, 3.5, 0.12, 2.9, 'stone'),
+  box(0, 0.12, -0.4, 3.0, 1.5, 1.8, 'primary'), box(0, 1.62, -0.4, 3.12, 0.1, 1.92, 'trim'),
+  box(0, 1.72, -0.4, 3.0, 0.62, 1.8, 'roof', { taper: 0.22 }),
+  [-0.9, 0, 0.9].map(x => [box(x, 1.76, 0.28, 0.36, 0.4, 0.22, 'roof'), win(x, 1.82, 0.4, 0.22, 0.26)]),
+  [-1.1, -0.55, 0.55, 1.1].map(x => win(x, 0.32, 0.51, 0.36, 0.95)),
+  door(0, 0.12, 0.51, 0.5, 0.8, GOLD),
+  box(0, 1.0, 0.78, 1.0, 0.06, 0.56, 'dark'), box(0, 0.96, 1.05, 1.0, 0.1, 0.03, GOLD),
+  box(0, 0.12, 0.98, 0.56, 0.015, 0.9, 'red'),
+  mirror(cyl(0.44, 0.12, 1.1, 0.05, 0.36, 0.05, GOLD, { n: 5 }), sphere(0.44, 0.46, 1.1, 0.09, 0.09, 0.09, GOLD, { n: 5 })),
+  mirror(cyl(1.38, 0.12, 0.95, 0.3, 0.24, 0.3, 'trim', { n: 6 }), sphere(1.38, 0.34, 0.95, 0.36, 0.36, 0.36, 'leafdark', { n: 6 }),
+    sphere(1.38, 0.66, 0.95, 0.24, 0.24, 0.24, 'leafdark', { n: 6 })),
+  // the diamond on the roof
+  grp(1, [0, 2.75, -0.4], { anim: 'spin', sp: 30 }, pyr(0, 2.75, -0.4, 0.62, 0.36, 0.62, '#BFF4FF', { e: 0.6 }),
+    pyr(0, 2.75, -0.4, 0.62, 0.46, 0.62, '#8FE3F0', { e: 0.6, r: [180, 0, 0] })),
+  lvl(2, box(0, 0.4, 1.1, 0.84, 0.03, 0.03, 'red'), box(0, 1.64, 0.53, 3.0, 0.06, 0.03, GOLD, { e: 0.4 })),
+  lvl(3, torus(0, 2.7, -0.4, 1.0, 0.04, 1.0, 'light', { n: 12, e: 1, r: [14, 0, 0], anim: 'spin', sp: -40, pv: [0, 2.7, -0.4] })),
+);
+
+// ------------------------------------------------------------------------------------------- more night life
+B('karaoke_bar', 'Mic Drop Karaoke', 'night', 'mic', 'Private booths, ten thousand songs and a scoring machine that has never once been kind.',
+  { cost: 2400, upkeep: 60, unlock: 4, w: 2.4, d: 2.2, capacity: 12, visit: 18, price: 14, need: 'fun', satisfy: 65, activity: 'dance', night: true, staff: 1, appeal: 0.5 },
+  box(0, 0, 0, 2.34, 0.08, 2.14, 'stone'),
+  box(0, 0.08, -0.3, 2.0, 1.0, 1.36, 'primary'), box(0, 1.08, -0.3, 2.12, 0.08, 1.48, 'roof'),
+  box(-0.25, 0.2, 0.39, 1.2, 0.5, 0.04, 'glass', { e: 0.9 }), door(0.62, 0.08, 0.39, 0.3, 0.46),
+  box(-0.25, 0.8, 0.41, 1.3, 0.18, 0.04, 'pink', { e: 1, anim: 'pulse', sp: 0.8, amp: 0.04 }),
+  // the microphone
+  beam('cyl', [-0.45, 1.16, -0.35], [-0.6, 1.86, -0.35], 0.16, 0.16, 'dark', { n: 8 }),
+  sphere(-0.64, 1.78, -0.35, 0.46, 0.46, 0.46, 'metal', { n: 8 }), torus(-0.61, 1.82, -0.35, 0.34, 0.07, 0.34, 'accent', { n: 10, e: 1, r: [0, 0, 12] }),
+  // music notes
+  grp(1, [0.5, 1.5, -0.3], { anim: 'bob', sp: 0.4, amp: 0.08 }, sphere(0.45, 1.4, -0.3, 0.18, 0.13, 0.1, 'teal', { n: 6, e: 1 }),
+    cyl(0.53, 1.46, -0.3, 0.03, 0.38, 0.03, 'teal', { n: 4, e: 1 }), box(0.6, 1.78, -0.3, 0.14, 0.04, 0.03, 'teal', { e: 1, r: [0, 0, -30] })),
+  grp(2, [0.82, 1.7, -0.62], { anim: 'bob', sp: 0.5, amp: 0.1 }, sphere(0.78, 1.64, -0.62, 0.16, 0.12, 0.1, 'pink', { n: 6, e: 1 }),
+    cyl(0.85, 1.69, -0.62, 0.03, 0.32, 0.03, 'pink', { n: 4, e: 1 })),
+  // speakers either side of the porch
+  mirror(box(1.0, 0.08, 0.66, 0.22, 0.44, 0.2, 'dark'), cyl(1.0, 0.32, 0.76, 0.14, 0.02, 0.14, 'grey', { n: 6, r: [90, 0, 0] })),
+  lvl(2, box(-0.25, 1.0, 0.56, 1.4, 0.05, 0.34, 'accent', { r: [14, 0, 0] }),
+    [-0.75, -0.42, -0.08, 0.25].map((x, i) => sphere(x, 0.86, 0.7, 0.08, 0.08, 0.08, ['yellow', 'pink', 'teal', 'light'][i], { n: 4, e: 1 }))),
+  lvl(3, cyl(0.5, 1.16, -0.85, 0.03, 0.4, 0.03, 'metal', { n: 4 }), sphere(0.5, 1.44, -0.85, 0.3, 0.3, 0.3, 'white', { n: 8, e: 0.6, anim: 'spin', sp: 90 })),
+);
+
+B('starlight_arena', 'Starlight Arena', 'night', 'stadium', 'Open-air concerts with lasers, fireworks and a headliner who insists on being lowered in from orbit.',
+  { cost: 75000, upkeep: 1700, unlock: 17, shape: 'circle', w: 5.6, capacity: 90, visit: 26, price: 60, need: 'fun', satisfy: 100, activity: 'dance', show: true, outdoor: true, night: true, staff: 5, appeal: 5, stand: [0, 0.75, 1.5, 0.85], look: [0, -1.5] },
+  cyl(0, 0, 0, 5.5, 0.08, 5.5, 'dark', { n: 20 }), torus(0, 0.06, 0, 5.3, 0.06, 5.3, 'accent', { n: 20, e: 0.8 }),
+  cyl(0, 0.08, 0.7, 3.8, 0.01, 3.4, 'stone', { n: 16 }),
+  // stage, LED wall, truss and canopy
+  box(0, 0.08, -1.55, 3.2, 0.5, 1.3, 'dark'), box(0, 0.52, -0.89, 3.2, 0.06, 0.04, 'accent', { e: 1 }),
+  box(0, 0.58, -2.08, 3.0, 1.9, 0.12, 'dark'), box(0, 0.78, -2.01, 2.6, 1.4, 0.03, 'purple', { e: 1 }),
+  mirror(box(1.7, 0.08, -1.4, 0.18, 2.62, 0.18, 'metal')), box(0, 2.6, -1.4, 3.58, 0.14, 0.14, 'metal'),
+  box(0, 2.74, -1.45, 3.4, 0.08, 1.3, 'roof', { r: [-8, 0, 0] }),
+  [-1.1, -0.4, 0.4, 1.1].map((x, i) => cone(x, 2.6, -1.3, 0.22, 0.26, 0.22, i % 2 ? 'pink' : 'light', { n: 6, e: 1, r: [180, 0, 0], anim: 'sway', sp: 0.3 + i * 0.07, amp: 0.25 })),
+  // speakers, side screens and pyro
+  mirror(box(1.85, 0.08, -0.95, 0.5, 1.1, 0.45, 'black'), cyl(1.85, 0.6, -0.72, 0.32, 0.02, 0.32, 'grey', { n: 8, r: [90, 0, 0] })),
+  mirror(box(2.25, 0.08, 0.1, 0.12, 1.6, 0.9, 'dark', { r: [0, -28, 0] }), box(2.18, 0.68, 0.14, 0.03, 0.8, 0.72, '#7DF9FF', { e: 0.9, r: [0, -28, 0] })),
+  mirror(cone(1.25, 0.58, -1.0, 0.24, 0.5, 0.24, 'orange', { n: 6, e: 1, anim: 'pulse', sp: 1.4, amp: 0.35 })),
+  box(0, 0.08, -0.62, 2.8, 0.22, 0.06, 'metal'),
+  // mixing desk at the back of the crowd
+  box(0, 0.08, 2.1, 0.8, 0.36, 0.4, 'dark'), box(0, 0.7, 2.1, 0.96, 0.05, 0.56, 'roof'), mirror(cyl(0.42, 0.08, 2.32, 0.04, 0.62, 0.04, 'metal', { n: 4 })),
+  lvl(2, mirror(box(1.86, 2.78, -1.4, 0.3, 0.2, 0.02, 'accent', { anim: 'sway', sp: 0.6, amp: 0.05 }))),
+  lvl(3, mirror(beam('box', [1.3, 0.62, -1.0], [2.0, 3.4, 0.9], 0.04, 0.04, '#7CFF6B', { e: 1 }), beam('box', [0.6, 0.62, -1.0], [-0.6, 3.6, 0.9], 0.04, 0.04, '#FF5DA2', { e: 1 }))),
+);
+
+// ------------------------------------------------------------------------------------------- more rides
+B('bumper_saucers', 'Bumper Saucers', 'ride', 'toys', 'Flying saucers with rubber bumpers and no brakes. Every collision is an interplanetary incident.',
+  { cost: 1900, upkeep: 48, unlock: 3, w: 3.0, d: 2.4, capacity: 12, visit: 14, price: 14, need: 'fun', satisfy: 65, activity: 'ride', outdoor: true, staff: 1, appeal: 1 },
+  box(0, 0, 0, 2.94, 0.08, 2.34, 'stone'), box(0, 0.08, -0.15, 2.5, 0.02, 1.8, 'dark'),
+  box(0, 0.08, 0.8, 2.7, 0.16, 0.1, 'accent'), box(0, 0.08, -1.1, 2.7, 0.16, 0.1, 'accent'), mirror(box(1.3, 0.08, -0.15, 0.1, 0.16, 1.8, 'accent')),
+  mirror(cyl(1.3, 0.08, 0.8, 0.1, 1.36, 0.1, 'metal', { n: 5 }), cyl(1.3, 0.08, -1.1, 0.1, 1.36, 0.1, 'metal', { n: 5 })),
+  box(0, 1.44, -0.15, 2.76, 0.07, 2.06, 'roof'), box(0, 1.34, 0.86, 2.76, 0.1, 0.04, 'accent'),
+  box(0, 1.51, 0.8, 1.2, 0.34, 0.06, 'secondary', { e: 0.6 }),
+  // the saucers, two pairs chasing each other in opposite directions
+  [[1, -0.55, 40, [[-0.95, -0.15, 'pink'], [-0.15, -0.15, 'yellow']]], [2, 0.55, -55, [[0.55, 0.27, 'teal'], [0.55, -0.57, 'purple']]]].map(([g, px, sp, cars]) =>
+    grp(g, [px, 0.1, -0.15], { anim: 'spin', sp }, cars.map(([x, z, c]) => [sphere(x, 0.1, z, 0.5, 0.16, 0.5, c, { n: 8 }),
+      dome(x, 0.2, z, 0.26, 0.16, 0.26, 'glass', { n: 6, e: 0.5 }), cyl(x, 0.22, z, 0.03, 1.22, 0.03, 'metal', { n: 4 })]))),
+  box(1.15, 0.08, 1.0, 0.4, 0.5, 0.3, 'primary'), box(1.15, 0.58, 1.0, 0.5, 0.12, 0.34, 'roof', { taper: 0.4 }),
+  box(-0.4, 0.08, 1.02, 1.6, 0.2, 0.04, 'secondary'),
+  lvl(2, [-1.1, -0.55, 0, 0.55, 1.1].map(x => sphere(x, 1.24, 0.88, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }))),
+  lvl(3, cyl(0, 1.22, -0.15, 0.02, 0.22, 0.02, 'metal', { n: 4 }), sphere(0, 0.98, -0.15, 0.26, 0.26, 0.26, 'white', { n: 8, e: 0.7, anim: 'spin', sp: 80 })),
+);
+
+B('teacup_ride', 'Cosmic Cuppa', 'ride', 'emoji_food_beverage', 'Giant teacups spinning round a giant teapot. Milk in first or milk in last, everyone comes off shaken.',
+  { cost: 3400, upkeep: 85, unlock: 5, shape: 'circle', w: 3.0, capacity: 16, visit: 14, price: 18, need: 'fun', satisfy: 75, activity: 'ride', outdoor: true, staff: 2, appeal: 1 },
+  cyl(0, 0, 0, 2.9, 0.1, 2.9, 'secondary', { n: 16 }),
+  grp(1, [0, 0.1, 0], { anim: 'spin', sp: 22 },
+    cyl(0, 0.1, 0, 2.5, 0.06, 2.5, 'trim', { n: 16 }),
+    ring(5, 0.86, (x, z, a, i) => {
+      const c = ['pink', 'teal', 'yellow', 'purple', 'orange'][i], sa = Math.sin(a * Math.PI / 180), ca = Math.cos(a * Math.PI / 180);
+      return [cyl(x, 0.16, z, 0.6, 0.04, 0.6, 'white', { n: 8 }), cyl(x, 0.52, z, 0.52, 0.34, 0.52, c, { n: 8, taper: 0.3, r: [180, 0, 0] }),
+        torus(x + sa * 0.3, 0.36, z + ca * 0.3, 0.2, 0.05, 0.2, c, { n: 6, r: [0, a, 90] })];
+    }, 36)),
+  // the teapot
+  sphere(0, 0.16, 0, 0.84, 0.72, 0.84, 'primary', { n: 10 }), dome(0, 0.84, 0, 0.48, 0.2, 0.48, 'accent', { n: 8 }),
+  sphere(0, 1.0, 0, 0.12, 0.12, 0.12, 'accent', { n: 5 }),
+  beam('cyl', [0.3, 0.4, 0], [0.6, 0.84, 0], 0.13, 0.13, 'primary', { n: 6, taper: 0.4 }),
+  torus(-0.4, 0.52, 0, 0.32, 0.07, 0.32, 'primary', { n: 8, r: [90, 0, 0] }),
+  puff(0.64, 0.92, 0, 0.16, 3), puff(0.7, 1.1, 0.05, 0.12, 4, 0.45, 0.1),
+  mirror(cyl(0.4, 0.1, 1.36, 0.07, 0.5, 0.07, 'trim', { n: 5 })), box(0, 0.54, 1.36, 0.94, 0.14, 0.06, 'accent', { e: 0.6 }),
+  lvl(2, ring(8, 1.36, (x, z) => sphere(x, 0.1, z, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }), 22.5)),
+  lvl(3, torus(0, 0.08, 0, 2.86, 0.07, 2.86, 'light', { n: 16, e: 1 })),
+);
+
+{
+  // The chute runs from the mountain down into the splash pool; the log rides up and down it.
+  const A = [-1.45, 1.6, -0.1], Z = [0.3, 0.15, 0.6], L = Math.hypot(Z[0] - A[0], Z[1] - A[1], Z[2] - A[2]);
+  const at = (t, lift = 0) => [A[0] + t * (Z[0] - A[0]), A[1] + t * (Z[1] - A[1]) + lift, A[2] + t * (Z[2] - A[2])];
+  const dir = [(Z[0] - A[0]) / L, (Z[1] - A[1]) / L, (Z[2] - A[2]) / L].map(v => Math.round(v * 1000) / 1000);
+  const hx = Z[0] - A[0], hz = Z[2] - A[2], hl = Math.hypot(hx, hz), sx = -hz / hl * 0.23, sz = hx / hl * 0.23;
+  B('log_flume', 'Timber Tumble', 'ride', 'kayaking', 'A hollow log, a mountain and a very large splash. Guests in the front row get the full experience, twice.',
+    { cost: 19500, upkeep: 480, unlock: 11, w: 4.6, d: 3.4, capacity: 30, visit: 18, price: 40, need: 'fun', satisfy: 95, activity: 'ride', outdoor: true, staff: 3, appeal: 3 },
+    box(0, 0, 0, 4.5, 0.08, 3.3, 'stone'),
+    box(1.0, 0.08, 0.75, 2.4, 0.05, 1.5, 'wood'), box(1.0, 0.08, 0.75, 2.2, 0.07, 1.3, 'water', { e: 0.3 }),
+    // the mountain
+    cone(-1.6, 0.08, -0.3, 1.4, 2.4, 2.0, ROCK, { n: 7 }), cone(-0.6, 0.08, -1.0, 1.4, 1.5, 1.2, ROCK2, { n: 6 }),
+    cone(-1.15, 0.5, -1.05, 0.4, 0.66, 0.4, 'leafdark', { n: 6 }), cone(-0.15, 0.4, -1.25, 0.36, 0.56, 0.36, 'leafdark', { n: 6 }),
+    cone(-1.95, 1.6, -0.5, 0.3, 0.9, 0.3, 'white', { n: 6 }),
+    // the chute
+    beam('box', A, Z, 0.46, 0.1, 'wood'), beam('box', at(0, 0.1), at(1, 0.1), 0.32, 0.04, 'water', { e: 0.3 }),
+    beam('box', [A[0] + sx, A[1] + 0.08, A[2] + sz], [Z[0] + sx, Z[1] + 0.08, Z[2] + sz], 0.05, 0.16, 'wood'),
+    beam('box', [A[0] - sx, A[1] + 0.08, A[2] - sz], [Z[0] - sx, Z[1] + 0.08, Z[2] - sz], 0.05, 0.16, 'wood'),
+    [0.35, 0.65].map(t => { const [x, y, z] = at(t); return cyl(x, 0.08, z, 0.1, y - 0.12, 0.1, 'wood', { n: 4 }); }),
+    // the log and its passengers
+    grp(1, at(0.55, 0.22), { anim: 'bob', ax: dir, sp: 0.22, amp: 0.68 },
+      beam('cyl', at(0.44, 0.22), at(0.66, 0.22), 0.3, 0.3, '#A0703F', { n: 7 }),
+      sphere(...at(0.5, 0.34), 0.17, 0.17, 0.17, '#F2C9A0', { n: 5 }), sphere(...at(0.6, 0.34), 0.17, 0.17, 0.17, '#C98E5F', { n: 5 })),
+    cone(0.5, 0.15, 0.62, 0.36, 0.55, 0.36, 'water', { n: 5, e: 0.5, r: [0, 0, -18], anim: 'pulse', sp: 0.6, amp: 0.3 }),
+    cone(0.55, 0.15, 0.82, 0.26, 0.4, 0.26, 'white', { n: 5, r: [24, 0, -10], anim: 'pulse', sp: 0.7, amp: 0.3 }),
+    // the station
+    box(1.6, 0.08, -0.85, 1.0, 0.56, 0.72, 'wood'), roof(1.6, 0.64, -0.85, 0.86, 0.32, 1.12, 'roof', { r: [0, 90, 0] }),
+    box(1.6, 0.08, -0.48, 0.34, 0.42, 0.04, 'dark'), box(1.6, 1.0, -0.85, 0.9, 0.24, 0.05, 'accent', { e: 0.6 }),
+    cyl(2.0, 0.08, 0.0, 0.1, 0.3, 0.1, '#8B5E34', { n: 5 }), cone(2.0, 0.36, 0.0, 0.5, 0.9, 0.5, 'leafdark', { n: 6 }),
+    lvl(2, [0.2, 0.5, 0.8].map(t => { const [x, y, z] = at(t, 0.1); return sphere(x - sx * 1.1, y, z - sz * 1.1, 0.1, 0.1, 0.1, 'light', { n: 4, e: 1 }); })),
+    lvl(3, [0.1, 0.7, 1.3, 1.9].map(x => sphere(x, 0.13, 1.48, 0.09, 0.09, 0.09, 'light', { n: 4, e: 1 }))),
+  );
+}
+
+{
+  const cx = 0.5, cy = 1.35, cz = -0.35, R = 1.75, T = 14 * Math.PI / 180, sT = Math.sin(T), cT = Math.cos(T);
+  const on = (a, lift = 0) => { const lx = R * Math.sin(a * Math.PI / 180), lz = R * Math.cos(a * Math.PI / 180); return [cx + lx, cy - lz * sT + lift, cz + lz * cT]; };
+  const HOLE = [cx, 2.5, cz], JET = '#B9A6FF';
+  B('mega_coaster', 'The Event Horizon', 'ride', 'all_inclusive', 'A coaster that orbits a captive black hole. Time slows down near the top, which makes the queue feel even longer.',
+    { cost: 90000, upkeep: 2000, unlock: 17, w: 5.6, d: 4.4, capacity: 60, visit: 20, price: 70, need: 'fun', satisfy: 100, activity: 'ride', outdoor: true, staff: 4, appeal: 6 },
+    box(0, 0, 0, 5.5, 0.08, 4.3, 'dark'),
+    torus(cx, cy, cz, 2 * R + 0.1, 0.12, 2 * R + 0.1, 'accent', { n: 18, r: [14, 0, 0], e: 0.4 }),
+    [20, 90, 160, 230, 300].map(a => { const [x, y, z] = on(a); return cyl(x, 0.08, z, 0.1, y - 0.06, 0.1, 'metal', { n: 5 }); }),
+    // the black hole, its jets and the disc of everything it is eating
+    cyl(cx, 0.08, cz, 0.14, 1.78, 0.14, JET, { n: 6, e: 1 }), cyl(cx, 3.12, cz, 0.14, 1.3, 0.14, JET, { n: 6, e: 1, taper: 0.8 }),
+    sphere(cx, 1.85, cz, 1.3, 1.3, 1.3, 'black', { n: 10 }),
+    torus(...HOLE, 1.55, 0.06, 1.55, 'white', { n: 12, e: 1, r: [90, 0, 0] }),
+    grp(2, HOLE, { anim: 'spin', sp: 45 },
+      cyl(cx, 2.49, cz, 2.5, 0.02, 2.5, '#FF8A3D', { n: 14, e: 0.7, r: [-12, 0, 8] }),
+      torus(...HOLE, 2.6, 0.12, 2.6, 'orange', { n: 14, e: 1, r: [-12, 0, 8] }),
+      torus(...HOLE, 1.8, 0.08, 1.8, 'yellow', { n: 12, e: 1, r: [-12, 0, 8] })),
+    // the train
+    grp(1, [cx, cy + 0.05, cz], { anim: 'spin', ax: [0, cT, sT], sp: 70 },
+      [-0.42, 0, 0.42].map((k, i) => box(cx + R, cy + 0.1 - k * sT, cz + k * cT, 0.34, 0.22, 0.38, i === 2 ? 'roof' : 'secondary', { r: [14, 0, 0] })),
+      box(cx + R, cy + 0.3 - 0.42 * sT, cz + 0.42 * cT, 0.2, 0.14, 0.2, 'glass', { r: [14, 0, 0], e: 0.6 })),
+    // twin loops
+    torus(-1.95, 1.17, -0.9, 2.0, 0.12, 2.0, 'secondary', { n: 14, r: [0, 0, 90], e: 0.3 }),
+    torus(-1.55, 1.0, -0.6, 1.7, 0.12, 1.7, 'accent', { n: 12, r: [0, 0, 90], e: 0.3 }),
+    box(-1.75, 0.08, -0.75, 0.62, 0.1, 0.5, 'metal'),
+    // the station
+    box(2.0, 0.08, 1.6, 1.2, 0.5, 0.8, 'primary'), roof(2.0, 0.58, 1.6, 0.86, 0.3, 1.3, 'roof', { r: [0, 90, 0] }),
+    box(2.0, 0.22, 2.01, 0.6, 0.24, 0.02, 'glass', { e: 0.8 }), box(2.0, 0.94, 1.6, 1.0, 0.22, 0.05, 'purple', { e: 1 }),
+    box(0.5, 0.08, 1.75, 1.6, 0.2, 0.04, 'secondary'),
+    lvl(2, [20, 160, 300].map(a => { const [x, y, z] = on(a, 0.12); return sphere(x, y, z, 0.14, 0.14, 0.14, 'light', { n: 5, e: 1 }); })),
+    lvl(3, torus(...HOLE, 3.2, 0.05, 3.2, 'purple', { n: 14, e: 1, r: [-12, 0, 8], anim: 'pulse', sp: 0.5, amp: 0.05 })),
+  );
+}
+
+// ------------------------------------------------------------------------------------------- more landmarks
+B('lighthouse', 'Lighthouse Point', 'landmark', 'flare', 'Candy-striped, fully working and visible from orbit. Ships keep well away, and the tourists head straight for it.',
+  { cost: 4500, upkeep: 100, unlock: 5, shape: 'circle', w: 2.6, capacity: 14, visit: 10, price: 6, need: 'fun', satisfy: 60, activity: 'watch', show: true, outdoor: true, staff: 1, appeal: 4, stand: [0.75, 1.15] },
+  cyl(0, 0, 0, 2.5, 0.07, 2.5, 'stone', { n: 14 }),
+  cyl(0, 0.07, 0, 1.3, 0.22, 1.3, ROCK, { n: 7, taper: 0.15 }),
+  [['white', 0.29], ['red', 0.79], ['white', 1.29], ['red', 1.79]].map(([c, y], i) => cyl(0, y, 0, 0.86 - i * 0.08, 0.5, 0.86 - i * 0.08, c, { n: 10, taper: 0.09 })),
+  cyl(0, 2.29, 0, 0.9, 0.08, 0.9, 'dark', { n: 10 }), torus(0, 2.52, 0, 0.82, 0.03, 0.82, 'white', { n: 10 }),
+  cyl(0, 2.37, 0, 0.44, 0.42, 0.44, 'light', { n: 8, e: 1 }),
+  cone(0, 2.79, 0, 0.62, 0.36, 0.62, 'red', { n: 8 }), sphere(0, 3.12, 0, 0.1, 0.1, 0.1, 'dark', { n: 5 }),
+  grp(1, [0, 2.58, 0], { anim: 'spin', sp: 70 },
+    box(0, 2.39, 0.25, 0.22, 0.38, 0.04, 'dark'), box(0, 2.39, -0.25, 0.22, 0.38, 0.04, 'dark')),
+  door(0, 0.29, 0.41, 0.2, 0.3), win(0, 1.0, 0.36, 0.12, 0.2), win(0, 1.55, 0.33, 0.12, 0.2),
+  ring(3, 1.12, (x, z, a, i) => sphere(x, 0.07, z, 0.3 - i * 0.04, 0.2, 0.26, i % 2 ? ROCK2 : ROCK, { n: 5, r: [0, a, 0] }), 140, 80),
+  dome(-0.72, 0.29, -0.5, 0.56, 0.22, 0.3, 'secondary', { n: 8, r: [180, 30, 0] }),
+  lvl(2, mirror(lamp(0.75, 0.07, 0.82, 0.6))),
+  lvl(3, torus(0, 0.1, 0, 2.38, 0.06, 2.38, 'light', { n: 14, e: 1 })),
+);
+
+B('sky_needle', 'The Sky Needle', 'landmark', 'cell_tower', 'A revolving restaurant six storeys up. On a clear day you can watch your own resort losing money.',
+  { cost: 28000, upkeep: 640, unlock: 13, shape: 'circle', w: 3.4, capacity: 50, visit: 14, price: 20, need: 'fun', satisfy: 90, activity: 'watch', show: true, outdoor: true, staff: 2, appeal: 8, stand: [1.0, 1.55] },
+  cyl(0, 0, 0, 3.3, 0.07, 3.3, 'stone', { n: 16 }), cyl(0, 0.07, 0, 2.0, 0.012, 2.0, 'trim', { n: 14 }),
+  cyl(0, 0.07, 0, 0.7, 0.24, 0.7, 'secondary', { n: 8 }),
+  ring(3, 0.8, (x, z) => beam('box', [x, 0.07, z], [x * 0.18, 2.9, z * 0.18], 0.16, 0.16, 'primary')),
+  cyl(0, 0.31, 0, 0.34, 4.0, 0.34, 'trim', { n: 8, taper: 0.25 }),
+  box(0, 1.8, 0.16, 0.18, 0.26, 0.1, 'glass', { e: 0.8, anim: 'bob', sp: 0.12, amp: 1.3 }),
+  // the revolving deck
+  cone(0, 4.15, 0, 1.9, 0.45, 1.9, 'primary', { n: 12, r: [180, 0, 0] }),
+  cyl(0, 4.15, 0, 2.06, 0.1, 2.06, 'trim', { n: 14 }), cyl(0, 4.25, 0, 1.86, 0.32, 1.86, 'glass', { n: 14, e: 0.85 }),
+  grp(1, [0, 4.4, 0], { anim: 'spin', sp: 8 }, ring(6, 0.93, (x, z, a) => box(x, 4.25, z, 0.08, 0.32, 0.06, 'trim', { r: [0, a, 0] }))),
+  cone(0, 4.57, 0, 2.0, 0.4, 2.0, 'roof', { n: 14 }),
+  torus(0, 5.3, 0, 0.5, 0.04, 0.5, 'accent', { n: 10, e: 0.8 }),
+  cyl(0, 4.97, 0, 0.12, 1.3, 0.12, 'metal', { n: 5, taper: 0.7 }),
+  sphere(0, 6.2, 0, 0.16, 0.16, 0.16, 'red', { n: 5, e: 1, anim: 'pulse', sp: 1.2, amp: 0.3 }),
+  ring(3, 0.68, (x, z, a) => box(x, 0.07, z, 0.4, 0.14, 0.14, 'wood', { r: [0, a, 0] }), 60),
+  lvl(2, ring(3, 0.5, (x, z) => sphere(x, 1.4, z, 0.14, 0.14, 0.14, 'light', { n: 4, e: 1 }))),
+  lvl(3, torus(0, 4.2, 0, 2.3, 0.05, 2.3, 'light', { n: 16, e: 1 })),
+);
+
+B('hanging_gardens', 'The Hanging Gardens', 'landmark', 'local_florist', 'Seven wonders were not enough. Terraces of rare plants, a waterfall on every level and a gardener for every leaf.',
+  { cost: 150000, upkeep: 2600, unlock: 19, w: 4.4, d: 4.0, capacity: 70, visit: 16, price: 16, need: 'fun', satisfy: 100, activity: 'watch', show: true, outdoor: true, staff: 3, appeal: 15, stand: [0, 1.4, 1.9, 0.45], look: [0, -0.8] },
+  box(0, 0, 0, 4.3, 0.07, 3.9, 'stone'),
+  box(0, 0.07, -0.75, 3.7, 0.66, 2.4, MARBLE), box(0, 0.73, -0.95, 2.8, 0.62, 1.8, MARBLE), box(0, 1.35, -1.15, 1.9, 0.58, 1.2, MARBLE),
+  // hedges along every lip, with a gap for the water
+  mirror(box(1.05, 0.73, 0.33, 1.6, 0.2, 0.22, 'leaf'), box(0.82, 1.35, -0.17, 1.16, 0.2, 0.22, 'leaf'), box(0.6, 1.93, -0.67, 0.7, 0.18, 0.2, 'leaf')),
+  mirror(cone(1.2, 0.73, 0.51, 0.32, 0.44, 0.12, 'leafdark', { n: 5, r: [180, 0, 0] }), cone(0.95, 1.35, 0.01, 0.3, 0.4, 0.12, 'leafdark', { n: 5, r: [180, 0, 0] }), cone(0.6, 1.93, -0.49, 0.26, 0.34, 0.12, 'leafdark', { n: 5, r: [180, 0, 0] })),
+  // the cascade
+  box(0, 1.35, -0.54, 0.4, 0.58, 0.03, 'water', { e: 0.4 }), box(0, 1.35, -0.3, 0.4, 0.02, 0.5, 'water', { e: 0.4 }),
+  box(0, 0.73, -0.04, 0.4, 0.62, 0.03, 'water', { e: 0.4 }), box(0, 0.73, 0.2, 0.4, 0.02, 0.5, 'water', { e: 0.4 }),
+  box(0, 0.07, 0.46, 0.4, 0.66, 0.03, 'water', { e: 0.4 }),
+  box(0, 0.07, 0.65, 1.3, 0.05, 0.4, 'trim'), box(0, 0.07, 0.65, 1.1, 0.07, 0.3, 'water', { e: 0.3 }),
+  // the temple on top
+  box(0, 1.93, -1.4, 1.0, 0.5, 0.36, 'trim'), mirror(cyl(0.4, 1.93, -0.98, 0.12, 0.5, 0.12, MARBLE, { n: 6 })),
+  pyr(0, 2.43, -1.2, 1.1, 0.45, 0.8, GOLD), sphere(0, 2.84, -1.2, 0.16, 0.16, 0.16, GOLD2, { n: 6 }),
+  mirror(palm(1.62, 0.73, -1.5, 0.9, 0.8)),
+  mirror(sphere(1.15, 1.35, -1.2, 0.36, 0.3, 0.36, 'pink', { n: 6 })),
+  grp(1, [0.9, 2.3, 0.2], { anim: 'bob', sp: 0.5, amp: 0.12 }, box(0.9, 2.3, 0.2, 0.16, 0.02, 0.1, 'yellow', { r: [0, 0, 20] }), box(-1.3, 1.6, 0.6, 0.14, 0.02, 0.1, 'orange', { r: [0, 0, -20] })),
+  lvl(2, mirror(lamp(1.98, 0.07, 1.2, 0.7))),
+  lvl(3, torus(0, 2.62, -1.2, 0.9, 0.04, 0.9, 'light', { n: 12, e: 1, r: [10, 0, 0], anim: 'spin', sp: 30, pv: [0, 2.62, -1.2] })),
+);
+
+{
+  const C = [0, 2.4, -0.1], CRYSTAL = '#8FE3F0';
+  B('cosmic_gateway', 'The Cosmic Gateway', 'landmark', 'cyclone', 'A ring of gold around a hole in space. Nobody knows what is on the other side, but the gift shop does very well.',
+    { cost: 400000, upkeep: 4000, unlock: 20, shape: 'circle', w: 5.6, capacity: 90, visit: 16, price: 25, need: 'fun', satisfy: 100, activity: 'watch', show: true, outdoor: true, staff: 4, appeal: 20, stand: [1.95, 2.6], look: [0, 0] },
+    cyl(0, 0, 0, 5.5, 0.08, 5.5, 'dark', { n: 20 }), cyl(0, 0.08, 0, 3.7, 0.14, 3.7, MARBLE, { n: 16 }), cyl(0, 0.22, 0, 2.5, 0.12, 2.5, 'trim', { n: 14 }),
+    box(0, 0.08, 1.95, 1.2, 0.07, 0.4, MARBLE),
+    box(0, 0.34, C[2], 0.9, 0.22, 0.6, GOLD2),
+    torus(...C, 3.8, 0.3, 3.8, GOLD, { n: 20, r: [90, 0, 0] }),
+    // the swirl: offset discs turning at different speeds
+    grp(1, C, { anim: 'spin', ax: [0, 0, 1], sp: 30 }, cyl(0, 2.4, -0.13, 3.4, 0.04, 3.4, '#3B1F7A', { n: 16, r: [90, 0, 0], e: 0.8 })),
+    grp(2, C, { anim: 'spin', ax: [0, 0, 1], sp: 70 }, cyl(0.25, 2.5, -0.11, 2.3, 0.03, 2.3, 'purple', { n: 14, r: [90, 0, 0], e: 1 })),
+    grp(3, C, { anim: 'spin', ax: [0, 0, 1], sp: 120 }, cyl(-0.2, 2.3, -0.09, 1.4, 0.03, 1.4, 'pink', { n: 12, r: [90, 0, 0], e: 1 })),
+    sphere(0, 2.2, -0.1, 0.4, 0.4, 0.4, 'white', { n: 8, e: 1, anim: 'pulse', sp: 0.8, amp: 0.25 }),
+    [0, 45, -45, 90, -90, 135, -135].map(a => pyr(2.12 * Math.sin(a * Math.PI / 180), C[1] + 2.12 * Math.cos(a * Math.PI / 180), C[2], a ? 0.24 : 0.34, a ? 0.4 : 0.6, a ? 0.24 : 0.34, CRYSTAL, { e: 1, r: [0, 0, -a] })),
+    ring(4, 1.55, (x, z) => [box(x, 0.22, z, 0.26, 1.5, 0.26, 'dark', { taper: 0.35 }), pyr(x, 1.72, z, 0.2, 0.3, 0.2, 'purple', { e: 1, anim: 'pulse', sp: 0.6, amp: 0.15 })], 45),
+    grp(4, C, { anim: 'spin', sp: 12 },
+      sphere(2.2, 3.3, 0.5, 0.4, 0.3, 0.34, ROCK, { n: 5 }), sphere(-1.9, 3.9, -1.2, 0.34, 0.26, 0.3, ROCK2, { n: 5 }),
+      sphere(0.4, 4.4, -2.0, 0.3, 0.24, 0.3, ROCK, { n: 5 }), sphere(-1.4, 1.9, 1.8, 0.36, 0.28, 0.32, ROCK2, { n: 5 }),
+      pyr(-1.4, 2.16, 1.8, 0.14, 0.26, 0.14, CRYSTAL, { e: 1 })),
+    lvl(2, ring(8, 2.66, (x, z) => sphere(x, 0.08, z, 0.14, 0.14, 0.14, 'light', { n: 4, e: 1 }), 22.5)),
+    lvl(3, torus(...C, 4.6, 0.06, 4.6, 'light', { n: 20, e: 1, r: [90, 0, 0], anim: 'pulse', sp: 0.5, amp: 0.04 })),
+  );
+}
 
 export default { buildings: list };

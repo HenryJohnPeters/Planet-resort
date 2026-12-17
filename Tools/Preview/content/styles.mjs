@@ -113,7 +113,10 @@ const paths = [
   { id: 'mosaic', name: 'Mosaic Walk', color: '#E9F1F7', edge: '#4C9F9B', width: 0.9, unlock: 1, cost: 9, speed: 1.1, earn: 'colour_riot' },
   { id: 'starlight', name: 'Starlight Walk', color: '#2E2A4F', edge: '#FFE66D', width: 1, unlock: 1, cost: 14, speed: 1.2, earn: 'all_roads' },
   { id: 'golden', name: 'Golden Promenade', color: '#F2D27A', edge: '#C9A227', width: 1.1, unlock: 1, cost: 20, speed: 1.2, earn: 'bumper_day' },
-  { id: 'candystripe', name: 'Candy Stripe', color: '#FFE3EF', edge: '#FF5DA2', width: 0.9, unlock: 1, cost: 8, speed: 1.1, earn: 'task_master' },
+  { id: 'candystripe', name: 'Candy Stripe', color: '#FFE3EF', edge: '#FF5DA2', width: 0.9, unlock: 1, cost: 8, speed: 1.1, earn: 'task_master' },  // Bought with cash once the resort can afford them. Always add new styles at the end: saves store a path's style by index.
+  { id: 'terracotta_tiles', name: 'Terracotta Tiles', color: '#D98B5F', edge: '#B5653E', width: 0.95, unlock: 8, cost: 12, speed: 1.1 },
+  { id: 'marble', name: 'Marble Boulevard', color: '#F1EEE8', edge: '#C9C2B4', width: 1.1, unlock: 14, cost: 30, speed: 1.2 },
+  { id: 'red_carpet', name: 'Red Carpet', color: '#C8303F', edge: '#EDBE4F', width: 1.1, unlock: 18, cost: 60, speed: 1.25 },
 ];
 
 export default { variants, themes, paths };

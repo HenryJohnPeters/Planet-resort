@@ -64,10 +64,18 @@
       { "id": "mossmoor_1", "title": "Steam Dream", "desc": "Open 4 spas.", "kind": "buildCat", "target": "spa", "amount": 4, "reward": 6000, "xp": 150 },
       { "id": "mossmoor_2", "title": "Squelch Appeal", "desc": "Wave off 4,000 guests.", "kind": "served", "amount": 4000, "reward": 18000, "xp": 300 },
       { "id": "mossmoor_3", "title": "Utterly Unwound", "desc": "Lift guest happiness to 80% with at least 5 guests.", "kind": "happiness", "amount": 80, "reward": 45000, "xp": 600 } ] },
+    { "planet": "leonis", "goals": [
+      { "id": "leonis_1", "title": "Lodge Life", "desc": "Open 6 places to stay.", "kind": "buildCat", "target": "stay", "amount": 6, "reward": 6000, "xp": 150 },
+      { "id": "leonis_2", "title": "The Great Migration", "desc": "Have 300 guests on Leonis Plains at once.", "kind": "guests", "amount": 300, "reward": 18000, "xp": 300 },
+      { "id": "leonis_3", "title": "Pride of the Plains", "desc": "Reach a 4.2-star rating.", "kind": "rating", "amount": 42, "reward": 45000, "xp": 600 } ] },
     { "planet": "glacia", "goals": [
       { "id": "glacia_1", "title": "Hot Chocolate Economy", "desc": "Open 8 places to eat.", "kind": "buildCat", "target": "food", "amount": 8, "reward": 7000, "xp": 150 },
       { "id": "glacia_2", "title": "Snowed In", "desc": "Have 350 guests on Glacia Minor at once.", "kind": "guests", "amount": 350, "reward": 20000, "xp": 300 },
       { "id": "glacia_3", "title": "Ice Cold Reviews", "desc": "Reach a 4.3-star rating.", "kind": "rating", "amount": 43, "reward": 50000, "xp": 600 } ] },
+    { "planet": "verdantia", "goals": [
+      { "id": "verdantia_1", "title": "Jungle Gym", "desc": "Open 5 rides.", "kind": "buildCat", "target": "ride", "amount": 5, "reward": 7800, "xp": 150 },
+      { "id": "verdantia_2", "title": "Lost in the Jungle", "desc": "Wave off 7,000 guests.", "kind": "served", "amount": 7000, "reward": 23000, "xp": 300 },
+      { "id": "verdantia_3", "title": "Emerald Paradise", "desc": "Lift guest happiness to 81% with at least 5 guests.", "kind": "happiness", "amount": 81, "reward": 62000, "xp": 600 } ] },
     { "planet": "aurum", "goals": [
       { "id": "aurum_1", "title": "Autumn Gardens", "desc": "Place 120 decorations.", "kind": "deco", "amount": 120, "reward": 8000, "xp": 150 },
       { "id": "aurum_2", "title": "Golden Harvest", "desc": "Take 150,000 in a single day.", "kind": "income", "amount": 150000, "reward": 25000, "xp": 300 },
@@ -76,6 +84,10 @@
       { "id": "scorchio_1", "title": "Hot Nights", "desc": "Open 5 nightlife venues.", "kind": "buildCat", "target": "night", "amount": 5, "reward": 8000, "xp": 150 },
       { "id": "scorchio_2", "title": "Lava Lovers", "desc": "Have 500 guests on Scorchio at once.", "kind": "guests", "amount": 500, "reward": 25000, "xp": 300 },
       { "id": "scorchio_3", "title": "Volcanic Takings", "desc": "Take 250,000 in a single day.", "kind": "income", "amount": 250000, "reward": 70000, "xp": 600 } ] },
+    { "planet": "citrine", "goals": [
+      { "id": "citrine_1", "title": "Long Lunches", "desc": "Open 10 places to eat.", "kind": "buildCat", "target": "food", "amount": 10, "reward": 8500, "xp": 150 },
+      { "id": "citrine_2", "title": "Siesta Season", "desc": "Have 550 guests on Citrine Coast at once.", "kind": "guests", "amount": 550, "reward": 28000, "xp": 300 },
+      { "id": "citrine_3", "title": "The Sweet Life", "desc": "Take 270,000 in a single day.", "kind": "income", "amount": 270000, "reward": 75000, "xp": 600 } ] },
     { "planet": "candyfloss", "goals": [
       { "id": "candyfloss_1", "title": "Sweet Shop Street", "desc": "Open 8 shops.", "kind": "buildCat", "target": "shop", "amount": 8, "reward": 9000, "xp": 150 },
       { "id": "candyfloss_2", "title": "Sugar Rush", "desc": "Wave off 12,000 guests.", "kind": "served", "amount": 12000, "reward": 30000, "xp": 300 },

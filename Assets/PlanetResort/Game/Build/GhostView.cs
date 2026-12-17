@@ -184,7 +184,8 @@ namespace PlanetResort.Game
 
         void AddLine(List<Vector3> line, float width, Color32 colour)
         {
-            TerrainMesher.BuildPath(planet.Terrain, line, width, colour, colour, colour, 0.1f, scratch);
+            // The overlay is drawn without a depth test, so the ground can never show through it: skip the exact drape.
+            TerrainMesher.BuildPath(planet.Terrain, line, width, colour, colour, colour, 0.1f, scratch, exact: false);
             // BuildPath clears alpha (it is the emissive mask for lit meshes); overlays want real alpha.
             for (int i = 0; i < scratch.C.Count; i++) scratch.C[i] = colour;
             build.Append(scratch, Vector3.zero);

@@ -262,7 +262,10 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ player actions
 
-        public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel;
+        /// <summary>Sold on this planet: everything shared, plus this planet's own local specialities (even in sandbox).</summary>
+        public bool Offers(BuildingDef d) => d != null && (!d.IsLocal || (Planet != null && d.planet == Planet.id));
+
+        public bool IsUnlocked(BuildingDef d) => Offers(d) && (Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel);
 
         /// <summary>Unlocked only because another planet got there first (for "carried over" labels).</summary>
         public bool IsCarried(BuildingDef d) => !Progress.Unlocked(d.unlock, Sandbox) && d.unlock <= CarriedLevel;

@@ -397,14 +397,15 @@ namespace PlanetResort.Game
             // Everything that needed a level in (from, to].
             var rows = new List<Action<Transform>>();
             firstCategory = null;
-            // Buildings another planet already unlocked are old news here.
-            int carried = session != null && session.Sim != null ? session.Sim.CarriedLevel : 0;
+            // Buildings another planet already unlocked are old news here, and other planets' local specialities no news at all.
+            int carried = sim.CarriedLevel;
             foreach (BuildingDef d in data.Buildings)
             {
-                if (d.wild || d.unlock <= from || d.unlock > to || d.unlock <= carried) continue;
+                if (d.wild || d.unlock <= from || d.unlock > to || d.unlock <= carried || !sim.Offers(d)) continue;
                 BuildingDef def = d;
-                if (firstCategory == null) firstCategory = def.cat;
-                rows.Add(p => Unlock(p, UITheme.CategoryIcon(def.cat), UITheme.CategoryColor(def.cat), def.name, UITheme.CategoryName(def.cat)));
+                if (firstCategory == null) firstCategory = def.IsLocal ? BuildMenuSheet.LocalTab : def.cat;
+                string what = def.IsLocal ? UITheme.CategoryName(def.cat) + " · only here" : UITheme.CategoryName(def.cat);
+                rows.Add(p => Unlock(p, UITheme.CategoryIcon(def.cat), UITheme.CategoryColor(def.cat), def.name, what));
             }
             foreach (ThemeDef t in data.Themes)
                 if (t.unlock > from && t.unlock <= to && string.IsNullOrEmpty(t.pack) && Earned(t.earn)) { ThemeDef th = t; rows.Add(p => Unlock(p, "palette", UITheme.Grape, th.name, "Building theme")); }

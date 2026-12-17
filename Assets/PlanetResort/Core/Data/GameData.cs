@@ -76,7 +76,7 @@ namespace PlanetResort.Core
         readonly Dictionary<string, RadioLine> radioByKey = new Dictionary<string, RadioLine>();
 
         /// <summary>Names of the JSON documents under Resources/Data.</summary>
-        public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature" };
+        public static readonly string[] BuildingFiles = { "buildings", "decorations", "nature", "local" };
         public const string StylesFile = "styles", PlanetsFile = "planets", PeopleFile = "people", EconomyFile = "economy", EventsFile = "events", ShipsFile = "ships", PassportFile = "passport", GoalsFile = "goals";
 
         /// <param name="read">Returns the JSON text for a document name, or null if missing.</param>

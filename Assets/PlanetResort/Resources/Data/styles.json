@@ -313,6 +313,15 @@
     {
       "id": "candystripe", "name": "Candy Stripe", "color": "#FFE3EF", "edge": "#FF5DA2", "width": 0.9, "unlock": 1, "cost": 8, "speed": 1.1,
       "earn": "task_master"
+    },
+    {
+      "id": "terracotta_tiles", "name": "Terracotta Tiles", "color": "#D98B5F", "edge": "#B5653E", "width": 0.95, "unlock": 8, "cost": 12, "speed": 1.1
+    },
+    {
+      "id": "marble", "name": "Marble Boulevard", "color": "#F1EEE8", "edge": "#C9C2B4", "width": 1.1, "unlock": 14, "cost": 30, "speed": 1.2
+    },
+    {
+      "id": "red_carpet", "name": "Red Carpet", "color": "#C8303F", "edge": "#EDBE4F", "width": 1.1, "unlock": 18, "cost": 60, "speed": 1.25
     }
   ]
 }

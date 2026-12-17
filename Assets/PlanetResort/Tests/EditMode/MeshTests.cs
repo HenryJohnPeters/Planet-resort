@@ -38,7 +38,8 @@ namespace PlanetResort.Tests
                 solid++;
                 Vector3 avg = m.N[a] + m.N[b] + m.N[c];
                 Assert.Greater(avg.magnitude, 0.5f, name + ": triangle " + t / 3 + " has no usable vertex normals");
-                if (Vector3.Dot(face.normalized, avg.normalized) <= 0.05f) flipped++;
+                // Divide by hand: Vector3.normalized returns zero below 1e-5, which would count small triangles as flipped.
+                if (Vector3.Dot(face, avg) / (face.magnitude * avg.magnitude) <= 0.05f) flipped++;
             }
             return flipped;
         }
@@ -383,6 +384,12 @@ namespace PlanetResort.Tests
                         raw.Add((r.Sim.StartSite * R + h * i * 0.9f + Vector3.Cross(r.Sim.StartSite, h) * Mathf.Sin(i * 0.5f) * 1.5f).normalized);
                     List<Vector3> pts = r.World.Paths.Process(raw, false, out _);
                     if (pts.Count < 2) continue;
+                    // Overlays skip the cut along the terrain grid: three vertices per cross-section and two half-disc caps.
+                    TerrainMesher.BuildPath(t, pts, 0.8f, colour, colour, colour, 0.03f, m, exact: false);
+                    Assert.AreEqual(pts.Count * 3 + 2 * 10, m.VertexCount, "plain ribbon layout");
+                    int plainFlipped = CheckMesh(m, "plain ribbon", out int plainSolid);
+                    Assert.LessOrEqual(plainFlipped, plainSolid / 100, "plain ribbon has inside-out triangles");
+
                     TerrainMesher.BuildPath(t, pts, 0.8f, colour, colour, colour, 0.03f, m);
                     Assert.Greater(m.VertexCount, pts.Count * 3, "three vertices per cross-section plus end caps");
                     int flipped = CheckMesh(m, "path ribbon", out int solid);
@@ -405,6 +412,77 @@ namespace PlanetResort.Tests
                     }
                 }
             }
+        }
+
+        [Test]
+        public void PathRibbonNeverDipsUnderTheTerrain()
+        {
+            // The rendered terrain is flat between grid vertices and folds along the grid edges. A ribbon draped only
+            // at its own vertices cut beneath every ridge that fell between them, and the ground showed through the
+            // path. Check inside every path triangle, not just at its corners, over the sharpest ground there is.
+            var t = new PlanetTerrain(TestData.Data.Planets[0]);
+            GeoGrid g = t.Grid;
+            float R = t.Radius;
+            var sites = new List<int>();
+            var sharpness = new float[g.VertexCount];
+            for (int v = 0; v < g.VertexCount; v++)
+            {
+                float sum = 0f; int count = 0;
+                for (int i = 0; i < GeoGrid.MaxNeighbours && g.Nb[v * GeoGrid.MaxNeighbours + i] >= 0; i++) { sum += t.Height[g.Nb[v * GeoGrid.MaxNeighbours + i]]; count++; }
+                sharpness[v] = t.Height[v] > 0.3f ? t.Height[v] - sum / count : float.MinValue;
+            }
+            for (int k = 0; k < 6; k++)
+            {
+                int best = 0;
+                for (int v = 1; v < g.VertexCount; v++) if (sharpness[v] > sharpness[best] && !sites.Contains(v)) best = v;
+                sites.Add(best);
+            }
+            // A landscaped mound on otherwise gentle ground.
+            int mound = g.Nearest(t.FindStartSite());
+            t.Height[mound] += 1.2f;
+            sites.Add(mound);
+
+            const float lift = 0.03f;
+            var colour = new Color32(200, 180, 120, 255);
+            var m = new MeshData();
+            int tested = 0;
+            foreach (int site in sites)
+            {
+                Vector3 centre = g.Verts[site];
+                SphereMath.Basis(centre, out Vector3 e, out Vector3 n);
+                for (int k = 0; k < 4; k++)
+                {
+                    // Straight paths over the crest, offset so that it falls between cross-sections.
+                    float bearing = 0.2f + k * 0.83f;
+                    Vector3 h = e * Mathf.Cos(bearing) + n * Mathf.Sin(bearing), across = Vector3.Cross(centre, h);
+                    var pts = new List<Vector3>();
+                    for (int i = -8; i <= 8; i++) pts.Add((centre * R + h * ((i + 0.37f) * PathNetwork.Spacing) + across * (0.13f * k)).normalized);
+                    TerrainMesher.BuildPath(t, pts, 0.8f, colour, colour, colour, lift, m);
+                    Assert.AreEqual(0, CheckMesh(m, "draped path", out _), "draped path has inside-out triangles");
+                    // Cutting along the terrain grid multiplies the ribbon's vertices; keep it within a few times.
+                    Assert.Less(m.VertexCount, pts.Count * 24, "draped path vertex budget");
+                    for (int k3 = 0; k3 < m.T.Count; k3 += 3)
+                    {
+                        Vector3 a = m.V[m.T[k3]], b = m.V[m.T[k3 + 1]], c = m.V[m.T[k3 + 2]];
+                        foreach (Vector3 q in new[] { (a + b + c) / 3f, (a + b) * 0.5f, (b + c) * 0.5f, (c + a) * 0.5f })
+                        {
+                            float gap = q.magnitude - RenderedGround(t, q.normalized);
+                            Assert.GreaterOrEqual(gap, lift * 0.5f, "terrain shows through the path near vertex " + site);
+                            tested++;
+                        }
+                    }
+                }
+            }
+            Assert.Greater(tested, 1000);
+        }
+
+        /// <summary>Radius of the rendered terrain (flat triangles between grid vertices) along a direction.</summary>
+        static float RenderedGround(PlanetTerrain t, Vector3 dir)
+        {
+            t.Grid.Locate(dir, t.Grid.Nearest(dir), out int a, out int b, out int c, out _, out _, out _);
+            Vector3 pa = t.VertexPoint(a), pb = t.VertexPoint(b), pc = t.VertexPoint(c);
+            Vector3 normal = Vector3.Cross(pb - pa, pc - pa);
+            return Vector3.Dot(normal, pa) / Vector3.Dot(normal, dir);
         }
     }
 }

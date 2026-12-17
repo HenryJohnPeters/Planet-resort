@@ -353,6 +353,14 @@ static partial class Program
             }
             if (b.IsPort && b.capacity <= 0) Bad($"{o}: a port needs capacity (largest ship it takes)");
             if (!string.IsNullOrEmpty(b.districtTheme) && data.Find(data.Themes, t => t.id == b.districtTheme) == null) Bad($"{o}: districtTheme '{b.districtTheme}' is not a theme");
+            if (b.IsLocal)
+            {
+                PlanetDef home = data.Find(data.Planets, p => p.id == b.planet);
+                if (home == null) Bad($"{o}: planet '{b.planet}' does not exist");
+                if (b.wild) Bad($"{o}: wild scatter cannot be a local speciality");
+                if (fileOf.TryGetValue(b.id, out string lf) && lf != "local") Bad($"{o}: local specialities belong in local.json, not {lf}.json");
+            }
+            else if (fileOf.TryGetValue(b.id, out string sf) && sf == "local") Bad($"{o}: local.json item without a planet");
 
             // Geometry budgets and footprint.
             ModelData model = ModelBuilder.Build(b, null, null, 3);
