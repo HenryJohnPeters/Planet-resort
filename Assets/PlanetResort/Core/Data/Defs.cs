@@ -85,6 +85,8 @@ namespace PlanetResort.Core
         public bool tint = true;
         /// <summary>Natural scatter item, not shown in the build menu.</summary>
         public bool wild;
+        /// <summary>A local speciality: only this planet (its id) sells it. Empty = every planet.</summary>
+        public string planet;
         /// <summary>District totem: radius (units) in which matching-theme buildings gain appeal.</summary>
         public float district;
         public string districtTheme;
@@ -101,9 +103,8 @@ namespace PlanetResort.Core
         [NonSerialized] public int index;
         [NonSerialized] public int needIndex = -1;
         [NonSerialized] public float modelHeight;
-        /// <summary>Planet ids whose shop is the only place to buy this (a local special); null = sold everywhere.</summary>
-        [NonSerialized] public string[] localTo;
 
+        public bool IsLocal => !string.IsNullOrEmpty(planet);
         public bool IsCircle => shape == "circle";
         public bool IsDeco => cat == "deco" || cat == "nature";
         public bool IsPort => cat == "port";
@@ -168,7 +169,7 @@ namespace PlanetResort.Core
         public string id, name, plural, desc;
         /// <summary>Body tints picked per individual.</summary>
         public string[] colors;
-        /// <summary>human | blob | tall | floaty | bot — selects the crowd mesh.</summary>
+        /// <summary>human | alien | blob | slug | tall | floaty | bot — selects the crowd mesh.</summary>
         public string body = "human";
         public float scale = 1f;
         public float speed = 1f;
@@ -354,9 +355,7 @@ namespace PlanetResort.Core
         public float rainChance = 0.25f;
         /// <summary>Climate id (see <see cref="ClimateDef"/>); empty = picked from the planet's own numbers.</summary>
         public string climate;
-        /// <summary>Catalogue items sold only on the planets that list them here: this world's local specials.</summary>
-        public string[] local;
-        /// <summary>Catalogue items this planet's shop does not sell (anything already built stays).</summary>
+        /// <summary>Shared catalogue items this planet's shop does not sell, because they make no sense in its climate (anything already built stays).</summary>
         public string[] absent;
     }
 
@@ -384,7 +383,7 @@ namespace PlanetResort.Core
         public float cloud = 0.35f;
         /// <summary>Wind strength: slants rain, drifts snow and drives dust.</summary>
         public float wind = 1f;
-        /// <summary>Building categories ("pool") or single buildings ("chill_dome") guests enjoy more (loves) or less (hates) here.</summary>
+        /// <summary>Building categories ("pool") or single buildings ("glacia_cocoa_chalet") guests enjoy more (loves) or less (hates) here.</summary>
         public string[] loves, hates;
         /// <summary>Optional thought id guests now and then have just from the climate (such as "heat" or "cold").</summary>
         public string mood;

@@ -82,7 +82,7 @@ namespace PlanetResort.Core
             climateLiking = new float[data.Buildings.Length];
             foreach (BuildingDef b in data.Buildings)
             {
-                // loves/hates name a category ("pool") or one building ("chill_dome").
+                // loves/hates name a category ("pool") or one building ("glacia_cocoa_chalet").
                 if (Names(Climate.loves, b)) climateLiking[b.index] += ClimateBonus;
                 if (Names(Climate.hates, b)) climateLiking[b.index] -= ClimateBonus;
             }
@@ -273,10 +273,13 @@ namespace PlanetResort.Core
 
         // ------------------------------------------------------------------ player actions
 
-        public bool IsUnlocked(BuildingDef d) => Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel;
+        /// <summary>
+        /// Sold on this planet (even in sandbox): the shared catalogue, minus anything the planet leaves out, plus its own
+        /// local specialities. See <see cref="GameData.Sells"/>. Independent of level: check IsUnlocked too.
+        /// </summary>
+        public bool Offers(BuildingDef d) => Data.Sells(Planet, d);
 
-        /// <summary>This planet's shop sells it (see <see cref="GameData.Sells"/>). Independent of level: check IsUnlocked too.</summary>
-        public bool Sells(BuildingDef d) => Data.Sells(Planet, d);
+        public bool IsUnlocked(BuildingDef d) => Offers(d) && (Progress.Unlocked(d.unlock, Sandbox) || d.unlock <= CarriedLevel);
 
         /// <summary>How much guests on this planet like a building because of the climate (a pool in the heat, a spa in the snow).</summary>
         public float ClimateLiking(BuildingDef d) => d != null && d.index >= 0 && d.index < climateLiking.Length ? climateLiking[d.index] : 0f;

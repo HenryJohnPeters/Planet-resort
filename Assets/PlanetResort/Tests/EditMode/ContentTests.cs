@@ -16,7 +16,7 @@ namespace PlanetResort.Tests
         static readonly string[] TasteCategories = { "stay", "food", "pool", "spa", "shop", "night", "ride", "future", "landmark" };
         static readonly string[] Shapes = { "box", "cyl", "cone", "sphere", "dome", "torus", "roof", "disc", "pyramid" };
         static readonly string[] Anims = { "spin", "bob", "pulse", "sway", "swing" };
-        static readonly string[] Bodies = { "human", "blob", "tall", "floaty", "bot" };
+        static readonly string[] Bodies = { "human", "blob", "tall", "floaty", "bot", "alien", "slug" };
         static readonly string[] Activities = { "eat", "swim", "dance", "sleep", "ride", "shop", "relax", "watch" };
         static readonly string[] ObjectiveKinds = { "build", "buildCat", "guests", "money", "rating", "happiness", "paths", "deco", "level", "income", "served" };
         static readonly string[] EventKinds = { "choice", "celebrity", "wedding", "escape", "meteor", "weather", "inspector" };
@@ -272,13 +272,41 @@ namespace PlanetResort.Tests
         }
 
         [Test]
+        public void EveryPlanetSellsLocalSpecialitiesOfItsOwn()
+        {
+            var counts = new Dictionary<string, int[]>();
+            foreach (BuildingDef b in D.Buildings)
+            {
+                if (!b.IsLocal) continue;
+                string w = "local speciality '" + b.id + "'";
+                PlanetDef home = D.Find(D.Planets, p => p.id == b.planet);
+                Assert.IsNotNull(home, w + ": planet '" + b.planet + "' does not exist");
+                Assert.IsFalse(b.wild, w + ": wild scatter is never sold, so it cannot be local");
+                Assert.IsTrue(b.id.StartsWith(b.planet + "_"), w + ": local ids start with their planet's id");
+                // Never during the tutorial, and never before anyone could have reached the planet.
+                Assert.GreaterOrEqual(b.unlock, Mathf.Max(3, home.unlock), w + " unlocks too early");
+                if (!counts.TryGetValue(b.planet, out int[] c)) counts[b.planet] = c = new int[2];
+                c[b.IsDeco ? 1 : 0]++;
+            }
+            foreach (PlanetDef p in D.Planets)
+            {
+                Assert.IsTrue(counts.TryGetValue(p.id, out int[] c), "planet '" + p.id + "' sells nothing of its own");
+                Assert.GreaterOrEqual(c[0], 3, "planet '" + p.id + "' needs at least three local facilities");
+                Assert.GreaterOrEqual(c[1], 3, "planet '" + p.id + "' needs at least three local decorations or plants");
+            }
+            // One name, one thing: the catalogue is shared across planets, so a repeated name would read as a duplicate.
+            var names = new HashSet<string>();
+            foreach (BuildingDef b in D.Buildings) if (!b.wild) Assert.IsTrue(names.Add(b.name), "two buildings are called '" + b.name + "'");
+        }
+
+        [Test]
         public void EveryNeedCanBeMetEarly()
         {
             for (int k = 0; k < Need.Count; k++)
             {
                 BuildingDef found = null;
                 foreach (BuildingDef b in D.Buildings)
-                    if (!b.wild && !b.IsDeco && b.needIndex == k && b.capacity > 0 && b.unlock <= 2 && !b.water) { found = b; break; }
+                    if (!b.wild && !b.IsDeco && !b.IsLocal && b.needIndex == k && b.capacity > 0 && b.unlock <= 2 && !b.water) { found = b; break; }
                 Assert.IsNotNull(found, "no land building serves '" + Need.Names[k] + "' at level 2 or below");
             }
             Assert.IsNotNull(TestResort.AnyBuilding(D, b => b.IsPort && b.unlock == 1), "a landing pad must be available from the start");
@@ -430,41 +458,34 @@ namespace PlanetResort.Tests
         [Test]
         public void PlanetShopsVaryButNeverLeaveAGap()
         {
-            // Earliest level at which each category can be built from the shared catalogue (local specials aside).
+            // Earliest level at which each category can be built from the shared catalogue (local specialities aside).
             var earliest = new Dictionary<string, int>();
             foreach (BuildingDef b in D.Buildings)
             {
-                if (b.wild || b.localTo != null) continue;
+                if (b.wild || b.IsLocal) continue;
                 earliest[b.cat] = earliest.TryGetValue(b.cat, out int e) ? Mathf.Min(e, b.unlock) : b.unlock;
             }
             int sharedCount = 0;
-            foreach (BuildingDef b in D.Buildings) if (!b.wild && b.localTo == null) sharedCount++;
+            foreach (BuildingDef b in D.Buildings) if (!b.wild && !b.IsLocal) sharedCount++;
             var absentAnywhere = new HashSet<string>();
-            foreach (PlanetDef p in D.Planets) if (p.absent != null) absentAnywhere.UnionWith(p.absent);
 
             foreach (PlanetDef p in D.Planets)
             {
                 string w = "planet '" + p.id + "'";
-                foreach (string[] list in new[] { p.local, p.absent })
-                    if (list != null)
-                        foreach (string id in list)
-                        {
-                            BuildingDef b = D.Building(id);
-                            Assert.IsNotNull(b, w + " lists unknown building '" + id + "'");
-                            Assert.IsFalse(b.wild, w + " lists wild scatter '" + id + "'");
-                        }
-                if (p.local != null)
-                    foreach (string id in p.local)
+                if (p.absent != null)
+                    foreach (string id in p.absent)
                     {
-                        Assert.IsTrue(D.Sells(p, D.Building(id)), w + " should sell its local special '" + id + "'");
-                        Assert.IsFalse(absentAnywhere.Contains(id), "local special '" + id + "' is on an absent list");
+                        BuildingDef b = D.Building(id);
+                        Assert.IsNotNull(b, w + " leaves out unknown building '" + id + "'");
+                        Assert.IsFalse(b.wild, w + " leaves out wild scatter '" + id + "'");
+                        Assert.IsFalse(b.IsLocal, w + " leaves out '" + id + "', a local speciality (those are sold on one planet already)");
+                        absentAnywhere.Add(id);
                     }
 
-                // Slight variety, not a different game: a few items missing, a few local ones, every category still there
-                // and never arriving later than on any other planet (objectives, the tutorial and challenges rely on it).
+                // Slight variety, not a different game: a few shared items missing, every category still there and never
+                // arriving later than in the shared catalogue (objectives, the tutorial and challenges rely on it).
                 int missing = p.absent != null ? p.absent.Length : 0;
                 Assert.LessOrEqual(missing, Mathf.Max(3, sharedCount / 10), w + " drops too much of the catalogue");
-                Assert.LessOrEqual(p.local != null ? p.local.Length : 0, 4, w + " has too many local specials");
                 foreach (var kv in earliest)
                 {
                     int best = int.MaxValue;
@@ -477,16 +498,9 @@ namespace PlanetResort.Tests
                     if (g.kind == "buildCat") Assert.IsTrue(earliest.ContainsKey(g.target), w + " star goal category '" + g.target + "'");
                 }
             }
+            // Objectives run on every planet, so they never ask for something a planet leaves out.
             foreach (ObjectiveDef o in D.Objectives)
-                if (o.kind == "build") Assert.IsNull(D.Building(o.target).localTo, "objective '" + o.id + "' needs '" + o.target + "', a local special");
-
-            // Every item in local.json is somebody's local special; anything else would quietly be sold everywhere.
-            string json = TestData.Read("local");
-            Assert.IsFalse(string.IsNullOrEmpty(json), "local.json is missing");
-            BuildingFile file = JsonUtility.FromJson<BuildingFile>(json);
-            Assert.IsNotEmpty(file.buildings, "local.json is empty");
-            foreach (BuildingDef b in file.buildings)
-                Assert.IsNotNull(D.Building(b.id).localTo, "'" + b.id + "' sits in local.json but no planet lists it as local");
+                if (o.kind == "build") Assert.IsFalse(absentAnywhere.Contains(o.target), "objective '" + o.id + "' needs '" + o.target + "', which some planet does not sell");
         }
 
         [Test]
@@ -707,11 +721,12 @@ namespace PlanetResort.Tests
                     case "build":
                         BuildingDef b = D.Building(o.target);
                         Assert.IsTrue(b != null && !b.wild, w + ": building '" + o.target + "' cannot be built");
+                        Assert.IsFalse(b.IsLocal, w + ": objectives are for every planet, but '" + o.target + "' is only sold on " + b.planet);
                         Assert.LessOrEqual(b.unlock, gate, w + " asks for a building that unlocks at level " + b.unlock + " before any objective takes the player there");
                         break;
                     case "buildCat":
                         int min = int.MaxValue;
-                        foreach (BuildingDef c in D.Buildings) if (!c.wild && c.cat == o.target) min = Mathf.Min(min, c.unlock);
+                        foreach (BuildingDef c in D.Buildings) if (!c.wild && !c.IsLocal && c.cat == o.target) min = Mathf.Min(min, c.unlock);
                         Assert.AreNotEqual(int.MaxValue, min, w + ": nothing can be built in category '" + o.target + "'");
                         Assert.LessOrEqual(min, gate, w + " asks for a '" + o.target + "' building, which first unlocks at level " + min + ", before any objective takes the player to that level");
                         break;

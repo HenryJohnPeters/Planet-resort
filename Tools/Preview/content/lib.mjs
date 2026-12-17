@@ -17,6 +17,19 @@ export const torus = (x, y, z, w, h, d, c, o) => part('torus', x, y, z, w, h, d,
 export const roof = (x, y, z, w, h, d, c, o) => part('roof', x, y, z, w, h, d, c, o);
 export const pyr = (x, y, z, w, h, d, c, o) => part('pyramid', x, y, z, w, h, d, c, o);
 
+/**
+ * A part stretched from point a to point b ([x, y, z] each): its base sits at a and its height runs to b, so
+ * slides, struts, limbs and chutes need no hand-worked angles. w and d are the cross-section; for a box the d side
+ * faces "up" off a sloping run (a chute's floor), the w side stays level.
+ */
+export function beam(shape, a, b, w, d, c, o) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+  const len = Math.hypot(dx, dy, dz);
+  const rx = Math.acos(Math.max(-1, Math.min(1, dy / len))) * 180 / Math.PI;
+  const ry = Math.atan2(dx, dz) * 180 / Math.PI;
+  return part(shape, a[0], a[1], a[2], w, len, d, c, { r: [r3(rx), r3(ry), 0], ...o });
+}
+
 /** n items on a circle; angle 0 is the front (+Z), increasing toward +X. f(x, z, angleDeg, i) → part(s). */
 export function ring(n, radius, f, startDeg = 0, sweepDeg = 360) {
   const out = [];

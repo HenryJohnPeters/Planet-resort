@@ -4,12 +4,12 @@ Shader "PlanetResort/Crowd"
     //
     // Mesh data (see LivingMeshes.cs):
     //   colour.rgb  albedo multiplier
-    //   colour.a    tint mask: 0 = _ColorB (skin / body), 0.5 = untinted, 1 = _ColorA (clothes)
+    //   colour.a    tint mask: 0 = _ColorB (skin / body), 0.25 = second colour, 0.5 = untinted, 1 = _ColorA (clothes)
     //   uv.x        limb code: 0 body, -1/+1 left/right leg, -2/+2 left/right arm or wing
     //   uv.y        limbs only: distance from the limb's pivot, in model units
     // Per instance:
     //   _ColorA     rgb clothes colour, a = how far the body drops when it sits (model units)
-    //   _ColorB     rgb skin / body colour
+    //   _ColorB     rgb skin / body colour, a = second colour packed as r * 2048 + g * 32 + b (5-6-5 bits, a whole number)
     //   _Anim       x = phase offset, y = animation id, z = speed (radians per second), w = uniform scale
     // Animation ids match TAnim: 0 walk, 1 idle, 2 swim, 3 dance, 4 eat (seated), 5 sleep, 6 relax, 7 cheer;
     // 8 flap (birds), 9 hop (critters); anything else is a static pose (used by the crowd impostor).
@@ -154,10 +154,15 @@ Shader "PlanetResort/Crowd"
                 float3 wn = normalize(mul((float3x3)unity_ObjectToWorld, n));
                 o.pos = mul(UNITY_MATRIX_VP, float4(wp, 1.0));
 
-                float mask = v.color.a;
-                float wB = saturate(1.0 - 2.0 * mask);
-                float wA = saturate(2.0 * mask - 1.0);
-                float3 tint = colB.rgb * wB + colA.rgb * wA + (1.0 - wA - wB);
+                // Tint mask in quarters: 0 skin, 1 second colour, 2 fixed, 4 clothes.
+                float mask = round(v.color.a * 4.0);
+                float wB = PR_Is(mask, 0.0);
+                float wS = PR_Is(mask, 1.0);
+                float wA = PR_Is(mask, 4.0);
+                // The second colour (shorts, trousers) arrives packed as a whole number in _ColorB.a: 5-6-5 bits.
+                float packed = colB.a;
+                float3 second = float3(floor(packed / 2048.0), floor(fmod(packed, 2048.0) / 32.0), fmod(packed, 32.0)) * float3(1.0 / 31.0, 1.0 / 63.0, 1.0 / 31.0);
+                float3 tint = colB.rgb * wB + second * wS + colA.rgb * wA + (1.0 - wA - wB - wS);
                 float3 c = PR_Shade(wp, wn, v.color.rgb * tint, _Glow);
                 o.color = PR_Haze(c, wp);
                 return o;

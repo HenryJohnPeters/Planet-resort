@@ -8,12 +8,15 @@ namespace PlanetResort.Game
     /// <summary>
     /// The build catalogue: category tabs across the top and a grid of cards with 3D portraits. Portrait
     /// shows two rows that scroll sideways; landscape docks to the side and scrolls vertically.
-    /// Tap a card to start placing it; hold it (or tap the little "i") for the details.
+    /// Tap a card to start placing it; hold it (or tap the little "i") for the details. The first tab, "Local",
+    /// gathers the planet's own specialities, which no other planet sells; elsewhere they carry an "Only here" tag.
     /// </summary>
     public sealed class BuildMenuSheet : HudSheet
     {
         static readonly string[] Order = { "port", "stay", "food", "pool", "spa", "shop", "night", "ride", "future", "landmark", "deco", "nature" };
         const string SeenKey = "pr.hud.seen";
+        /// <summary>The tab of this planet's local specialities (they also appear under their own category).</summary>
+        public const string LocalTab = "local";
 
         readonly List<string> categories = new List<string>();
         readonly Dictionary<string, HudChip> tabs = new Dictionary<string, HudChip>();
@@ -52,8 +55,8 @@ namespace PlanetResort.Game
             }
             else if (App.Data != null)
             {
-                // First run: the starting catalogue is not news (a planet's local specials are, when you first get there).
-                foreach (BuildingDef d in App.Data.Buildings) if (d.unlock <= 1 && d.localTo == null) seen.Add(d.id);
+                // First run: the starting catalogue is not news (local specialities unlock later, so they always are).
+                foreach (BuildingDef d in App.Data.Buildings) if (d.unlock <= 1) seen.Add(d.id);
                 SaveSeen();
             }
         }
@@ -64,7 +67,7 @@ namespace PlanetResort.Game
             PlayerPrefs.Save();
         }
 
-        bool IsNew(ResortSim sim, BuildingDef d) => sim.Sells(d) && !sim.Sandbox && sim.IsUnlocked(d) && !seen.Contains(d.id);
+        bool IsNew(ResortSim sim, BuildingDef d) => !d.wild && !sim.Sandbox && sim.IsUnlocked(d) && !seen.Contains(d.id);
 
         /// <summary>True when something has been unlocked that the player has not looked at yet.</summary>
         public bool AnyNew(ResortSim sim)
@@ -75,9 +78,18 @@ namespace PlanetResort.Game
             return false;
         }
 
+        static bool InTab(BuildingDef d, string tab) => !d.wild && (tab == LocalTab ? d.IsLocal : d.cat == tab);
+
         bool AnyNewIn(ResortSim sim, string cat)
         {
-            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == cat && IsNew(sim, d)) return true;
+            foreach (BuildingDef d in sim.Data.Buildings) if (InTab(d, cat) && IsNew(sim, d)) return true;
+            return false;
+        }
+
+        /// <summary>True when this planet sells anything of its own.</summary>
+        static bool HasLocal(ResortSim sim)
+        {
+            foreach (BuildingDef d in sim.Data.Buildings) if (d.IsLocal && !d.wild && sim.Offers(d)) return true;
             return false;
         }
 
@@ -86,7 +98,7 @@ namespace PlanetResort.Game
             if (sim.Sandbox) return;
             bool changed = false;
             foreach (BuildingDef d in sim.Data.Buildings)
-                if (d.cat == cat && sim.Sells(d) && sim.IsUnlocked(d) && seen.Add(d.id)) changed = true;
+                if (InTab(d, cat) && sim.IsUnlocked(d) && seen.Add(d.id)) changed = true;
             if (changed) SaveSeen();
         }
 
@@ -118,6 +130,8 @@ namespace PlanetResort.Game
             categories.Clear(); tabs.Clear(); tabDots.Clear();
             GameData data = App.Data;
             if (data == null) return;
+            // The local tab is always built; Refresh hides it on a planet with nothing of its own.
+            foreach (BuildingDef d in data.Buildings) if (d.IsLocal && !d.wild) { categories.Add(LocalTab); break; }
             foreach (string c in Order) if (HasItems(data, c)) categories.Add(c);
             foreach (BuildingDef d in data.Buildings) if (!d.wild && !string.IsNullOrEmpty(d.cat) && !categories.Contains(d.cat)) categories.Add(d.cat);
             foreach (string c in categories)
@@ -144,16 +158,22 @@ namespace PlanetResort.Game
         {
             ResortSim sim = Sim;
             if (sim == null || categories.Count == 0) return;
-            string pick = wanted != null && categories.Contains(wanted) ? wanted : category;
+            bool local = HasLocal(sim);
+            if (tabs.TryGetValue(LocalTab, out HudChip localChip)) localChip.Rt.gameObject.SetActive(local);
+            string pick = wanted != null && TabVisible(wanted, local) ? wanted : category;
             wanted = null;
-            if (pick == null || !categories.Contains(pick))
+            if (pick == null || !TabVisible(pick, local))
             {
                 pick = null;
-                foreach (string c in categories) if (AnyNewIn(sim, c)) { pick = c; break; }
-                if (pick == null) pick = categories[0];
+                // Open where there is news (the local tab first, so a new planet shows off its own things);
+                // otherwise on the first ordinary tab, which is where the tutorial starts.
+                foreach (string c in categories) if (TabVisible(c, local) && AnyNewIn(sim, c)) { pick = c; break; }
+                if (pick == null) foreach (string c in categories) if (c != LocalTab && TabVisible(c, local)) { pick = c; break; }
             }
-            Select(pick, false);
+            if (pick != null) Select(pick, false);
         }
+
+        bool TabVisible(string cat, bool local) => categories.Contains(cat) && (cat != LocalTab || local);
 
         protected override void OnHide()
         {
@@ -197,8 +217,8 @@ namespace PlanetResort.Game
 
             items.Clear();
             costLabels.Clear(); costs.Clear();
-            // Only what this planet's shop sells: every world drops a few things that make no sense there and adds a local special or two.
-            foreach (BuildingDef d in sim.Data.Buildings) if (d.cat == category && sim.Sells(d)) items.Add(d);
+            // Only what this planet's shop sells: its own local specialities, and nothing its climate leaves out.
+            foreach (BuildingDef d in sim.Data.Buildings) if (InTab(d, category) && sim.Offers(d)) items.Add(d);
             items.Sort((a, b) => a.unlock != b.unlock ? a.unlock.CompareTo(b.unlock) : a.cost.CompareTo(b.cost));
 
             if (!Landscape)
@@ -318,13 +338,17 @@ namespace PlanetResort.Game
                 brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f);
                 brt.anchoredPosition = new Vector2(8f, -8f);
             }
-            else if (def.localTo != null)
+
+            if (def.IsLocal && category != LocalTab)
             {
-                // Only this planet sells it: worth a second look.
-                Image badge = UI.Badge(card, "LOCAL", UITheme.Grape);
-                RectTransform brt = badge.rectTransform;
-                brt.anchorMin = brt.anchorMax = new Vector2(0f, 1f); brt.pivot = new Vector2(0f, 1f);
-                brt.anchoredPosition = new Vector2(8f, -8f);
+                // A local speciality seen under its ordinary category: a tag in the portrait's corner says it is this planet's own.
+                RectTransform here = HudKit.HCard(card, "Only here", UITheme.CategoryColor(LocalTab), 0f, 6f, 24f);
+                HudKit.SetPadding(here, 12, 16, 6, 6);
+                HudKit.Ico(here, UITheme.CategoryIcon(LocalTab), 28, UITheme.White);
+                UI.Line(here, "Only here", UITheme.Tiny, UITheme.White, true);
+                here.Fit(true, true);
+                here.anchorMin = here.anchorMax = new Vector2(0f, 1f); here.pivot = Vector2.zero;
+                here.anchoredPosition = new Vector2(18f, -2f - thumb);
             }
 
             // Details: a quiet "i" in the corner, or simply hold the card.
@@ -355,7 +379,7 @@ namespace PlanetResort.Game
         {
             ResortSim sim = Sim;
             if (sim == null || H == null || H.Session == null) return;
-            if (!sim.Sells(def))
+            if (!sim.Offers(def))
             {
                 Audio.Play(Sfx.Deny, 0.6f);
                 Haptics.Warning();
@@ -443,8 +467,11 @@ namespace PlanetResort.Game
             HudKit.StatRow(stats, "square_foot", "Footprint", def.IsCircle ? def.w.ToString("0.#") + " across" : def.w.ToString("0.#") + " × " + def.d.ToString("0.#"));
 
             string notes = "";
-            string home = sim.Data.LocalToNames(def);
-            if (home != null) notes = Join(notes, "Local special: only sold on " + home);
+            if (def.IsLocal)
+            {
+                PlanetDef home = sim.Data.Planet(def.planet);
+                notes = home != null && home.id == def.planet ? "Sold only on " + home.name : "Sold only on its home planet";
+            }
             float liking = sim.ClimateLiking(def);
             if (liking > 0f) notes = Join(notes, "Popular in " + sim.Planet.name + "'s climate");
             else if (liking < 0f) notes = Join(notes, "Less popular in " + sim.Planet.name + "'s climate");
@@ -458,7 +485,7 @@ namespace PlanetResort.Game
             row.Size(-1f, UITheme.Touch);
             UIButton close = UI.Button(row, "Close", null, ButtonStyle.Ghost, Hide);
             close.Size(220f, -1f);
-            bool sold = sim.Sells(def), unlocked = sold && sim.IsUnlocked(def);
+            bool sold = sim.Offers(def), unlocked = sold && sim.IsUnlocked(def);
             BuildingDef d = def;
             string label = !sold ? "Not sold on " + sim.Planet.name : unlocked ? "Build this" : "Unlocks at level " + def.unlock;
             UIButton build = UI.Button(row, label, unlocked ? "construction" : sold ? "lock" : "public_off", ButtonStyle.Primary, () =>

@@ -149,19 +149,6 @@ namespace PlanetResort.Core
                 if (b.parts == null) b.parts = new PartDef[0];
                 buildingById[b.id] = b;
             }
-            // A local special is sold only on the planets that list it; everything else is sold everywhere it is not absent.
-            var homes = new Dictionary<string, List<string>>();
-            foreach (PlanetDef p in Planets)
-            {
-                if (p == null || p.local == null) continue;
-                foreach (string id in p.local)
-                {
-                    if (string.IsNullOrEmpty(id)) continue;
-                    if (!homes.TryGetValue(id, out List<string> list)) homes[id] = list = new List<string>();
-                    if (!list.Contains(p.id)) list.Add(p.id);
-                }
-            }
-            foreach (BuildingDef b in Buildings) b.localTo = homes.TryGetValue(b.id, out List<string> on) ? on.ToArray() : null;
             AuthoredVariants = Variants.Length;
             for (int i = 0; i < Thoughts.Length; i++) thoughtById[Thoughts[i].id] = i;
             foreach (RadioLine r in Radio) if (r != null && r.on != null) radioByKey[r.on] = r;
@@ -180,24 +167,15 @@ namespace PlanetResort.Core
         public PlanetDef Planet(string id) { foreach (PlanetDef p in Planets) if (p.id == id) return p; return Planets.Length > 0 ? Planets[0] : null; }
 
         /// <summary>
-        /// True when this planet's shop sells the item: it is not on the planet's absent list, and if it is a local
-        /// special, this is one of its planets. Wild scatter is never sold. A null planet means "anywhere".
+        /// True when this planet's shop sells the item. A local speciality (<see cref="BuildingDef.planet"/>) is sold on
+        /// its own planet only; anything else everywhere, unless the planet leaves it out (<see cref="PlanetDef.absent"/>).
+        /// Wild scatter is never sold. A null planet means "anywhere": the shared catalogue only.
         /// </summary>
         public bool Sells(PlanetDef planet, BuildingDef d)
         {
             if (d == null || d.wild) return false;
-            if (planet == null) return d.localTo == null;
-            if (d.localTo != null && Array.IndexOf(d.localTo, planet.id) < 0) return false;
-            return planet.absent == null || Array.IndexOf(planet.absent, d.id) < 0;
-        }
-
-        /// <summary>Names of the planets a local special is sold on, joined for a label ("Glacia Minor"); null if sold everywhere.</summary>
-        public string LocalToNames(BuildingDef d)
-        {
-            if (d == null || d.localTo == null || d.localTo.Length == 0) return null;
-            var names = new List<string>();
-            foreach (string id in d.localTo) foreach (PlanetDef p in Planets) if (p.id == id) { names.Add(p.name); break; }
-            return names.Count == 0 ? null : string.Join(" and ", names);
+            if (d.IsLocal) return planet != null && d.planet == planet.id;
+            return planet == null || planet.absent == null || Array.IndexOf(planet.absent, d.id) < 0;
         }
 
         /// <summary>

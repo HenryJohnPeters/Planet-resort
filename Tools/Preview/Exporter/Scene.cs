@@ -320,6 +320,7 @@ static partial class Program
         switch (shape)
         {
             case "blob":
+            case "slug":
                 body.color = skin; body.pos = Vector3.zero; body.scale = new Vector3(0.15f * s, h * 0.75f, 0.15f * s); MeshKit.Sphere(m, body, 8, false);
                 break;
             case "floaty":

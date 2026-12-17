@@ -120,21 +120,22 @@ namespace PlanetResort.Tests
         public void ShopsDifferFromPlanetToPlanet()
         {
             PlanetDef glacia = D.Planet("glacia"), paradiso = D.Planet("paradiso"), scorchio = D.Planet("scorchio");
-            BuildingDef igloo = D.Building("igloo_inn"), bungalow = D.Building("beach_bungalow"), sauna = D.Building("sauna_barrel"), dome = D.Building("chill_dome");
+            BuildingDef igloo = D.Building("glacia_igloo_village"), icecream = D.Building("ice_cream"), snowman = D.Building("snowman");
+            BuildingDef lounge = D.Building("scorchio_lava_lounge");
             Assert.IsTrue(D.Sells(glacia, igloo));
-            Assert.IsFalse(D.Sells(paradiso, igloo), "a local special is not sold elsewhere");
-            Assert.IsFalse(D.Sells(glacia, bungalow), "Glacia does not sell beach bungalows");
-            Assert.IsTrue(D.Sells(paradiso, bungalow));
-            Assert.IsFalse(D.Sells(scorchio, sauna));
-            Assert.IsTrue(D.Sells(scorchio, dome));
-            Assert.AreEqual(glacia.name, D.LocalToNames(igloo));
-            Assert.IsNull(D.LocalToNames(bungalow));
+            Assert.IsFalse(D.Sells(paradiso, igloo), "a local speciality is not sold elsewhere");
+            Assert.IsFalse(D.Sells(null, igloo), "nor in the shared catalogue");
+            Assert.IsFalse(D.Sells(glacia, icecream), "Glacia does not sell ice cream");
+            Assert.IsTrue(D.Sells(paradiso, icecream));
+            Assert.IsTrue(D.Sells(null, icecream));
+            Assert.IsFalse(D.Sells(scorchio, snowman), "nor Scorchio snowmen");
+            Assert.IsTrue(D.Sells(scorchio, lounge));
             Assert.IsFalse(D.Sells(paradiso, D.Building("wild_palm")), "wild scatter is never for sale");
 
             // Every pair of planets differs, and every planet still sells nearly everything.
             var shops = new List<HashSet<string>>();
             int shared = 0;
-            foreach (BuildingDef b in D.Buildings) if (!b.wild && b.localTo == null) shared++;
+            foreach (BuildingDef b in D.Buildings) if (!b.wild && !b.IsLocal) shared++;
             foreach (PlanetDef p in D.Planets)
             {
                 var sold = new HashSet<string>();
@@ -152,11 +153,12 @@ namespace PlanetResort.Tests
             {
                 Assert.Less(r.Sim.ClimateLiking(D.Building("lagoon_pool")), 0f, "an open-air pool in the snow");
                 Assert.Greater(r.Sim.ClimateLiking(D.Building("sauna_barrel")), 0f, "a sauna in the snow");
+                Assert.Greater(r.Sim.ClimateLiking(D.Building("glacia_cocoa_chalet")), 0f, "hot cocoa in the snow");
             }
             using (var r = new TestResort(planet: D.Planet("scorchio")))
             {
                 Assert.Greater(r.Sim.ClimateLiking(D.Building("lagoon_pool")), 0f, "a pool in the heat");
-                Assert.Greater(r.Sim.ClimateLiking(D.Building("chill_dome")), 0f, "air conditioning in the heat");
+                Assert.Greater(r.Sim.ClimateLiking(D.Building("ice_cream")), 0f, "ice cream in the heat");
                 Assert.Less(r.Sim.ClimateLiking(D.Building("hot_springs")), 0f, "hot springs in the heat");
                 Assert.AreEqual(0f, r.Sim.ClimateLiking(D.Building("burger_shack")));
             }
@@ -165,19 +167,19 @@ namespace PlanetResort.Tests
         [Test]
         public void PlacingIsRefusedForWhatThePlanetDoesNotSellButOldBuildingsStay()
         {
-            // A Glacia save from before the shop changed still has its beach bungalow after loading.
+            // A Glacia save from before the shop changed still has its ice cream stand after loading.
             PlanetSave save;
             using (var r = new TestResort(planet: D.Planet("glacia"), sandbox: true))
             {
-                Placed hut = r.Place(D.Building("beach_bungalow"));
+                Placed hut = r.Place(D.Building("ice_cream"));
                 Assert.IsNotNull(hut, "the world itself places anything (the shop is what refuses)");
-                Assert.IsFalse(r.Sim.Sells(hut.def));
+                Assert.IsFalse(r.Sim.Offers(hut.def));
                 save = r.Sim.ToSave();
             }
             using (var r = new TestResort(planet: D.Planet("glacia"), save: save))
             {
                 bool found = false;
-                foreach (Placed p in r.World.Items) found |= p.def.id == "beach_bungalow";
+                foreach (Placed p in r.World.Items) found |= p.def.id == "ice_cream";
                 Assert.IsTrue(found, "an old building the shop no longer sells survives a reload");
             }
         }

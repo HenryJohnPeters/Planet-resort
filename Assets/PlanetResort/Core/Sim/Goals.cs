@@ -425,12 +425,12 @@ namespace PlanetResort.Core
             if (d.kind == "build")
             {
                 BuildingDef want = sim.Data.Building(d.target);
-                if (want == null || !sim.IsUnlocked(want) || !sim.Sells(want)) return false;
+                if (want == null || !sim.IsUnlocked(want) || !sim.Offers(want)) return false;
             }
             if (d.kind == "buildCat")
             {
                 bool any = false;
-                foreach (BuildingDef b in sim.Data.Buildings) if (b.cat == d.target && sim.Sells(b) && sim.IsUnlocked(b)) { any = true; break; }
+                foreach (BuildingDef b in sim.Data.Buildings) if (b.cat == d.target && sim.Offers(b) && sim.IsUnlocked(b)) { any = true; break; }
                 if (!any) return false;
             }
             // A "reach" challenge that is already met is no challenge; nor is a mood test in an empty resort.

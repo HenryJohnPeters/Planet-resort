@@ -106,7 +106,7 @@ namespace PlanetResort.Tests
         void PlaceDecoration()
         {
             var decos = new List<BuildingDef>();
-            foreach (BuildingDef d in sim.Data.Buildings) if (sim.Sells(d) && d.IsDeco && d.unlock <= R.Level && d.cost <= 60) decos.Add(d);
+            foreach (BuildingDef d in sim.Data.Buildings) if (!d.wild && d.IsDeco && d.unlock <= R.Level && d.cost <= 60 && sim.Offers(d)) decos.Add(d);
             if (decos.Count == 0) return;
             if (R.Place(decos[decoIndex++ % decos.Count], false) != null) Built++;
         }

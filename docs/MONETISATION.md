@@ -1,7 +1,7 @@
 # Monetisation
 
 Planet Resort is free to play, with a one-off **First Class** purchase that turns it into the full game.
-The free game is a complete, fair career on three planets; First Class is the obvious next step for
+The free game is a complete, fair career on six planets; First Class is the obvious next step for
 anyone who loves it. The sell is honest: one payment, no subscription, no energy, no timers to skip,
 prices straight from the store, and Restore purchases in the shop, the First Class screen and Settings.
 
@@ -9,7 +9,7 @@ prices straight from the store, and Restore purchases in the shop, the First Cla
 
 | | Free | First Class |
 |---|---|---|
-| Planets | Paradiso Prime, Glacia Minor, Scorchio (career) | All 10: also Candyfloss IV, Umbra Atoll and the Frontier expansion (Mossmoor, Aurum Vale, Petalia, Coralline Reach, Selenia) |
+| Planets | Paradiso Prime, Leonis Plains, Glacia Minor, Verdantia, Scorchio, Citrine Coast (career) | All 13: also Candyfloss IV, Umbra Atoll and the Frontier expansion (Mossmoor, Aurum Vale, Petalia, Coralline Reach, Selenia) |
 | Sandbox mode | — | Unlimited money, everything unlocked, on any planet |
 | Adverts | Occasional interstitial at a natural break; optional rewarded adverts | None. Rewards arrive without watching |
 | Game speed | Up to 3× | Up to 5× |
@@ -26,7 +26,7 @@ same constants, so the pitch cannot drift from the rules:
 
 | Knob | Default | Effect |
 |---|---|---|
-| `FirstClass.FreePlanets` | paradiso, glacia, scorchio | Base-game planets open to everyone |
+| `FirstClass.FreePlanets` | paradiso, leonis, glacia, verdantia, scorchio, citrine | Base-game planets open to everyone, in unlock order |
 | `FirstClass.FreeOfflineHours` / `OfflineHours` | 2 / 8 | Welcome-back cap |
 | `FirstClass.FreeMaxSpeed` / `MaxSpeed` | 3 / 5 | Top game speed |
 | `FirstClass.GrandOpeningGift` | 25,000 | One-time gift |

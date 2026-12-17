@@ -264,10 +264,6 @@ namespace PlanetResort.Game
         {
             RectTransform rt = Rect("Slider", parent);
             rt.Size(-1f, 88f);
-            // The whole row is the touch target: tapping the track jumps there and a drag anywhere on it moves
-            // the value. Only the small handle used to respond, and a drag on the track scrolled the list instead.
-            var hit = rt.gameObject.AddComponent<Image>();
-            hit.color = new Color(0f, 0f, 0f, 0f); hit.raycastTarget = true;
             Image track = Image(rt, "Track", UISprites.Rounded(10), UITheme.Sand);
             track.rectTransform.anchorMin = new Vector2(0f, 0.5f); track.rectTransform.anchorMax = new Vector2(1f, 0.5f);
             track.rectTransform.sizeDelta = new Vector2(-40f, 20f);
@@ -281,7 +277,8 @@ namespace PlanetResort.Game
             handle.rectTransform.sizeDelta = new Vector2(64f, 0f);
             Image dot = Image(handle.transform, "Dot", UISprites.Circle, fill ?? UITheme.Teal);
             dot.rectTransform.Stretch(14f, 14f, 14f, 14f);
-            // The whole row takes the touch, not just the knob; UISlider sorts sideways drags from scrolling.
+            // The whole row is the touch target, not just the knob: tapping the track jumps there and a drag
+            // anywhere on it moves the value. UISlider sorts sideways drags from scrolling.
             Image hit = rt.gameObject.AddComponent<Image>();
             hit.color = new Color(0, 0, 0, 0); hit.raycastTarget = true;
             HitArea.Ensure(hit);

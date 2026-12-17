@@ -58,6 +58,7 @@ namespace PlanetResort.Tests
                 Assert.Greater(ChallengeBoard.CashFor(c, c.minLevel), 0, w + " pays nothing");
                 if (c.kind == "buildCat") Assert.IsNotNull(TestResort.AnyBuilding(data, b => b.cat == c.target), w + " category");
                 if (c.kind == "build") Assert.IsNotNull(data.Building(c.target), w + " building");
+                if (c.kind == "build") Assert.IsFalse(data.Building(c.target).IsLocal, w + ": challenges run on every planet, so they cannot ask for a local speciality");
             }
 
             foreach (PlanetDef p in data.Planets)
@@ -227,12 +228,17 @@ namespace PlanetResort.Tests
         public void ACeremonyEndsEachSeasonAndTheTallyStartsAgain()
         {
             AwardCeremony first = null;
-            int ceremonies = 0;
+            int ceremonies = 0, tallyAfter = -1, servedAfter = -1, guestsAfter = -2;
             PlanetSave save;
             using (var r = new TestResort(level: 5))
             {
                 r.Build(beds: 24, pads: 1, decorations: 10);
-                r.Sim.Awards.Ceremony += c => { ceremonies++; first = first ?? c; };
+                // The tally is read as the ceremony happens: guests keep reviewing afterwards, and those count for the new season.
+                r.Sim.Awards.Ceremony += c =>
+                {
+                    ceremonies++; first = first ?? c;
+                    tallyAfter = r.Sim.Awards.State.ratingCount; servedAfter = r.Sim.Awards.State.servedStart; guestsAfter = r.Sim.Progress.LifetimeGuests;
+                };
                 r.RunDays(SeasonAwards.SeasonDays - 0.5f);
                 Assert.AreEqual(0, ceremonies, "not before the season is out");
                 Assert.Greater(r.Sim.Awards.State.ratingCount, 0, "reviews are tallied");
@@ -246,8 +252,8 @@ namespace PlanetResort.Tests
                 Assert.Greater(first.results.Count, 0);
                 Assert.AreEqual(1, r.Sim.Awards.State.season, "the next season has begun");
                 Assert.AreEqual(1, r.Sim.Awards.State.ceremonies);
-                Assert.AreEqual(0, r.Sim.Awards.State.ratingCount, "with a clean slate");
-                Assert.AreEqual(r.Sim.Progress.LifetimeGuests, r.Sim.Awards.State.servedStart);
+                Assert.AreEqual(0, tallyAfter, "with a clean slate");
+                Assert.AreEqual(guestsAfter, servedAfter);
             }
             // The tally survives a save: loading the mid-season save and finishing the season holds a ceremony too.
             int again = 0;

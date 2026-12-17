@@ -24,6 +24,8 @@ namespace PlanetResort.EditorTools
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                // Headless runs (tests, -executeMethod builds) manage their own scenes; builds call Apply themselves.
+                if (Application.isBatchMode) return;
                 string key = PrefKey + "." + Application.dataPath.GetHashCode();
                 if (EditorPrefs.GetBool(key, false) && File.Exists(ScenePath)) return;
                 Apply();
@@ -48,9 +50,26 @@ namespace PlanetResort.EditorTools
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
                 // The game creates its own camera, lights and UI at runtime, so the scene is deliberately empty.
-                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-                EditorSceneManager.SaveScene(scene, ScenePath);
-                EditorSceneManager.CloseScene(scene, true);
+                // A fresh clone opens on Unity's throwaway untitled scene, and Unity will not add a scene beside an
+                // unsaved untitled one: swap that empty scene for the boot scene instead. Nothing is lost.
+                UnityEngine.SceneManagement.Scene open = EditorSceneManager.GetActiveScene();
+                bool untitled = string.IsNullOrEmpty(open.path);
+                if (untitled && (open.isDirty || EditorSceneManager.sceneCount > 1))
+                {
+                    Debug.LogWarning("[Planet Resort] Save the open untitled scene, then run Planet Resort > Apply Project Setup to create " + ScenePath + ".");
+                    return;
+                }
+                if (untitled)
+                {
+                    var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                    EditorSceneManager.SaveScene(scene, ScenePath);
+                }
+                else
+                {
+                    var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+                    EditorSceneManager.SaveScene(scene, ScenePath);
+                    EditorSceneManager.CloseScene(scene, true);
+                }
                 AssetDatabase.Refresh();
             }
             bool listed = false;

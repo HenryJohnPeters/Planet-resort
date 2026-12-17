@@ -8,7 +8,8 @@ namespace PlanetResort.Game
     /// Uniformed staff pottering around every working building. There is no staff simulation: each member's
     /// position is a pure function of time and the building's id (walk a stretch of the perimeter, stop to
     /// tidy, carry on), so they cost a handful of arithmetic per visible member and nothing at all when
-    /// their building is over the horizon. The staffing policy decides how many appear.
+    /// their building is over the horizon. The staffing policy decides how many appear. Uniforms follow the
+    /// building's category, and so do hats (<see cref="GuestLooks.ForStaff"/>): chefs wear whites.
     /// </summary>
     public sealed class StaffCrowd
     {
@@ -20,6 +21,8 @@ namespace PlanetResort.Game
             public Placed p;
             public int count, firstSlot, hint;
             public Vector4 cloth;
+            public Color32 uniform;
+            public string cat;
             public byte body;
         }
 
@@ -74,6 +77,7 @@ namespace PlanetResort.Game
                 {
                     p = p, count = n, firstSlot = slot, hint = p.entranceNode >= 0 ? p.entranceNode : grid.Nearest(p.dir),
                     cloth = LivingGfx.Rgb(Uniform(p.def.cat), LivingMeshes.SeatDrop[LivingMeshes.Human]),
+                    uniform = Uniform(p.def.cat), cat = p.def.cat,
                     body = (byte)(p.def.cat == "future" ? LivingMeshes.Bot : LivingMeshes.Human)
                 });
                 slot += n;
@@ -149,8 +153,13 @@ namespace PlanetResort.Game
                     anim.y = afloat ? TAnim.Swim : walking ? TAnim.Walk : TAnim.Idle;
                     anim.z = afloat ? 4.5f : walking ? WalkSpeedAnim : 1.8f;
                     anim.w = grow;
+                    GuestLooks.Look look = GuestLooks.ForStaff(post.body, post.cat, post.uniform, hash);
                     Vector4 skin = post.body == LivingMeshes.Bot ? LivingGfx.Rgb(BotShell) : LivingGfx.Rgb(Skins[(int)(hash * 997f) % Skins.Length]);
-                    crowd.AddFigure(f, post.body, LivingGfx.Standing(pos, dir, heading), post.cloth, skin, anim);
+                    skin.w = GuestLooks.Pack(look.second);
+                    Matrix4x4 matrix = LivingGfx.Standing(pos, dir, heading);
+                    if (crowd.AddFigure(f, post.body, matrix, post.cloth, skin, anim))
+                        for (int a = 0; a < 3; a++)
+                            if (look.Acc(a) != GuestLooks.None) crowd.AddAccessory(look.Acc(a), matrix, LivingGfx.Rgb(look.Col(a), post.cloth.w), skin, anim);
                     drawn++;
                 }
             }

@@ -6,6 +6,7 @@
 //   node render.mjs --only id,id,...     one custom sheet (out/only.png + only_night.png), big cells
 //   node render.mjs scene --game         built resort with the game's own shaders (out/game_*.png)
 //   options: --cell 400  --cols 4  --yaw 32  --pitch 30  --planet id  --no-night
+//            --out dir   read dir/data (the exporter's --out) and write the PNGs to dir instead of out/
 //
 // Run the exporter first (see README.md). Output goes to Tools/Preview/out/*.png.
 import { createRequire } from 'module';
@@ -18,8 +19,6 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.join(root, 'out');
-
 const args = process.argv.slice(2);
 const what = new Set();
 const opt = { cell: 0, cols: 0, yaw: undefined, pitch: undefined, only: null, planet: null, night: true, name: null, game: false };
@@ -34,8 +33,11 @@ for (let i = 0; i < args.length; i++) {
   else if (a === '--name') opt.name = args[++i];
   else if (a === '--no-night') opt.night = false;
   else if (a === '--game') opt.game = true;
+  else if (a === '--out') opt.out = args[++i];
   else what.add(a);
 }
+// A separate output folder lets several renders run side by side; the viewer still asks for /out/data/...
+const outDir = opt.out ? path.resolve(opt.out) : path.join(root, 'out');
 if (what.size === 0 && !opt.only) what.add('all');
 const want = k => what.has('all') || what.has(k);
 
@@ -51,8 +53,9 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' });
     fs.createReadStream(f).pipe(res); return;
   }
-  const file = path.normalize(path.join(root, rel));
-  if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+  const base = rel.startsWith('/out/') ? outDir : root;
+  const file = path.normalize(path.join(base, rel.startsWith('/out/') ? rel.slice(4) : rel));
+  if (!file.startsWith(base) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
   res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   fs.createReadStream(file).pipe(res);
 });
@@ -121,6 +124,8 @@ if (want('models')) {
   const b = info.entries.filter(e => e.group === 'buildings').sort((x, y) => order.indexOf(x.cat) - order.indexOf(y.cat));
   await paged('sheet_buildings', `Buildings — ${stamp}`, b.map(e => e.group + '|' + e.key), { cols: opt.cols || 4, rows: 3, cell: opt.cell || 420 });
   await paged('sheet_decorations', 'Decorations', keysOf('decorations'), { cols: opt.cols || 5, rows: 4, cell: opt.cell || 330 });
+  // Local specialities stay in planet order (the file's order), so each world's set reads together.
+  await paged('sheet_local', 'Local specialities', keysOf('local'), { cols: opt.cols || 4, rows: 4, cell: opt.cell || 360 });
   await paged('sheet_nature', 'Wild scatter items', keysOf('nature'), { cols: opt.cols || 6, rows: 4, cell: opt.cell || 280 });
 }
 if (want('models') || want('ships')) await paged('sheet_ships', 'Ships', keysOf('ships'), { cols: 4, rows: 1, cell: opt.cell || 420 });

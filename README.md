@@ -50,15 +50,17 @@ dotnet run --project Tools/AudioCheck                                       # re
 ## What is in the game
 
 - **The planet**: a seamless geodesic sphere with continents, beaches, mountains, forests, ice caps, a living
-  sea with shore foam, atmosphere, local day/night, drifting weather and ten planets to unlock (five of them
-  in the optional Frontier Worlds expansion).
+  sea with shore foam, atmosphere, local day/night, drifting weather and thirteen planets to unlock (six free,
+  five more in the optional Frontier Worlds expansion).
 - **Construction**: drag to place, a handle for free 360° rotation, optional snapping that aligns to
   neighbours and faces paths, automatic ground levelling, move, duplicate, recolour, retheme, upgrade, and
   undo/redo for everything. Finger-drawn curved paths that join up and become boardwalks over water.
   Raise, lower, smooth, flatten and paint the land.
-- **Content**: 38 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
-  and landmarks; 54 decorations; 49 colour schemes; 10 architectural themes with district bonuses; 9 path
-  styles; 4 ships; 7 species and 12 personalities of guest.
+- **Content**: 63 buildings across stays, food, pools, spas, shops, nightlife, rides, futuristic attractions
+  and landmarks, from a §500 souvenir stand to the §400,000 Cosmic Gateway; 78 decorations and plants;
+  104 local specialities, eight on each planet, that no other planet sells (a baobab bar on Leonis, an igloo
+  village on Glacia, a lava lounge on Scorchio); 49 colour schemes; 10 architectural themes with district bonuses; 12 path styles; 4 ships; 7 species and
+  12 personalities of guest.
 - **Make it yours**: a Colour Studio for designing your own colour schemes (walls, trim, roof, accent) with
   hue/colour/light sliders, curated swatches and an "Inspire me" harmony generator; the building you start
   from wears the design live as you tweak it, and every building wearing it follows. Designs travel to every
@@ -70,8 +72,8 @@ dotnet run --project Tools/AudioCheck                                       # re
 - **Goals that last**: three optional star goals on every planet (30 in all); the Resort Awards at the end
   of every five-day season, with rival resorts, prize money, trophies and the odd booby prize; optional board
   challenges that scale with your resort and never punish a miss. Buildings unlocked on one planet are
-  unlocked on all of them. Story events and challenges never block the screen unless you want them to.
-  See `docs/GENRE_RESEARCH.md` for the research behind these.
+  unlocked on all of them, apart from each planet's local specialities. Story events and challenges never
+  block the screen unless you want them to. See `docs/GENRE_RESEARCH.md` for the research behind these.
 - **A living world**: guests with needs, money, moods, friendships, romances and rivalries; ships that land
   and take off; staff at work; birds, fish and critters; 28 events from celebrity visits to disastrous
   weddings and escaped animals; a radio DJ who comments on what is actually happening; written reviews.
@@ -94,7 +96,7 @@ dotnet run --project Tools/AudioCheck                                       # re
 - **Presentation**: splash and animated main menu over your own planet, tutorial that waits for real actions,
   cinematic showcase camera, follow-a-guest camera, postcard mode with sharing, adaptive quality,
   accessibility options (text size, colour-blind build colours, reduced motion, left-handed layout, captions).
-- **Free to play, with First Class**: three planets free with occasional adverts; one purchase of First Class
+- **Free to play, with First Class**: six planets free with occasional adverts; one purchase of First Class
   unlocks every planet, sandbox mode, 5× speed, 8-hour welcome back, every style pack and a grand-opening
   gift, and removes the adverts. Unity IAP and AdMob (with Google's consent form) are wired in
   `Assets/PlanetResort/Monetisation`. See `docs/MONETISATION.md`.

@@ -12,7 +12,8 @@ namespace PlanetResort.Game
     ///
     /// Level of detail, in order:
     ///   1. horizon and frustum culling (in the job) — the far side of the planet is free;
-    ///   2. the nearest 'crowdDetailed' guests get their species' animated body;
+    ///   2. the nearest 'crowdDetailed' guests get their species' animated body, plus the hair, hat and
+    ///      sunglasses they wear (<see cref="GuestLooks"/>) as extra instances of small meshes;
     ///   3. everyone else gets a nine-triangle impostor in the same colours, up to 'crowdTotal';
     ///   4. above <see cref="AllImpostorAltitude"/> everyone is an impostor, drawn larger with distance;
     ///   5. only if more than 'crowdTotal' are in view are impostors thinned, by a per-guest hash so the
@@ -24,6 +25,9 @@ namespace PlanetResort.Game
         public bool UseJobs = true;
 
         public const int Impostor = LivingMeshes.BodyCount;
+        /// <summary>Batch index of the first accessory mesh; accessory k is drawn in batch FirstAccessory + k.</summary>
+        public const int FirstAccessory = Impostor + 1;
+        const int Slots = 3;
         public const float AllImpostorAltitude = 75f;
         public const float DetailRange = 70f;
         const float GrowStart = 45f, GrowEnd = 170f, GrowAmount = 1.6f;
@@ -52,13 +56,6 @@ namespace PlanetResort.Game
         public float DetailCutoffSqr { get; private set; }
         public Material Material => material;
 
-        static readonly Color32[] Clothes =
-        {
-            new Color32(255, 127, 102, 255), new Color32(255, 201, 74, 255), new Color32(94, 196, 201, 255), new Color32(155, 109, 222, 255),
-            new Color32(255, 143, 177, 255), new Color32(134, 199, 92, 255), new Color32(247, 243, 234, 255), new Color32(110, 170, 240, 255),
-            new Color32(255, 159, 67, 255), new Color32(232, 84, 84, 255), new Color32(72, 96, 170, 255), new Color32(150, 230, 200, 255),
-            new Color32(230, 84, 160, 255), new Color32(250, 235, 120, 255)
-        };
         static readonly Color32 VipGold = new Color32(255, 205, 70, 255);
         static readonly Color32 DefaultSkin = new Color32(240, 200, 170, 255);
 
@@ -82,6 +79,9 @@ namespace PlanetResort.Game
         byte[] lastState, lastAnim, body, snap, shown;
         float[] target, scale, pace, keys, thinRank;
         Vector4[] colA, colB;
+        // What each guest wears: Slots accessory ids (GuestLooks.None for an empty slot) and their colours.
+        byte[] acc;
+        Vector4[] accCol;
         Vector4[][] speciesSkins;
         readonly int[] hist = new int[HistBuckets];
 
@@ -116,6 +116,7 @@ namespace PlanetResort.Game
             lastState = new byte[capacity]; lastAnim = new byte[capacity]; body = new byte[capacity]; snap = new byte[capacity]; shown = new byte[capacity];
             target = new float[capacity]; scale = new float[capacity]; pace = new float[capacity]; keys = new float[capacity]; thinRank = new float[capacity];
             colA = new Vector4[capacity]; colB = new Vector4[capacity];
+            acc = new byte[capacity * Slots]; accCol = new Vector4[capacity * Slots];
             for (int i = 0; i < capacity; i++) { lastAnim[i] = TAnim.Hidden; lastNode[i] = -1; scale[i] = 1f; pace[i] = 1f; keys[i] = -1f; }
 
             SpeciesDef[] species = sim.Data.Species ?? new SpeciesDef[0];
@@ -132,10 +133,11 @@ namespace PlanetResort.Game
             material = new Material(Gfx.FindShader("PlanetResort/Crowd")) { name = "PR Crowd", enableInstancing = true, hideFlags = HideFlags.DontSave };
             material.SetFloat(LivingGfx.Glow, 0.25f);
             material.SetFloat(LivingGfx.Motion, 1f);
-            meshes = new Mesh[LivingMeshes.BodyCount + 1];
-            batches = new CrowdBatch[LivingMeshes.BodyCount + 1];
+            meshes = new Mesh[FirstAccessory + LivingMeshes.AccessoryCount];
+            batches = new CrowdBatch[meshes.Length];
             for (int b = 0; b < LivingMeshes.BodyCount; b++) meshes[b] = LivingGfx.Upload(LivingMeshes.Body(b), "Guest body " + b, 2f);
             meshes[Impostor] = LivingGfx.Upload(LivingMeshes.Impostor(), "Guest impostor", 2f);
+            for (int a = 0; a < LivingMeshes.AccessoryCount; a++) meshes[FirstAccessory + a] = LivingGfx.Upload(LivingMeshes.Accessory(a), "Guest accessory " + a, 2f);
             for (int b = 0; b < batches.Length; b++) batches[b] = new CrowdBatch(meshes[b], material);
         }
 
@@ -167,9 +169,18 @@ namespace PlanetResort.Game
             uint s = t.Seed[i];
             Vector4[] skins = speciesSkins[Mathf.Clamp(si, 0, speciesSkins.Length - 1)];
             bool vip = (t.Flags[i] & TFlag.Vip) != 0;
-            Color32 cloth = vip ? VipGold : Clothes[(int)((s >> 9) % (uint)Clothes.Length)];
-            colA[i] = LivingGfx.Rgb(cloth, LivingMeshes.SeatDrop[b]);
-            colB[i] = skins[(int)((s >> 3) % (uint)skins.Length)];
+            Color32 cloth = vip ? VipGold : GuestLooks.Shirt(s);
+            float seat = LivingMeshes.SeatDrop[b];
+            colA[i] = LivingGfx.Rgb(cloth, seat);
+            GuestLooks.Look look = GuestLooks.ForGuest(b, s, vip);
+            Vector4 skin = skins[(int)((s >> 3) % (uint)skins.Length)];
+            skin.w = GuestLooks.Pack(look.second);
+            colB[i] = skin;
+            for (int k = 0; k < Slots; k++)
+            {
+                acc[i * Slots + k] = look.Acc(k);
+                accCol[i * Slots + k] = LivingGfx.Rgb(look.Col(k), seat); // accessories sit down with their wearer
+            }
             thinRank[i] = (Rng.Hash(s) & 0xFFFF) / 65536f;
         }
 
@@ -337,7 +348,14 @@ namespace PlanetResort.Game
                 Vector4 a = nAnimOut[i];
                 if (budget > 0 && k < maxSqr && ((k < cut && detailed < budget) || special))
                 {
-                    batches[body[i]].Add(m, colA[i], colB[i], a);
+                    int b = body[i];
+                    if (LivingMeshes.StaysUpright(b) && (a.y == TAnim.Swim || a.y == TAnim.Sleep || a.y == TAnim.Relax)) { a.y = TAnim.Idle; a.z = 1.6f; }
+                    batches[b].Add(m, colA[i], colB[i], a);
+                    for (int s = 0, o = i * Slots; s < Slots; s++)
+                    {
+                        byte id = acc[o + s];
+                        if (id != GuestLooks.None) batches[FirstAccessory + id].Add(m, accCol[o + s], colB[i], a);
+                    }
                     detailed++;
                 }
                 else
@@ -373,13 +391,23 @@ namespace PlanetResort.Game
             return maxSqr;
         }
 
-        /// <summary>Adds a non-guest figure (staff) to the same batches, choosing body or impostor by distance.</summary>
-        public void AddFigure(LivingFrame f, int bodyKind, in Matrix4x4 matrix, Vector4 clothes, Vector4 skin, Vector4 anim)
+        /// <summary>
+        /// Adds a non-guest figure (staff) to the same batches, choosing body or impostor by distance. Returns
+        /// true when it got a full body, which is when its accessories should be added too.
+        /// </summary>
+        public bool AddFigure(LivingFrame f, int bodyKind, in Matrix4x4 matrix, Vector4 clothes, Vector4 skin, Vector4 anim)
         {
             float dx = matrix.m03 - f.CamPos.x, dy = matrix.m13 - f.CamPos.y, dz = matrix.m23 - f.CamPos.z;
             float d2 = dx * dx + dy * dy + dz * dz;
-            if (d2 < DetailCutoffSqr) batches[Mathf.Clamp(bodyKind, 0, LivingMeshes.BodyCount - 1)].Add(matrix, clothes, skin, anim);
-            else { anim.y = StaticAnim; batches[Impostor].Add(matrix, clothes, skin, anim); }
+            if (d2 < DetailCutoffSqr) { batches[Mathf.Clamp(bodyKind, 0, LivingMeshes.BodyCount - 1)].Add(matrix, clothes, skin, anim); return true; }
+            anim.y = StaticAnim; batches[Impostor].Add(matrix, clothes, skin, anim);
+            return false;
+        }
+
+        /// <summary>Hair, hat or sunglasses for a figure added with <see cref="AddFigure"/>: same matrix, skin and animation.</summary>
+        public void AddAccessory(int accessory, in Matrix4x4 matrix, Vector4 colour, Vector4 skin, Vector4 anim)
+        {
+            if (accessory >= 0 && accessory < LivingMeshes.AccessoryCount) batches[FirstAccessory + accessory].Add(matrix, colour, skin, anim);
         }
 
         /// <summary>Scale-up applied to far-away figures so they stay visible; matches what the job does for guests.</summary>

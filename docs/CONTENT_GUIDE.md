@@ -43,15 +43,31 @@ Scale: a guest is 0.22 units tall, a storey is about 0.7, a small building is ab
 | File | Contents |
 | --- | --- |
 | `buildings.json`, `decorations.json`, `nature.json` | Placeables; `nature.json` holds `wild` scatter items |
-| `local.json` | Planet-exclusive placeables ("local specials"), each listed in some planet's `local` |
+| `local.json` | Local specialities: placeables only one planet sells (see below) |
 | `styles.json` | Colour schemes, architectural themes (with footprint-relative ornaments), path styles |
 | `passport.json` | Passport stamps (`stamps`) and the daily postcard task templates (`daily`) |
 | `goals.json` | Resort Awards categories (`awards`), rival resort names (`rivals`), board challenges (`challenges`), planet star goals (`stars`) |
-| `planets.json` | Terrain parameters, palettes, vegetation rules per biome; climate, local and absent shop lists; the `climates` |
+| `planets.json` | Terrain parameters, palettes, vegetation rules per biome; climate and `absent` shop list; the `climates` |
 | `ships.json` | Ship models and seat counts |
 | `people.json` | Species, personality traits, thoughts, review templates |
 | `economy.json` | Holiday packages, adverts, level curve, objectives |
 | `events.json` | Events and every radio line |
+
+## Local specialities: things only one planet sells
+
+Any placeable with `"planet": "<planet id>"` is sold on that planet and nowhere else, sandbox included. The build
+menu gathers them in a **Local** tab at the front (and tags them "Only here" in their own category), the level-up
+card only announces the current planet's, and each planet card in the planet picker names a few as a reason to go.
+
+They live in `local.json`, generated from one module per planet in `Tools/Preview/content/local/<planet>.mjs`
+(`F(...)` for a facility, `D(...)` for a decoration or plant; see `local/kit.mjs`). Rules the tests enforce:
+
+- ids start with the planet id (`leonis_safari_lodge`), and names are unique across the whole catalogue;
+- `unlock` is at least the planet's own unlock level, and never below 3 (the tutorial stays uncluttered);
+- every planet has at least three local facilities and three local decorations or plants (today: four of each);
+- objectives and challenges never ask for a local item, because they run on every planet.
+
+Make them unmistakably from their world: its palette, its signature plants, its jokes. A new planet needs its own set.
 
 ## Looks you earn: the Passport
 
@@ -110,8 +126,11 @@ a recolour of an existing one. Check with the preview renders
 | Planet | Sky | Sea | Land | Signature plants |
 | --- | --- | --- | --- | --- |
 | Paradiso Prime | azure | bright cyan | lush green, golden sand | palms, puffball and umbrella trees |
+| Leonis Plains | coral (golden hour) | flamingo-pink soda lakes | straw grass, olive woodland, red earth, salt pans | flat-top acacias, baobabs, termite mounds, savanna grass |
 | Glacia Minor | pale ice | icy cyan | snow, sage | ice spikes, frostberries |
+| Verdantia | deep cerulean | jungle-lagoon teal | emerald, red clay, mossy cliffs, orchid magenta | kapok giants, banana plants, monstera, jungle orchids |
 | Scorchio | orange haze | jade over dark green | black sand, red rock | cacti, dragon trees, lava rock, emberthorn |
+| Citrine Coast | marigold | wine-dark plum | cream limestone, sage, terracotta, lavender | cypress, olive and lemon trees, lavender |
 | Candyfloss IV | pink | lilac | pink, mint | candyfloss trees, lollistalks, gumdrops |
 | Umbra Atoll | violet | electric blue over indigo | teal, purple | duskwood, glow reeds, glowcaps |
 | Mossmoor | mint | swamp green | olive moss, purple fungal glades | giant puffcaps, willows, bulrushes |
@@ -120,7 +139,7 @@ a recolour of an existing one. Check with the preview renders
 | Coralline Reach | aqua | aqua over deep cyan | coral, peach, cream | branch coral, sea fans, anemones, brain coral |
 | Selenia | steel grey | ink | grey regolith, gold stardust | moonflowers, silverbark, stardust crystals |
 
-## Climates and local shops
+## Climates and what each shop leaves out
 
 Each planet names a `climate` from the `climates` list in `planets.json`. The climate decides what its weather
 fronts drop and how guests feel about it:
@@ -139,24 +158,28 @@ fronts drop and how guests feel about it:
 its terrain (ice caps → snowy, dry and rainless → scorching, wet → humid, otherwise temperate). The coldest
 climates (−4 °C and below) have light flurries even between fronts, and hot ones a warm haze.
 
-| Planet | Climate | Local specials | Not sold |
-| --- | --- | --- | --- |
-| Paradiso Prime | Tropical, 29° | coconut shy, surfboard rack | – |
-| Glacia Minor | Snowy, −6° | igloo inn, cocoa cabin, ice swan | beach bungalow, ice cream, sandcastle, palm, cactus |
-| Scorchio | Always hot, 44°, dust storms | chill dome, magma grill, lava lamp | sauna barrel, snowman, fire pit, pine |
-| Candyfloss IV | Mild, 19° | bouncy castle, gummy bear | prawn broker, boulder, cactus |
-| Umbra Atoll | Stormy, 25° | lightning lounge, lightning rod | parasol set, Ferris wheel |
-| Mossmoor | Humid, 26° | toadstool cottage, frog fountain | surf shop, sandcastle, cactus |
-| Aurum Vale | Blustery, 13° | cider mill, scarecrow | palm, neon palm |
-| Petalia | Mild, 19° | tea house, maypole | cactus, fire pit |
-| Coralline Reach | Stormy, 25° | clam spa, pearl lamp | pine, snowman |
-| Selenia | Frosty, −2° | observatory, moon rover | palm, parasol set |
+| Planet | Climate | Not sold |
+| --- | --- | --- |
+| Paradiso Prime | Tropical, 29° | – |
+| Leonis Plains | Tropical, 29° | – |
+| Mossmoor | Humid, 26° | surf shop, sandcastle, cactus |
+| Glacia Minor | Snowy, −6° (loves the cocoa chalet) | ice cream, sandcastle, palm, cactus |
+| Petalia | Mild, 19° | cactus, fire pit |
+| Verdantia | Humid, 26° | – |
+| Aurum Vale | Blustery, 13° (loves the cider barn) | palm, neon palm |
+| Scorchio | Always hot, 44°, dust storms | snowman, fire pit, pine |
+| Citrine Coast | Temperate, 20° | – |
+| Coralline Reach | Stormy, 25° | pine, snowman |
+| Candyfloss IV | Mild, 19° | prawn broker, boulder, cactus |
+| Selenia | Frosty, −2° (loves the observatory) | palm, parasol set |
+| Umbra Atoll | Stormy, 25° | parasol set, Ferris wheel |
 
-The shop on each planet is the shared catalogue, minus the planet's `absent` ids, plus its `local` ids (items
-from `local.json`). Keep the differences small, so a player moving planets still finds their way around:
+The shop on each planet is the shared catalogue, minus the planet's `absent` ids, plus its own local specialities
+(see above; they are tied to a planet by their `planet` field, not listed in `planets.json`). Keep the differences
+small, so a player moving planets still finds their way around:
 
-- At most 4 local specials per planet. `absent` may hold 3 ids, or a tenth of the shared catalogue if that is more.
+- `absent` holds shared items only, at most 3 ids, or a tenth of the shared catalogue if that is more.
 - Never remove the cheapest way into a category: on every planet each category must open no later than it does in
   the shared catalogue. The tests check this, and that star goals and objectives stay reachable.
-- A local special is never on any planet's `absent` list, and every item in `local.json` is local somewhere.
+- A climate's `loves` may name a local speciality (`glacia_cocoa_chalet`); it only matters on that planet.
 - Buildings already placed stay working if a planet stops selling them; only new placement is refused.
